@@ -465,7 +465,7 @@ class WhatsAppAdapter implements MessagingAdapter {
       chatJid: target.platformChannelId,
       threadKey: this.#threadKey(target, postId),
       authorId: whatsAppIdentity(this.#handle)?.number ?? "",
-      authorName: "OpenBot",
+      authorName: "RoBots",
       text,
       sentAt: new Date().toISOString(),
     });

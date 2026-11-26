@@ -93,6 +93,7 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("src/backend/messaging/messaging-service.ts", `\`@\${botUsername}\` : "OpenBot"`),
   renamed("src/backend/messaging/messaging-service.ts", `\`OpenBot, a post by your teammate \${name}\` : "OpenBot"`),
   renamed("src/backend/messaging/whatsapp/whatsapp-session.ts", `#browserName = "OpenBot";`),
+  renamed("src/backend/messaging/whatsapp/whatsapp-driver.ts", `authorName: "OpenBot",`),
   renamed("src/backend/messaging/whatsapp/whatsapp-session.ts", `options.codeLink ? "Chrome" : "OpenBot";`),
   renamed("apps/browser-extension/src/client-browser-messages.ts", `export const OPENBOT_GROUP_TITLE = "OpenBot";`),
   renamed("apps/browser-extension/vite.config.ts", `name: development ? "OpenBot (Dev)" : "OpenBot",`),
@@ -333,7 +334,8 @@ async function main(): Promise<void> {
   if (mode !== "apply" && mode !== "check") throw new Error("Usage: bun scripts/robots-brand.ts [apply|check]");
   const problems: string[] = [];
   const text = await planText(problems);
-  await findRemovedSurfaces(problems);
+  const returnedSurfaces: string[] = [];
+  await findRemovedSurfaces(returnedSurfaces);
   const icons = mode === "apply" ? [...planIcons(), ...planSiteAssets()] : [];
   if (problems.length > 0) {
     for (const problem of problems) logger.error(problem);
@@ -354,6 +356,11 @@ async function main(): Promise<void> {
     if (!(await exists(path))) continue;
     changed.push(path);
     if (mode === "apply") await rm(join(ROOT, path));
+  }
+  if (returnedSurfaces.length > 0) {
+    for (const surface of returnedSurfaces) logger.error(surface);
+    logger.error(`Remove these upstream surfaces by hand; the ${BRAND_NAME} overlay cannot remove them.`);
+    process.exit(1);
   }
   if (mode === "check") {
     if (changed.length === 0) {

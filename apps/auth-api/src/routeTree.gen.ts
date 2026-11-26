@@ -137,6 +137,7 @@ import { Route as V1AgentTemplatesTemplateIdRouteImport } from './routes/v1/agen
 import { Route as V1AgentTemplatesMineRouteImport } from './routes/v1/agent-templates/mine'
 import { Route as V1AppMinimumVersionRouteImport } from './routes/v1/app/minimum-version'
 import { Route as V1AuthLogoutRouteImport } from './routes/v1/auth/logout'
+import { Route as V1AuthMethodsRouteImport } from './routes/v1/auth/methods'
 import { Route as V1AvatarsUserIdRouteImport } from './routes/v1/avatars/$userId'
 import { Route as V1BrowserExtensionXRulesRouteImport } from './routes/v1/browser-extension/x-rules'
 import { Route as V1FeedbackSimilarRouteImport } from './routes/v1/feedback/similar'
@@ -189,6 +190,7 @@ import { Route as V1AuthCompanyExchangeRouteImport } from './routes/v1/auth/comp
 import { Route as V1AuthCompanyStartRouteImport } from './routes/v1/auth/company/start'
 import { Route as V1AuthEmailStartRouteImport } from './routes/v1/auth/email/start'
 import { Route as V1AuthEmailVerifyRouteImport } from './routes/v1/auth/email/verify'
+import { Route as V1AuthRobotsSignInRouteImport } from './routes/v1/auth/robots/sign-in'
 import { Route as V1MarketplaceAgentsIndexRouteImport } from './routes/v1/marketplace/agents/index'
 import { Route as V1MarketplaceAgentsAgentIdRouteImport } from './routes/v1/marketplace/agents/$agentId'
 import { Route as V1MarketplaceAgentsMineRouteImport } from './routes/v1/marketplace/agents/mine'
@@ -210,6 +212,7 @@ import { Route as V1MediaJobsIndexRouteImport } from './routes/v1/media/jobs/ind
 import { Route as V1MobileAuthCompanyExchangeRouteImport } from './routes/v1/mobile-auth/company/exchange'
 import { Route as V1MobileAuthDevicesSessionIdRouteImport } from './routes/v1/mobile-auth/devices/$sessionId'
 import { Route as V1MobileAuthEmailVerifyRouteImport } from './routes/v1/mobile-auth/email/verify'
+import { Route as V1MobileAuthRobotsSignInRouteImport } from './routes/v1/mobile-auth/robots/sign-in'
 import { Route as V1SkillsSkillIdCardRouteImport } from './routes/v1/skills/$skillId/card'
 import { Route as V1SkillsSkillIdContentRouteImport } from './routes/v1/skills/$skillId/content'
 import { Route as V1SkillsSkillIdIconRouteImport } from './routes/v1/skills/$skillId/icon'
@@ -936,6 +939,11 @@ const V1AuthLogoutRoute = V1AuthLogoutRouteImport.update({
   path: '/v1/auth/logout',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V1AuthMethodsRoute = V1AuthMethodsRouteImport.update({
+  id: '/v1/auth/methods',
+  path: '/v1/auth/methods',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const V1AvatarsUserIdRoute = V1AvatarsUserIdRouteImport.update({
   id: '/v1/avatars/$userId',
   path: '/v1/avatars/$userId',
@@ -1201,6 +1209,11 @@ const V1AuthEmailVerifyRoute = V1AuthEmailVerifyRouteImport.update({
   path: '/v1/auth/email/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V1AuthRobotsSignInRoute = V1AuthRobotsSignInRouteImport.update({
+  id: '/v1/auth/robots/sign-in',
+  path: '/v1/auth/robots/sign-in',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const V1MarketplaceAgentsIndexRoute =
   V1MarketplaceAgentsIndexRouteImport.update({
     id: '/v1/marketplace/agents/',
@@ -1310,6 +1323,12 @@ const V1MobileAuthEmailVerifyRoute = V1MobileAuthEmailVerifyRouteImport.update({
   path: '/v1/mobile-auth/email/verify',
   getParentRoute: () => rootRouteImport,
 } as any)
+const V1MobileAuthRobotsSignInRoute =
+  V1MobileAuthRobotsSignInRouteImport.update({
+    id: '/v1/mobile-auth/robots/sign-in',
+    path: '/v1/mobile-auth/robots/sign-in',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const V1SkillsSkillIdCardRoute = V1SkillsSkillIdCardRouteImport.update({
   id: '/card',
   path: '/card',
@@ -1925,6 +1944,7 @@ export interface FileRoutesByFullPath {
   '/v1/agent-templates/mine': typeof V1AgentTemplatesMineRoute
   '/v1/app/minimum-version': typeof V1AppMinimumVersionRoute
   '/v1/auth/logout': typeof V1AuthLogoutRoute
+  '/v1/auth/methods': typeof V1AuthMethodsRoute
   '/v1/avatars/$userId': typeof V1AvatarsUserIdRoute
   '/v1/browser-extension/x-rules': typeof V1BrowserExtensionXRulesRoute
   '/v1/feedback/similar': typeof V1FeedbackSimilarRoute
@@ -1978,6 +1998,7 @@ export interface FileRoutesByFullPath {
   '/v1/auth/company/start': typeof V1AuthCompanyStartRoute
   '/v1/auth/email/start': typeof V1AuthEmailStartRoute
   '/v1/auth/email/verify': typeof V1AuthEmailVerifyRoute
+  '/v1/auth/robots/sign-in': typeof V1AuthRobotsSignInRoute
   '/v1/marketplace/agents/$agentId': typeof V1MarketplaceAgentsAgentIdRouteWithChildren
   '/v1/marketplace/agents/mine': typeof V1MarketplaceAgentsMineRoute
   '/v1/me/billing/details': typeof V1MeBillingDetailsRoute
@@ -1994,6 +2015,7 @@ export interface FileRoutesByFullPath {
   '/v1/mobile-auth/company/exchange': typeof V1MobileAuthCompanyExchangeRoute
   '/v1/mobile-auth/devices/$sessionId': typeof V1MobileAuthDevicesSessionIdRoute
   '/v1/mobile-auth/email/verify': typeof V1MobileAuthEmailVerifyRoute
+  '/v1/mobile-auth/robots/sign-in': typeof V1MobileAuthRobotsSignInRoute
   '/v1/skills/$skillId/card': typeof V1SkillsSkillIdCardRoute
   '/v1/skills/$skillId/content': typeof V1SkillsSkillIdContentRoute
   '/v1/skills/$skillId/icon': typeof V1SkillsSkillIdIconRoute
@@ -2209,6 +2231,7 @@ export interface FileRoutesByTo {
   '/v1/agent-templates/mine': typeof V1AgentTemplatesMineRoute
   '/v1/app/minimum-version': typeof V1AppMinimumVersionRoute
   '/v1/auth/logout': typeof V1AuthLogoutRoute
+  '/v1/auth/methods': typeof V1AuthMethodsRoute
   '/v1/avatars/$userId': typeof V1AvatarsUserIdRoute
   '/v1/browser-extension/x-rules': typeof V1BrowserExtensionXRulesRoute
   '/v1/feedback/similar': typeof V1FeedbackSimilarRoute
@@ -2262,6 +2285,7 @@ export interface FileRoutesByTo {
   '/v1/auth/company/start': typeof V1AuthCompanyStartRoute
   '/v1/auth/email/start': typeof V1AuthEmailStartRoute
   '/v1/auth/email/verify': typeof V1AuthEmailVerifyRoute
+  '/v1/auth/robots/sign-in': typeof V1AuthRobotsSignInRoute
   '/v1/marketplace/agents/$agentId': typeof V1MarketplaceAgentsAgentIdRouteWithChildren
   '/v1/marketplace/agents/mine': typeof V1MarketplaceAgentsMineRoute
   '/v1/me/billing/details': typeof V1MeBillingDetailsRoute
@@ -2278,6 +2302,7 @@ export interface FileRoutesByTo {
   '/v1/mobile-auth/company/exchange': typeof V1MobileAuthCompanyExchangeRoute
   '/v1/mobile-auth/devices/$sessionId': typeof V1MobileAuthDevicesSessionIdRoute
   '/v1/mobile-auth/email/verify': typeof V1MobileAuthEmailVerifyRoute
+  '/v1/mobile-auth/robots/sign-in': typeof V1MobileAuthRobotsSignInRoute
   '/v1/skills/$skillId/card': typeof V1SkillsSkillIdCardRoute
   '/v1/skills/$skillId/content': typeof V1SkillsSkillIdContentRoute
   '/v1/skills/$skillId/icon': typeof V1SkillsSkillIdIconRoute
@@ -2498,6 +2523,7 @@ export interface FileRoutesById {
   '/v1/agent-templates/mine': typeof V1AgentTemplatesMineRoute
   '/v1/app/minimum-version': typeof V1AppMinimumVersionRoute
   '/v1/auth/logout': typeof V1AuthLogoutRoute
+  '/v1/auth/methods': typeof V1AuthMethodsRoute
   '/v1/avatars/$userId': typeof V1AvatarsUserIdRoute
   '/v1/browser-extension/x-rules': typeof V1BrowserExtensionXRulesRoute
   '/v1/feedback/similar': typeof V1FeedbackSimilarRoute
@@ -2551,6 +2577,7 @@ export interface FileRoutesById {
   '/v1/auth/company/start': typeof V1AuthCompanyStartRoute
   '/v1/auth/email/start': typeof V1AuthEmailStartRoute
   '/v1/auth/email/verify': typeof V1AuthEmailVerifyRoute
+  '/v1/auth/robots/sign-in': typeof V1AuthRobotsSignInRoute
   '/v1/marketplace/agents/$agentId': typeof V1MarketplaceAgentsAgentIdRouteWithChildren
   '/v1/marketplace/agents/mine': typeof V1MarketplaceAgentsMineRoute
   '/v1/me/billing/details': typeof V1MeBillingDetailsRoute
@@ -2567,6 +2594,7 @@ export interface FileRoutesById {
   '/v1/mobile-auth/company/exchange': typeof V1MobileAuthCompanyExchangeRoute
   '/v1/mobile-auth/devices/$sessionId': typeof V1MobileAuthDevicesSessionIdRoute
   '/v1/mobile-auth/email/verify': typeof V1MobileAuthEmailVerifyRoute
+  '/v1/mobile-auth/robots/sign-in': typeof V1MobileAuthRobotsSignInRoute
   '/v1/skills/$skillId/card': typeof V1SkillsSkillIdCardRoute
   '/v1/skills/$skillId/content': typeof V1SkillsSkillIdContentRoute
   '/v1/skills/$skillId/icon': typeof V1SkillsSkillIdIconRoute
@@ -2784,6 +2812,7 @@ export interface FileRouteTypes {
     | '/v1/agent-templates/mine'
     | '/v1/app/minimum-version'
     | '/v1/auth/logout'
+    | '/v1/auth/methods'
     | '/v1/avatars/$userId'
     | '/v1/browser-extension/x-rules'
     | '/v1/feedback/similar'
@@ -2837,6 +2866,7 @@ export interface FileRouteTypes {
     | '/v1/auth/company/start'
     | '/v1/auth/email/start'
     | '/v1/auth/email/verify'
+    | '/v1/auth/robots/sign-in'
     | '/v1/marketplace/agents/$agentId'
     | '/v1/marketplace/agents/mine'
     | '/v1/me/billing/details'
@@ -2853,6 +2883,7 @@ export interface FileRouteTypes {
     | '/v1/mobile-auth/company/exchange'
     | '/v1/mobile-auth/devices/$sessionId'
     | '/v1/mobile-auth/email/verify'
+    | '/v1/mobile-auth/robots/sign-in'
     | '/v1/skills/$skillId/card'
     | '/v1/skills/$skillId/content'
     | '/v1/skills/$skillId/icon'
@@ -3068,6 +3099,7 @@ export interface FileRouteTypes {
     | '/v1/agent-templates/mine'
     | '/v1/app/minimum-version'
     | '/v1/auth/logout'
+    | '/v1/auth/methods'
     | '/v1/avatars/$userId'
     | '/v1/browser-extension/x-rules'
     | '/v1/feedback/similar'
@@ -3121,6 +3153,7 @@ export interface FileRouteTypes {
     | '/v1/auth/company/start'
     | '/v1/auth/email/start'
     | '/v1/auth/email/verify'
+    | '/v1/auth/robots/sign-in'
     | '/v1/marketplace/agents/$agentId'
     | '/v1/marketplace/agents/mine'
     | '/v1/me/billing/details'
@@ -3137,6 +3170,7 @@ export interface FileRouteTypes {
     | '/v1/mobile-auth/company/exchange'
     | '/v1/mobile-auth/devices/$sessionId'
     | '/v1/mobile-auth/email/verify'
+    | '/v1/mobile-auth/robots/sign-in'
     | '/v1/skills/$skillId/card'
     | '/v1/skills/$skillId/content'
     | '/v1/skills/$skillId/icon'
@@ -3356,6 +3390,7 @@ export interface FileRouteTypes {
     | '/v1/agent-templates/mine'
     | '/v1/app/minimum-version'
     | '/v1/auth/logout'
+    | '/v1/auth/methods'
     | '/v1/avatars/$userId'
     | '/v1/browser-extension/x-rules'
     | '/v1/feedback/similar'
@@ -3409,6 +3444,7 @@ export interface FileRouteTypes {
     | '/v1/auth/company/start'
     | '/v1/auth/email/start'
     | '/v1/auth/email/verify'
+    | '/v1/auth/robots/sign-in'
     | '/v1/marketplace/agents/$agentId'
     | '/v1/marketplace/agents/mine'
     | '/v1/me/billing/details'
@@ -3425,6 +3461,7 @@ export interface FileRouteTypes {
     | '/v1/mobile-auth/company/exchange'
     | '/v1/mobile-auth/devices/$sessionId'
     | '/v1/mobile-auth/email/verify'
+    | '/v1/mobile-auth/robots/sign-in'
     | '/v1/skills/$skillId/card'
     | '/v1/skills/$skillId/content'
     | '/v1/skills/$skillId/icon'
@@ -3585,6 +3622,7 @@ export interface RootRouteChildren {
   V1AgentTemplatesMineRoute: typeof V1AgentTemplatesMineRoute
   V1AppMinimumVersionRoute: typeof V1AppMinimumVersionRoute
   V1AuthLogoutRoute: typeof V1AuthLogoutRoute
+  V1AuthMethodsRoute: typeof V1AuthMethodsRoute
   V1AvatarsUserIdRoute: typeof V1AvatarsUserIdRoute
   V1BrowserExtensionXRulesRoute: typeof V1BrowserExtensionXRulesRoute
   V1GithubInstallationTokensRoute: typeof V1GithubInstallationTokensRoute
@@ -3628,10 +3666,12 @@ export interface RootRouteChildren {
   V1AuthCompanyStartRoute: typeof V1AuthCompanyStartRoute
   V1AuthEmailStartRoute: typeof V1AuthEmailStartRoute
   V1AuthEmailVerifyRoute: typeof V1AuthEmailVerifyRoute
+  V1AuthRobotsSignInRoute: typeof V1AuthRobotsSignInRoute
   V1MarketplaceAgentsAgentIdRoute: typeof V1MarketplaceAgentsAgentIdRouteWithChildren
   V1MarketplaceAgentsMineRoute: typeof V1MarketplaceAgentsMineRoute
   V1MobileAuthCompanyExchangeRoute: typeof V1MobileAuthCompanyExchangeRoute
   V1MobileAuthEmailVerifyRoute: typeof V1MobileAuthEmailVerifyRoute
+  V1MobileAuthRobotsSignInRoute: typeof V1MobileAuthRobotsSignInRoute
   V1SkillsAdminSubmissionsRoute: typeof V1SkillsAdminSubmissionsRouteWithChildren
   V1SkillsSlugSlugRoute: typeof V1SkillsSlugSlugRoute
   V2HostingBoatWebhookRoute: typeof V2HostingBoatWebhookRoute
@@ -4608,6 +4648,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof V1AuthLogoutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v1/auth/methods': {
+      id: '/v1/auth/methods'
+      path: '/v1/auth/methods'
+      fullPath: '/v1/auth/methods'
+      preLoaderRoute: typeof V1AuthMethodsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v1/avatars/$userId': {
       id: '/v1/avatars/$userId'
       path: '/v1/avatars/$userId'
@@ -4972,6 +5019,13 @@ declare module '@tanstack/solid-router' {
       preLoaderRoute: typeof V1AuthEmailVerifyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/v1/auth/robots/sign-in': {
+      id: '/v1/auth/robots/sign-in'
+      path: '/v1/auth/robots/sign-in'
+      fullPath: '/v1/auth/robots/sign-in'
+      preLoaderRoute: typeof V1AuthRobotsSignInRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/v1/marketplace/agents/': {
       id: '/v1/marketplace/agents/'
       path: '/v1/marketplace/agents'
@@ -5117,6 +5171,13 @@ declare module '@tanstack/solid-router' {
       path: '/v1/mobile-auth/email/verify'
       fullPath: '/v1/mobile-auth/email/verify'
       preLoaderRoute: typeof V1MobileAuthEmailVerifyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/v1/mobile-auth/robots/sign-in': {
+      id: '/v1/mobile-auth/robots/sign-in'
+      path: '/v1/mobile-auth/robots/sign-in'
+      fullPath: '/v1/mobile-auth/robots/sign-in'
+      preLoaderRoute: typeof V1MobileAuthRobotsSignInRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/v1/skills/$skillId/card': {
@@ -6118,6 +6179,7 @@ const rootRouteChildren: RootRouteChildren = {
   V1AgentTemplatesMineRoute: V1AgentTemplatesMineRoute,
   V1AppMinimumVersionRoute: V1AppMinimumVersionRoute,
   V1AuthLogoutRoute: V1AuthLogoutRoute,
+  V1AuthMethodsRoute: V1AuthMethodsRoute,
   V1AvatarsUserIdRoute: V1AvatarsUserIdRoute,
   V1BrowserExtensionXRulesRoute: V1BrowserExtensionXRulesRoute,
   V1GithubInstallationTokensRoute: V1GithubInstallationTokensRoute,
@@ -6161,10 +6223,12 @@ const rootRouteChildren: RootRouteChildren = {
   V1AuthCompanyStartRoute: V1AuthCompanyStartRoute,
   V1AuthEmailStartRoute: V1AuthEmailStartRoute,
   V1AuthEmailVerifyRoute: V1AuthEmailVerifyRoute,
+  V1AuthRobotsSignInRoute: V1AuthRobotsSignInRoute,
   V1MarketplaceAgentsAgentIdRoute: V1MarketplaceAgentsAgentIdRouteWithChildren,
   V1MarketplaceAgentsMineRoute: V1MarketplaceAgentsMineRoute,
   V1MobileAuthCompanyExchangeRoute: V1MobileAuthCompanyExchangeRoute,
   V1MobileAuthEmailVerifyRoute: V1MobileAuthEmailVerifyRoute,
+  V1MobileAuthRobotsSignInRoute: V1MobileAuthRobotsSignInRoute,
   V1SkillsAdminSubmissionsRoute: V1SkillsAdminSubmissionsRouteWithChildren,
   V1SkillsSlugSlugRoute: V1SkillsSlugSlugRoute,
   V2HostingBoatWebhookRoute: V2HostingBoatWebhookRoute,

@@ -2,6 +2,7 @@ import { ATTACHMENT_LIMITS, INPUT_LIMITS } from "@openbot/contracts/input-limits
 import {
   type AgentIpcRequest,
   type AttachmentImportEvent,
+  decodeAccountSignInMethods,
   decodeAddedAgent,
   decodeAgentAccessSnapshot,
   decodeAgentAdminSettings,
@@ -1018,6 +1019,8 @@ const openbotApi: OpenBotDesktopApi = {
     retry: decodeCentralAuthState,
     requestEmailCode: decodeCentralAuthState,
     verifyEmailCode: decodeCentralAuthState,
+    getSignInMethods: decodeAccountSignInMethods,
+    signInWithRobotsAccount: decodeCentralAuthState,
     updateName: decodeCentralAuthState,
     updateAvatar: decodeCentralAuthState,
     updateChatColor: decodeCentralAuthState,

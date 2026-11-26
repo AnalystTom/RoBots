@@ -41,6 +41,7 @@ export interface WorkerBindings {
   SERVER_CLAIMS_ADMIN_TOKEN?: string;
   STORE_REVIEW_EMAIL?: string;
   STORE_REVIEW_CODE?: string;
+  ROBOTS_ACCOUNT_URL?: string;
   SITE_REPORT_HASH_SECRET?: string;
   COMPANY_SIGN_IN_SECRET?: string;
   HOSTED_ARCHIVE_KEY_SECRET?: string;
@@ -224,9 +225,20 @@ export interface ContactMessageDelivery {
   send(message: SmtpContactMessage): Effect.Effect<void, EmailDeliveryError | SmtpFailure>;
 }
 
-export type EmailVerificationResult =
-  | { status: "verified"; session: { sessionToken: string; user: AuthUser }; created: boolean }
-  | { status: "invalid" | "expired" | "too_many_attempts" };
+export interface VerifiedEmailSession {
+  status: "verified";
+  session: { sessionToken: string; user: AuthUser };
+  created: boolean;
+}
+
+export type EmailVerificationResult = VerifiedEmailSession | { status: "invalid" | "expired" | "too_many_attempts" };
+
+export interface EmailSessionInput {
+  email: string;
+  now: number;
+  session: { id: string; token: string; expiresAt: number };
+  device?: MobileAuthDeviceIdentity;
+}
 
 export type EmailChallengeDeliveryState = "pending" | "sent" | "failed";
 
@@ -268,6 +280,7 @@ export interface AuthRepository {
     session: { id: string; token: string; expiresAt: number };
     device?: MobileAuthDeviceIdentity;
   }): Effect.Effect<EmailVerificationResult, AuthStoreError>;
+  createEmailSession(input: EmailSessionInput): Effect.Effect<VerifiedEmailSession, AuthStoreError>;
   incrementRateLimit(
     keyHash: string,
     windowStart: number,

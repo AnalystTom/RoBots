@@ -1,10 +1,12 @@
 import {
+  type AccountSignInMethods,
   type AccountUsage,
   type AccountUsageLimit,
   type AvatarColor,
   type AvatarImageInput,
   type CentralAuthState,
   keepUsageCredits,
+  NO_ROBOTS_ACCOUNT_SIGN_IN,
   withReadCredits,
 } from "@openbot/contracts/ipc";
 import { currentText } from "@openbot/ui/text";
@@ -43,6 +45,7 @@ const Auth = createSimpleContext({
   init: () => {
     const [centralAuth, setCentralAuth] = createSignal<CentralAuthState>({ status: "loading" });
     const [authSuccessVisible, setAuthSuccessVisible] = createSignal(false);
+    const [signInMethods, setSignInMethods] = createSignal<AccountSignInMethods>(NO_ROBOTS_ACCOUNT_SIGN_IN);
     const [accountUsageState, setAccountUsageState] = createStore<{
       targetKey: string | null;
       data: AccountUsage | null;
@@ -92,6 +95,10 @@ const Auth = createSimpleContext({
             },
           }),
         );
+      void accountPort()
+        .auth.getSignInMethods()
+        .then(setSignInMethods)
+        .catch(() => setSignInMethods(NO_ROBOTS_ACCOUNT_SIGN_IN));
       return unsubscribe;
     });
 
@@ -134,6 +141,28 @@ const Auth = createSimpleContext({
         desktopAnalytics.track("account_sign_in_completed", {
           result: state.status === "signed_in" ? "succeeded" : "failed",
           ...("issue" in state ? { failure_code: authFailureCode(state.issue?.code) } : {}),
+        });
+      } catch (error) {
+        anonymousAnalytics.track("account_sign_in_completed", {
+          result: "failed",
+          failure_code: "verification_failed",
+        });
+        throw error;
+      }
+    }
+
+    async function signInWithRobotsAccount(email: string, password: string, referralCode?: string): Promise<void> {
+      const anonymousAnalytics = desktopAnalytics.anonymousScope();
+      try {
+        const state = await accountPort().auth.signInWithRobotsAccount({
+          email,
+          password,
+          ...(referralCode ? { referralCode } : {}),
+        });
+        applyCentralAuthState(state);
+        desktopAnalytics.track("account_sign_in_completed", {
+          result: state.status === "signed_in" ? "succeeded" : "failed",
+          ...(state.status === "error" ? { failure_code: authFailureCode(state.issue.code) } : {}),
         });
       } catch (error) {
         anonymousAnalytics.track("account_sign_in_completed", {
@@ -284,6 +313,8 @@ const Auth = createSimpleContext({
       openCompanySignIn,
       retryCentralAccount,
       verifyEmailCode,
+      robotsAccountSignIn: () => signInMethods().robotsAccount,
+      signInWithRobotsAccount,
       logoutCentralAccount,
       updateAccountName,
       updateAccountAvatar,

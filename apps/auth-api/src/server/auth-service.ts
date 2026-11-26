@@ -1,4 +1,5 @@
 import type { FirstTouch } from "@openbot/contracts/first-touch";
+import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { type AvatarColor, isAvatarColor } from "@openbot/contracts/ipc";
 import type { MobileConnectHostBinding } from "@openbot/contracts/mobile-connect";
 import { type DynamicRecord, isBoolean, isNumber, isString } from "@openbot/contracts/runtime-values";
@@ -17,6 +18,7 @@ import { randomToken, sha256 } from "./crypto";
 import type { AuthStoreError } from "./d1-auth-repository";
 import type { Referrals } from "./referrals";
 import type { RemoteFailure } from "./remote-control-plane";
+import type { RobotsAccount, RobotsAccountError } from "./robots-account";
 import { PERSISTENT_SESSION_EXPIRES_AT } from "./session-policy";
 import {
   AMBIGUOUS_DELIVERY_ERRORS,
@@ -32,6 +34,7 @@ import type {
   MobileAuthDevice,
   MobileAuthDeviceIdentity,
   MobileAuthSessionResult,
+  VerifiedEmailSession,
 } from "./types";
 
 const CHALLENGE_TTL_MS = 10 * 60_000;
@@ -55,6 +58,7 @@ interface AuthServiceOptions {
   attribution?: AccountAttribution;
   referrals?: Referrals;
   usesCompanySignIn?: (email: string) => Effect.Effect<boolean, AuthOperationError>;
+  robotsAccount?: RobotsAccount | null;
 }
 
 export interface StoreReviewSignIn {
@@ -90,6 +94,7 @@ class AuthDependencies extends Context.Service<
     attribution: AccountAttribution | null;
     referrals: Referrals | null;
     usesCompanySignIn: (email: string) => Effect.Effect<boolean, AuthOperationError>;
+    robotsAccount: RobotsAccount | null;
   }
 >()("@openbot/auth-api/AuthDependencies") {}
 
@@ -114,9 +119,11 @@ export function readChatColor(body: DynamicRecord): AvatarColor | null | undefin
 export class AuthService {
   readonly #layer: Layer.Layer<AuthDependencies>;
   readonly #configured: boolean;
+  readonly #robotsAccountSignIn: boolean;
 
   constructor(options: AuthServiceOptions) {
     this.#configured = options.delivery !== null || (options.exposeDevelopmentCode ?? false);
+    this.#robotsAccountSignIn = Boolean(options.robotsAccount);
     this.#layer = Layer.succeed(AuthDependencies)({
       repository: options.repository,
       delivery: options.delivery,
@@ -129,11 +136,16 @@ export class AuthService {
       attribution: options.attribution ?? null,
       referrals: options.referrals ?? null,
       usesCompanySignIn: options.usesCompanySignIn ?? (() => Effect.succeed(false)),
+      robotsAccount: options.robotsAccount ?? null,
     });
   }
 
   get configured(): boolean {
     return this.#configured;
+  }
+
+  get robotsAccountSignIn(): boolean {
+    return this.#robotsAccountSignIn;
   }
 
   readonly startEmailSignIn = Effect.fn("AuthService.startEmailSignIn")(
@@ -367,7 +379,100 @@ export class AuthService {
       },
       ...(input.device ? { device: input.device } : {}),
     });
-    const session = yield* authValidate(() => verificationResult(result));
+    const verified = yield* authValidate(() => verificationResult(result));
+    return yield* this.#completeSignIn(verified, input);
+  });
+
+  readonly signInWithRobotsAccount = Effect.fn("AuthService.signInWithRobotsAccount")(
+    function* (
+      this: AuthService,
+      input: {
+        email: string;
+        password: string;
+        sourceIp: string;
+        surface: Exclude<AccountSurface, "mobile">;
+        referralCode?: string | null;
+      },
+    ): Effect.fn.Return<{ sessionToken: string; user: AuthUser }, AuthWorkflowFailure, AuthDependencies> {
+      return yield* this.#signInWithRobotsAccountCredentials(input);
+    },
+    (operation) => operation.pipe(Effect.mapError(authFailure), Effect.provide(this.#layer)),
+  ).bind(this);
+
+  readonly signInMobileWithRobotsAccount = Effect.fn("AuthService.signInMobileWithRobotsAccount")(
+    function* (
+      this: AuthService,
+      input: {
+        email: string;
+        password: string;
+        sourceIp: string;
+        device: MobileAuthDeviceIdentity;
+        referralCode?: string | null;
+      },
+    ): Effect.fn.Return<{ sessionToken: string; user: AuthUser }, AuthWorkflowFailure, AuthDependencies> {
+      const dependencies = yield* AuthDependencies;
+      const device = yield* authValidate(() => normalizeMobileDevice(input.device));
+      const session = yield* this.#signInWithRobotsAccountCredentials({ ...input, device, surface: "mobile" });
+      yield* dependencies.flushSessionRevocations();
+      return session;
+    },
+    (operation) => operation.pipe(Effect.mapError(authFailure), Effect.provide(this.#layer)),
+  ).bind(this);
+
+  readonly #signInWithRobotsAccountCredentials = Effect.fn("AuthService.robotsAccountSignIn")(function* (
+    this: AuthService,
+    input: {
+      email: string;
+      password: string;
+      sourceIp: string;
+      surface: AccountSurface;
+      referralCode?: string | null;
+      device?: MobileAuthDeviceIdentity;
+    },
+  ): Effect.fn.Return<{ sessionToken: string; user: AuthUser }, AuthWorkflowFailure, AuthDependencies> {
+    const dependencies = yield* AuthDependencies;
+    const { robotsAccount } = dependencies;
+    if (!robotsAccount) {
+      return yield* new AuthServiceError(
+        404,
+        "robots_account_sign_in_unavailable",
+        "Sign-in with a RoBots account is not available.",
+      );
+    }
+    if (input.password.length === 0 || input.password.length > INPUT_LIMITS.password) {
+      return yield* new AuthServiceError(400, "invalid_robots_account_credentials", "Enter your email and password.");
+    }
+    const email = yield* authValidate(() => normalizeEmail(input.email));
+    const now = dependencies.now();
+    yield* this.#enforceRateLimit(`robots-account:ip:${normalizeSourceIp(input.sourceIp)}`, 30, now);
+    yield* this.#enforceRateLimit(`robots-account:email:${email}`, 10, now);
+    const verifiedEmail = yield* robotsAccount.verifiedEmail(email, input.password).pipe(
+      Effect.mapError(robotsAccountFailure),
+      Effect.flatMap((address) => authValidate(() => normalizeEmail(address))),
+    );
+    if (yield* dependencies.usesCompanySignIn(verifiedEmail)) {
+      return yield* new AuthServiceError(
+        409,
+        "company_sign_in_required",
+        "This email signs in with your company account.",
+      );
+    }
+    const result = yield* dependencies.repository.createEmailSession({
+      email: verifiedEmail,
+      now,
+      session: { id: crypto.randomUUID(), token: randomToken(), expiresAt: PERSISTENT_SESSION_EXPIRES_AT },
+      ...(input.device ? { device: input.device } : {}),
+    });
+    return yield* this.#completeSignIn(result, input);
+  });
+
+  readonly #completeSignIn = Effect.fn("AuthService.completeSignIn")(function* (
+    this: AuthService,
+    result: VerifiedEmailSession,
+    input: { surface: AccountSurface; firstTouch?: FirstTouch | null; referralCode?: string | null },
+  ): Effect.fn.Return<{ sessionToken: string; user: AuthUser }, AuthWorkflowFailure, AuthDependencies> {
+    const dependencies = yield* AuthDependencies;
+    const { session } = result;
     const firstTouch = input.firstTouch ?? null;
     const { attribution } = dependencies;
     if (firstTouch && attribution) {
@@ -375,7 +480,7 @@ export class AuthService {
         .record(session.user.id, firstTouch, "sign_in")
         .pipe(Effect.catch(() => Effect.sync(() => console.warn("Account attribution save failed."))));
     }
-    if (result.status === "verified" && result.created) {
+    if (result.created) {
       dependencies.analytics.track(session.user.id, { name: "account_created", surface: input.surface, firstTouch });
       const { referrals } = dependencies;
       if (input.referralCode && referrals) {
@@ -1057,11 +1162,25 @@ export function normalizeMobileDevice(input: MobileAuthDeviceIdentity): MobileAu
   return { id: input.id, name, platform: input.platform };
 }
 
-function verificationResult(result: EmailVerificationResult): {
-  sessionToken: string;
-  user: AuthUser;
-} {
-  if (result.status === "verified") return result.session;
+function robotsAccountFailure(error: RobotsAccountError): AuthServiceError {
+  switch (error.failure) {
+    case "invalid_credentials":
+      return new AuthServiceError(401, "robots_account_invalid_credentials", "The email or password is incorrect.");
+    case "email_unverified":
+      return new AuthServiceError(
+        403,
+        "robots_account_email_unverified",
+        "Verify the email address of your RoBots account first.",
+      );
+    case "rate_limited":
+      return new AuthServiceError(429, "robots_account_rate_limited", "Too many sign-in attempts. Try again later.");
+    case "unavailable":
+      return new AuthServiceError(503, "robots_account_unavailable", "The RoBots account service is not reachable.");
+  }
+}
+
+function verificationResult(result: EmailVerificationResult): VerifiedEmailSession {
+  if (result.status === "verified") return result;
   if (result.status === "too_many_attempts") {
     throw new AuthServiceError(429, "too_many_code_attempts", "Too many incorrect codes. Request a new code.");
   }

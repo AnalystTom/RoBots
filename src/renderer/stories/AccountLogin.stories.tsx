@@ -98,6 +98,20 @@ export const Interactive: Story = {
   },
 };
 
+export const RobotsAccount: Story = {
+  args: { onSignInWithRobotsAccount: fn() },
+};
+
+export const RobotsAccountWrongPassword: Story = {
+  args: {
+    onSignInWithRobotsAccount: fn(),
+    state: {
+      status: "error",
+      issue: { code: "robots_account_invalid_credentials", message: "The email or password is incorrect." },
+    },
+  },
+};
+
 export const KeyringChanged: Story = {
   args: { state: { status: "signed_out", reason: "keyring_changed" } },
 };

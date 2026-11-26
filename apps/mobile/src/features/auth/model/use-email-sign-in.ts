@@ -10,6 +10,7 @@ import {
   MobileEmailSignInError,
   type MobileSession,
   signInMobileWithCompany,
+  signInMobileWithRobotsAccount,
   startMobileEmailSignIn,
   verifyMobileEmailCode,
 } from "@/features/auth/api/mobile-auth";
@@ -48,14 +49,17 @@ function closeKeyboard(): Promise<void> {
 export function useEmailSignIn({
   connect,
   reduced,
+  robotsAccount,
 }: {
   connect: (session: MobileSession) => void | Promise<void>;
   reduced: boolean;
+  robotsAccount: boolean;
 }) {
   const { t, errorMessage } = useText();
   const [step, setStep] = useState<SignInStep>("options");
 
   const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [emailIssue, setEmailIssue] = useState<SignInIssue | null>(null);
   const [invite, setInvite] = useState("");
   const sentInvite = useRef<string | undefined>(undefined);
@@ -64,7 +68,7 @@ export function useEmailSignIn({
   const [codeIssue, setCodeIssue] = useState<SignInIssue | null>(null);
   const [rejection, setRejection] = useState(0);
   const [notice, setNotice] = useState<string | null>(null);
-  const [pending, setPending] = useState<"send" | "resend" | "verify" | "company" | null>(null);
+  const [pending, setPending] = useState<"send" | "resend" | "verify" | "company" | "password" | null>(null);
   const [companyEmail, setCompanyEmail] = useState<string | null>(null);
   const [verified, setVerified] = useState(false);
   const [needsNewCode, setNeedsNewCode] = useState(false);
@@ -176,6 +180,44 @@ export function useEmailSignIn({
     }
   }
 
+  async function signInWithPassword() {
+    if (pending || verified) return;
+    const address = normalizeEmailAddress(email);
+    if (!address) {
+      setEmailIssue({ message: t("mobile.auth.email.error.invalidEmail"), code: "invalid_email" });
+      reject();
+      return;
+    }
+    if (!password) {
+      setEmailIssue({ message: t("mobile.auth.robots.error.passwordRequired"), code: "password_required" });
+      reject();
+      return;
+    }
+    const typed = invite.trim();
+    const inviteCode = typed ? referralCodeFromInput(typed) : null;
+    if (typed && !inviteCode) {
+      setEmailIssue({ message: t("mobile.auth.email.error.inviteCode"), code: "invalid_invite_code" });
+      reject();
+      return;
+    }
+    setPending("password");
+    setEmailIssue(null);
+    try {
+      const session = await mobileAnalytics.operation("account_sign_in_completed", { method: "email" }, () =>
+        signInMobileWithRobotsAccount(address, password, inviteCode ?? undefined),
+      );
+      setPassword("");
+      await finish(session);
+    } catch (error) {
+      const issue = issueFrom(error, t("mobile.auth.robots.error.failed"));
+      if (issue.retryAfterSeconds) setBlockedUntil(Date.now() + issue.retryAfterSeconds * 1_000);
+      setEmailIssue(issue);
+      reject();
+    } finally {
+      setPending(null);
+    }
+  }
+
   async function finish(session: MobileSession) {
     setVerified(true);
     void haptics.notification("success");
@@ -246,7 +288,15 @@ export function useEmailSignIn({
 
   const leaving = useRef(false);
   async function back() {
-    if (pending === "send" || pending === "verify" || pending === "company" || verified || leaving.current) return;
+    if (
+      pending === "send" ||
+      pending === "verify" ||
+      pending === "company" ||
+      pending === "password" ||
+      verified ||
+      leaving.current
+    )
+      return;
     const target = step === "code" ? "email" : "options";
     if (target === "options") {
       leaving.current = true;
@@ -282,9 +332,15 @@ export function useEmailSignIn({
       setInvite(value);
       setEmailIssue((issue) => (issue?.code === "invalid_invite_code" ? null : issue));
     },
-    sendCode: () => void requestCode("send"),
+    robotsAccount,
+    password,
+    setPassword: (value: string) => {
+      setPassword(value);
+      setEmailIssue(null);
+    },
+    sendCode: () => void (robotsAccount ? signInWithPassword() : requestCode("send")),
     resendCode: () => void requestCode("resend"),
-    sending: pending === "send" || pending === "company",
+    sending: pending === "send" || pending === "company" || pending === "password",
     companySignIn: pending === "company",
     usesCompanySignIn: companyEmail !== null && companyEmail === normalizeEmailAddress(email),
     resending: pending === "resend",

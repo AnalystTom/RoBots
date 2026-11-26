@@ -111,6 +111,7 @@ export function AppAccessGate() {
                     inviteField
                     onReset={auth.logoutCentralAccount}
                     onOpenCompanySignIn={auth.openCompanySignIn}
+                    onSignInWithRobotsAccount={auth.robotsAccountSignIn() ? auth.signInWithRobotsAccount : undefined}
                     language={i18n.locale()}
                     onChangeLanguage={languageStep.reopen}
                   />

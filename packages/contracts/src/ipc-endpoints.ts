@@ -168,6 +168,7 @@ import type {
   UpdateAgentInput,
 } from "./ipc-agents";
 import type {
+  AccountSignInMethods,
   AnalyticsPreference,
   AppInfo,
   AppSetupState,
@@ -190,6 +191,7 @@ import type {
   MacPermissionId,
   ProviderRuntimeSnapshot,
   RendererTimingReport,
+  RobotsAccountSignInInput,
   SaveSetupInput,
   SentMessageStats,
   SetAnalyticsPreferenceInput,
@@ -1507,6 +1509,8 @@ export const IPC_ENDPOINTS = {
     retry: request<undefined, CentralAuthState>()("auth:retry"),
     requestEmailCode: request<string, CentralAuthState>()("auth:request-email-code"),
     verifyEmailCode: request<VerifyEmailCodeInput, CentralAuthState>()("auth:verify-email-code"),
+    getSignInMethods: request<undefined, AccountSignInMethods>()("auth:get-sign-in-methods"),
+    signInWithRobotsAccount: request<RobotsAccountSignInInput, CentralAuthState>()("auth:sign-in-robots-account"),
     updateName: request<string, CentralAuthState>()("auth:update-name"),
     updateAvatar: request<AvatarImageInput | null, CentralAuthState>()("auth:update-avatar"),
     updateChatColor: request<AvatarColor | null, CentralAuthState>()("auth:update-chat-color"),

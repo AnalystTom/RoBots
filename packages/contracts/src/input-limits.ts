@@ -2,6 +2,7 @@ export const INPUT_LIMITS = {
   identifier: 128,
   vaultLoginId: 520,
   email: 254,
+  password: 1_024,
   accountName: 120,
   profileNameMin: 3,
   profileName: 20,

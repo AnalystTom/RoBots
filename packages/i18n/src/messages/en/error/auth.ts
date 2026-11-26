@@ -12,6 +12,7 @@ export const messages = defineMessages("error.auth", {
   "error.auth.accountChangedDuringRegister": "The signed-in account changed while this server was being registered.",
   "error.auth.hostCredentialUnavailable": "The remote host credential is unavailable. Register the host again.",
   "error.auth.codeNotVerified": "The sign-in code could not be verified.",
+  "error.auth.robotsAccountSignInFailed": "The sign-in with your RoBots account did not finish. Try again.",
   "error.auth.serviceError": "The account service returned an error.",
   "error.auth.serviceUnreachable": "RoBots could not reach the account service. Check your connection, then try again.",
   "error.auth.serviceTimeout": "The account service did not answer in time. Try again.",

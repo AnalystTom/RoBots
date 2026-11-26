@@ -658,7 +658,7 @@ export const messages = {
   "server.update.releaseUnavailable": "当前版本不支持发布检查。请联系主机管理员检查兼容版本。",
   "server.update.externalTitle": "安装由主机控制",
   "server.update.path.hostManager":
-    "OpenBot Host Manager 会在所有用户空闲时安装更新。如果更新没有开始，请联系主机管理员检查 Host Manager 状态。",
+    "RoBots Host Manager 会在所有用户空闲时安装更新。如果更新没有开始，请联系主机管理员检查 Host Manager 状态。",
   "server.update.path.hosted":
     "托管服务会在后台下载更新。已下载的更新会在服务器下次启动时生效。停止并恢复服务器前请先等待进行中的工作结束。如果版本一直停留在旧版，请联系主机管理员。",
   "server.update.path.system":
@@ -686,7 +686,7 @@ export const messages = {
   "server.update.disabledDescription":
     "{name} 的用户已关闭来自服务器成员的更新。请联系其更新 RoBots，或在那台电脑上打开“设置 > 更新”，开启“允许服务器成员触发更新”。",
   "server.update.managedTitle": "更新由 Host Manager 控制",
-  "server.update.managedDescription": "OpenBot Host Manager 负责更新 {name}。请联系主机管理员。",
+  "server.update.managedDescription": "RoBots Host Manager 负责更新 {name}。请联系主机管理员。",
   "server.update.unsupportedTitle": "{name} 无法自我更新",
   "server.update.unsupportedDescription": "该 RoBots 构建没有更新器，请在 {name} 上安装新版本。",
   "server.update.restarting": "正在重启…",

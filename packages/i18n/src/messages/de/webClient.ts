@@ -21,7 +21,7 @@ export const messages = {
   "webClient.pane.navigation": "Arbeitsbereich-Navigation",
   "webClient.pane.chat": "Chat",
   "webClient.pane.workspace": "Arbeitsbereich",
-  "webClient.phoneApp.title": "Nutze die OpenBot-App",
+  "webClient.phoneApp.title": "Nutze die RoBots-App",
   "webClient.phoneApp.description":
     "Auf dem Handy funktioniert RoBots am besten in der App. Melde dich mit derselben E-Mail an.",
   "webClient.phoneApp.ios": "Für iPhone laden",
@@ -94,7 +94,7 @@ export const messages = {
   "webClient.error.duplication": "Dieser Server unterstützt das Duplizieren von Agenten nicht.",
   "webClient.error.connectServerFirst": "Verbinde dich zuerst mit diesem Server.",
   "webClient.error.agentInstallNotAllowed":
-    "Nur Eigentümer oder Administratoren können hier einen Agenten hinzufügen. Der Server muss eine aktuelle OpenBot-Version ausführen.",
+    "Nur Eigentümer oder Administratoren können hier einen Agenten hinzufügen. Der Server muss eine aktuelle RoBots-Version ausführen.",
   "webClient.error.linkDesktopOnly": "Dieser Link öffnet sich nur in der Desktop-App.",
   "webClient.error.saveEndpointOffline": "Verbinde dich mit deinem Server, um einen Endpunkt zu speichern.",
   "webClient.error.removeEndpointOffline": "Verbinde dich mit deinem Server, um einen Endpunkt zu entfernen.",

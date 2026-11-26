@@ -32,7 +32,7 @@ export const messages = defineMessages("update", {
   "update.provider.showDetails": "Show details",
   "update.provider.hideDetails": "Hide details",
 
-  "update.scheduled.title": "{name} scheduled an RoBots update",
+  "update.scheduled.title": "{name} scheduled a RoBots update",
   "update.scheduled.automaticTitle": "RoBots installs an update",
   "update.scheduled.whenIdle": "RoBots restarts when the agents are idle.",
   "update.scheduled.now": "RoBots restarts when the update is downloaded.",

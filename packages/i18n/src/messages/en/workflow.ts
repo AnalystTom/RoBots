@@ -652,7 +652,7 @@ export const messages = defineMessages("workflow", {
   "workflow.file.import.files": "Files to upload: {count}",
   "workflow.file.import.noUpload": "This server cannot keep files. The files are not imported.",
   "workflow.file.import.confirm": "Import",
-  "workflow.file.import.notFile": "This file is not an RoBots workflow.",
+  "workflow.file.import.notFile": "This file is not a RoBots workflow.",
   "workflow.file.import.invalid": "This workflow file is damaged.",
   "workflow.file.import.newer": "This workflow needs RoBots {version} or later.",
   "workflow.file.import.newerUnknown": "This workflow needs a newer version of RoBots.",

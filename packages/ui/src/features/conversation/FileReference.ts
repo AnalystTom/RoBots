@@ -27,7 +27,7 @@ const UNQUOTED_PATH_PATTERNS = [
   new RegExp(`~[/\\\\][^${PATH_CHARACTER_EXCLUSIONS}]+`, "gu"),
   new RegExp(`[A-Za-z]:[/\\\\][^${PATH_CHARACTER_EXCLUSIONS}]+`, "gu"),
   new RegExp(`[/\\\\][^${PATH_CHARACTER_EXCLUSIONS}]+`, "gu"),
-  /(?:^|[\s"'`([{])((?:OpenBot[/\\])?Shared[/\\][^\s"'`<>()[\]]+)/gu,
+  /(?:^|[\s"'`([{])((?:RoBots[/\\])?Shared[/\\][^\s"'`<>()[\]]+)/gu,
 ];
 const QUOTED_PATH_PATTERN = /(["'`])([^"'`\r\n]+)\1/gu;
 const FILENAME_CHARACTER_PATTERN = /[\p{L}\p{N}_.-]/u;

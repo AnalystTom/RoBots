@@ -32,7 +32,7 @@ export const messages = {
 
   "server.status.steps": "Verbindingsstappen",
   "server.status.updateCause": "{name} start opnieuw om RoBots {version} te installeren.",
-  "server.status.updateCauseNoVersion": "{name} start opnieuw om een OpenBot-update te installeren.",
+  "server.status.updateCauseNoVersion": "{name} start opnieuw om een RoBots-update te installeren.",
   "server.status.wakeCause": "{name} was gestopt. RoBots start hem weer.",
   "server.status.connectCause": "Deze app verbindt met {name}.",
   "server.status.connectionCause":
@@ -47,7 +47,7 @@ export const messages = {
   "server.status.stepLoadDetail": "Agents en chats laden vanaf de server.",
   "server.status.elapsed": "Verstreken: {time}",
 
-  "server.compatibility.updateClientTitle": "Werk deze OpenBot-app bij",
+  "server.compatibility.updateClientTitle": "Werk deze RoBots-app bij",
   "server.compatibility.updateHostTitle": "Werk RoBots bij op {name}",
   "server.compatibility.unsafeDataTitle": "De host gaf onveilige gegevens terug",
   "server.compatibility.cannotConnectTitle": "Kan niet verbinden met {name}",
@@ -86,7 +86,7 @@ export const messages = {
   "server.join.unknownDate": "Onbekend",
   "server.add.title": "Draai RoBots 24/7 op een externe server",
   "server.add.description":
-    "OpenBot-servers houden je agents en routines draaiende, ook als je computer uit staat. Wij regelen de infrastructuur en het onderhoud, dus je server is klaar voor gebruik zonder technische installatie.",
+    "RoBots-servers houden je agents en routines draaiende, ook als je computer uit staat. Wij regelen de infrastructuur en het onderhoud, dus je server is klaar voor gebruik zonder technische installatie.",
   "server.add.billing.label": "Factuurperiode",
   "server.add.currency.label": "Valuta",
   "server.add.billing.monthly": "Maandelijks",
@@ -132,7 +132,7 @@ export const messages = {
   "server.install.offline": "{name} is offline.",
   "server.install.expired": "Deze opdracht is verlopen. Maak een nieuwe.",
   "server.install.agentPrompt":
-    'Installeer RoBots op deze Linux-server en meld hem aan bij mijn OpenBot-account.\nVoer deze opdracht uit als root. Hij stelt geen vragen en duurt een paar minuten:\n\n{command}\n\nHij eindigt met de regel "RoBots is connected to your account." en exitcode 0.\nDe opdracht werkt één keer, 15 minuten lang. Sla hem nergens op.',
+    'Installeer RoBots op deze Linux-server en meld hem aan bij mijn RoBots-account.\nVoer deze opdracht uit als root. Hij stelt geen vragen en duurt een paar minuten:\n\n{command}\n\nHij eindigt met de regel "RoBots is connected to your account." en exitcode 0.\nDe opdracht werkt één keer, 15 minuten lang. Sla hem nergens op.',
   "server.install.setUpWithAgent": "Instellen met een agent",
   "server.install.sshAgentPrompt":
     "Maak via SSH verbinding met mijn Linux-server en installeer RoBots daarop als server.\n\nSSH-adres (user@host):",
@@ -144,9 +144,9 @@ export const messages = {
   "server.add.limit.manage": "Beheer servers",
   "server.upsell.modal.title": "Routines stoppen als je computer slaapt",
   "server.upsell.modal.description":
-    "{name} draait alleen zolang je computer aan staat. Een OpenBot-server houdt hem 24/7 draaiende.",
+    "{name} draait alleen zolang je computer aan staat. Een RoBots-server houdt hem 24/7 draaiende.",
   "server.upsell.modal.computer": "Je computer",
-  "server.upsell.modal.server": "OpenBot-server",
+  "server.upsell.modal.server": "RoBots-server",
   "server.upsell.modal.running": "Actief",
   "server.upsell.modal.stopped": "Gestopt",
   "server.upsell.notice.title.local": {
@@ -157,8 +157,8 @@ export const messages = {
     one: "{count} routine heeft {server} aan nodig",
     other: "{count} routines hebben {server} aan nodig",
   },
-  "server.upsell.notice.description": "Een OpenBot-server voert ze 24/7 uit.",
-  "server.upsell.offline": "Een OpenBot-server blijft 24/7 aan, dus routines blijven draaien.",
+  "server.upsell.notice.description": "Een RoBots-server voert ze 24/7 uit.",
+  "server.upsell.offline": "Een RoBots-server blijft 24/7 aan, dus routines blijven draaien.",
   "server.upsell.seePlans": "Bekijk abonnementen",
   "server.upsell.notNow": "Niet nu",
   "server.upgrade.title": "Je agents hebben bijna geen ruimte meer",
@@ -287,13 +287,13 @@ export const messages = {
   "server.settings.identityLocalOnly":
     "De naam en het logo van deze server kunnen alleen wijzigen op de computer waarop hij draait.",
   "server.settings.publicationLocalOnly": "Alleen de lokale server kan de publicatie wijzigen.",
-  "server.compatibility.versionMismatchTitle": "Verschillende OpenBot-versies op {name}",
+  "server.compatibility.versionMismatchTitle": "Verschillende RoBots-versies op {name}",
   "server.compatibility.versionMismatchDescription":
     "De verbinding gebruikt protocol {protocol}. Sommige nieuwere functies zijn mogelijk niet beschikbaar. Client {clientVersion}; host {hostVersion}.",
   "server.compatibility.versionMismatchUpdateHostDescription":
     "Werk RoBots bij op {name} om alle functies te gebruiken. De verbinding gebruikt protocol {protocol}. Client {clientVersion}; host {hostVersion}.",
   "server.compatibility.versionMismatchUpdateClientDescription":
-    "Werk deze OpenBot-app bij om alle functies te gebruiken. De verbinding gebruikt protocol {protocol}. Client {clientVersion}; host {hostVersion}.",
+    "Werk deze RoBots-app bij om alle functies te gebruiken. De verbinding gebruikt protocol {protocol}. Client {clientVersion}; host {hostVersion}.",
   "server.connection.failedTitle": "De verbinding is mislukt",
   "server.connection.failedDescription":
     "Kan niet verbinden met deze server. Controleer of de host online is en probeer het opnieuw.",
@@ -706,17 +706,17 @@ export const messages = {
     "Releasecontroles zijn niet beschikbaar voor deze build. Vraag de beheerder van de host om naar een compatibele release te zoeken.",
   "server.update.externalTitle": "De host regelt de installatie",
   "server.update.path.hostManager":
-    "OpenBot Host Manager installeert updates wanneer alle gebruikers inactief zijn. Vraag de beheerder van de host om de status van Host Manager te controleren als een update niet start.",
+    "RoBots Host Manager installeert updates wanneer alle gebruikers inactief zijn. Vraag de beheerder van de host om de status van Host Manager te controleren als een update niet start.",
   "server.update.path.hosted":
     "De hostingdienst downloadt updates op de achtergrond. Een gedownloade update start de volgende keer dat de server start. Wacht tot actief werk klaar is voordat je de server stopt en hervat. Blijft hij op een oude versie, neem dan contact op met de beheerder van de host.",
   "server.update.path.system":
     "Voer op de host sudo openbot update uit om de nieuwste release te installeren. Deze opdracht stopt RoBots. Wacht eerst tot actief werk klaar is. Automatische downloads worden bij de volgende opstart geïnstalleerd.",
   "server.update.path.container":
-    "Haal op de Docker-host de nieuwe OpenBot-image op en maak de container opnieuw met dezelfde datavolumes. Wacht eerst tot actief werk klaar is. Behoud de bestaande volumes om je gegevens te bewaren.",
+    "Haal op de Docker-host de nieuwe RoBots-image op en maak de container opnieuw met dezelfde datavolumes. Wacht eerst tot actief werk klaar is. Behoud de bestaande volumes om je gegevens te bewaren.",
   "server.update.path.manual":
-    "Deze installatie kan zichzelf niet vervangen. Vraag de beheerder van de host om de compatibele release te installeren vanaf github.com/nightly-labs/openbot/releases. Behoud de bestaande OpenBot-gegevens.",
+    "Deze installatie kan zichzelf niet vervangen. Vraag de beheerder van de host om de compatibele release te installeren vanaf github.com/nightly-labs/openbot/releases. Behoud de bestaande RoBots-gegevens.",
   "server.update.path.unavailable":
-    "Dit is een ontwikkelbuild. Gebruik een geïnstalleerde OpenBot-release om naar updates te zoeken.",
+    "Dit is een ontwikkelbuild. Gebruik een geïnstalleerde RoBots-release om naar updates te zoeken.",
   "server.update.check": "Zoek naar updates",
   "server.update.start": "Bijwerken bij inactiviteit",
   "server.update.restartNow": "Nu herstarten",
@@ -736,10 +736,10 @@ export const messages = {
     "De gebruiker van {name} heeft updates van serverleden uitgezet. Vraag diegene om RoBots bij te werken, of om op die computer Instellingen > Updates te openen en “Sta updates van serverleden toe” aan te zetten.",
   "server.update.managedTitle": "Een Host Manager regelt updates",
   "server.update.managedDescription":
-    "OpenBot Host Manager werkt {name} bij. Neem contact op met de beheerder van de host.",
+    "RoBots Host Manager werkt {name} bij. Neem contact op met de beheerder van de host.",
   "server.update.unsupportedTitle": "{name} kan zichzelf niet bijwerken",
   "server.update.unsupportedDescription":
-    "Deze OpenBot-build heeft geen updater. Installeer een nieuwe versie op {name}.",
+    "Deze RoBots-build heeft geen updater. Installeer een nieuwe versie op {name}.",
   "server.update.restarting": "Herstarten…",
   "server.update.loadFailed": "De updatestatus van {name} is niet geladen.",
   "server.update.hostAction": "Host bijwerken",
@@ -837,7 +837,7 @@ export const messages = {
   "server.ownerTransfer.incomingStays":
     "Aanmeldingen bij aanbieders, opgeslagen sleutels, Vault-logins, browseraanmeldingen en gekoppelde apps op de server blijven daar, en je kunt ze gebruiken.",
   "server.ownerTransfer.incomingMachine":
-    "Iedereen die nog kan inloggen op de computer waarop de server draait, kan je OpenBot-account gebruiken. Wijzig de wachtwoorden en SSH-sleutels ervan.",
+    "Iedereen die nog kan inloggen op de computer waarop de server draait, kan je RoBots-account gebruiken. Wijzig de wachtwoorden en SSH-sleutels ervan.",
   "server.ownerTransfer.later": "Later",
   "server.ownerTransfer.decline": "Weigeren",
   "server.ownerTransfer.accept": "Accepteren",

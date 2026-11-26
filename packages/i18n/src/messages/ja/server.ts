@@ -624,7 +624,7 @@ export const messages = {
     "このビルドではリリースを確認できません。互換性のあるリリースを確認するよう、ホストの管理者に依頼してください。",
   "server.update.externalTitle": "インストールはホストが管理します",
   "server.update.path.hostManager":
-    "OpenBot Host Manager は、すべてのユーザーがアイドル状態のときにアップデートをインストールします。アップデートが始まらない場合は、Host Manager の状態を確認するようホストの管理者に依頼してください。",
+    "RoBots Host Manager は、すべてのユーザーがアイドル状態のときにアップデートをインストールします。アップデートが始まらない場合は、Host Manager の状態を確認するようホストの管理者に依頼してください。",
   "server.update.path.hosted":
     "ホスティングサービスはバックグラウンドでアップデートをダウンロードします。ダウンロードしたアップデートは、次にサーバーが起動したときに適用されます。サーバーを停止して再開する前に、実行中の作業が終わるのを待ってください。古いバージョンのままの場合は、ホストの管理者に連絡してください。",
   "server.update.path.system":
@@ -654,7 +654,7 @@ export const messages = {
     "{name} のユーザーが、サーバーメンバーからのアップデートをオフにしました。RoBots をアップデートするか、そのコンピューターで「設定」>「アップデート」を開いて「サーバーのメンバーからのアップデートを許可する」をオンにするよう依頼してください。",
   "server.update.managedTitle": "アップデートは Host Manager が管理しています",
   "server.update.managedDescription":
-    "OpenBot Host Manager が {name} をアップデートします。ホストの管理者に連絡してください。",
+    "RoBots Host Manager が {name} をアップデートします。ホストの管理者に連絡してください。",
   "server.update.unsupportedTitle": "{name} は自身をアップデートできません",
   "server.update.unsupportedDescription":
     "この RoBots ビルドにはアップデーターがありません。{name} に新しいバージョンをインストールしてください。",

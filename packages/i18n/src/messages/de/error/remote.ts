@@ -18,7 +18,7 @@ export const messages = {
   "error.remote.sessionCapacity": "Der Host hat bereits vier aktive Sitzungen.",
   "error.remote.linuxNeedsX11": "Remote-Desktop unter Linux benötigt eine X11-Sitzung. Wayland wird nicht unterstützt.",
   "error.remote.runtimeMissing":
-    "Die Sunshine- und Moonlight-Web-Laufzeit fehlt oder wird auf diesem Host nicht unterstützt. Installiere die vollständige OpenBot-Version auf einem Mac, einem Windows-x64-Host oder einem Linux-x64-Host und starte RoBots neu.",
+    "Die Sunshine- und Moonlight-Web-Laufzeit fehlt oder wird auf diesem Host nicht unterstützt. Installiere die vollständige RoBots-Version auf einem Mac, einem Windows-x64-Host oder einem Linux-x64-Host und starte RoBots neu.",
   "error.remote.testActive": "Ein Remote-Desktop-Test ist aktiv. Versuche es nach seinem Abschluss erneut.",
   "error.remote.screenRecordingDenied":
     "Der Host hat RoBots keine Bildschirmaufnahme erlaubt. Erlaube die Bildschirmaufnahme auf dem Host und versuche es erneut.",
@@ -54,7 +54,7 @@ export const messages = {
   "error.remote.invalidData": "Der Host hat ungültige Daten zurückgegeben.",
   "error.remote.unsafeData": "Der Host hat Daten zurückgegeben, die diese App nicht sicher verwenden konnte.",
   "error.remote.requestFailedStatus": "Die Anfrage an den Remote-Server ist fehlgeschlagen ({status}).",
-  "error.remote.appUpdateRequired": "Aktualisiere diese OpenBot-App, bevor du dich mit dem Host verbindest.",
+  "error.remote.appUpdateRequired": "Aktualisiere diese RoBots-App, bevor du dich mit dem Host verbindest.",
   "error.remote.identityNotVerified": "Die Serveridentität konnte nicht überprüft werden.",
   "error.remote.webRtcUnavailable": "Der WebRTC-Transport ist nicht verfügbar.",
   "error.remote.invalidCompatibility": "Der Host hat ungültige Kompatibilitätsinformationen zurückgegeben.",
@@ -154,12 +154,12 @@ export const messages = {
   "error.remote.permanentInviteNoEmail": "Dauerhafte Einladungen können nicht per E-Mail gesendet werden.",
   "error.remote.selfHostedInviteNoEmail":
     "Eine Einladung von einem selbst gehosteten Kontodienst kann nicht per E-Mail gesendet werden. Kopiere den Link.",
-  "error.remote.inviteOtherService": "Diese Einladung gehört zu einem anderen OpenBot-Dienst.",
+  "error.remote.inviteOtherService": "Diese Einladung gehört zu einem anderen RoBots-Dienst.",
   "error.remote.inviteFingerprintMismatch":
     "Die Identität des Einladungshosts stimmt nicht mit seinem Fingerabdruck überein.",
   "error.remote.inviteHostKeyMissing": "Der Schlüssel des Einladungshosts fehlt.",
   "error.remote.inviteKeyConflict": "Die Einladung steht im Konflikt mit dem vertrauenswürdigen Host-Schlüssel.",
-  "error.remote.serviceRequestFailed": "Die Anfrage an den OpenBot-Dienst ist fehlgeschlagen.",
+  "error.remote.serviceRequestFailed": "Die Anfrage an den RoBots-Dienst ist fehlgeschlagen.",
   "error.remote.downloadTimeout": "Die Zeit für den Anhangsdownload ist abgelaufen. Versuche es erneut.",
   "error.remote.attachmentConnectionClosed": "Die Anhangsverbindung wurde geschlossen.",
   "error.remote.tooManyDownloads": "Zu viele Anhangsdownloads.",
@@ -206,22 +206,22 @@ export const messages = {
   "error.remote.iceDisconnected": "Die direkte Verbindung zum Host wurde unterbrochen.",
   "error.remote.webrtcBlocked":
     "Dieses Gerät blockiert die Verbindung, die RoBots braucht. Wenn der Blockierungsmodus aktiv ist, schalte ihn für RoBots aus unter Einstellungen > Datenschutz & Sicherheit > Blockierungsmodus.",
-  "error.remote.directoryUnreachable": "RoBots konnte den OpenBot-Dienst nicht erreichen. Prüfe deine Verbindung.",
-  "error.remote.directoryTimeout": "Der OpenBot-Dienst hat nicht rechtzeitig geantwortet. Versuche es erneut.",
+  "error.remote.directoryUnreachable": "RoBots konnte den RoBots-Dienst nicht erreichen. Prüfe deine Verbindung.",
+  "error.remote.directoryTimeout": "Der RoBots-Dienst hat nicht rechtzeitig geantwortet. Versuche es erneut.",
   "error.remote.inviteAlreadyUsed": "Diese Einladung wurde bereits verwendet. Bitte um eine neue Einladung.",
   "error.remote.inviteNotFound": "Diese Einladung existiert nicht oder ist abgelaufen. Bitte um eine neue Einladung.",
   "error.remote.licenseUsersFull":
     "Die Lizenz des Serverbesitzers hat keinen freien Benutzer. Bitte den Besitzer, der Lizenz einen Benutzer hinzuzufügen.",
   "error.remote.memberLimitReached":
     "Dieser Host hat sein Mitgliederlimit erreicht. Bitte den Eigentümer, Platz zu schaffen.",
-  "error.remote.hostNotRegistered": "Dieser Host ist nicht mehr beim OpenBot-Dienst registriert.",
+  "error.remote.hostNotRegistered": "Dieser Host ist nicht mehr beim RoBots-Dienst registriert.",
   "error.remote.membershipEnded":
     "Du bist kein Mitglied dieses Hosts mehr. Bitte den Eigentümer um eine neue Einladung.",
   "error.remote.membershipChanged":
     "Jemand hat dieses Mitglied gleichzeitig geändert. Lade die Mitglieder neu und versuche es erneut.",
   "error.remote.accountSessionInactive": "Deine Anmeldung ist nicht mehr aktiv. Melde dich erneut an.",
   "error.remote.hostOtherAccount": "Dieser Host gehört zu einem anderen Konto.",
-  "error.remote.remoteNotConfigured": "Remote-Verbindungen sind für diesen OpenBot-Dienst nicht eingerichtet.",
+  "error.remote.remoteNotConfigured": "Remote-Verbindungen sind für diesen RoBots-Dienst nicht eingerichtet.",
   "error.remote.hostRefused": "Der Host hat die Anfrage abgelehnt ({status}).",
   "error.remote.formUnavailable": "Dieses Formular ist nicht mehr verfügbar.",
   "error.remote.hostedServerRemoval": "Lösche einen gehosteten Server unter „Abrechnung“.",

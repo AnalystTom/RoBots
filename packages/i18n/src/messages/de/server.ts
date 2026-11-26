@@ -32,7 +32,7 @@ export const messages = {
 
   "server.status.steps": "Verbindungsschritte",
   "server.status.updateCause": "{name} startet neu, um RoBots {version} zu installieren.",
-  "server.status.updateCauseNoVersion": "{name} startet neu, um ein OpenBot-Update zu installieren.",
+  "server.status.updateCauseNoVersion": "{name} startet neu, um ein RoBots-Update zu installieren.",
   "server.status.wakeCause": "{name} war gestoppt. RoBots startet den Server wieder.",
   "server.status.connectCause": "Diese App verbindet sich mit {name}.",
   "server.status.connectionCause":
@@ -46,7 +46,7 @@ export const messages = {
   "server.status.stepLoad": "Arbeitsbereich laden",
   "server.status.stepLoadDetail": "Agenten und Chats werden vom Server geladen.",
   "server.status.elapsed": "Vergangen: {time}",
-  "server.compatibility.updateClientTitle": "Diese OpenBot-App aktualisieren",
+  "server.compatibility.updateClientTitle": "Diese RoBots-App aktualisieren",
   "server.compatibility.updateHostTitle": "RoBots auf {name} aktualisieren",
   "server.compatibility.unsafeDataTitle": "Der Host hat unsichere Daten zurückgegeben",
   "server.compatibility.cannotConnectTitle": "Verbindung mit {name} nicht möglich",
@@ -85,7 +85,7 @@ export const messages = {
   "server.join.unknownDate": "Unbekannt",
   "server.add.title": "RoBots rund um die Uhr auf einem externen Server ausführen",
   "server.add.description":
-    "OpenBot-Server halten deine Agenten und Routinen am Laufen, auch wenn dein Computer aus ist. Wir kümmern uns um Infrastruktur und Wartung, damit dein Server ohne technische Einrichtung bereit ist.",
+    "RoBots-Server halten deine Agenten und Routinen am Laufen, auch wenn dein Computer aus ist. Wir kümmern uns um Infrastruktur und Wartung, damit dein Server ohne technische Einrichtung bereit ist.",
   "server.add.billing.label": "Abrechnungszeitraum",
   "server.add.currency.label": "Währung",
   "server.add.billing.monthly": "Monatlich",
@@ -142,7 +142,7 @@ export const messages = {
   "server.install.offline": "{name} ist offline.",
   "server.install.expired": "Dieser Befehl ist abgelaufen. Erstelle einen neuen.",
   "server.install.agentPrompt":
-    'Installiere RoBots auf diesem Linux-Server und melde ihn bei meinem OpenBot-Konto an.\nFühre diesen Befehl als root aus. Er stellt keine Fragen und dauert einige Minuten:\n\n{command}\n\nEr endet mit der Zeile "RoBots is connected to your account." und dem Exit-Code 0.\nDer Befehl funktioniert einmal, 15 Minuten lang. Speichere ihn nirgends.',
+    'Installiere RoBots auf diesem Linux-Server und melde ihn bei meinem RoBots-Konto an.\nFühre diesen Befehl als root aus. Er stellt keine Fragen und dauert einige Minuten:\n\n{command}\n\nEr endet mit der Zeile "RoBots is connected to your account." und dem Exit-Code 0.\nDer Befehl funktioniert einmal, 15 Minuten lang. Speichere ihn nirgends.',
   "server.install.setUpWithAgent": "Mit einem Agenten einrichten",
   "server.install.sshAgentPrompt":
     "Verbinde dich per SSH mit meinem Linux-Server und installiere dort RoBots als Server.\n\nSSH-Adresse (user@host):",
@@ -280,13 +280,13 @@ export const messages = {
   "server.settings.identityLocalOnly":
     "Name und Logo dieses Servers können nur auf dem Computer geändert werden, auf dem er läuft.",
   "server.settings.publicationLocalOnly": "Nur der lokale Server kann die Veröffentlichung ändern.",
-  "server.compatibility.versionMismatchTitle": "Unterschiedliche OpenBot-Versionen auf {name}",
+  "server.compatibility.versionMismatchTitle": "Unterschiedliche RoBots-Versionen auf {name}",
   "server.compatibility.versionMismatchDescription":
     "Die Verbindung verwendet Protokoll {protocol}. Einige neuere Funktionen sind möglicherweise nicht verfügbar. Client {clientVersion}; Host {hostVersion}.",
   "server.compatibility.versionMismatchUpdateHostDescription":
     "Aktualisiere RoBots auf {name}, um alle Funktionen zu verwenden. Die Verbindung verwendet Protokoll {protocol}. Client {clientVersion}; Host {hostVersion}.",
   "server.compatibility.versionMismatchUpdateClientDescription":
-    "Aktualisiere diese OpenBot-App, um alle Funktionen zu verwenden. Die Verbindung verwendet Protokoll {protocol}. Client {clientVersion}; Host {hostVersion}.",
+    "Aktualisiere diese RoBots-App, um alle Funktionen zu verwenden. Die Verbindung verwendet Protokoll {protocol}. Client {clientVersion}; Host {hostVersion}.",
   "server.connection.failedTitle": "Die Verbindung ist fehlgeschlagen",
   "server.connection.failedDescription":
     "Die Verbindung mit diesem Server konnte nicht hergestellt werden. Prüfe, ob der Host online ist, und versuche es erneut.",
@@ -387,7 +387,7 @@ export const messages = {
   "server.settings.appearanceColorOption": "Serverfarbe: {color}",
   "server.settings.appearanceReset": "Form und Farbe zurücksetzen",
   "server.settings.access": "Zugriff",
-  "server.companySignIn.desktopOnly": "Richte Single Sign-on in der OpenBot-Desktop-App ein.",
+  "server.companySignIn.desktopOnly": "Richte Single Sign-on in der RoBots-Desktop-App ein.",
   "server.settings.publish": "Server veröffentlichen",
   "server.settings.published": "Server ist veröffentlicht",
   "server.settings.setUpDesktopTitle": "Remotedesktop einrichten",
@@ -653,17 +653,17 @@ export const messages = {
     "Diese Version kann nicht nach neuen Versionen suchen. Bitte den Host-Administrator, nach einer kompatiblen Version zu suchen.",
   "server.update.externalTitle": "Der Host steuert die Installation",
   "server.update.path.hostManager":
-    "OpenBot Host Manager installiert Updates, wenn alle Benutzer inaktiv sind. Bitte den Host-Administrator, den Status von Host Manager zu prüfen, wenn ein Update nicht startet.",
+    "RoBots Host Manager installiert Updates, wenn alle Benutzer inaktiv sind. Bitte den Host-Administrator, den Status von Host Manager zu prüfen, wenn ein Update nicht startet.",
   "server.update.path.hosted":
     "Der gehostete Dienst lädt Updates im Hintergrund herunter. Ein heruntergeladenes Update startet beim nächsten Serverstart. Warte, bis aktive Aufgaben beendet sind, bevor du den Server stoppst und fortsetzt. Bleibt er bei einer alten Version, kontaktiere den Host-Administrator.",
   "server.update.path.system":
     "Führe auf dem Host sudo openbot update aus, um die neueste Version zu installieren. Dieser Befehl beendet RoBots. Warte zuerst, bis aktive Aufgaben beendet sind. Automatische Downloads werden beim nächsten Systemstart installiert.",
   "server.update.path.container":
-    "Lade auf dem Docker-Host das neue OpenBot-Image herunter und erstelle den Container mit denselben Datenvolumes neu. Warte zuerst, bis aktive Aufgaben beendet sind. Behalte die vorhandenen Volumes, um deine Daten zu erhalten.",
+    "Lade auf dem Docker-Host das neue RoBots-Image herunter und erstelle den Container mit denselben Datenvolumes neu. Warte zuerst, bis aktive Aufgaben beendet sind. Behalte die vorhandenen Volumes, um deine Daten zu erhalten.",
   "server.update.path.manual":
-    "Diese Installation kann sich nicht selbst ersetzen. Bitte den Host-Administrator, die kompatible Version von github.com/nightly-labs/openbot/releases zu installieren. Behalte die vorhandenen OpenBot-Daten.",
+    "Diese Installation kann sich nicht selbst ersetzen. Bitte den Host-Administrator, die kompatible Version von github.com/nightly-labs/openbot/releases zu installieren. Behalte die vorhandenen RoBots-Daten.",
   "server.update.path.unavailable":
-    "Dies ist eine Entwicklungsversion. Verwende eine installierte OpenBot-Version, um nach Updates zu suchen.",
+    "Dies ist eine Entwicklungsversion. Verwende eine installierte RoBots-Version, um nach Updates zu suchen.",
   "server.update.check": "Nach Updates suchen",
   "server.update.start": "Im Leerlauf aktualisieren",
   "server.update.restartNow": "Jetzt neu starten",
@@ -673,7 +673,7 @@ export const messages = {
   "server.update.requestedBy": "{member} hat dieses Update angefordert.",
   "server.update.automatic": "{name} installiert Updates automatisch.",
   "server.update.autoDownloadTitle": "Updates automatisch herunterladen",
-  "server.update.autoDownloadDescription": "{name} lädt jede neue OpenBot-Version herunter, sobald sie erscheint.",
+  "server.update.autoDownloadDescription": "{name} lädt jede neue RoBots-Version herunter, sobald sie erscheint.",
   "server.update.autoInstallTitle": "Updates automatisch installieren",
   "server.update.autoInstallDescription":
     "{name} startet mit einem heruntergeladenen Update neu, sobald seine Agenten inaktiv sind. Mitglieder werden kurz getrennt und automatisch erneut verbunden.",
@@ -682,10 +682,10 @@ export const messages = {
   "server.update.disabledDescription":
     "Der Benutzer von {name} hat Updates durch Servermitglieder deaktiviert. Bitte ihn, RoBots zu aktualisieren oder auf seinem Computer Einstellungen > Updates zu öffnen und „Updates durch Servermitglieder erlauben“ zu aktivieren.",
   "server.update.managedTitle": "Ein Host Manager steuert Updates",
-  "server.update.managedDescription": "OpenBot Host Manager aktualisiert {name}. Kontaktiere den Host-Administrator.",
+  "server.update.managedDescription": "RoBots Host Manager aktualisiert {name}. Kontaktiere den Host-Administrator.",
   "server.update.unsupportedTitle": "{name} kann sich nicht selbst aktualisieren",
   "server.update.unsupportedDescription":
-    "Diese OpenBot-Version hat keine Update-Funktion. Installiere eine neue Version auf {name}.",
+    "Diese RoBots-Version hat keine Update-Funktion. Installiere eine neue Version auf {name}.",
   "server.update.restarting": "Wird neu gestartet…",
   "server.update.loadFailed": "Der Update-Status von {name} wurde nicht geladen.",
   "server.update.hostAction": "Host aktualisieren",
@@ -785,7 +785,7 @@ export const messages = {
   "server.ownerTransfer.incomingStays":
     "Anmeldungen bei Anbietern, gespeicherte Schlüssel, Vault-Logins, Browser-Anmeldungen und verbundene Apps auf dem Server bleiben dort, und du kannst sie nutzen.",
   "server.ownerTransfer.incomingMachine":
-    "Wer sich noch an dem Computer anmelden kann, auf dem der Server läuft, kann dein OpenBot-Konto nutzen. Ändere dort die Passwörter und SSH-Schlüssel.",
+    "Wer sich noch an dem Computer anmelden kann, auf dem der Server läuft, kann dein RoBots-Konto nutzen. Ändere dort die Passwörter und SSH-Schlüssel.",
   "server.ownerTransfer.later": "Später",
   "server.ownerTransfer.decline": "Ablehnen",
   "server.ownerTransfer.accept": "Annehmen",

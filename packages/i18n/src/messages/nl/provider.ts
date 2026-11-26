@@ -98,9 +98,9 @@ export const messages = {
   "provider.codeLogin.copyLink": "Link kopiëren",
   "provider.codeLogin.chatgptDeviceSetting":
     "Open in ChatGPT op een computer de beveiligingsinstellingen en zet inloggen met apparaatcode voor Codex aan. Bij een werkaccount zet de beheerder van je workspace dit aan.",
-  "provider.useApp.title": "Verbind {name} in de OpenBot-app",
+  "provider.useApp.title": "Verbind {name} in de RoBots-app",
   "provider.useApp.description":
-    "Het inloggen bij {name} keert terug naar de computer die het startte, en een browsertabblad kan dat niet ontvangen. Verbind {name} in de OpenBot-app. De app rondt het inloggen vanzelf af.",
+    "Het inloggen bij {name} keert terug naar de computer die het startte, en een browsertabblad kan dat niet ontvangen. Verbind {name} in de RoBots-app. De app rondt het inloggen vanzelf af.",
   "provider.useApp.download": "App downloaden",
   "provider.picker.noEndpoints": "Nog geen endpoints",
   "provider.picker.customCounts": "{endpoints} · {agents}",

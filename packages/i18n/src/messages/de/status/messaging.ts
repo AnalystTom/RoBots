@@ -5,7 +5,7 @@ export const messages = {
   "status.messaging.working": "Wird bearbeitet…",
   "status.messaging.queued": "Wartet, bis eine frühere Anfrage fertig ist. Die Antwort erscheint hier.",
   "status.messaging.busy": "Zu viele Anfragen warten. Versuche es später erneut.",
-  "status.messaging.failed": "RoBots konnte diese Anfrage nicht abschließen. Der OpenBot-Host hat die Details.",
+  "status.messaging.failed": "RoBots konnte diese Anfrage nicht abschließen. Der RoBots-Host hat die Details.",
   "status.messaging.noAnswer": "RoBots wurde ohne schriftliche Antwort fertig.",
   "status.messaging.noAgent": "Hier kann noch kein Agent antworten. Füge den Slack Orchestrator in RoBots hinzu.",
   "status.messaging.delegated": "Ein Teamkollege arbeitet daran. Die Antwort erscheint hier.",
@@ -20,10 +20,10 @@ export const messages = {
   "status.messaging.deny": "Ablehnen",
   "status.messaging.approvedBy": "Von {user} genehmigt.",
   "status.messaging.deniedBy": "Von {user} abgelehnt.",
-  "status.messaging.answeredOnHost": "Auf dem OpenBot-Host beantwortet.",
+  "status.messaging.answeredOnHost": "Auf dem RoBots-Host beantwortet.",
   "status.messaging.requestInactive": "Diese Anfrage ist nicht mehr aktiv.",
-  "status.messaging.onlyRequester": "Nur {user} kann dies tun. Der OpenBot-Host kann ebenfalls antworten.",
-  "status.messaging.hostOnly": "Nur der OpenBot-Host kann diese Anfrage beantworten.",
+  "status.messaging.onlyRequester": "Nur {user} kann dies tun. Der RoBots-Host kann ebenfalls antworten.",
+  "status.messaging.hostOnly": "Nur der RoBots-Host kann diese Anfrage beantworten.",
   "status.messaging.filesSkipped": "Einige Dateien wurden nicht gesendet: {names}.",
   "status.messaging.orchestratorName": "Slack Orchestrator",
   "status.messaging.orchestratorTitle": "Antwortet in Slack und fragt das Team",
@@ -39,7 +39,7 @@ export const messages = {
   "status.messaging.telegramLinked":
     "RoBots ist mit diesem Chat verbunden. Erwähne {bot} oder antworte auf eine Nachricht von RoBots, um die Agenten zu fragen.",
   "status.messaging.telegramNotLinked":
-    "RoBots ist nicht mit diesem Chat verbunden. Öffne zum Verbinden die OpenBot-App, gehe zu Marketplace → Apps → Telegram und wähle „Zu Gruppe hinzufügen“ oder „Direkten Chat öffnen“.",
+    "RoBots ist nicht mit diesem Chat verbunden. Öffne zum Verbinden die RoBots-App, gehe zu Marketplace → Apps → Telegram und wähle „Zu Gruppe hinzufügen“ oder „Direkten Chat öffnen“.",
   "status.messaging.telegramOrchestratorName": "Telegram-Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Antwortet in Telegram und fragt das Team",
   "status.messaging.whatsappNoAgent":

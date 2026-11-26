@@ -51,7 +51,7 @@ describe("summarizeCpuProfile", () => {
       profile([
         { functionName: "kept", url: "file:///c:/Program%20Files/OpenBot/resources/app.asar/out/main/index.js" },
       ]),
-      "C:\\Program Files\\OpenBot\\resources\\app.asar",
+      "C:\\Program Files\\RoBots\\resources\\app.asar",
     );
     expect(summary.top.map((entry) => entry.frame)).toEqual(["kept app:index.js:1"]);
   });

@@ -65,7 +65,7 @@ export const messages = {
   "mobile.marketplace.facts.accessMac": "Alleen Mac",
   "mobile.marketplace.permission.admin": "Alleen eigenaren en beheerders kunnen installeren uit de marktplaats.",
   "mobile.marketplace.permission.unavailable":
-    "Deze server is offline, of de OpenBot-versie is hiervoor te oud. Werk RoBots bij op de computer waarop de server draait.",
+    "Deze server is offline, of de RoBots-versie is hiervoor te oud. Werk RoBots bij op de computer waarop de server draait.",
   "mobile.marketplace.error.agentUnsupported":
     "Werk RoBots bij op de server om agents uit de marktplaats toe te voegen.",
   "mobile.marketplace.error.agentUpdateUnsupported":

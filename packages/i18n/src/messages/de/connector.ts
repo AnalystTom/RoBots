@@ -255,7 +255,7 @@ export const messages = {
   "connector.discord.accessHostUpdate": "Aktualisiere RoBots auf {host}, um Rollen zu wählen.",
   "connector.telegram.title": "Telegram",
   "connector.telegram.description":
-    "Füge den OpenBot-Bot zu einer Telegram-Gruppe hinzu oder öffne einen direkten Chat mit ihm. Der Telegram-Orchestrator fragt den passenden Agenten und antwortet.",
+    "Füge den RoBots-Bot zu einer Telegram-Gruppe hinzu oder öffne einen direkten Chat mit ihm. Der Telegram-Orchestrator fragt den passenden Agenten und antwortet.",
   "connector.telegram.statusConnected": "Verbunden",
   "connector.telegram.statusAttention": "Handlungsbedarf",
   "connector.telegram.summaryConnected": {
@@ -278,7 +278,7 @@ export const messages = {
   "connector.telegram.groupDescription": "Personen erwähnen den Bot oder antworten auf seine Nachrichten.",
   "connector.telegram.directDescription": "Jede Nachricht in diesem Chat geht an den Telegram-Orchestrator.",
   "connector.telegram.helpRemoved":
-    "Der OpenBot-Bot ist nicht mehr in diesem Chat. Trenne den Chat und füge den Bot dann erneut hinzu.",
+    "Der RoBots-Bot ist nicht mehr in diesem Chat. Trenne den Chat und füge den Bot dann erneut hinzu.",
   "connector.telegram.helpRelayUnavailable":
     "RoBots kann auf diesem Computer keine Telegram-Nachrichten empfangen. Melde dich an, gib diesem Computer in den Servereinstellungen einen Namen und lass RoBots geöffnet.",
   "connector.telegram.helpRelayUnavailableHost":
@@ -293,7 +293,7 @@ export const messages = {
   "connector.telegram.disconnectChat": "Trennen",
   "connector.telegram.disconnectAllTitle": "Telegram trennen",
   "connector.telegram.disconnectAllSummary":
-    "Alle Chats werden getrennt. Niemand erreicht deine Agenten dann noch über den OpenBot-Bot.",
+    "Alle Chats werden getrennt. Niemand erreicht deine Agenten dann noch über den RoBots-Bot.",
   "connector.telegram.disconnectAllSummaryOrchestrator":
     "Alle Chats werden getrennt. Der Telegram-Orchestrator und seine Unterhaltungen werden aus RoBots gelöscht.",
   "connector.telegram.rowAction": "{action}: {name}",
@@ -312,7 +312,7 @@ export const messages = {
   "connector.telegram.stepAgent": "Agent",
   "connector.telegram.connectTitle": "Telegram-Chat verknüpfen",
   "connector.telegram.connectDescription":
-    "Füge den OpenBot-Bot zu einer Gruppe hinzu oder öffne einen direkten Chat mit ihm. Ein Bot bedient all deine Chats.",
+    "Füge den RoBots-Bot zu einer Gruppe hinzu oder öffne einen direkten Chat mit ihm. Ein Bot bedient all deine Chats.",
   "connector.telegram.connectStepBrowser": "Telegram wird in deinem Browser geöffnet",
   "connector.telegram.connectStepPick": "Wähle die Gruppe aus oder tippe im direkten Chat auf „Starten“",
   "connector.telegram.connectStepReturn": "Dieser Dialog geht weiter, sobald der Chat verknüpft ist",
@@ -329,9 +329,9 @@ export const messages = {
   "connector.telegram.doneTitle": "RoBots ist in {chat}",
   "connector.telegram.done": "Fertig",
   "connector.telegram.disconnectTitle": "{chat} trennen?",
-  "connector.telegram.leaveDescription": "Der OpenBot-Bot verlässt {chat}, und RoBots antwortet dort nicht mehr.",
+  "connector.telegram.leaveDescription": "Der RoBots-Bot verlässt {chat}, und RoBots antwortet dort nicht mehr.",
   "connector.telegram.disconnectEffect":
-    "Personen in {chat} können deine Agenten nicht mehr über den OpenBot-Bot erreichen.",
+    "Personen in {chat} können deine Agenten nicht mehr über den RoBots-Bot erreichen.",
   "connector.telegram.removeEffectKept": "Die Unterhaltungen und der Telegram-Orchestrator bleiben in RoBots.",
   "connector.telegram.removeEffectDeleted":
     "Das ist der letzte Chat, daher werden der Telegram-Orchestrator und seine Unterhaltungen aus RoBots gelöscht.",
@@ -499,7 +499,7 @@ export const messages = {
   "connector.whatsapp.deny": "Ablehnen",
   "connector.onePassword.title": "1Password",
   "connector.onePassword.description":
-    "Teile einen eigenen 1Password-Tresor über ein Dienstkonto mit RoBots. So können sich Agenten im OpenBot-Browser auf Websites anmelden.",
+    "Teile einen eigenen 1Password-Tresor über ein Dienstkonto mit RoBots. So können sich Agenten im RoBots-Browser auf Websites anmelden.",
   "connector.onePassword.howItWorks":
     "Beim Verbinden werden in deinem 1Password-Konto ein Tresor „Shared with RoBots“ und ein Dienstkonto erstellt, das nur diesen Tresor lesen kann. RoBots füllt gespeicherte Anmeldedaten in seinem Browser auf diesem Computer aus. Nur Einträge, die du in diesen Tresor verschiebst, werden geteilt. Agenten sehen niemals ein Passwort.",
   "connector.onePassword.connect": "1Password verbinden",

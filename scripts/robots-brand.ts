@@ -1,40 +1,44 @@
 import { spawnSync } from "node:child_process";
-import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
-import { dirname, join, relative, resolve } from "node:path";
-import {
-  ROBOTS_COLORS,
-  ROBOTS_VARIANT_ANTENNA,
-  type RobotsIconOptions,
-  robotsIconSvg,
-  robotsMonoMarkSvg,
-} from "@openbot/brand/robots-mark";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
+import { ROBOTS_COLORS, ROBOTS_VARIANT_ANTENNA, robotsMonoMarkSvg } from "@openbot/brand/robots-mark";
 import { APP_LOGO_COLOR_HEX, DEFAULT_APP_LOGO_COLOR } from "@openbot/contracts/app-logo-color";
 import { createOpenBotLogger } from "@openbot/logging";
+import {
+  ADAPTIVE_FOREGROUND,
+  BRAND_NAME,
+  CODE_FILE,
+  DESKTOP_ICON,
+  type ExplicitEdit,
+  FULL_BLEED_ICON,
+  icnsFile,
+  icoFile,
+  iconSvg,
+  isEnglishText,
+  MACOS_ICON,
+  MARK_ONLY,
+  type PlannedFile,
+  png,
+  ROOT,
+  rebrandProse,
+  renamed,
+  renderSvg,
+  replaced,
+  type TextScope,
+  UPSTREAM_NAME,
+} from "./robots-brand-overlay";
+import { planSiteAssets, SITE_EXPLICIT_EDITS, SITE_TEXT_SCOPES } from "./robots-brand-site";
 
-const ROOT = resolve(import.meta.dirname, "..");
-const UPSTREAM_NAME = "OpenBot";
-const BRAND_NAME = "RoBots";
 const CATALOG_DIRECTORY = "packages/i18n/src/messages";
-const KEPT_PHRASES = [" Host", " Dev"] as const;
-const HEBREW_LETTER = /[֐-׿]/;
-const WORD_OR_PATH = /[A-Za-z0-9_@/.]/;
-const WORD_OR_JOINER = /[A-Za-z0-9_/@-]/;
 const logger = createOpenBotLogger("robots-brand");
 
-interface ExplicitEdit {
-  file: string;
-  from: string;
-  to: string;
-}
-
-function renamed(file: string, line: string): ExplicitEdit {
-  return { file, from: line, to: line.replace(UPSTREAM_NAME, BRAND_NAME) };
-}
+const DEV_HOST_NAME = "RoBots Dev Host";
 
 const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("package.json", `"productName": "OpenBot",`),
   renamed("electron-builder.yml", "productName: OpenBot"),
   renamed("electron-builder.yml", "  - name: OpenBot invitations"),
+  renamed("build/installer.nsh", `"URL:OpenBot invitations"`),
   renamed("apps/mobile/app.json", `"name": "OpenBot",`),
   renamed("src/main/index.ts", `app.setName("OpenBot");`),
   renamed("src/main/index.ts", `new Notification({ title: "OpenBot", body: translate("notification.welcome") })`),
@@ -42,155 +46,178 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
     "src/main/ipc/notification-handlers.ts",
     `new Notification({ title: "OpenBot", body: translate("notification.test") })`,
   ),
-  renamed("src/main/browser-picture-in-picture.ts", `title: "OpenBot Browser",`),
   renamed("src/main/linux-desktop-entry.ts", `"Name=OpenBot",`),
   renamed("src/main/host-service.ts", `this.configure({ serverName: "OpenBot" }, true)`),
   renamed("src/main/mobile-connect-host.ts", `host.configure({ serverName: "OpenBot" })`),
-  renamed("src/renderer/src/features/onboarding/SetupReadError.tsx", `const PRODUCT_NAME = "OpenBot";`),
-  renamed("src/renderer/src/features/server-setup/ServerSetupScreen.tsx", `const PRODUCT_NAME = "OpenBot";`),
-  renamed("src/renderer/src/features/web-client/WebExtensionConnect.tsx", `const PRODUCT_NAME = "OpenBot";`),
-  renamed("src/renderer/src/features/web-client/WebPhoneAppScreen.tsx", `const PRODUCT_NAME = "OpenBot";`),
+  renamed("src/main/server-mode.ts", `const DEFAULT_SERVER_NAME = "OpenBot";`),
+  replaced("src/main/development-remote-bootstrap.ts", `"OpenBot Local Dev Host"`, `"${DEV_HOST_NAME}"`),
+  replaced("scripts/workflow-canvas-pictures-perf-e2e.ts", `"OpenBot Local Dev Host"`, `"${DEV_HOST_NAME}"`),
+  replaced("scripts/workflow-duplicate-references-e2e.ts", `"OpenBot Local Dev Host"`, `"${DEV_HOST_NAME}"`),
+  renamed("scripts/seed-dev-state.ts", `team.configureWithAccount("OpenBot Dev Team", owner)`),
+  ...[
+    "src/renderer/src/features/onboarding/SetupReadError.tsx",
+    "src/renderer/src/features/server-setup/ServerSetupScreen.tsx",
+    "src/renderer/src/features/web-client/WebExtensionConnect.tsx",
+    "src/renderer/src/features/web-client/WebPhoneAppScreen.tsx",
+    "packages/ui/src/features/account/AccountLogin.tsx",
+    "packages/ui/src/features/account/LanguageWheel.tsx",
+    "packages/ui/src/features/updates/UpdateRequiredScreen.tsx",
+    "apps/browser-extension/src/SignInScreen.tsx",
+    "apps/mobile/src/features/settings/screens/about-settings-screen.tsx",
+  ].map((file) => renamed(file, `const PRODUCT_NAME = "OpenBot";`)),
   renamed(
     "src/renderer/src/features/computer-use/ComputerUsePermissionHelp.tsx",
     `const OPENBOT_APP_NAME = "OpenBot";`,
   ),
-  renamed("apps/browser-extension/src/SignInScreen.tsx", `const PRODUCT_NAME = "OpenBot";`),
+  renamed("src/renderer/src/features/server-setup/ServerSetupScreen.tsx", `const DEFAULT_SERVER_NAME = "OpenBot";`),
+  renamed("src/renderer/src/features/servers/hosted-server-name.ts", `export const FALLBACK_SERVER_NAME = "OpenBot";`),
+  renamed("src/renderer/src/platform.tsx", `name: "OpenBot",`),
+  renamed("src/renderer/src/features/web-client/WebWorkspace.tsx", `const WEB_APP_INFO: AppInfo = { name: "OpenBot",`),
+  renamed(
+    "src/renderer/src/features/web-client/WebWorkspace.tsx",
+    `serverName={workspace.state.host?.name ?? "OpenBot"}`,
+  ),
+  renamed("src/renderer/src/features/agent-templates/agent-template-card.tsx", `context.fillText("OpenBot",`),
+  renamed("packages/ui/src/user-avatar.tsx", `|| "OpenBot";`),
+  renamed("packages/contracts/src/ipc-workflows.ts", `openbot: "OpenBot",`),
+  renamed(
+    "apps/mobile/src/features/workspace/context/mobile-workspace-context.tsx",
+    `  name: "OpenBot",\n  logoKey: null,`,
+  ),
+  renamed(
+    "apps/mobile/modules/android-notifications/android/src/main/java/run/openbot/mobile/notifications/OpenBotMessagingService.kt",
+    `private const val APP_NAME = "OpenBot"`,
+  ),
+  renamed("src/backend/mcp-oauth-provider.ts", `const MCP_CLIENT_NAME = "OpenBot";`),
+  renamed("src/backend/mcp-oauth-proxy.ts", `: "OpenBot",`),
+  renamed("src/backend/messaging/messaging-service.ts", `\`@\${botUsername}\` : "OpenBot"`),
+  renamed("src/backend/messaging/messaging-service.ts", `\`OpenBot, a post by your teammate \${name}\` : "OpenBot"`),
+  renamed("src/backend/messaging/whatsapp/whatsapp-session.ts", `#browserName = "OpenBot";`),
+  renamed("src/backend/messaging/whatsapp/whatsapp-session.ts", `options.codeLink ? "Chrome" : "OpenBot";`),
   renamed("apps/browser-extension/src/client-browser-messages.ts", `export const OPENBOT_GROUP_TITLE = "OpenBot";`),
   renamed("apps/browser-extension/vite.config.ts", `name: development ? "OpenBot (Dev)" : "OpenBot",`),
   renamed("apps/browser-extension/vite.config.ts", `action: { default_title: "OpenBot",`),
   ...[
-    "src/renderer/index.html",
-    "src/renderer/helper.html",
-    "src/renderer/server-setup.html",
-    "src/renderer/browser-pip.html",
-    "src/renderer/browser-window.html",
     "apps/browser-extension/microphone.html",
     "apps/browser-extension/offscreen.html",
     "apps/browser-extension/sidepanel.html",
   ].map((file) => renamed(file, "<title>OpenBot")),
-  renamed("src/main/loopback-callback-server.ts", "<title>OpenBot</title>"),
 ];
 
-export function rebrandProse(text: string): string {
-  let result = "";
-  let cursor = 0;
-  for (let index = text.indexOf(UPSTREAM_NAME); index !== -1; index = text.indexOf(UPSTREAM_NAME, index + 1)) {
-    if (!isProseMention(text, index)) continue;
-    result += text.slice(cursor, index) + BRAND_NAME;
-    cursor = index + UPSTREAM_NAME.length;
-  }
-  return result + text.slice(cursor);
+const TEXT_SCOPES: readonly TextScope[] = [
+  ...SITE_TEXT_SCOPES,
+  { root: CATALOG_DIRECTORY, files: /\.ts$/, style: "prose" },
+  { root: "src/renderer/src/features/updates", files: /\.json$/, style: "prose" },
+  { root: "src", files: CODE_FILE, style: "code", skip: ["src/backend/migrations"] },
+  { root: "packages", files: CODE_FILE, style: "code", skip: [CATALOG_DIRECTORY] },
+  { root: "apps/mobile/src", files: CODE_FILE, style: "code" },
+  { root: "apps/mobile/app.json", files: /\.json$/, style: "prose" },
+  { root: "apps/browser-extension/src", files: CODE_FILE, style: "code" },
+  { root: "apps/mobile/plugins", files: CODE_FILE, style: "code" },
+  { root: "apps/mobile/modules", files: CODE_FILE, style: "code" },
+  { root: "resources/cli", files: CODE_FILE, style: "code" },
+  { root: "electron-builder.yml", files: /\.yml$/, style: "code" },
+  {
+    root: "scripts",
+    files: CODE_FILE,
+    style: "code",
+    skip: [
+      "scripts/robots-brand.ts",
+      "scripts/robots-brand-overlay.ts",
+      "scripts/robots-brand-overlay.test.ts",
+      "scripts/robots-brand-site.ts",
+      "scripts/build-production-catalog.ts",
+      "scripts/build-remote-desktop-runtime.ts",
+      "scripts/cla.ts",
+    ],
+  },
+];
+
+function inScope(path: string, scope: TextScope): boolean {
+  return (
+    scope.files.test(path) && !(scope.skip ?? []).some((skipped) => path === skipped || path.startsWith(`${skipped}/`))
+  );
 }
 
-function isProseMention(text: string, index: number): boolean {
-  const before = text[index - 1] ?? "";
-  const end = index + UPSTREAM_NAME.length;
-  const after = text[end] ?? "";
-  if (before === "-" && !HEBREW_LETTER.test(text[index - 2] ?? "")) return false;
-  if (before !== "-" && WORD_OR_PATH.test(before)) return false;
-  if (WORD_OR_JOINER.test(after)) return false;
-  if (after === "." && /[A-Za-z0-9]/.test(text[end + 1] ?? "")) return false;
-  return !KEPT_PHRASES.some((phrase) => text.startsWith(phrase, end));
-}
-
-interface PlannedFile {
-  path: string;
-  content: Buffer;
-}
-
-async function catalogFiles(): Promise<string[]> {
-  const entries = await readdir(join(ROOT, CATALOG_DIRECTORY), { recursive: true, withFileTypes: true });
-  return entries
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
-    .map((entry) => relative(ROOT, join(entry.parentPath, entry.name)))
+function scopeFiles(scope: TextScope): string[] {
+  const root = join(ROOT, scope.root);
+  const tracked = spawnSync("git", ["ls-files", "-z", "--", root], { cwd: ROOT, maxBuffer: 64 * 1024 * 1024 });
+  if (tracked.status !== 0) throw new Error(`git could not list ${scope.root}: ${tracked.stderr.toString()}`);
+  return tracked.stdout
+    .toString()
+    .split("\0")
+    .filter((path) => path.length > 0 && inScope(path, scope))
     .sort();
+}
+
+interface RemovedSurface {
+  file: string;
+  text: string;
+  surface: string;
+}
+
+const REMOVED_SURFACES: readonly RemovedSurface[] = [
+  {
+    file: "src/renderer/src/features/sidebar/WorkspaceSidebar.tsx",
+    text: "<SidebarMobileAppCard",
+    surface: "the OpenBot phone app card with App Store and Google Play buttons",
+  },
+  {
+    file: "src/renderer/src/features/sidebar/WorkspaceSidebar.tsx",
+    text: "<SidebarCommunityCard",
+    surface: "the OpenBot Discord and X card",
+  },
+  {
+    file: "src/renderer/src/features/conversation/conversation-context.tsx",
+    text: "noteSocialFollowMessageSent()",
+    surface: "the prompt to follow OpenBot on social networks",
+  },
+  {
+    file: "src/renderer/src/features/agents/agent-event-bridge.tsx",
+    text: "noteSocialFollowReplyCompleted()",
+    surface: "the prompt to follow OpenBot on social networks",
+  },
+  {
+    file: "src/renderer/src/features/conversation/conversation-context.tsx",
+    text: "noteAgentMessageSent()",
+    surface: "the prompt to star the OpenBot repository",
+  },
+  {
+    file: "src/renderer/src/features/window/RailHelpMenu.tsx",
+    text: 'openLink("discord")',
+    surface: "the OpenBot Discord link in the help menu",
+  },
+  {
+    file: "src/renderer/src/features/window/RailHelpMenu.tsx",
+    text: 'openLink("feedback")',
+    surface: "the feedback post to the OpenBot founder in the help menu",
+  },
+];
+
+async function findRemovedSurfaces(problems: string[]): Promise<void> {
+  for (const removed of REMOVED_SURFACES) {
+    const text = await readFile(join(ROOT, removed.file), "utf8");
+    if (text.includes(removed.text)) problems.push(`${removed.file}: remove ${removed.surface} (${removed.text}).`);
+  }
 }
 
 async function planText(problems: string[]): Promise<PlannedFile[]> {
   const contents = new Map<string, string>();
   const read = async (path: string) => contents.get(path) ?? (await readFile(join(ROOT, path), "utf8"));
-  for (const path of await catalogFiles()) contents.set(path, rebrandProse(await read(path)));
-  for (const edit of EXPLICIT_EDITS) {
+  for (const edit of [...EXPLICIT_EDITS, ...SITE_EXPLICIT_EDITS]) {
     const text = await read(edit.file);
-    if (text.includes(edit.from)) contents.set(edit.file, text.replace(edit.from, edit.to));
+    if (text.includes(edit.from)) contents.set(edit.file, text.replaceAll(edit.from, edit.to));
     else if (!text.includes(edit.to))
       problems.push(`${edit.file}: neither the upstream nor the RoBots text is there: ${edit.from}`);
     else contents.set(edit.file, text);
   }
+  for (const scope of TEXT_SCOPES) {
+    for (const path of scopeFiles(scope)) {
+      const text = await read(path);
+      if (text.includes(UPSTREAM_NAME)) contents.set(path, rebrandProse(text, scope.style, isEnglishText(path)));
+    }
+  }
   return [...contents].map(([path, text]) => ({ path, content: Buffer.from(text) }));
-}
-
-function renderSvg(svg: string, size: number): Buffer {
-  const result = spawnSync("rsvg-convert", ["--width", String(size), "--height", String(size), "--format", "png"], {
-    input: svg,
-    maxBuffer: 64 * 1024 * 1024,
-  });
-  if (result.error)
-    throw new Error("rsvg-convert is missing. Install librsvg (pacman -S librsvg or brew install librsvg).");
-  if (result.status !== 0) throw new Error(`rsvg-convert failed: ${result.stderr.toString()}`);
-  return result.stdout;
-}
-
-function icoFile(pngs: readonly { size: number; png: Buffer }[]): Buffer {
-  const header = Buffer.alloc(6 + pngs.length * 16);
-  header.writeUInt16LE(1, 2);
-  header.writeUInt16LE(pngs.length, 4);
-  let offset = header.length;
-  pngs.forEach(({ size, png }, index) => {
-    const entry = 6 + index * 16;
-    header.writeUInt8(size >= 256 ? 0 : size, entry);
-    header.writeUInt8(size >= 256 ? 0 : size, entry + 1);
-    header.writeUInt16LE(1, entry + 4);
-    header.writeUInt16LE(32, entry + 6);
-    header.writeUInt32LE(png.length, entry + 8);
-    header.writeUInt32LE(offset, entry + 12);
-    offset += png.length;
-  });
-  return Buffer.concat([header, ...pngs.map(({ png }) => png)]);
-}
-
-const ICNS_TYPES = [
-  ["icp4", 16],
-  ["icp5", 32],
-  ["icp6", 64],
-  ["ic07", 128],
-  ["ic08", 256],
-  ["ic09", 512],
-  ["ic10", 1024],
-] as const;
-
-function icnsFile(svg: string): Buffer {
-  const chunks = ICNS_TYPES.map(([type, size]) => {
-    const png = renderSvg(svg, size);
-    const head = Buffer.alloc(8);
-    head.write(type, 0, "latin1");
-    head.writeUInt32BE(png.length + 8, 4);
-    return Buffer.concat([head, png]);
-  });
-  const head = Buffer.alloc(8);
-  head.write("icns", 0, "latin1");
-  head.writeUInt32BE(8 + chunks.reduce((total, chunk) => total + chunk.length, 0), 4);
-  return Buffer.concat([head, ...chunks]);
-}
-
-const DESKTOP_ICON = { canvas: 1024, panelInset: 32, panelRadius: 216, panel: ROBOTS_COLORS.panel, markScale: 0.72 };
-const MACOS_ICON = { canvas: 1024, panelInset: 100, panelRadius: 185, panel: ROBOTS_COLORS.panel, markScale: 0.78 };
-const FULL_BLEED_ICON = { canvas: 1024, panelInset: 0, panelRadius: 0, panel: ROBOTS_COLORS.panel, markScale: 0.62 };
-const MARK_ONLY = { canvas: 1024, panelInset: 0, panelRadius: 0, panel: null, markScale: 0.9 };
-const ADAPTIVE_FOREGROUND = { ...MARK_ONLY, markScale: 0.5 };
-
-type IconShape = Omit<RobotsIconOptions, "antennaBall" | "eye">;
-
-function iconSvg(shape: IconShape, colors: { antennaBall?: string; eye?: string } = {}): string {
-  return robotsIconSvg({
-    ...shape,
-    antennaBall: colors.antennaBall ?? ROBOTS_COLORS.antennaBall,
-    eye: colors.eye ?? ROBOTS_COLORS.eye,
-  });
-}
-
-function png(path: string, svg: string, size: number): PlannedFile {
-  return { path, content: renderSvg(svg, size) };
 }
 
 function iconComposerJson(): Buffer {
@@ -306,7 +333,8 @@ async function main(): Promise<void> {
   if (mode !== "apply" && mode !== "check") throw new Error("Usage: bun scripts/robots-brand.ts [apply|check]");
   const problems: string[] = [];
   const text = await planText(problems);
-  const icons = mode === "apply" ? planIcons() : [];
+  await findRemovedSurfaces(problems);
+  const icons = mode === "apply" ? [...planIcons(), ...planSiteAssets()] : [];
   if (problems.length > 0) {
     for (const problem of problems) logger.error(problem);
     process.exit(1);

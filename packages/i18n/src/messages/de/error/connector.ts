@@ -16,7 +16,7 @@ export const messages = {
   "error.connector.githubFileTooLarge": "Die GitHub-Verbindungsdatei ist zu groß.",
   "error.connector.nearSignIn": "Melde dich bei RoBots an, um die Krypto-Wallet zu verwenden.",
   "error.connector.nearServiceUnavailable": "Der Krypto-Wallet-Dienst ist nicht verfügbar. Versuche es später erneut.",
-  "error.connector.nearWalletNotFound": "Diese Wallet gehört nicht zu diesem OpenBot-Konto oder Server.",
+  "error.connector.nearWalletNotFound": "Diese Wallet gehört nicht zu diesem RoBots-Konto oder Server.",
   "error.connector.nearWalletLimit": "Heute wurden zu viele neue Wallets erstellt. Versuche es morgen erneut.",
   "error.connector.nearProviderBusy": "NEAR Intents antwortet gerade nicht. Versuche es in ein paar Minuten erneut.",
   "error.connector.nearNoWallet":

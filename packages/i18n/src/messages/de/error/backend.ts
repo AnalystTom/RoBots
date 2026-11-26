@@ -3,7 +3,7 @@ import type { messages as source } from "../../en/error/backend";
 
 export const messages = {
   "error.backend.eventsUnavailable": "Auf diesem Host sind keine Ereignisse verfügbar.",
-  "error.backend.databaseIntegrity": "Die OpenBot-Datenbank hat die Integritätsprüfung nicht bestanden.",
+  "error.backend.databaseIntegrity": "Die RoBots-Datenbank hat die Integritätsprüfung nicht bestanden.",
   "error.backend.creditsHoldAdminOnly":
     "Nur ein Eigentümer oder Admin dieses Servers kann Agenten erlauben, Credits zu verwenden.",
   "error.backend.creditsHoldShort": "Es sind noch nicht genug Credits vorhanden.",
@@ -18,8 +18,8 @@ export const messages = {
   "error.backend.browserViewLimit": "Auf diesem Host sind zu viele Browseransichten geöffnet.",
   "error.backend.browserViewEnded": "Die Live-Ansicht dieser Seite wurde beendet.",
   "error.backend.browserViewFailed": "Die Live-Ansicht dieser Seite ist fehlgeschlagen.",
-  "error.backend.windowTemporarilyUnavailable": "Das OpenBot-Fenster ist vorübergehend nicht verfügbar.",
-  "error.backend.windowUnavailable": "Das OpenBot-Fenster ist nicht verfügbar.",
+  "error.backend.windowTemporarilyUnavailable": "Das RoBots-Fenster ist vorübergehend nicht verfügbar.",
+  "error.backend.windowUnavailable": "Das RoBots-Fenster ist nicht verfügbar.",
   "error.backend.sunshineApiHttp": "Die Sunshine-API ist mit HTTP {status} fehlgeschlagen.",
   "error.backend.sunshinePortsUnavailable":
     "Für den Remote-Desktop konnte keine freie Sunshine-Portfamilie reserviert werden.",
@@ -209,7 +209,7 @@ export const messages = {
   "error.backend.fileGone": "Die Datei existiert nicht oder wurde bereits gelöscht.",
   "error.backend.managedAttachmentChanged": "Der verwaltete Anhang fehlt oder wurde geändert: {name}",
   "error.backend.mailboxStateCorrupt":
-    "Der Postfachzustand ist beschädigt oder stammt aus einer neueren OpenBot-Version. Er wird nicht überschrieben.",
+    "Der Postfachzustand ist beschädigt oder stammt aus einer neueren RoBots-Version. Er wird nicht überschrieben.",
   "error.backend.recipientDeleting":
     "Der Empfänger wird gelöscht. Versuche es nach Abschluss des Löschvorgangs erneut.",
   "error.backend.recipientHidden": "Dieser Agent ist ausgeblendet. Stelle ihn wieder her, um Nachrichten zu senden.",
@@ -442,7 +442,7 @@ export const messages = {
   "error.backend.promptAnswerMismatch": "Eine Antwort passt zu keiner aktiven Frage.",
   "error.backend.approvalInactive": "Diese Genehmigung ist nicht mehr aktiv.",
   "error.backend.feedbackNeedsPhone":
-    "Nur die OpenBot-Telefon-App kann diesen Bericht senden, weil sie Version und Supportprotokoll des Telefons hinzufügt. Öffne diesen Chat auf dem Telefon. Wenn du diese Meldung dort siehst, aktualisiere die Telefon-App.",
+    "Nur die RoBots-Telefon-App kann diesen Bericht senden, weil sie Version und Supportprotokoll des Telefons hinzufügt. Öffne diesen Chat auf dem Telefon. Wenn du diese Meldung dort siehst, aktualisiere die Telefon-App.",
   "error.backend.takeoverInactive": "Diese Browserübernahme ist nicht mehr aktiv.",
   "error.backend.authSubmitting": "Die Authentifizierung wird bereits übermittelt.",
   "error.backend.apiKeyListFailed": "RoBots konnte die gespeicherten API-Schlüssel nicht lesen.",

@@ -10,7 +10,7 @@ export const messages = {
   "status.computerUse.unsupported": "Die Computersteuerung ist unter macOS, Windows und Linux verfügbar.",
   "status.computerUse.driverMissing": "Diese Version von RoBots enthält keinen Treiber für die Computersteuerung.",
   "status.computerUse.inputRefused":
-    "Auf diesem Desktop kann RoBots in anderen Apps nicht tippen oder klicken. Bitte den Agenten bei Aufgaben auf Websites, den OpenBot-Browser zu verwenden.",
+    "Auf diesem Desktop kann RoBots in anderen Apps nicht tippen oder klicken. Bitte den Agenten bei Aufgaben auf Websites, den RoBots-Browser zu verwenden.",
   "status.computerUse.progressActing": "Eine App auf diesem Computer wird verwendet…",
   "status.computerUse.progressDeciding": "Der nächste Schritt in der App wird bestimmt…",
 } as const satisfies PartialTranslation<typeof source>;

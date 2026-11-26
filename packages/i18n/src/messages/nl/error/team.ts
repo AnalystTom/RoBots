@@ -2,8 +2,8 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/team";
 
 export const messages = {
-  "error.team.ownerNotLinked": "Deze host is niet gekoppeld aan een OpenBot-eigenaarsaccount.",
-  "error.team.ownerEmailRequired": "Log in met het OpenBot-e-mailadres waarmee deze host is gemaakt.",
+  "error.team.ownerNotLinked": "Deze host is niet gekoppeld aan een RoBots-eigenaarsaccount.",
+  "error.team.ownerEmailRequired": "Log in met het RoBots-e-mailadres waarmee deze host is gemaakt.",
   "error.team.hostNotConfigured": "De teamhost is niet geconfigureerd.",
   "error.team.alreadyConfigured": "De teamserver is al geconfigureerd.",
   "error.team.identityCreateFailed": "De teamidentiteit kon niet worden gemaakt.",
@@ -22,9 +22,9 @@ export const messages = {
   "error.team.inviteEmailMismatch": "Deze uitnodiging hoort bij een ander e-mailadres.",
   "error.team.memberDisabled": "Dit teamlid is uitgeschakeld.",
   "error.team.memberLimit": "Een host kan maximaal {limit} leden hebben.",
-  "error.team.accountNotMember": "Dit OpenBot-account is geen lid van het team.",
+  "error.team.accountNotMember": "Dit RoBots-account is geen lid van het team.",
   "error.team.usernameTaken": "Deze gebruikersnaam is al in gebruik.",
-  "error.team.inviteRequiresAccount": "Voor deze uitnodiging is een geverifieerd OpenBot-account nodig.",
+  "error.team.inviteRequiresAccount": "Voor deze uitnodiging is een geverifieerd RoBots-account nodig.",
   "error.team.loginIncorrect": "De gebruikersnaam of het wachtwoord is onjuist.",
   "error.team.currentPasswordIncorrect": "Het huidige wachtwoord is onjuist.",
   "error.team.memberNotFound": "Teamlid niet gevonden.",
@@ -52,13 +52,13 @@ export const messages = {
   "error.team.routeNotFound": "Route niet gevonden.",
   "error.team.requestFailed": "Verzoek mislukt.",
   "error.team.tooManySignInAttempts": "Te veel inlogpogingen. Probeer het later opnieuw.",
-  "error.team.clientUpdateRequired": "Werk deze OpenBot-client bij voordat je verbinding maakt met deze host.",
+  "error.team.clientUpdateRequired": "Werk deze RoBots-client bij voordat je verbinding maakt met deze host.",
   "error.team.hostUpdateRequired": "Werk RoBots bij op de host voordat je verbinding maakt.",
   "error.team.serverSafeMode": "Deze server staat in de veilige modus, omdat RoBots er niet start.",
   "error.team.serverSafeModeNewerDatabase":
-    "RoBots {version} op deze server kan de gegevens niet openen, omdat een nieuwere OpenBot-versie ze heeft opgeslagen. Een nieuwere OpenBot-release op de server lost dit op.",
+    "RoBots {version} op deze server kan de gegevens niet openen, omdat een nieuwere RoBots-versie ze heeft opgeslagen. Een nieuwere RoBots-release op de server lost dit op.",
   "error.team.serverSafeModeStartFailed":
-    "RoBots {version} op deze server is gestopt nadat het starten vaak is mislukt. Een nieuwere OpenBot-release op de server lost dit op.",
+    "RoBots {version} op deze server is gestopt nadat het starten vaak is mislukt. Een nieuwere RoBots-release op de server lost dit op.",
   "error.team.sidebarLayoutUnavailable": "De indeling van de zijbalk is niet beschikbaar.",
   "error.team.providersUnsupported": "Deze verbinding ondersteunt geen instellingen voor aanbieders.",
   "error.team.providerNotManaged": "RoBots beheert de CLI van deze aanbieder niet.",

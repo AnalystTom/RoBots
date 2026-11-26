@@ -19,13 +19,13 @@ export const messages = {
   "error.provider.acpPlanUsedUp":
     "{provider} meldet, dass dein Tarif aufgebraucht ist. Wähle ein anderes Modell oder wechsle zu einem höheren {provider}-Tarif.",
   "error.provider.acpMcpNotLoaded":
-    "{provider} hat die OpenBot-Tools nicht geladen, daher kann dieser Agent sie nicht nutzen und seine Teammitglieder nicht erreichen. Eine Team-Richtlinie von {provider} kann lokale MCP-Server blockieren. Bitte deinen Team-Admin, sie zu erlauben, und versuche es dann erneut.",
+    "{provider} hat die RoBots-Tools nicht geladen, daher kann dieser Agent sie nicht nutzen und seine Teammitglieder nicht erreichen. Eine Team-Richtlinie von {provider} kann lokale MCP-Server blockieren. Bitte deinen Team-Admin, sie zu erlauben, und versuche es dann erneut.",
   "error.provider.acpToolsNotLoaded":
-    "{provider} hat diese Nachricht ohne die OpenBot-Tools ausgeführt. Der Agent konnte daher seine Teammitglieder nicht erreichen, den Browser nicht nutzen und keine Dateien anhängen. Versuche es erneut.",
+    "{provider} hat diese Nachricht ohne die RoBots-Tools ausgeführt. Der Agent konnte daher seine Teammitglieder nicht erreichen, den Browser nicht nutzen und keine Dateien anhängen. Versuche es erneut.",
   "error.provider.acpOwnMcpServerFailed":
     "{provider} konnte den MCP-Server {name} nicht starten, daher wurde die Antwort beendet. Dieser Server ist in deinen eigenen {provider}-Einstellungen, nicht in RoBots. Entferne oder repariere ihn dort und starte dann einen neuen Chat.",
   "error.provider.endpointsReadOnly":
-    "Die gespeicherten Endpunkte wurden mit einer neueren OpenBot-Version geschrieben oder die Datei kann nicht gelesen werden. Aktualisiere RoBots, um sie zu ändern.",
+    "Die gespeicherten Endpunkte wurden mit einer neueren RoBots-Version geschrieben oder die Datei kann nicht gelesen werden. Aktualisiere RoBots, um sie zu ändern.",
   "error.provider.endpointNoSecureStorage":
     "Dieser Computer hat keinen sicheren Speicher. Ein API-Schlüssel oder Header kann daher nicht gespeichert werden. Entferne sie oder verwende einen Endpunkt ohne Zugangsdaten.",
   "error.provider.endpointDuplicate":
@@ -44,7 +44,7 @@ export const messages = {
   "error.provider.discoveryTooLarge": "Die Modellliste von {host} ist zu groß.",
   "error.provider.discoveryInvalid": "{host} hat keine mit OpenAI kompatible Modellliste gesendet.",
   "error.provider.detectionSettingsReadOnly":
-    "Die Erkennungseinstellungen wurden mit einer neueren OpenBot-Version geschrieben oder die Datei kann nicht gelesen werden. Aktualisiere RoBots, um sie zu ändern.",
+    "Die Erkennungseinstellungen wurden mit einer neueren RoBots-Version geschrieben oder die Datei kann nicht gelesen werden. Aktualisiere RoBots, um sie zu ändern.",
   "error.provider.detectionEntryInvalid":
     "Eine Adresse muss eine http://- oder https://-URL ohne Passwort sein. Ein Ordner muss ein absoluter Pfad sein.",
   "error.provider.detectionEntriesTooMany": "Es gibt zu viele Adressen oder Ordner.",
@@ -550,7 +550,7 @@ export const messages = {
     "Dieser benutzerdefinierte Agent ist derzeit nicht gespeichert. Wähle ein anderes Modell.",
   "error.provider.customAgentSignIn": "Melde dich mit dem eigenen Befehl des Agenten an und versuche es erneut.",
   "error.provider.customAgentsReadOnly":
-    "Die gespeicherten benutzerdefinierten Agenten wurden mit einer neueren OpenBot-Version geschrieben oder die Datei kann nicht gelesen werden. Aktualisiere RoBots, um sie zu ändern.",
+    "Die gespeicherten benutzerdefinierten Agenten wurden mit einer neueren RoBots-Version geschrieben oder die Datei kann nicht gelesen werden. Aktualisiere RoBots, um sie zu ändern.",
   "error.provider.customAgentNoSecureStorage":
     "Dieser Computer hat keinen sicheren Speicher. Umgebungswerte können daher nicht gespeichert werden. Entferne sie und versuche es erneut.",
   "error.provider.customAgentNotSaved":
@@ -642,7 +642,7 @@ export const messages = {
   "error.provider.museConnectionFailed":
     "Die Verbindung zu Muse ist fehlgeschlagen. Setze die Unterhaltung fort, um ihren gespeicherten Verlauf wiederherzustellen.",
   "error.provider.museUnknownSession": "Unbekannte Muse-Sitzung.",
-  "error.provider.museInvalidToolResult": "Ungültiges OpenBot-Werkzeugergebnis.",
+  "error.provider.museInvalidToolResult": "Ungültiges RoBots-Werkzeugergebnis.",
   "error.provider.museMcpRequired": "Muse muss MCP-Server pro Sitzung unterstützen.",
   "error.provider.museSessionMismatch": "Muse hat eine andere Sitzung zurückgegeben.",
   "error.provider.museCompactRejected": "Muse hat die Komprimierung nicht akzeptiert.",

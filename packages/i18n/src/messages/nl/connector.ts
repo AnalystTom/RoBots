@@ -243,7 +243,7 @@ export const messages = {
 
   "connector.telegram.title": "Telegram",
   "connector.telegram.description":
-    "Voeg de OpenBot-bot toe aan een Telegram-groep of open een directe chat ermee. De Telegram Orchestrator vraagt de juiste agent en antwoordt.",
+    "Voeg de RoBots-bot toe aan een Telegram-groep of open een directe chat ermee. De Telegram Orchestrator vraagt de juiste agent en antwoordt.",
   "connector.telegram.statusConnected": "Verbonden",
   "connector.telegram.statusAttention": "Aandacht nodig",
   "connector.telegram.summaryConnected": {
@@ -266,7 +266,7 @@ export const messages = {
   "connector.telegram.groupDescription": "Mensen noemen de bot of antwoorden op zijn berichten.",
   "connector.telegram.directDescription": "Elk bericht in deze chat gaat naar de Telegram Orchestrator.",
   "connector.telegram.helpRemoved":
-    "De OpenBot-bot zit niet meer in deze chat. Koppel de chat los en voeg de bot daarna opnieuw toe.",
+    "De RoBots-bot zit niet meer in deze chat. Koppel de chat los en voeg de bot daarna opnieuw toe.",
   "connector.telegram.helpRelayUnavailable":
     "RoBots kan op deze computer geen Telegram-berichten ontvangen. Log in, geef deze computer een naam in Serverinstellingen en houd RoBots open.",
   "connector.telegram.helpRelayUnavailableHost":
@@ -281,7 +281,7 @@ export const messages = {
   "connector.telegram.disconnectChat": "Verbreken",
   "connector.telegram.disconnectAllTitle": "Telegram loskoppelen",
   "connector.telegram.disconnectAllSummary":
-    "Elke chat wordt losgekoppeld. Mensen kunnen je agents niet meer bereiken via de OpenBot-bot.",
+    "Elke chat wordt losgekoppeld. Mensen kunnen je agents niet meer bereiken via de RoBots-bot.",
   "connector.telegram.disconnectAllSummaryOrchestrator":
     "Elke chat wordt losgekoppeld. De Telegram Orchestrator en zijn gesprekken worden uit RoBots verwijderd.",
   "connector.telegram.rowAction": "{action}: {name}",
@@ -300,7 +300,7 @@ export const messages = {
   "connector.telegram.stepAgent": "Agent",
   "connector.telegram.connectTitle": "Koppel een Telegram-chat",
   "connector.telegram.connectDescription":
-    "Voeg de OpenBot-bot toe aan een groep, of open een directe chat ermee. Eén bot bedient al je chats.",
+    "Voeg de RoBots-bot toe aan een groep, of open een directe chat ermee. Eén bot bedient al je chats.",
   "connector.telegram.connectStepBrowser": "Telegram opent in je browser",
   "connector.telegram.connectStepPick": "Kies de groep, of druk op Start in de directe chat",
   "connector.telegram.connectStepReturn": "Dit venster gaat verder als de chat is gekoppeld",
@@ -317,8 +317,8 @@ export const messages = {
   "connector.telegram.doneTitle": "RoBots zit in {chat}",
   "connector.telegram.done": "Klaar",
   "connector.telegram.disconnectTitle": "{chat} loskoppelen?",
-  "connector.telegram.leaveDescription": "De OpenBot-bot verlaat {chat}, en RoBots antwoordt daar niet meer.",
-  "connector.telegram.disconnectEffect": "Mensen in {chat} kunnen je agents niet meer bereiken via de OpenBot-bot.",
+  "connector.telegram.leaveDescription": "De RoBots-bot verlaat {chat}, en RoBots antwoordt daar niet meer.",
+  "connector.telegram.disconnectEffect": "Mensen in {chat} kunnen je agents niet meer bereiken via de RoBots-bot.",
   "connector.telegram.removeEffectKept": "De gesprekken en de Telegram Orchestrator blijven in RoBots.",
   "connector.telegram.removeEffectDeleted":
     "Dit is de laatste chat, dus de Telegram Orchestrator en zijn gesprekken worden uit RoBots verwijderd.",
@@ -485,7 +485,7 @@ export const messages = {
   "connector.whatsapp.deny": "Weigeren",
   "connector.onePassword.title": "1Password",
   "connector.onePassword.description":
-    "Deel een aparte 1Password-kluis met RoBots via een serviceaccount, zodat agents kunnen inloggen op sites in de OpenBot-browser.",
+    "Deel een aparte 1Password-kluis met RoBots via een serviceaccount, zodat agents kunnen inloggen op sites in de RoBots-browser.",
   "connector.onePassword.howItWorks":
     "Bij het verbinden worden in je 1Password-account een kluis “Shared with RoBots” en een serviceaccount gemaakt dat alleen die kluis kan lezen. RoBots vult opgeslagen logins in zijn browser op deze computer in, dus alleen de items die je naar die kluis verplaatst, worden ooit gedeeld. Agents zien nooit een wachtwoord.",
   "connector.onePassword.connect": "Verbind 1Password",

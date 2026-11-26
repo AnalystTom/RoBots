@@ -17,7 +17,7 @@ const chief = requireFixture(STORY_AGENTS[0], "Story agent 0");
 
 const tab: BrowserTab = {
   id: "tab-docs",
-  title: "OpenBot documentation",
+  title: "RoBots documentation",
   url: "https://openbot.run/docs",
   loading: false,
   ownerThreadId: "thread-chief",
@@ -59,8 +59,8 @@ const meta = {
     tabs,
     activeTab: tab,
     history: [
-      { url: "https://openbot.run/docs", title: "OpenBot documentation", visits: 3 },
-      { url: "https://openbot.run/docs/browser", title: "Browser · OpenBot documentation", visits: 1 },
+      { url: "https://openbot.run/docs", title: "RoBots documentation", visits: 3 },
+      { url: "https://openbot.run/docs/browser", title: "Browser · RoBots documentation", visits: 1 },
     ],
     canReopen: true,
     controlForTab: () => undefined,

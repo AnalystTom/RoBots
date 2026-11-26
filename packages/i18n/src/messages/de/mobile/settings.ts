@@ -218,9 +218,9 @@ export const messages = {
   "mobile.settings.notifications.openSettingsAndroid": "Android-Einstellungen öffnen",
   "mobile.settings.notifications.preview": "Vorschau der Antwort zeigen",
   "mobile.settings.notifications.previewFooter":
-    "Zeigt den Anfang einer Antwort, eine Frage oder die zu genehmigende Aktion. Apple und der OpenBot-Kontodienst können sie nicht lesen.",
+    "Zeigt den Anfang einer Antwort, eine Frage oder die zu genehmigende Aktion. Apple und der RoBots-Kontodienst können sie nicht lesen.",
   "mobile.settings.notifications.previewFooterAndroid":
-    "Zeigt den Anfang einer Antwort, eine Frage oder die zu genehmigende Aktion. Google und der OpenBot-Kontodienst können sie nicht lesen.",
+    "Zeigt den Anfang einer Antwort, eine Frage oder die zu genehmigende Aktion. Google und der RoBots-Kontodienst können sie nicht lesen.",
   "mobile.settings.notifications.threadReplies": "Antworten in Threads",
   "mobile.settings.notifications.threadRepliesFooter":
     "Antworten in Threads melden, wenn ein Agent in einem Thread fertig ist oder mit einem Fehler anhält. Ohne sie meldet sich ein Thread weiter, wenn er deine Eingabe oder eine Genehmigung braucht.",
@@ -234,9 +234,9 @@ export const messages = {
   "mobile.settings.notifications.sound.default": "iOS-Standard",
   "mobile.settings.notifications.sound.defaultAndroid": "Android-Standard",
   "mobile.settings.notifications.soundFooter":
-    "Mitteilungen und die Live-Aktivität spielen diesen Ton. Die Live-Aktivität schaltet dabei auch den Bildschirm ein. Der OpenBot-Ton ist der Ton, den die Desktop-App spielt, wenn eine Aufgabe fertig ist. Die vier Töne danach sind die Töne der Klangthemen der Desktop-App.",
+    "Mitteilungen und die Live-Aktivität spielen diesen Ton. Die Live-Aktivität schaltet dabei auch den Bildschirm ein. Der RoBots-Ton ist der Ton, den die Desktop-App spielt, wenn eine Aufgabe fertig ist. Die vier Töne danach sind die Töne der Klangthemen der Desktop-App.",
   "mobile.settings.notifications.soundFooterAndroid":
-    "Benachrichtigungen spielen diesen Ton. Der OpenBot-Ton ist der Ton, den die Desktop-App spielt, wenn eine Aufgabe fertig ist. Die vier Töne danach sind die Töne der Klangthemen der Desktop-App.",
+    "Benachrichtigungen spielen diesen Ton. Der RoBots-Ton ist der Ton, den die Desktop-App spielt, wenn eine Aufgabe fertig ist. Die vier Töne danach sind die Töne der Klangthemen der Desktop-App.",
   "mobile.settings.notifications.level.all": "Alle Aktivitäten",
   "mobile.settings.notifications.level.needsMe": "Nur wenn ich gebraucht werde",
   "mobile.settings.notifications.level.nothing": "Nichts",
@@ -578,7 +578,7 @@ export const messages = {
   "mobile.settings.agents.processes.stopLabel": "Prozess {pid} stoppen",
   "mobile.settings.quickActions.title": "App-Symbol-Menü",
   "mobile.settings.quickActions.footer":
-    "Halte das OpenBot-Symbol gedrückt, um diese Aktionen zu sehen. Du kannst bis zu {count} aktivieren.",
+    "Halte das RoBots-Symbol gedrückt, um diese Aktionen zu sehen. Du kannst bis zu {count} aktivieren.",
   "mobile.settings.quickActions.latestChat": "Letzter Chat",
   "mobile.settings.quickActions.secondChat": "Vorletzter Chat",
   "mobile.settings.shortcuts.title": "Kurzbefehle",
@@ -613,7 +613,7 @@ export const messages = {
   "mobile.settings.invite.perk.youLabel": "Du",
   "mobile.settings.invite.perk.friendValue": "{percent} Rabatt",
   "mobile.settings.invite.perk.youValue": "{percent} Guthaben",
-  "mobile.settings.invite.perk.friendDetail": "für deinen Freund, auf seinen OpenBot-Tarif",
+  "mobile.settings.invite.perk.friendDetail": "für deinen Freund, auf seinen RoBots-Tarif",
   "mobile.settings.invite.perk.youDetail":
     "für dich, von jeder Zahlung deines Freundes, als Guthaben auf deinen Rechnungen",
   "mobile.settings.invite.admit": "Eintritt für einen Freund",

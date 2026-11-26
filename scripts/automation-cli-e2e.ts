@@ -275,14 +275,9 @@ try {
   });
   await check("a wrong command line exits 2", ["run", "Ada"], 2, (run) => run.stderr.includes("Usage:"));
   const oldUrl = readFileSync(join(root, "url"), "utf8");
-  await check(
-    "run --wait continues after OpenBot restarts",
-    ["run", "Ada", "restart", "--wait", "--json"],
-    0,
-    (run) => {
-      return parsed(run).status === "completed" && readFileSync(join(root, "url"), "utf8") !== oldUrl;
-    },
-  );
+  await check("run --wait continues after RoBots restarts", ["run", "Ada", "restart", "--wait", "--json"], 0, (run) => {
+    return parsed(run).status === "completed" && readFileSync(join(root, "url"), "utf8") !== oldUrl;
+  });
   await restarted;
   const newToken = readFileSync(join(root, "token"), "utf8").trim();
   await check("set-account changes the account", ["agent", "set-account", "Ada", "a0123456789abcdef"], 0, (run) => {
@@ -364,7 +359,7 @@ try {
   });
   busy = false;
   await Effect.runPromise(server.stop());
-  await check("a stopped app exits 5", ["list"], 5, (run) => run.stderr.includes("OpenBot is not running"));
+  await check("a stopped app exits 5", ["list"], 5, (run) => run.stderr.includes("RoBots is not running"));
   await check("a wrong command line exits 2 also when the app is stopped", ["agent", "foo", "Ada"], 2, (run) =>
     run.stderr.includes("Usage:"),
   );

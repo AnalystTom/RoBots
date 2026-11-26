@@ -31,7 +31,7 @@ export const messages = {
   "update.provider.startFailed": "De update kan niet starten. Probeer het opnieuw.",
   "update.provider.showDetails": "Details tonen",
   "update.provider.hideDetails": "Details verbergen",
-  "update.scheduled.title": "{name} heeft een OpenBot-update gepland",
+  "update.scheduled.title": "{name} heeft een RoBots-update gepland",
   "update.scheduled.automaticTitle": "RoBots installeert een update",
   "update.scheduled.whenIdle": "RoBots herstart wanneer de agents niets doen.",
   "update.scheduled.now": "RoBots herstart zodra de update is gedownload.",

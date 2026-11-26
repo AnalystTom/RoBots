@@ -5,16 +5,16 @@ export const messages = {
   "startup.failedTitle": "RoBots konnte nicht starten",
   "startup.failedBody":
     "{message}\n\nDeine lokalen Daten wurden weder zurückgesetzt noch überschrieben. Schritte zur Wiederherstellung findest du in der Anleitung zur Fehlerbehebung.",
-  "startup.archiveChangedTitle": "OpenBot-Dateien wurden geändert",
+  "startup.archiveChangedTitle": "RoBots-Dateien wurden geändert",
   "startup.archiveChangedBody":
-    "Ein anderes Programm hat die OpenBot-Datei app.asar geändert. RoBots läuft jetzt, startet aber nicht mehr, wenn du es beendest.\n\nInstalliere RoBots erneut, um es zu reparieren. Deine lokalen Daten bleiben erhalten.",
+    "Ein anderes Programm hat die RoBots-Datei app.asar geändert. RoBots läuft jetzt, startet aber nicht mehr, wenn du es beendest.\n\nInstalliere RoBots erneut, um es zu reparieren. Deine lokalen Daten bleiben erhalten.",
   "startup.archiveChangedDownload": "RoBots laden",
   "startup.filesDamagedBody":
-    "Einige OpenBot-Dateien sind beschädigt oder fehlen.\n\nInstalliere RoBots erneut, um es zu reparieren. Deine lokalen Daten bleiben erhalten.",
+    "Einige RoBots-Dateien sind beschädigt oder fehlen.\n\nInstalliere RoBots erneut, um es zu reparieren. Deine lokalen Daten bleiben erhalten.",
   "startup.newerDataUpdatingTitle": "RoBots wird aktualisiert",
   "startup.newerDataUpdatingBody":
     "Eine neuere Version von RoBots hat deine Daten gespeichert. RoBots installiert die neueste Version und startet dann neu.\n\nDeine lokalen Daten wurden nicht zurückgesetzt oder überschrieben.",
-  "startup.newerDataTitle": "Neueste OpenBot-Version installieren",
+  "startup.newerDataTitle": "Neueste RoBots-Version installieren",
   "startup.newerDataBody":
     "Eine neuere Version von RoBots hat deine Daten gespeichert, und diese Version ({version}) kann sie nicht öffnen. Installiere die neueste Version, um deine Daten zu öffnen.\n\nDeine lokalen Daten wurden nicht zurückgesetzt oder überschrieben.",
   "startup.newerDataDownload": "RoBots laden",
@@ -24,7 +24,7 @@ export const messages = {
   "startup.newerDataLoopBody":
     "Eine neuere Version von RoBots hat deine Daten gespeichert, und diese Version ({version}) kann sie nicht öffnen. RoBots {loopVersion} wurde mehrmals hintereinander vor dem Öffnen beendet und wird daher nicht erneut installiert.\n\nInstalliere eine Version neuer als {loopVersion}, sobald eine verfügbar ist. Für Hilfe öffne die Anleitung.\n\nDeine lokalen Daten wurden nicht zurückgesetzt oder überschrieben.",
   "startup.newerDataReleases": "Versionen anzeigen",
-  "startup.recoveryWindowTitle": "OpenBot-Wiederherstellung",
+  "startup.recoveryWindowTitle": "RoBots-Wiederherstellung",
   "startup.recoveryTitle": "RoBots wurde nicht geöffnet",
   "startup.recoveryBody": {
     one: "RoBots {version} wurde {count} Mal in Folge vor dem Öffnen beendet. Deine lokalen Daten wurden nicht zurückgesetzt oder überschrieben.",

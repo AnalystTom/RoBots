@@ -619,7 +619,7 @@ export const messages = {
   "error.provider.museConnectionFailed":
     "Verbinding met Muse is mislukt. Hervat het gesprek om de opgeslagen geschiedenis te herstellen.",
   "error.provider.museUnknownSession": "Onbekende Muse-sessie.",
-  "error.provider.museInvalidToolResult": "Ongeldig resultaat van een OpenBot-tool.",
+  "error.provider.museInvalidToolResult": "Ongeldig resultaat van een RoBots-tool.",
   "error.provider.museMcpRequired": "Muse moet MCP-servers per sessie ondersteunen.",
   "error.provider.museSessionMismatch": "Muse gaf een andere sessie terug.",
   "error.provider.museCompactRejected": "Muse heeft het comprimeren niet geaccepteerd.",

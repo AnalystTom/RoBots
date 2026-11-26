@@ -29,7 +29,7 @@ export const messages = defineMessages("server", {
 
   "server.status.steps": "Connection steps",
   "server.status.updateCause": "{name} restarts to install RoBots {version}.",
-  "server.status.updateCauseNoVersion": "{name} restarts to install an RoBots update.",
+  "server.status.updateCauseNoVersion": "{name} restarts to install a RoBots update.",
   "server.status.wakeCause": "{name} was stopped. RoBots starts it again.",
   "server.status.connectCause": "This app connects to {name}.",
   "server.status.connectionCause": "This app lost its connection to {name}. It connects again automatically.",
@@ -149,7 +149,7 @@ export const messages = defineMessages("server", {
   "server.add.limit.manage": "Manage servers",
   "server.upsell.modal.title": "Routines stop when your computer sleeps",
   "server.upsell.modal.description":
-    "{name} runs only while your computer is on. An RoBots server keeps it running 24/7.",
+    "{name} runs only while your computer is on. A RoBots server keeps it running 24/7.",
   "server.upsell.modal.computer": "Your computer",
   "server.upsell.modal.server": "RoBots server",
   "server.upsell.modal.running": "Running",
@@ -162,8 +162,8 @@ export const messages = defineMessages("server", {
     one: "{count} routine needs {server} on",
     other: "{count} routines need {server} on",
   },
-  "server.upsell.notice.description": "An RoBots server runs them 24/7.",
-  "server.upsell.offline": "An RoBots server stays on 24/7, so routines keep running.",
+  "server.upsell.notice.description": "A RoBots server runs them 24/7.",
+  "server.upsell.offline": "A RoBots server stays on 24/7, so routines keep running.",
   "server.upsell.seePlans": "See plans",
   "server.upsell.notNow": "Not now",
   "server.upgrade.title": "Your agents are running out of space",
@@ -739,7 +739,7 @@ export const messages = defineMessages("server", {
     "Release checks are not available for this build. Ask the host administrator to check for a compatible release.",
   "server.update.externalTitle": "The host controls installation",
   "server.update.path.hostManager":
-    "OpenBot Host Manager installs updates when all users are idle. Ask the host administrator to check the Host Manager status if an update does not start.",
+    "RoBots Host Manager installs updates when all users are idle. Ask the host administrator to check the Host Manager status if an update does not start.",
   "server.update.path.hosted":
     "The hosted service downloads updates in the background. A downloaded update starts when the server next starts. Wait for active work to finish before you stop and resume the server. If it stays on an old version, contact the host administrator.",
   "server.update.path.system":
@@ -768,7 +768,7 @@ export const messages = defineMessages("server", {
   "server.update.disabledDescription":
     "The user of {name} turned off updates from server members. Ask them to update RoBots, or to open Settings > Updates on that computer and turn on “Allow updates from server members”.",
   "server.update.managedTitle": "A Host Manager controls updates",
-  "server.update.managedDescription": "OpenBot Host Manager updates {name}. Contact the host administrator.",
+  "server.update.managedDescription": "RoBots Host Manager updates {name}. Contact the host administrator.",
   "server.update.unsupportedTitle": "{name} cannot update itself",
   "server.update.unsupportedDescription": "This RoBots build has no updater. Install a new version on {name}.",
   "server.update.restarting": "Restarting…",

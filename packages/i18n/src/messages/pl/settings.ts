@@ -562,9 +562,9 @@ export const messages = {
   "settings.updates.autoDownload.description": "Pobieraj nowe wersje, gdy staną się dostępne.",
   "settings.updates.managed.title": "Zarządzane przez Host Manager",
   "settings.updates.managed.description":
-    "Aktualizacjami tego Maca automatycznie zarządza OpenBot Host Manager. Wszyscy użytkownicy korzystają z tej samej aplikacji RoBots i są aktualizowani razem, gdy zarejestrowani użytkownicy są bezczynni.",
+    "Aktualizacjami tego Maca automatycznie zarządza RoBots Host Manager. Wszyscy użytkownicy korzystają z tej samej aplikacji RoBots i są aktualizowani razem, gdy zarejestrowani użytkownicy są bezczynni.",
   "settings.updates.target.latest": "Najnowsza aktualizacja RoBots",
-  "settings.updates.host.upToDate": "Aktualne. OpenBot Host Manager utrzymuje tego Maca w aktualnej wersji.",
+  "settings.updates.host.upToDate": "Aktualne. RoBots Host Manager utrzymuje tego Maca w aktualnej wersji.",
   "settings.updates.host.ready": "Pobrano: {target}. Oczekiwanie, aż inni użytkownicy tego Maca będą bezczynni.",
   "settings.updates.host.installing": "Instalowanie: {target}…",
   "settings.updates.host.failed":

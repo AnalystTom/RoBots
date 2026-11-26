@@ -25,11 +25,11 @@ export const messages = {
   "error.update.managedByHost":
     "Updates op deze Mac worden door de host geïnstalleerd. De update blijft klaarstaan tot het onderhoud van de host draait.",
   "error.update.siblingSession":
-    "Er draait nog een andere OpenBot-sessie vanuit deze app. Stop RoBots eerst in alle andere macOS-gebruikersaccounts en installeer de update dan opnieuw.",
+    "Er draait nog een andere RoBots-sessie vanuit deze app. Stop RoBots eerst in alle andere macOS-gebruikersaccounts en installeer de update dan opnieuw.",
   "error.update.siblingSessionSameAccount":
-    "Er draait nog een ander OpenBot-proces in dit gebruikersaccount. Stop het en installeer de update dan opnieuw.",
+    "Er draait nog een ander RoBots-proces in dit gebruikersaccount. Stop het en installeer de update dan opnieuw.",
   "error.update.siblingCheckFailed":
-    "Kan andere OpenBot-sessies niet controleren. Probeer het opnieuw voordat je installeert.",
+    "Kan andere RoBots-sessies niet controleren. Probeer het opnieuw voordat je installeert.",
   "error.update.readOnlyLocation":
     "RoBots kan vanaf deze locatie geen updates installeren. Sluit RoBots af. Sleep RoBots in de Finder naar de map Apps (staat het er al, sleep het er dan uit en weer in). Open RoBots daarna en installeer de update opnieuw.",
   "error.update.appImageMissing":

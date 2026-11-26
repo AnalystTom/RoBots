@@ -146,7 +146,7 @@ const report: { cli: { executable: string; version: string }; model: string; tok
 };
 
 function git(cwd: string, ...args: string[]): void {
-  execFileSync("git", ["-c", "user.name=OpenBot", "-c", "user.email=e2e@openbot.invalid", ...args], { cwd });
+  execFileSync("git", ["-c", "user.name=RoBots", "-c", "user.email=e2e@openbot.invalid", ...args], { cwd });
 }
 
 const quote = (value: string) => `'${value.replaceAll("'", `'\\''`)}'`;

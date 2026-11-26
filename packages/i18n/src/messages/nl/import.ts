@@ -98,7 +98,7 @@ export const messages = {
   "import.source.hermesNoteServer": "Lees de Hermes-map op de server, of exporteer een .zip-bestand uit Hermes.",
   "import.source.hermesNoteExport": "Exporteer een .zip-bestand uit Hermes.",
   "import.source.grokNote": "In de cloud. Een exportagent daar maakt een .zip-bestand.",
-  "import.source.transfer": "Andere OpenBot-computer",
+  "import.source.transfer": "Andere RoBots-computer",
   "import.source.transferNote": "Gebruik Overdracht om agents en instellingen samen te verplaatsen.",
   "import.hermes.reading": "Hermes-profielen lezen…",
   "import.hermes.readFailed": "De Hermes-map kan niet worden gelezen",

@@ -17,7 +17,7 @@ import {
 
 const APP_URL = "https://openbot.run/app";
 const PRODUCT_NAME = "RoBots";
-const DEFAULT_SERVER_NAME = "OpenBot";
+const DEFAULT_SERVER_NAME = "RoBots";
 const STATUS_POLL_MS = 2_000;
 const ERROR_POLL_MS = 10_000;
 

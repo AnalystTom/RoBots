@@ -56,14 +56,12 @@ import { type DeepLink, findDeepLink, parseDeepLink } from "./deep-link-router";
 import { requestNotificationPermission, showRetainedNotification } from "./desktop-notifications";
 import {
   developmentUserDataName,
-  developmentWorktreeColor,
   readAnalyticsCaptureUrl,
   readDevelopmentInstanceId,
   readDevelopmentProfile,
   readDevelopmentRemoteDebuggingPort,
   shouldAutoStartHost,
 } from "./development-profile";
-import { tintDevelopmentIcon } from "./development-worktree-icon";
 import { stopStuckExitAfterLimit } from "./exit-watchdog";
 import { filePreviewPages } from "./file-preview-pages";
 import { hostAllowsTenantLaunch } from "./host-update-coordinator";
@@ -623,11 +621,6 @@ const dockShowsBundleIcon = process.platform === "darwin" && app.isPackaged && a
 let backgroundTray: BackgroundTray | null = null;
 
 function applyAppIconColor(color: AppLogoColor, chosen: boolean): void {
-  const worktreeIcon = developmentWorktreeIcon();
-  if (worktreeIcon) {
-    showAppIcon(worktreeIcon);
-    return;
-  }
   if (appVariant !== "production") return;
   if (dockShowsBundleIcon && !chosen) return;
   const icon = nativeImage.createFromPath(
@@ -641,15 +634,6 @@ function applyAppIconColor(color: AppLogoColor, chosen: boolean): void {
   );
   if (icon.isEmpty()) return;
   showAppIcon(icon);
-}
-
-let developmentIcon: NativeImage | null | undefined;
-function developmentWorktreeIcon(): NativeImage | null {
-  if (developmentIcon !== undefined) return developmentIcon;
-  const icon = appVariant === "dev" && !app.isPackaged ? nativeImage.createFromPath(appIconPath) : null;
-  developmentIcon =
-    icon && !icon.isEmpty() ? tintDevelopmentIcon(icon, developmentWorktreeColor(resolve(__dirname, "../.."))) : null;
-  return developmentIcon;
 }
 
 function showAppIcon(icon: NativeImage): void {
@@ -1500,8 +1484,7 @@ if (!hasSingleInstanceLock) {
         runMarker?.osShutdown();
         startAttempts?.osShutdown();
       });
-      if (process.platform === "darwin" && !localServerChild && !dockShowsBundleIcon)
-        app.dock?.setIcon(developmentWorktreeIcon() ?? appIconPath);
+      if (process.platform === "darwin" && !localServerChild && !dockShowsBundleIcon) app.dock?.setIcon(appIconPath);
       if (!(await runCauseEffect(hostAllowsTenantLaunch()))) {
         app.quit();
         return;

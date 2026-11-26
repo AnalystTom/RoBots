@@ -99,7 +99,7 @@ export const messages = {
   "mobile.workflow.webhook.secretFailed": "Kan geen geheim maken",
   "mobile.workflow.output.notify": "Melding",
   "mobile.workflow.output.channel": "Berichtenplek",
-  "mobile.workflow.output.chatChannel": "OpenBot-kanaal",
+  "mobile.workflow.output.chatChannel": "RoBots-kanaal",
   "mobile.workflow.output.file": "Bestand",
   "mobile.workflow.status.running": "Bezig",
   "mobile.workflow.status.waiting": "In de wachtrij",

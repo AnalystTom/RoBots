@@ -23,7 +23,7 @@ export const messages = {
   "error.agent.toolCallNullValue":
     "De tool is niet uitgevoerd. {name} heeft bij {paths} een object of een lijst nodig, maar elk van deze lijstitems kwam aan als null. Stuur de aanroep opnieuw en geef elk van deze items als tekenreeks met de JSON ervan.",
   "error.agent.toolDescribeUnknownNames":
-    "tool_describe heeft geen OpenBot-tool met de naam {names} gevonden. Het beschrijft alleen de OpenBot- en browsertools die openbot.tool_search toont, geen MCP-tools.",
+    "tool_describe heeft geen RoBots-tool met de naam {names} gevonden. Het beschrijft alleen de RoBots- en browsertools die openbot.tool_search toont, geen MCP-tools.",
   "error.agent.toolDescribeDiscoveryNames":
     "Roep {names} rechtstreeks aan. tool_describe beschrijft de zoektools niet.",
   "error.agent.routineScheduleArgumentsInvalid":

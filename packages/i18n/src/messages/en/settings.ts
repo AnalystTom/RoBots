@@ -539,9 +539,9 @@ export const messages = defineMessages("settings", {
   "settings.updates.autoDownload.description": "Download new versions when they become available.",
   "settings.updates.managed.title": "Managed by Host Manager",
   "settings.updates.managed.description":
-    "Updates for this Mac are managed automatically by OpenBot Host Manager. All users share the same RoBots application and are updated together when registered users are idle.",
+    "Updates for this Mac are managed automatically by RoBots Host Manager. All users share the same RoBots application and are updated together when registered users are idle.",
   "settings.updates.target.latest": "The latest RoBots update",
-  "settings.updates.host.upToDate": "Up to date. OpenBot Host Manager keeps this Mac current.",
+  "settings.updates.host.upToDate": "Up to date. RoBots Host Manager keeps this Mac current.",
   "settings.updates.host.ready": "{target} is downloaded. Waiting for the other users of this Mac to be idle.",
   "settings.updates.host.installing": "Installing {target}…",
   "settings.updates.host.failed": "The managed update failed. Contact the administrator of this Mac.",

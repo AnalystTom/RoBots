@@ -14,7 +14,7 @@ export const messages = {
   "error.workflow.serverTooOld":
     "Dieser Server unterstützt keine Workflows. Aktualisiere RoBots auf dem Computer, auf dem er läuft.",
   "error.workflow.newerSteps":
-    "Dieser Workflow hat Schritte aus einer neueren OpenBot-Version. Aktualisiere RoBots, um ihn zu ändern.",
+    "Dieser Workflow hat Schritte aus einer neueren RoBots-Version. Aktualisiere RoBots, um ihn zu ändern.",
   "error.workflow.nodeUnsupported":
     "Diese Version von RoBots kann Bild-, Datei- und Nachrichtenschritte noch nicht ausführen.",
   "error.workflow.interrupted": "RoBots wurde beendet, während dieser Schritt lief. Führe ihn erneut aus.",
@@ -117,9 +117,9 @@ export const messages = {
   "error.workflow.githubChoseNothing": "Das Modell hat kein Label und keine Person dieses Repositorys gewählt.",
   "error.workflow.githubNotConnected": "Verbinde GitHub auf dem Computer, auf dem dieser Workflow läuft.",
   "error.workflow.githubNoAccess":
-    "Die OpenBot-GitHub-App kann dieses Repository oder Element nicht sehen. Öffne GitHub und gib ihr Zugriff.",
+    "Die RoBots-GitHub-App kann dieses Repository oder Element nicht sehen. Öffne GitHub und gib ihr Zugriff.",
   "error.workflow.githubNoWrite":
-    "Die OpenBot-GitHub-App kann dieses Repository nicht ändern. Öffne GitHub und gib ihr Zugriff.",
+    "Die RoBots-GitHub-App kann dieses Repository nicht ändern. Öffne GitHub und gib ihr Zugriff.",
   "error.workflow.githubLocked": "Diese Unterhaltung ist auf GitHub gesperrt.",
   "error.workflow.githubRefused": "GitHub hat die Änderung abgelehnt: {detail}",
   "error.workflow.githubUnreachable": "RoBots konnte GitHub nicht erreichen. Führe den Schritt erneut aus.",

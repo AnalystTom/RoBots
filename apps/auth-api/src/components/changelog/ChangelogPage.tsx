@@ -1,23 +1,20 @@
-import { ANDROID_PLAY_STORE_URL } from "@openbot/ui/features/mobile-app/android-play-store";
-import { IOS_APP_STORE_URL } from "@openbot/ui/features/mobile-app/ios-app-store";
 import { prefersReducedMotion } from "@openbot/ui/utils";
 import { createEffect, createSignal, For, onSettled, Show, untrack } from "solid-js";
 import { landingAnalytics } from "../../lib/analytics";
 import { CHANGELOG_ROUTE, type ChangelogPlatform, type ChangelogRelease as Release } from "../../lib/changelog";
 import { CHANGELOG_RELEASES } from "../../lib/changelog-releases";
 import { formatArticleDate } from "../../lib/content-collection";
-import { EXTERNAL_LINK_REL } from "../../lib/landing-links";
 import { ArticleGradient } from "../content/ArticleGradient";
 import { ContentCallToAction } from "../content/ContentCallToAction";
 import { LandingFooter } from "../landing/LandingFooter";
 import { SiteHeader } from "../landing/SiteHeader";
-import { Button, ButtonLink } from "../ui/button";
+import { ButtonLink } from "../ui/button";
 import { ChangelogPlatformTabs, PLATFORM_LABELS } from "./ChangelogPlatformTabs";
 import { ChangelogRelease } from "./ChangelogRelease";
 import { ChangelogStores } from "./ChangelogStores";
 import { ChangelogSwap, createPlatformSwap } from "./ChangelogSwap";
 
-const HERO_GRADIENT_SEED = "OpenBot releases";
+const HERO_GRADIENT_SEED = "RoBots releases";
 
 const ACTIVE_LINE = 0.3;
 
@@ -32,8 +29,8 @@ interface ReleaseMonth {
 }
 
 const PRODUCT_NAMES: Record<ChangelogPlatform, string> = {
-  desktop: "OpenBot",
-  mobile: "OpenBot Mobile",
+  desktop: "RoBots",
+  mobile: "RoBots Mobile",
 };
 
 function releaseMonths(releases: readonly Release[]): ReleaseMonth[] {
@@ -138,7 +135,7 @@ export function ChangelogPage(props: ChangelogPageProps) {
             <div class="changelog-hero-copy" data-enter="post-copy">
               <p class="changelog-eyebrow">Changelog</p>
               <h1 class="changelog-title" id="changelog-title">
-                What's new in OpenBot
+                What's new in RoBots
               </h1>
               <p class="changelog-lede">
                 New providers, new ways to work as a team, and the fixes that make each release steadier. Every release
@@ -235,37 +232,9 @@ function LatestRelease(props: { platform: ChangelogPlatform }) {
             </Show>
             <ChangelogStores stores={release().stores} />
           </p>
-          <Show
-            when={props.platform === "mobile"}
-            fallback={
-              <ButtonLink to="/download" variant="secondary" size="sm" icon="download">
-                Download
-              </ButtonLink>
-            }
-          >
-            <div class="changelog-latest-actions">
-              <Button
-                href={IOS_APP_STORE_URL}
-                target="_blank"
-                rel={EXTERNAL_LINK_REL}
-                variant="secondary"
-                size="sm"
-                icon="download"
-              >
-                Download for iPhone
-              </Button>
-              <Button
-                href={ANDROID_PLAY_STORE_URL}
-                target="_blank"
-                rel={EXTERNAL_LINK_REL}
-                variant="secondary"
-                size="sm"
-                icon="download"
-              >
-                Download for Android
-              </Button>
-            </div>
-          </Show>
+          <ButtonLink to="/download" variant="secondary" size="sm" icon="download">
+            Download
+          </ButtonLink>
         </>
       )}
     </Show>

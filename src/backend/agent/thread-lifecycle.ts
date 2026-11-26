@@ -109,7 +109,7 @@ const RUNTIME_RELOADED_ON_RESUME: ReadonlySet<AgentProvider> = new Set(["claude"
 export type RuntimeRefreshTiming = "now" | "after-background-work";
 
 type CodexToolApprovals = Array<[string, DynamicRecord]>;
-const SESSION_NAME_PREFIX = "OpenBot · ";
+const SESSION_NAME_PREFIX = "RoBots · ";
 
 interface InstructionsFileInPrompt {
   fileName: PromptInstructionsFile["fileName"];

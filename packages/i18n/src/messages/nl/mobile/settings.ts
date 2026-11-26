@@ -228,9 +228,9 @@ export const messages = {
   "mobile.settings.notifications.sound.default": "iOS-standaard",
   "mobile.settings.notifications.sound.defaultAndroid": "Android-standaard",
   "mobile.settings.notifications.soundFooter":
-    "Meldingen en de live activiteit spelen dit geluid af. De live activiteit laat ook het scherm oplichten. Het OpenBot-geluid is het geluid dat de desktop-app afspeelt als een taak klaar is. De vier geluiden daarna zijn de geluiden van de geluidsthema’s van de desktop-app.",
+    "Meldingen en de live activiteit spelen dit geluid af. De live activiteit laat ook het scherm oplichten. Het RoBots-geluid is het geluid dat de desktop-app afspeelt als een taak klaar is. De vier geluiden daarna zijn de geluiden van de geluidsthema’s van de desktop-app.",
   "mobile.settings.notifications.soundFooterAndroid":
-    "Meldingen spelen dit geluid af. Het OpenBot-geluid is het geluid dat de desktop-app afspeelt als een taak klaar is. De vier geluiden daarna zijn de geluiden van de geluidsthema’s van de desktop-app.",
+    "Meldingen spelen dit geluid af. Het RoBots-geluid is het geluid dat de desktop-app afspeelt als een taak klaar is. De vier geluiden daarna zijn de geluiden van de geluidsthema’s van de desktop-app.",
   "mobile.settings.notifications.level.all": "Alle activiteit",
   "mobile.settings.notifications.level.needsMe": "Alleen als het mij nodig heeft",
   "mobile.settings.notifications.level.nothing": "Niets",
@@ -433,7 +433,7 @@ export const messages = {
   "mobile.settings.agents.processes.stopLabel": "Proces {pid} stoppen",
   "mobile.settings.quickActions.title": "App-symboolmenu",
   "mobile.settings.quickActions.footer":
-    "Houd het OpenBot-symbool ingedrukt om deze acties te zien. Je kunt er maximaal {count} aanzetten.",
+    "Houd het RoBots-symbool ingedrukt om deze acties te zien. Je kunt er maximaal {count} aanzetten.",
   "mobile.settings.quickActions.latestChat": "Laatste chat",
   "mobile.settings.quickActions.secondChat": "Op één na laatste chat",
   "mobile.settings.shortcuts.title": "Opdrachten",
@@ -468,7 +468,7 @@ export const messages = {
   "mobile.settings.invite.perk.youLabel": "Jij",
   "mobile.settings.invite.perk.friendValue": "{percent} korting",
   "mobile.settings.invite.perk.youValue": "{percent} tegoed",
-  "mobile.settings.invite.perk.friendDetail": "voor je vriend, op diens OpenBot-abonnement",
+  "mobile.settings.invite.perk.friendDetail": "voor je vriend, op diens RoBots-abonnement",
   "mobile.settings.invite.perk.youDetail": "voor jou, van elke betaling van je vriend, als tegoed op je facturen",
   "mobile.settings.invite.admit": "Toegang voor één vriend",
   "mobile.settings.invite.tearHint": "Scheur langs de lijn",

@@ -48,7 +48,7 @@ export const messages = {
   "app.standingApproval.title": "{name} altijd toestaan?",
   "app.standingApproval.titleUnnamed": "Deze agent altijd toestaan?",
   "app.rail.label": "Pagina’s",
-  "app.rail.website": "OpenBot-website",
+  "app.rail.website": "RoBots-website",
   "app.rail.agents": "Agents",
   "app.rail.schedule": "Planning",
   "app.rail.tasks": "Threads",

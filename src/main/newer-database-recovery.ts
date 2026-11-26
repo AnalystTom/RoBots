@@ -46,9 +46,7 @@ export async function recoverFromNewerDatabase(options: NewerDatabaseRecoveryOpt
     await Effect.runPromise(updater.stop());
   }
   if (loopVersion) {
-    logger.warn(
-      `An older OpenBot started over newer data, and OpenBot ${loopVersion} did not start. Not installing it.`,
-    );
+    logger.warn(`An older RoBots started over newer data, and RoBots ${loopVersion} did not start. Not installing it.`);
     await showLatestDidNotStart(options.translate, loopVersion);
   } else {
     await showUpdateRequired(options.translate);
@@ -117,7 +115,7 @@ async function installLatest(
   updater.start(false);
   const downloaded = nextPhase(updater, ["ready", "up-to-date", "unsupported", "error"]);
   const checked = await Effect.runPromise(updater.checkForUpdates());
-  logger.info(`An older OpenBot started over newer data. Update check: ${checked.phase}.`);
+  logger.info(`An older RoBots started over newer data. Update check: ${checked.phase}.`);
   if (checked.phase !== "available" && checked.phase !== "downloading" && checked.phase !== "ready") {
     downloaded.cancel();
     return;

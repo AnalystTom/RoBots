@@ -347,7 +347,7 @@ export const messages = {
   "mobile.agent.access.workspaceNote":
     "Der Agent arbeitet in seinem Arbeitsbereich und im gemeinsamen Ordner auf dem Host.",
   "mobile.agent.access.askNote":
-    "Der Agent fragt dich, bevor er ein OpenBot-Tool nutzt oder eine Website veröffentlicht, und wenn sein Anbieter eine Freigabe anfordert.",
+    "Der Agent fragt dich, bevor er ein RoBots-Tool nutzt oder eine Website veröffentlicht, und wenn sein Anbieter eine Freigabe anfordert.",
   "mobile.agent.access.fullNote": "Der Agent handelt ohne Rückfrage, außer bei Fragen, die er dir stellt.",
   "mobile.agent.access.fullTitle": "Diesem Agenten vollen Zugriff geben?",
   "mobile.agent.access.askTitle": "Diesen Agenten außerhalb seines Arbeitsbereichs arbeiten lassen?",
@@ -417,7 +417,7 @@ export const messages = {
   "mobile.agent.planCard.label": "Plan vor langen Aufgaben zeigen",
   "mobile.agent.planCard.footer":
     "Vor einer langen Aufgabe zeigt der Agent seinen Plan. Er beginnt nach 10 s oder wenn du auf Start drückst.",
-  "mobile.agent.builtinMemory.label": "OpenBot-Erinnerungen",
+  "mobile.agent.builtinMemory.label": "RoBots-Erinnerungen",
   "mobile.agent.builtinMemory.footer":
     "Der Agent speichert und liest eigene Erinnerungen. Schalte dies aus, um nur eine Gedächtnis-App wie Mem0 zu nutzen. Gespeicherte Erinnerungen bleiben.",
   "mobile.agent.workspace.title": "Arbeitsbereichsordner",
@@ -678,7 +678,7 @@ export const messages = {
   "mobile.agent.folders.inShared": "{folder} liegt im gemeinsamen Ordner, daher kann {agent} ihn bereits ändern",
   "mobile.agent.folders.inFolder": "{folder} liegt im bereits hinzugefügten Ordner {parent}",
   "mobile.agent.folders.protected":
-    "Du kannst {folder} nicht hinzufügen: Der Ordner enthält OpenBot-Daten oder Dateien anderer Agenten",
+    "Du kannst {folder} nicht hinzufügen: Der Ordner enthält RoBots-Daten oder Dateien anderer Agenten",
   "mobile.agent.folders.missing": "{folder} ist kein Ordner auf dem Host-Computer",
   "mobile.agent.folders.limit": {
     one: "Du kannst höchstens {count} Ordner hinzufügen",

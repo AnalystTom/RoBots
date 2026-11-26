@@ -656,10 +656,10 @@ export const messages = {
   "workflow.file.import.files": "Hochzuladende Dateien: {count}",
   "workflow.file.import.noUpload": "Dieser Server kann keine Dateien speichern. Die Dateien werden nicht importiert.",
   "workflow.file.import.confirm": "Importieren",
-  "workflow.file.import.notFile": "Diese Datei ist kein OpenBot-Workflow.",
+  "workflow.file.import.notFile": "Diese Datei ist kein RoBots-Workflow.",
   "workflow.file.import.invalid": "Diese Workflow-Datei ist beschädigt.",
   "workflow.file.import.newer": "Dieser Workflow braucht RoBots {version} oder neuer.",
-  "workflow.file.import.newerUnknown": "Dieser Workflow braucht eine neuere OpenBot-Version.",
+  "workflow.file.import.newerUnknown": "Dieser Workflow braucht eine neuere RoBots-Version.",
   "workflow.file.import.newerSteps": "Schritte, die diese Version nicht kennt: {steps}.",
   "workflow.file.import.failed": "Der Workflow konnte nicht importiert werden.",
   "workflow.file.export.secret": "Entferne die Geheimnisse vor dem Export. Gefunden in: {fields}",
@@ -701,6 +701,6 @@ export const messages = {
   "workflow.canvas.none.open": "{name} öffnen",
   "workflow.page.failed": "RoBots konnte das nicht ausführen. Versuche es erneut.",
   "workflow.page.needsNewerApp":
-    "Dieser Workflow hat Schritte aus einer neueren OpenBot-Version. Aktualisiere RoBots, um ihn zu ändern.",
+    "Dieser Workflow hat Schritte aus einer neueren RoBots-Version. Aktualisiere RoBots, um ihn zu ändern.",
   "workflow.page.manageOnly": "Um diesen Workflow zu ändern, brauchst du Verwalten-Zugriff auf jeden seiner Agenten.",
 } as const satisfies PartialTranslation<typeof source>;

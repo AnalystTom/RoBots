@@ -216,7 +216,7 @@ export function macHostOperations(): HostManagerOperations {
       await verifyBundleTree(staged, true);
       await verifySignature(staged);
       if ((await bundleVersion(staged)) !== version) throw new Error("Staged version mismatch.");
-      if ((await bundleProcesses()).length !== 0) throw new Error("OpenBot restarted during maintenance.");
+      if ((await bundleProcesses()).length !== 0) throw new Error("RoBots restarted during maintenance.");
       const retired = join(STAGING, "retired.app");
       await rm(retired, { recursive: true, force: true });
       await rename(SHARED_APP, retired);

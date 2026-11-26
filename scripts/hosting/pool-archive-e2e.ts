@@ -363,9 +363,9 @@ async function main() {
     await step("run a server with customer files", () =>
       remote(machine, "bash -s", { input: SEED(randomUUID(), extraGb) }),
     );
-    const before = (await step("check that OpenBot runs", () => remote(machine, "bash -s", { input: RUNS }).trim()))
+    const before = (await step("check that RoBots runs", () => remote(machine, "bash -s", { input: RUNS }).trim()))
       .result;
-    checks.push({ name: "OpenBot runs before the archive", pass: before === "runs", detail: before });
+    checks.push({ name: "RoBots runs before the archive", pass: before === "runs", detail: before });
     serverBytes = Number(remote(machine, SERVER_BYTES).trim());
 
     uploadId = (await step("start the B2 upload", () => startUpload(b2, objectKey))).result;
@@ -453,7 +453,7 @@ async function main() {
 
     await step("start", () => remote(machine, `bash ${MACHINE_HOSTING}/move-from-boat.sh start`));
     const after = remote(machine, "bash -s", { input: RUNS }).trim();
-    checks.push({ name: "OpenBot runs after the import", pass: after === "runs", detail: after });
+    checks.push({ name: "RoBots runs after the import", pass: after === "runs", detail: after });
 
     await step("delete the archive in B2", async () => {
       const answer = await deleteArchive(b2, objectKey, versionId);

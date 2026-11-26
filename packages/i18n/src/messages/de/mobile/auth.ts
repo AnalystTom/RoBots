@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/mobile/auth";
 
 export const messages = {
-  "mobile.auth.logo.animate": "OpenBot-Logo animieren",
+  "mobile.auth.logo.animate": "RoBots-Logo animieren",
   "mobile.auth.logo.animateHint": "Lässt das Logo zwinkern",
   "mobile.auth.scanQrCode": "QR-Code scannen",
   "mobile.auth.closeScanner": "Scanner schließen",
@@ -72,7 +72,7 @@ export const messages = {
   "mobile.auth.error.sessionEnded": "Deine Sitzung ist beendet. Melde dich erneut an.",
   "mobile.auth.error.connectionInProgress":
     "Eine andere Verbindung wird gerade hergestellt. Warte, bis sie abgeschlossen ist.",
-  "mobile.auth.error.invalidCode": "Dies ist kein gültiger Code für die OpenBot-Mobilverbindung.",
+  "mobile.auth.error.invalidCode": "Dies ist kein gültiger Code für die RoBots-Mobilverbindung.",
   "mobile.auth.error.codeOutdated":
     "Erstelle in einer aktualisierten Desktop-App einen neuen Code für die Mobilverbindung.",
   "mobile.auth.error.alreadySignedIn":

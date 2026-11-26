@@ -178,7 +178,7 @@ export const messages = {
   "chat.usageLimit.failed": "Das Modell konnte nicht geändert werden. Versuche es erneut.",
   "chat.marker.marketplaceSuggestion": "Marketplace-App vorgeschlagen",
   "chat.marker.settingLink": "Einstellung gezeigt",
-  "chat.settingLink.desktopOnly": "Öffne sie in der OpenBot-App auf deinem Computer.",
+  "chat.settingLink.desktopOnly": "Öffne sie in der RoBots-App auf deinem Computer.",
   "chat.settingLink.agentChatOnly": "Öffne sie in deinem Chat mit diesem Agenten.",
   "chat.marker.skillSuggestion": "Fähigkeit vorgeschlagen",
   "chat.marker.serverInstall": "Hat einen Befehl zum Installieren eines Servers erstellt",
@@ -522,7 +522,7 @@ export const messages = {
   "chat.reference.open.thread": "Thread {name} öffnen",
   "chat.feedbackSent.title": "Danke für dein Feedback 🙏",
   "chat.feedbackSent.badge": "Gesendet",
-  "chat.feedbackSent.body": "Das OpenBot-Team liest es und kümmert sich darum 💜",
+  "chat.feedbackSent.body": "Das RoBots-Team liest es und kümmert sich darum 💜",
   "chat.feedbackSent.openNamed": "Issue #{number} auf GitHub öffnen",
   "chat.feedbackSent.remove": "Entfernen",
   "chat.feedbackSent.removeConfirm":
@@ -547,7 +547,7 @@ export const messages = {
   "chat.feedbackSent.removeLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
   "chat.feedbackSent.removeNotFound": "RoBots findet diesen Bericht nicht im Chat.",
   "chat.feedbackSent.removeMoved":
-    "RoBots kann diesen Bericht nicht entfernen. Er wurde an eine andere Stelle auf GitHub verschoben. Bitte das OpenBot-Team, ihn zu entfernen.",
+    "RoBots kann diesen Bericht nicht entfernen. Er wurde an eine andere Stelle auf GitHub verschoben. Bitte das RoBots-Team, ihn zu entfernen.",
   "chat.feedbackWithdrawn.title": "Bericht entfernt",
   "chat.feedbackWithdrawn.badge": "Entfernt",
   "chat.feedbackWithdrawn.body":

@@ -2,8 +2,8 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/window";
 
 export const messages = {
-  "window.localHostTitle": "Lokaler OpenBot-Host",
-  "window.localClientTitle": "Lokaler OpenBot-Client",
+  "window.localHostTitle": "Lokaler RoBots-Host",
+  "window.localClientTitle": "Lokaler RoBots-Client",
   "window.computerUsePermissionTitle": "Computersteuerung aktivieren",
   "window.rendererStoppedTitle": "RoBots funktioniert nicht mehr",
   "window.rendererStoppedBody":

@@ -6,7 +6,7 @@ export const messages = defineMessages("sitePage", {
     "Check your connection and reload the page. If it still does not load, go back to the home page.",
   "sitePage.error.reload": "Reload page",
   "sitePage.error.home": "Back to home",
-  "sitePage.join.title": "Join an RoBots server",
+  "sitePage.join.title": "Join a RoBots server",
   "sitePage.join.description": "Open a private server invitation in RoBots.",
   "sitePage.join.eyebrow": "Private invitation",
   "sitePage.join.intro":
@@ -229,14 +229,14 @@ export const messages = defineMessages("sitePage", {
   "sitePage.marketplace.agents.description":
     "Agents that people made in RoBots. Add one to RoBots with its skills and routines.",
   "sitePage.marketplace.skills.title": "Skills — RoBots Marketplace",
-  "sitePage.marketplace.skills.description": "Skills that an RoBots agent can use. Add one to RoBots.",
+  "sitePage.marketplace.skills.description": "Skills that a RoBots agent can use. Add one to RoBots.",
   "sitePage.marketplace.apps.title": "Apps — RoBots Marketplace",
   "sitePage.marketplace.apps.description":
-    "Apps and tools that an RoBots agent can use. Open an app in RoBots, and decide there what it connects to.",
+    "Apps and tools that a RoBots agent can use. Open an app in RoBots, and decide there what it connects to.",
   "sitePage.marketplace.agentTitle": "{name} — RoBots agent",
   "sitePage.marketplace.skillTitle": "{name} — RoBots skill",
-  "sitePage.marketplace.agentImageAlt": "{name}, an RoBots agent by {creator}",
-  "sitePage.marketplace.skillImageAlt": "{name}, an RoBots skill by {creator}",
+  "sitePage.marketplace.agentImageAlt": "{name}, a RoBots agent by {creator}",
+  "sitePage.marketplace.skillImageAlt": "{name}, a RoBots skill by {creator}",
   "sitePage.marketplace.categories": "Categories",
   "sitePage.marketplace.allCategories": "All",
   "sitePage.marketplace.searchAgents": "Search agents",

@@ -16,7 +16,7 @@ export const messages = {
   "error.connector.githubFileTooLarge": "Het verbindingsbestand van GitHub is te groot.",
   "error.connector.nearSignIn": "Log in bij RoBots om de cryptowallet te gebruiken.",
   "error.connector.nearServiceUnavailable": "De cryptowalletdienst is niet beschikbaar. Probeer het later opnieuw.",
-  "error.connector.nearWalletNotFound": "Deze wallet hoort niet bij dit OpenBot-account of deze server.",
+  "error.connector.nearWalletNotFound": "Deze wallet hoort niet bij dit RoBots-account of deze server.",
   "error.connector.nearWalletLimit": "Vandaag zijn er te veel nieuwe wallets gemaakt. Probeer het morgen opnieuw.",
   "error.connector.nearProviderBusy": "NEAR Intents antwoordt nu niet. Probeer het over een paar minuten opnieuw.",
   "error.connector.nearNoWallet":

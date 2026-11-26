@@ -1,18 +1,16 @@
-import { APP_LOGO_CORNER, APP_LOGO_EYE_POINTS, APP_LOGO_SIZE } from "@openbot/brand/app-logo-shape";
-import { WORDMARK_PATHS, WORDMARK_WIDTH } from "@openbot/brand/wordmark-shape";
+import { ROBOTS_COLORS, robotsIconSvg } from "@openbot/brand/robots-mark";
 import { BRAND_ROUTE } from "./brand-page";
 
-export const BRAND_ZIP_FILE = "openbot-brand.zip";
+export const BRAND_ZIP_FILE = "robots-brand.zip";
 
-type IconColor = "lilac" | "white" | "black";
+type IconColor = "mist" | "white" | "night";
 type IconShape = "rounded" | "square";
 type Ink = "dark" | "light";
 export type BrandSpace = "tight" | "safe";
 
-const FILL: Record<IconColor, string> = { lilac: "#d6adf2", white: "#ffffff", black: "#040007" };
-const EYE: Record<IconColor, string> = { lilac: "#040007", white: "#040007", black: "#ffffff" };
-const INK: Record<Ink, string> = { dark: "#040007", light: "#ffffff" };
-const COLOR_NAME: Record<IconColor, string> = { lilac: "Lilac", white: "White", black: "Black" };
+const PANEL: Record<IconColor, string> = { mist: ROBOTS_COLORS.panel, white: "#ffffff", night: ROBOTS_COLORS.face };
+const INK: Record<Ink, string> = { dark: ROBOTS_COLORS.face, light: "#ffffff" };
+const COLOR_NAME: Record<IconColor, string> = { mist: "Mist", white: "White", night: "Night" };
 
 export interface BrandAsset {
   readonly file: string;
@@ -23,26 +21,33 @@ export interface BrandAsset {
   readonly surface: "dark" | "light";
 }
 
-const LOCKUP_GAP = 84;
-const LOCKUP_BASELINE = 195;
-const CLEAR_SPACE = APP_LOGO_SIZE / 2;
+const ICON_SIZE = 240;
+const ICON_CORNER = 50;
+const WORDMARK_TEXT = "RoBots";
+const WORDMARK_WIDTH = 620;
+const WORDMARK_SIZE = 170;
+const LOCKUP_GAP = 64;
+const LOCKUP_BASELINE = 180;
+const CLEAR_SPACE = ICON_SIZE / 2;
 
 function mark(color: IconColor, shape: IconShape, x: number, y: number): string {
-  const corner = shape === "rounded" ? APP_LOGO_CORNER : 0;
-  return [
-    `<g transform="translate(${x} ${y})">`,
-    `<rect width="${APP_LOGO_SIZE}" height="${APP_LOGO_SIZE}" rx="${corner}" fill="${FILL[color]}"/>`,
-    `<g fill="none" stroke="${EYE[color]}" stroke-width="9.5" stroke-linecap="round" stroke-linejoin="round">`,
-    `<polyline points="${APP_LOGO_EYE_POINTS.left}"/><polyline points="${APP_LOGO_EYE_POINTS.right}"/>`,
-    "</g></g>",
-  ].join("");
+  const icon = robotsIconSvg({
+    canvas: ICON_SIZE,
+    panelInset: 0,
+    panelRadius: shape === "rounded" ? ICON_CORNER : 0,
+    panel: PANEL[color],
+    markScale: 0.72,
+    antennaBall: ROBOTS_COLORS.antennaBall,
+    eye: ROBOTS_COLORS.eye,
+  });
+  return `<g transform="translate(${x} ${y})">${icon}</g>`;
 }
 
 function wordmark(ink: Ink, x: number, y: number): string {
   return [
-    `<g transform="translate(${x} ${y})" fill="${INK[ink]}">`,
-    `<path d="${WORDMARK_PATHS.light}"/><path d="${WORDMARK_PATHS.medium}"/>`,
-    "</g>",
+    `<text x="${x}" y="${y}" fill="${INK[ink]}" font-family="Inter, 'Helvetica Neue', Arial, sans-serif"`,
+    ` font-size="${WORDMARK_SIZE}" font-weight="600" textLength="${WORDMARK_WIDTH}" lengthAdjust="spacingAndGlyphs">`,
+    `${WORDMARK_TEXT}</text>`,
   ].join("");
 }
 
@@ -52,26 +57,26 @@ function svgDocument(width: number, height: number, body: string): string {
 
 function iconAsset(color: IconColor, shape: IconShape): BrandAsset {
   return {
-    file: shape === "rounded" ? `openbot-icon-${color}` : `openbot-icon-square-${color}`,
+    file: shape === "rounded" ? `robots-icon-${color}` : `robots-icon-square-${color}`,
     label: shape === "rounded" ? `${COLOR_NAME[color]} icon` : `${COLOR_NAME[color]} square`,
-    svg: svgDocument(APP_LOGO_SIZE, APP_LOGO_SIZE, mark(color, shape, 0, 0)),
-    width: APP_LOGO_SIZE,
-    height: APP_LOGO_SIZE,
-    surface: color === "black" ? "light" : "dark",
+    svg: svgDocument(ICON_SIZE, ICON_SIZE, mark(color, shape, 0, 0)),
+    width: ICON_SIZE,
+    height: ICON_SIZE,
+    surface: color === "night" ? "light" : "dark",
   };
 }
 
 function lockupAsset(color: IconColor, ink: Ink, space: BrandSpace): BrandAsset {
   const pad = space === "safe" ? CLEAR_SPACE : 0;
-  const width = APP_LOGO_SIZE + LOCKUP_GAP + WORDMARK_WIDTH + pad * 2;
-  const height = APP_LOGO_SIZE + pad * 2;
+  const width = ICON_SIZE + LOCKUP_GAP + WORDMARK_WIDTH + pad * 2;
+  const height = ICON_SIZE + pad * 2;
   return {
-    file: `openbot-logo-${color}-${ink}${space === "safe" ? "-clear-space" : ""}`,
+    file: `robots-logo-${color}-${ink}${space === "safe" ? "-clear-space" : ""}`,
     label: `${COLOR_NAME[color]} icon, ${ink} name`,
     svg: svgDocument(
       width,
       height,
-      mark(color, "rounded", pad, pad) + wordmark(ink, pad + APP_LOGO_SIZE + LOCKUP_GAP, pad + LOCKUP_BASELINE),
+      mark(color, "rounded", pad, pad) + wordmark(ink, pad + ICON_SIZE + LOCKUP_GAP, pad + LOCKUP_BASELINE),
     ),
     width,
     height,
@@ -79,25 +84,25 @@ function lockupAsset(color: IconColor, ink: Ink, space: BrandSpace): BrandAsset 
   };
 }
 
-export const BRAND_ICON = iconAsset("lilac", "rounded");
+export const BRAND_ICON = iconAsset("mist", "rounded");
 
 export const BRAND_ICONS: readonly BrandAsset[] = [
   BRAND_ICON,
   iconAsset("white", "rounded"),
-  iconAsset("black", "rounded"),
+  iconAsset("night", "rounded"),
 ];
 
 export const BRAND_SQUARES: readonly BrandAsset[] = [
-  iconAsset("lilac", "square"),
+  iconAsset("mist", "square"),
   iconAsset("white", "square"),
-  iconAsset("black", "square"),
+  iconAsset("night", "square"),
 ];
 
 const LOCKUP_STYLES: readonly (readonly [IconColor, Ink])[] = [
-  ["lilac", "dark"],
-  ["lilac", "light"],
-  ["white", "light"],
-  ["black", "dark"],
+  ["mist", "dark"],
+  ["mist", "light"],
+  ["white", "dark"],
+  ["night", "light"],
 ];
 
 export const BRAND_LOCKUPS: Record<BrandSpace, readonly BrandAsset[]> = {
@@ -105,7 +110,7 @@ export const BRAND_LOCKUPS: Record<BrandSpace, readonly BrandAsset[]> = {
   safe: LOCKUP_STYLES.map(([color, ink]) => lockupAsset(color, ink, "safe")),
 };
 
-export const BRAND_LOCKUP = lockupAsset("lilac", "dark", "tight");
+export const BRAND_LOCKUP = lockupAsset("mist", "dark", "tight");
 
 export const BRAND_ASSETS: readonly BrandAsset[] = [
   ...BRAND_ICONS,

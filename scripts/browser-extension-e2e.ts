@@ -668,7 +668,7 @@ try {
   await shot(page, "6b-approval-card");
   await always.click();
   await shareFixture.waitForFunction(() => document.body.dataset.clicked !== undefined, null, { timeout: 180_000 });
-  const group = await waitFor(host.page, "the page is in the OpenBot group", fixtureGroup, (value) => value !== "null");
+  const group = await waitFor(host.page, "the page is in the RoBots group", fixtureGroup, (value) => value !== "null");
   const inOpenBotGroup = JSON.parse(group).title === "OpenBot";
   const site = new URL(xBase).origin;
   const siteStored = JSON.parse(await readStored(sitesKey))?.[site] === "always";
@@ -703,8 +703,8 @@ try {
     siteRevoked,
   };
   assert.ok(onWithoutSwitch, "Sharing is not on by default.");
-  assert.ok(ungroupedBeforeUse, "The page joined the OpenBot group before an agent used it.");
-  assert.ok(inOpenBotGroup, "The page that the agent used is not in the OpenBot group.");
+  assert.ok(ungroupedBeforeUse, "The page joined the RoBots group before an agent used it.");
+  assert.ok(inOpenBotGroup, "The page that the agent used is not in the RoBots group.");
   assert.ok(siteStored, "Always for this site did not store the site.");
   assert.ok(siteRevoked, "Remove did not forget the site.");
   await shareFixture.close();

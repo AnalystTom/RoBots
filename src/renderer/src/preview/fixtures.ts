@@ -642,7 +642,7 @@ export const STORY_SERVERS: [ServerSummary, ...ServerSummary[]] = [
   },
   {
     id: "team",
-    name: "OpenBot team",
+    name: "RoBots team",
     logoUrl: null,
     notificationsMuted: false,
     notificationsMutedUntil: null,
@@ -676,7 +676,7 @@ export const STORY_SERVERS: [ServerSummary, ...ServerSummary[]] = [
 export const STORY_BROWSER_TABS: BrowserTab[] = [
   {
     id: "browser-tab-docs",
-    title: "OpenBot documentation",
+    title: "RoBots documentation",
     url: "https://openbot.run/docs",
     loading: false,
     ownerThreadId: "thread-chief",
@@ -712,7 +712,7 @@ export const STORY_HOST_STATUS: HostStatus = {
   configured: true,
   enabledOnLaunch: true,
   serverId: "team",
-  serverName: "OpenBot team",
+  serverName: "RoBots team",
   logoUrl: null,
   appearance: null,
   apiUrl: "https://team.example.com",
@@ -1022,7 +1022,7 @@ export const STORY_INSTALLED_SKILLS: Record<string, InstalledSkill[]> = {
       skillId: "openbot-skill-creator",
       slug: "openbot-skill-creator",
       name: "openbot-skill-creator",
-      description: "Create or revise a reusable local OpenBot skill.",
+      description: "Create or revise a reusable local RoBots skill.",
       installedVersion: 1,
       availableVersion: 1,
       state: "installed",

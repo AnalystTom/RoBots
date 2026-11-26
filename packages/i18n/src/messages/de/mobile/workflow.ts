@@ -38,7 +38,7 @@ export const messages = {
   "mobile.workflow.detail.starting": "Wird gestartet…",
   "mobile.workflow.detail.more": "Mehr",
   "mobile.workflow.detail.newerApp":
-    "Dieser Workflow hat Schritte aus einer neueren OpenBot-Version. Aktualisiere RoBots auf deinem Telefon, um ihn zu ändern.",
+    "Dieser Workflow hat Schritte aus einer neueren RoBots-Version. Aktualisiere RoBots auf deinem Telefon, um ihn zu ändern.",
   "mobile.workflow.detail.waits": "Lauf {number} wartet auf dich. Prüfen",
   "mobile.workflow.detail.trigger": "Auslöser",
   "mobile.workflow.detail.nextRun": "Nächster Lauf: {time}",
@@ -99,7 +99,7 @@ export const messages = {
   "mobile.workflow.webhook.secretFailed": "Das Geheimnis konnte nicht erstellt werden",
   "mobile.workflow.output.notify": "Benachrichtigung",
   "mobile.workflow.output.channel": "Nachrichtenort",
-  "mobile.workflow.output.chatChannel": "OpenBot-Kanal",
+  "mobile.workflow.output.chatChannel": "RoBots-Kanal",
   "mobile.workflow.output.file": "Datei",
   "mobile.workflow.status.running": "Läuft",
   "mobile.workflow.status.waiting": "In Warteschlange",

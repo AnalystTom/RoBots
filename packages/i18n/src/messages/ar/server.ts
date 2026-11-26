@@ -801,7 +801,7 @@ export const messages = {
     "التحقق من الإصدارات غير متاح لهذا الإصدار. اطلب من مسؤول المضيف التحقق من وجود إصدار متوافق.",
   "server.update.externalTitle": "يتحكم المضيف في التثبيت",
   "server.update.path.hostManager":
-    "يثبّت OpenBot Host Manager التحديثات عندما يكون كل المستخدمين خاملين. اطلب من مسؤول المضيف التحقق من حالة Host Manager إذا لم يبدأ التحديث.",
+    "يثبّت RoBots Host Manager التحديثات عندما يكون كل المستخدمين خاملين. اطلب من مسؤول المضيف التحقق من حالة Host Manager إذا لم يبدأ التحديث.",
   "server.update.path.hosted":
     "تنزّل الخدمة المستضافة التحديثات في الخلفية. يبدأ التحديث الذي تم تنزيله عند البدء التالي للخادم. انتظر انتهاء العمل النشط قبل إيقاف الخادم واستئنافه. إذا بقي على إصدار قديم، فتواصل مع مسؤول المضيف.",
   "server.update.path.system":
@@ -829,7 +829,7 @@ export const messages = {
   "server.update.disabledDescription":
     "أوقف مستخدم {name} التحديثات من أعضاء الخادم. اطلب منه تحديث RoBots، أو فتح الإعدادات > التحديثات على ذلك الحاسوب وتشغيل «السماح بالتحديثات من أعضاء الخادم».",
   "server.update.managedTitle": "يتحكم Host Manager في التحديثات",
-  "server.update.managedDescription": "يحدّث OpenBot Host Manager الخادم {name}. تواصل مع مسؤول المضيف.",
+  "server.update.managedDescription": "يحدّث RoBots Host Manager الخادم {name}. تواصل مع مسؤول المضيف.",
   "server.update.unsupportedTitle": "لا يستطيع {name} تحديث نفسه",
   "server.update.unsupportedDescription": "لا يحتوي هذا الإصدار من RoBots على أداة تحديث. ثبّت إصدارًا جديدًا على {name}.",
   "server.update.restarting": "جارٍ إعادة التشغيل…",

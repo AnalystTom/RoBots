@@ -5,7 +5,7 @@ export const messages = {
   "status.messaging.working": "Mee bezig…",
   "status.messaging.queued": "Even wachten tot een eerder verzoek klaar is. Het antwoord komt hier.",
   "status.messaging.busy": "Er wachten te veel verzoeken. Probeer het later opnieuw.",
-  "status.messaging.failed": "RoBots kon dit verzoek niet afronden. De OpenBot-host heeft de details.",
+  "status.messaging.failed": "RoBots kon dit verzoek niet afronden. De RoBots-host heeft de details.",
   "status.messaging.noAnswer": "RoBots is klaar zonder geschreven antwoord.",
   "status.messaging.noAgent": "Er kan hier nog geen agent antwoorden. Voeg de Slack-orchestrator toe in RoBots.",
   "status.messaging.delegated": "Een teamgenoot is ermee bezig. Het antwoord komt hier.",
@@ -20,10 +20,10 @@ export const messages = {
   "status.messaging.deny": "Weigeren",
   "status.messaging.approvedBy": "Goedgekeurd door {user}.",
   "status.messaging.deniedBy": "Geweigerd door {user}.",
-  "status.messaging.answeredOnHost": "Beantwoord op de OpenBot-host.",
+  "status.messaging.answeredOnHost": "Beantwoord op de RoBots-host.",
   "status.messaging.requestInactive": "Dit verzoek is niet meer actief.",
-  "status.messaging.onlyRequester": "Alleen {user} kan dit doen. De OpenBot-host kan ook antwoorden.",
-  "status.messaging.hostOnly": "Alleen de OpenBot-host kan dit verzoek beantwoorden.",
+  "status.messaging.onlyRequester": "Alleen {user} kan dit doen. De RoBots-host kan ook antwoorden.",
+  "status.messaging.hostOnly": "Alleen de RoBots-host kan dit verzoek beantwoorden.",
   "status.messaging.filesSkipped": "Sommige bestanden zijn niet verstuurd: {names}.",
   "status.messaging.orchestratorName": "Slack-orchestrator",
   "status.messaging.orchestratorTitle": "Antwoordt in Slack en vraagt het team",
@@ -39,7 +39,7 @@ export const messages = {
   "status.messaging.telegramLinked":
     "RoBots is verbonden met deze chat. Noem {bot} of reageer op een bericht van RoBots om de agents iets te vragen.",
   "status.messaging.telegramNotLinked":
-    "RoBots is niet verbonden met deze chat. Open de OpenBot-app, ga naar Marktplaats → Apps → Telegram en kies 'Toevoegen aan een groep' of 'Open een directe chat' om te verbinden.",
+    "RoBots is niet verbonden met deze chat. Open de RoBots-app, ga naar Marktplaats → Apps → Telegram en kies 'Toevoegen aan een groep' of 'Open een directe chat' om te verbinden.",
   "status.messaging.telegramOrchestratorName": "Telegram-orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Antwoordt in Telegram en vraagt het team",
   "status.messaging.whatsappNoAgent":

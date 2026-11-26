@@ -24,7 +24,7 @@ export const messages = {
   "marketplace.description.apps": "Verbinden Sie die Tools und Dienste, mit denen Ihre Agenten arbeiten.",
   "marketplace.description.agents": "Fertige Agenten mit eigenen Anweisungen und Fähigkeiten.",
   "marketplace.description.skills": "Anweisungen, die einem Agenten eine Aufgabe oder ein Tool beibringen.",
-  "marketplace.plugins.missing": "Dieses Plugin ist nicht im OpenBot-Katalog.",
+  "marketplace.plugins.missing": "Dieses Plugin ist nicht im RoBots-Katalog.",
   "marketplace.agents.loadingDetail": "Agentendetails werden geladen…",
   "marketplace.agents.skills": "Fähigkeiten",
   "marketplace.agents.routines": "Routinen",
@@ -35,9 +35,9 @@ export const messages = {
   "marketplace.agents.all": "Alle Agenten",
   "marketplace.agents.missing": "Dieser Agent ist nicht im Marketplace.",
   "marketplace.agents.trust.reviewed":
-    "Von einer anderen OpenBot-Person erstellt. RoBots hat ihn vor der Veröffentlichung geprüft.",
+    "Von einer anderen RoBots-Person erstellt. RoBots hat ihn vor der Veröffentlichung geprüft.",
   "marketplace.agents.trust.reviewedBeforeAdd":
-    "Von einer anderen OpenBot-Person erstellt. RoBots hat ihn vor der Veröffentlichung geprüft. Nach dem Hinzufügen kann er in deinem Namen handeln.",
+    "Von einer anderen RoBots-Person erstellt. RoBots hat ihn vor der Veröffentlichung geprüft. Nach dem Hinzufügen kann er in deinem Namen handeln.",
   "marketplace.agents.trust.pending": "Von seiner erstellenden Person geteilt, bevor RoBots ihn geprüft hat.",
   "marketplace.agents.trust.pendingBeforeAdd":
     "Von seiner erstellenden Person geteilt, bevor RoBots ihn geprüft hat. Nach dem Hinzufügen kann er in deinem Namen handeln.",
@@ -110,7 +110,7 @@ export const messages = {
   "marketplace.xApp.title": "X",
   "marketplace.xApp.tagline": "Antworte auf X mit @openbot_ auf einen Post, und ein Agent erledigt die Arbeit",
   "marketplace.xApp.description":
-    "X fügt diesem Server einen Agenten hinzu, der ebenfalls X heißt. Antworte auf X auf einen beliebigen Post und erwähne @openbot_ mit deinem Wunsch: zusammenfassen, übersetzen, eine Antwort entwerfen, eine Notiz speichern oder eine Erinnerung setzen. Die OpenBot-Erweiterung für Chrome liest den Post und sendet ihn an den X-Agenten, und X veröffentlicht deine Antwort wie gewohnt. Die Antwort wartet im X-Chat in RoBots. Der X-Agent veröffentlicht nie Posts, setzt keine Likes, folgt niemandem und sendet keine Nachrichten auf X.",
+    "X fügt diesem Server einen Agenten hinzu, der ebenfalls X heißt. Antworte auf X auf einen beliebigen Post und erwähne @openbot_ mit deinem Wunsch: zusammenfassen, übersetzen, eine Antwort entwerfen, eine Notiz speichern oder eine Erinnerung setzen. Die RoBots-Erweiterung für Chrome liest den Post und sendet ihn an den X-Agenten, und X veröffentlicht deine Antwort wie gewohnt. Die Antwort wartet im X-Chat in RoBots. Der X-Agent veröffentlicht nie Posts, setzt keine Likes, folgt niemandem und sendet keine Nachrichten auf X.",
   "marketplace.xApp.developer": "RoBots",
   "marketplace.xApp.notSetUp": "Nicht eingerichtet",
   "marketplace.xApp.setUp": "Einrichten",
@@ -126,7 +126,7 @@ export const messages = {
   "marketplace.xApp.agentTitle": "Agent",
   "marketplace.xApp.agentDescription": "X beantwortet jeden Post, den du von X sendest, in seinem eigenen Chat.",
   "marketplace.xApp.extensionTitle": "In Chrome",
-  "marketplace.xApp.extensionDescription": "X funktioniert nur mit der OpenBot-Erweiterung für Chrome.",
+  "marketplace.xApp.extensionDescription": "X funktioniert nur mit der RoBots-Erweiterung für Chrome.",
   "marketplace.xApp.extensionName": "RoBots für Chrome",
   "marketplace.xApp.extensionNote":
     "Öffne ihre Seitenleiste und melde dich bei diesem Server an. Sie liest einen Post nur, wenn du mit @openbot_ antwortest.",
@@ -137,9 +137,9 @@ export const messages = {
   "marketplace.xApp.extensionStepTitle": "RoBots zu Chrome hinzufügen",
   "marketplace.xApp.extensionStepDescription":
     "Die Erweiterung liest einen Post auf X, wenn du mit @openbot_ antwortest, und sendet ihn an diesen Server.",
-  "marketplace.xApp.extensionStepStore": "Öffne die OpenBot-Seite im Chrome Web Store",
+  "marketplace.xApp.extensionStepStore": "Öffne die RoBots-Seite im Chrome Web Store",
   "marketplace.xApp.extensionStepAdd": "Klicke auf „Zu Chrome hinzufügen“",
-  "marketplace.xApp.extensionStepSignIn": "Öffne die OpenBot-Seitenleiste und melde dich bei diesem Server an",
+  "marketplace.xApp.extensionStepSignIn": "Öffne die RoBots-Seitenleiste und melde dich bei diesem Server an",
   "marketplace.xApp.agentStepTitle": "X-Agenten hinzufügen",
   "marketplace.xApp.agentStepDescription":
     "X erhält die Posts, die du von X sendest. RoBots fügt ihn diesem Server hinzu.",
@@ -185,7 +185,7 @@ export const messages = {
   "marketplace.app.setup.desktopConnected": "Verbunden mit {address}.",
   "marketplace.app.setup.open": "Keine Anmeldung und kein Schlüssel nötig.",
   "marketplace.app.blocked.update":
-    "Auf {host} läuft eine ältere OpenBot-Version, die keine Apps verbinden kann. Aktualisiere RoBots auf {host} oder bitte den Inhaber darum.",
+    "Auf {host} läuft eine ältere RoBots-Version, die keine Apps verbinden kann. Aktualisiere RoBots auf {host} oder bitte den Inhaber darum.",
   "marketplace.app.blocked.member":
     "Nur ein Inhaber oder Admin von {host} kann dort Apps verbinden. Bitte eine dieser Personen, {name} zu verbinden oder RoBots auf {host} zu aktualisieren, damit Mitglieder Apps verbinden können.",
   "marketplace.app.blocked.mac": "{name} funktioniert nur auf einem Mac, auf dem RoBots läuft.",
@@ -262,7 +262,7 @@ export const messages = {
     "Speichere in Cobrain eine Notiz mit dem, was wir heute erledigt haben und was noch offen ist.",
   "marketplace.plugin.honcho.tagline": "Dein Gedächtnis in allen KI-Tools",
   "marketplace.plugin.honcho.description":
-    "Honcho von Plastic Labs gibt Agenten ein Langzeitgedächtnis über dich, das andere verbundene KI-Tools teilen können. Agenten speichern, was sie lernen, und Honcho zieht daraus Schlüsse und baut ein Modell deiner Vorlieben, Ziele und Arbeitsweisen. Agenten stellen ihm Fragen, bevor sie anfangen. OpenBot-Agenten haben auch ihr eigenes Gedächtnis; Honcho ist das Gedächtnis, das dir in andere Tools folgt. Nachrichten, die Agenten speichern, gehen an dein Honcho-Konto.",
+    "Honcho von Plastic Labs gibt Agenten ein Langzeitgedächtnis über dich, das andere verbundene KI-Tools teilen können. Agenten speichern, was sie lernen, und Honcho zieht daraus Schlüsse und baut ein Modell deiner Vorlieben, Ziele und Arbeitsweisen. Agenten stellen ihm Fragen, bevor sie anfangen. RoBots-Agenten haben auch ihr eigenes Gedächtnis; Honcho ist das Gedächtnis, das dir in andere Tools folgt. Nachrichten, die Agenten speichern, gehen an dein Honcho-Konto.",
   "marketplace.plugin.honcho.app":
     "Langzeitgedächtnis in deinen Honcho-Workspaces über einen MCP-Server speichern und abfragen.",
   "marketplace.plugin.honcho.prompt.recall":
@@ -273,7 +273,7 @@ export const messages = {
   "marketplace.plugin.honcho.hint.apiKey": "Erstelle einen Schlüssel auf app.honcho.dev.",
   "marketplace.plugin.hindsight.tagline": "Ein Gedächtnis, das mit der Zeit lernt",
   "marketplace.plugin.hindsight.description":
-    "Hindsight von Vectorize gibt Agenten ein Langzeitgedächtnis in Hindsight Cloud. Agenten behalten Fakten und Ereignisse, rufen sie nach Bedeutung, Zeit und Entität ab und reflektieren darüber, um mentale Modelle zu bilden. Erinnerungen liegen in Banks, und Agenten können für jedes Projekt oder jede Person eine Bank anlegen. OpenBot-Agenten haben auch ihr eigenes Gedächtnis; Hindsight ist das Gedächtnis, das andere verbundene KI-Tools teilen können. Was Agenten behalten, geht an dein Hindsight-Cloud-Konto.",
+    "Hindsight von Vectorize gibt Agenten ein Langzeitgedächtnis in Hindsight Cloud. Agenten behalten Fakten und Ereignisse, rufen sie nach Bedeutung, Zeit und Entität ab und reflektieren darüber, um mentale Modelle zu bilden. Erinnerungen liegen in Banks, und Agenten können für jedes Projekt oder jede Person eine Bank anlegen. RoBots-Agenten haben auch ihr eigenes Gedächtnis; Hindsight ist das Gedächtnis, das andere verbundene KI-Tools teilen können. Was Agenten behalten, geht an dein Hindsight-Cloud-Konto.",
   "marketplace.plugin.hindsight.app":
     "Erinnerungen in deinen Hindsight-Cloud-Banks über einen MCP-Server behalten, abrufen und reflektieren.",
   "marketplace.plugin.hindsight.prompt.recall":

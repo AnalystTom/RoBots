@@ -9,7 +9,7 @@ export const messages = {
   "routine.kind.monthly": "Monatlich",
   "routine.kind.yearly": "Jährlich",
   "routine.kind.custom": "Benutzerdefiniert",
-  "routine.feed.calendarName": "OpenBot-Routinen",
+  "routine.feed.calendarName": "RoBots-Routinen",
   "routine.feed.eventAgent": "Agent: {name}",
   "routine.feed.eventChannel": "Kanal: {name}",
   "routine.feed.eventTimezone": "Zeitzone: {timezone}",

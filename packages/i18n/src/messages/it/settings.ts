@@ -553,9 +553,9 @@ export const messages = {
   "settings.updates.autoDownload.description": "Scarica le nuove versioni appena sono disponibili.",
   "settings.updates.managed.title": "Gestito da Host Manager",
   "settings.updates.managed.description":
-    "Gli aggiornamenti di questo Mac sono gestiti automaticamente da OpenBot Host Manager. Tutti gli utenti condividono la stessa applicazione RoBots e vengono aggiornati insieme quando gli utenti registrati sono inattivi.",
+    "Gli aggiornamenti di questo Mac sono gestiti automaticamente da RoBots Host Manager. Tutti gli utenti condividono la stessa applicazione RoBots e vengono aggiornati insieme quando gli utenti registrati sono inattivi.",
   "settings.updates.target.latest": "L'ultimo aggiornamento di RoBots",
-  "settings.updates.host.upToDate": "Aggiornato. OpenBot Host Manager mantiene aggiornato questo Mac.",
+  "settings.updates.host.upToDate": "Aggiornato. RoBots Host Manager mantiene aggiornato questo Mac.",
   "settings.updates.host.ready":
     "{target} è stato scaricato. In attesa che gli altri utenti di questo Mac siano inattivi.",
   "settings.updates.host.installing": "Installazione di {target}…",

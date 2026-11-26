@@ -11,7 +11,7 @@ import { type ReactNode, useState } from "react";
 import { View } from "react-native";
 import Animated, { cubicBezier } from "react-native-reanimated";
 
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import { useMotionPreference } from "@/shared/lib/motion";
 
 const EASE_OUT = cubicBezier(0.23, 1, 0.32, 1);
@@ -118,7 +118,7 @@ function FloatingBot({
             : undefined
         }
       >
-        <BloubAvatarPreview seed={bot.seed} hue={bot.hue} mood={bot.mood} size={bot.size} animateIdle={index === 0} />
+        <RobotAvatarPreview seed={bot.seed} hue={bot.hue} mood={bot.mood} size={bot.size} />
       </Animated.View>
     </Animated.View>
   );

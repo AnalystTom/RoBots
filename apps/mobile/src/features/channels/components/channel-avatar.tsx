@@ -7,7 +7,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import Folder from "lucide-react-native/icons/folder";
 import { memo, type ReactNode, useState } from "react";
 import { View } from "react-native";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { DISCONNECTED_APPEARANCE } from "@/features/workspace/components/use-connection-appearance";
 import {
@@ -212,7 +212,7 @@ const MemberFaces = memo(function MemberFaces({
               top: size / 2 + y * size - face / 2,
             }}
           >
-            <BloubAvatarThumbnail
+            <RobotAvatarThumbnail
               agentId={agent?.id}
               serverId={agent?.serverId}
               disconnected={disconnected}

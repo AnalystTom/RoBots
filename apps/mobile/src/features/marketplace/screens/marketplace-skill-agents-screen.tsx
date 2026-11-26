@@ -5,7 +5,7 @@ import { Spinner, Typography } from "heroui-native";
 import Check from "lucide-react-native/icons/check";
 import { useEffect, useRef, useState } from "react";
 import { useCSSVariable } from "uniwind";
-import { AvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { AvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { mobileAnalytics } from "@/features/analytics/mobile-analytics";
 import { useMobileSession, useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { SettingsNote, SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";

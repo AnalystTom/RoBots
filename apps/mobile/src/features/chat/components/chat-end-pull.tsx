@@ -18,7 +18,7 @@ import Animated, {
 } from "react-native-reanimated";
 import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { scheduleOnRN } from "react-native-worklets";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { ChannelAvatar } from "@/features/channels/components/channel-avatar";
 import { knownChannelIcon } from "@/features/channels/model/channel-icons";
 import { haptics } from "@/shared/lib/haptics";
@@ -280,7 +280,7 @@ export function ChatEndPullRing({
         </Svg>
         <Animated.View style={avatarStyle}>
           {target.kind === "agent" ? (
-            <BloubAvatar
+            <RobotAvatar
               agentId={target.id}
               serverId={target.serverId}
               hue={target.avatarHue}

@@ -1,9 +1,6 @@
-import { BloubBot } from "@norbert_bodziony/bloub";
 import { APP_LOGO_CORNER, APP_LOGO_EYE_POINTS, APP_LOGO_SIZE } from "@openbot/brand/app-logo-shape";
-import { bloubAvatarProfile } from "@openbot/brand/bloub-avatar";
+import { robotAvatarDataUri } from "@openbot/brand/robot-avatar";
 import type { AvatarHue } from "@openbot/contracts/ipc";
-import { render } from "@solidjs/web";
-import { flush } from "solid-js";
 
 export interface MarketplaceCardJob {
   kind: "agent" | "skill";
@@ -32,7 +29,7 @@ const SECONDARY = "#dcdcdc";
 const LOGO_BACKGROUND = "#d6adf2";
 const LOGO_EYE = "#040007";
 
-const AVATAR = { x: 24, y: (HEIGHT - 540) / 2, size: 540 };
+const AVATAR = { x: 74, y: (HEIGHT - 440) / 2, size: 440 };
 const BRAND = { x: 590, y: 96, logo: 48, gap: 14, font: 32 };
 const COPY = { x: 590, width: 560, gap: 14 };
 const NAME_SIZES = [92, 80, 68];
@@ -91,35 +88,8 @@ async function drawMedia(context: CanvasRenderingContext2D, job: MarketplaceCard
     drawLucide(context, BLOCKS_PATHS, centerX - 76, centerY - 76, 152, PRIMARY);
     return;
   }
-  const svg = staticAvatarSvg(job.avatarSeed, job.avatarHue);
-  svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-  svg.setAttribute("width", String(AVATAR.size));
-  svg.setAttribute("height", String(AVATAR.size));
-  const source = new XMLSerializer().serializeToString(svg);
-  const image = await loadImage(`data:image/svg+xml;charset=utf-8,${encodeURIComponent(source)}`);
+  const image = await loadImage(robotAvatarDataUri(job.avatarSeed, job.avatarHue));
   context.drawImage(image, AVATAR.x, AVATAR.y, AVATAR.size, AVATAR.size);
-}
-
-function staticAvatarSvg(seed: string, hue: AvatarHue | null): SVGSVGElement {
-  const profile = bloubAvatarProfile(seed, hue);
-  const host = document.createElement("span");
-  const dispose = render(
-    () =>
-      BloubBot({
-        size: 100,
-        shape: profile.shape,
-        color: profile.color,
-        expression: profile.expression,
-        frozenAt: 0,
-        ariaLabel: "",
-      }),
-    host,
-  );
-  flush();
-  const svg = host.querySelector("svg")?.cloneNode(true);
-  dispose();
-  if (!(svg instanceof SVGSVGElement)) throw new Error("Bloub did not render an SVG avatar.");
-  return svg;
 }
 
 function drawCover(

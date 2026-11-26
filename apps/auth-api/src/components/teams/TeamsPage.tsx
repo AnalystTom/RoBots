@@ -173,7 +173,6 @@ function TitleAvatar(props: { teammate: LandingTeammate }) {
         seed={props.teammate.avatarSeed}
         hue={props.teammate.avatarHue}
         motion="hover"
-        followPointer
         class="teams-avatar"
       />
     </Show>

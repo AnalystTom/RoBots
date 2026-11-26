@@ -5,7 +5,7 @@ import CircleCheck from "lucide-react-native/icons/circle-check";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { AvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { AvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { ConnectorLogo } from "@/features/servers/components/connector-logo";
 import { SettingsRow } from "@/features/settings/components/settings-content";
 import { haptics } from "@/shared/lib/haptics";

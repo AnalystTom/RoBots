@@ -12,7 +12,7 @@ import { useMemo, useRef, useState } from "react";
 import { Alert, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { HUE_LABELS } from "@/features/agents/components/agent-appearance-picker";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { TrailingValue } from "@/features/servers/components/trailing-value";
 import {
   type BrowserProfileStack,
@@ -283,14 +283,13 @@ export function ServerBrowserProfileScreen() {
                 key={agent.id}
                 disclosure={false}
                 leading={
-                  <BloubAvatar
+                  <RobotAvatar
                     agentId={agent.id}
                     serverId={agent.serverId}
                     hue={agent.avatarHue}
                     color={agent.avatarColor}
                     seed={agent.avatarSeed}
                     size={32}
-                    animateIdle={false}
                   />
                 }
               >

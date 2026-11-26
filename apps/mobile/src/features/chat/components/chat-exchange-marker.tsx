@@ -11,8 +11,8 @@ import Send from "lucide-react-native/icons/send";
 import UserCheck from "lucide-react-native/icons/user-check";
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
 import { ChatLinkPressable } from "@/features/agents/components/chat-link-pressable";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import type { ChatMessage, ExchangeGroup, ExchangeMarker } from "@/features/chat/model/chat-messages";
 import type { MobileAgent } from "@/features/workspace/context/mobile-workspace-context";
 import { useText } from "@/shared/lib/text";
@@ -212,7 +212,7 @@ function AgentLine({
 
 function AgentThumbnail({ agent }: { agent: MobileAgent }) {
   return (
-    <BloubAvatarThumbnail
+    <RobotAvatarThumbnail
       agentId={agent.id}
       serverId={agent.serverId}
       hue={agent.avatarHue}

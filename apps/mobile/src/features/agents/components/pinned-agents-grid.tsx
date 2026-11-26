@@ -11,7 +11,6 @@ import { pinnedTileEntering, pinnedTileExiting } from "@/features/agents/compone
 import { AgentUnreadBadge } from "@/features/agents/components/agent-unread-badge";
 import { AgentWaitBadge, agentListStateLabel } from "@/features/agents/components/agent-wait-badge";
 import { AvatarCutout } from "@/features/agents/components/avatar-cutout";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
 import {
   AgentDragPreview,
   ChatDragArea,
@@ -22,6 +21,7 @@ import {
 } from "@/features/agents/components/chat-drag";
 import { ChatLinkPressable } from "@/features/agents/components/chat-link-pressable";
 import { PINNED_AVATAR_SIZE } from "@/features/agents/components/chat-row";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import {
   agentListWaitReason,
   useAgentListActivity,
@@ -164,7 +164,7 @@ const PinnedAgentItem = memo(function PinnedAgentItem({ agent }: { agent: Mobile
             ) : null
           }
         >
-          <BloubAvatar
+          <RobotAvatar
             agentId={agent.id}
             serverId={agent.serverId}
             hue={agent.avatarHue}
@@ -172,7 +172,6 @@ const PinnedAgentItem = memo(function PinnedAgentItem({ agent }: { agent: Mobile
             seed={agent.avatarSeed}
             avatarUrl={agent.avatarUrl}
             size={PINNED_AVATAR_SIZE}
-            animateIdle={false}
             rings
             activityMood={agentActivityMood(activity)}
           />

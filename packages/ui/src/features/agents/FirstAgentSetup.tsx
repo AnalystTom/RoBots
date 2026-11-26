@@ -1,4 +1,3 @@
-import type { ExpressionId } from "@norbert_bodziony/bloub";
 import { agentProviderDescriptor } from "@openbot/contracts/agent-providers";
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import type {
@@ -18,11 +17,11 @@ import type { AppTextKey, AppTranslate } from "@openbot/i18n";
 import { Button, Field, Input, Textarea } from "@openbot/ui";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import {
-  AVATAR_COLOR_CHOICES,
-  avatarHeadColor,
-  avatarSeedForFace,
-  isAvatarColorChoice,
-  type SupportedAvatarSilhouetteId,
+  isRobotColorChoice,
+  ROBOT_COLOR_CHOICES,
+  ROBOT_PRESET_IDS,
+  robotAvatarFill,
+  robotPresetSeed,
 } from "../../bloub-avatar";
 import { ProviderModelPicker } from "../../components/ProviderModelPicker";
 import { currentText, useText } from "../../text";
@@ -77,29 +76,13 @@ export interface FirstAgentSetupProps {
   onCancel?: (() => void) | undefined;
 }
 
-const FIRST_AGENT_FACES: ReadonlyArray<{ shape: SupportedAvatarSilhouetteId; expression: ExpressionId }> = [
-  { shape: "cercle", expression: "attentif" },
-  { shape: "squircle", expression: "curieux" },
-  { shape: "triangle", expression: "neutre" },
-  { shape: "hexagone", expression: "surpris" },
-  { shape: "carre", expression: "attentif" },
-  { shape: "galet", expression: "curieux" },
-  { shape: "pentagone", expression: "neutre" },
-  { shape: "capsule", expression: "attentif" },
-  { shape: "losange", expression: "curieux" },
-  { shape: "nuage", expression: "surpris" },
-  { shape: "squircle", expression: "neutre" },
-  { shape: "cercle", expression: "curieux" },
-];
-
-export const FIRST_AGENT_AVATAR_SEEDS = FIRST_AGENT_FACES.map((face) => avatarSeedForFace("first-bot", face));
+export const FIRST_AGENT_AVATAR_SEEDS = ROBOT_PRESET_IDS.map((preset) => robotPresetSeed("first-bot", preset));
 
 const SUGGESTION_MOMENTUM_FRICTION = 0.88;
 const SUGGESTION_MOMENTUM_MINIMUM = 0.01;
 const SUGGESTION_MOMENTUM_MAXIMUM = 1.75;
 const SUGGESTION_DRAG_THRESHOLD = 8;
 const MOTION_FRAME_DURATION = 1000 / 60;
-const FACE_CHOICE_EYE_SCALE = 1.25;
 
 export function createFirstAgentDraft(random: () => number = Math.random): FirstAgentDraft {
   const index = Math.min(FIRST_AGENT_AVATAR_SEEDS.length - 1, Math.floor(random() * FIRST_AGENT_AVATAR_SEEDS.length));
@@ -423,7 +406,6 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
               hue={props.value.avatarHue}
               color={props.value.avatarColor ?? null}
               motion="idle"
-              animationOffset={0.4}
             />
           </div>
 
@@ -442,10 +424,10 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
               >
                 <span
                   class="first-agent-color-swatch"
-                  style={{ background: avatarHeadColor(props.value.avatarSeed, null) }}
+                  style={{ background: robotAvatarFill(props.value.avatarSeed, null) }}
                 />
               </Button>
-              <For each={AVATAR_COLOR_CHOICES}>
+              <For each={ROBOT_COLOR_CHOICES}>
                 {(option) => (
                   <Button
                     variant="ghost"
@@ -454,7 +436,9 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
                     class="first-agent-color-choice"
                     aria-label={t("agent.setup.colorOption", { color: t(avatarColorChoiceLabel(option)) })}
                     aria-pressed={
-                      isAvatarColorChoice(option, props.value.avatarHue, props.value.avatarColor) ? "true" : "false"
+                      isRobotColorChoice(option, props.value.avatarSeed, props.value.avatarHue, props.value.avatarColor)
+                        ? "true"
+                        : "false"
                     }
                     data-cuelume-tap="select"
                     onClick={() => updateDraft({ avatarHue: option.hue, avatarColor: option.color })}
@@ -486,8 +470,6 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
                       hue={props.value.avatarHue}
                       color={props.value.avatarColor ?? null}
                       motion="idle"
-                      animationOffset={index() * 0.16}
-                      eyeScale={FACE_CHOICE_EYE_SCALE}
                     />
                   </Button>
                 )}
@@ -605,12 +587,7 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
                         if (!suppressSuggestionClick) selectSuggestion(suggestion);
                       }}
                     >
-                      <AgentAvatar
-                        seed={suggestion.avatarSeed}
-                        hue={suggestion.avatarHue}
-                        motion="always"
-                        animationOffset={suggestion.animationOffset}
-                      />
+                      <AgentAvatar seed={suggestion.avatarSeed} hue={suggestion.avatarHue} motion="always" />
                       <span>
                         <strong>{t(suggestion.nameKey)}</strong>
                         <small>{t(suggestion.descriptionKey)}</small>

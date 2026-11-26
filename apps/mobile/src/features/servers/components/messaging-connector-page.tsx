@@ -10,7 +10,7 @@ import { openAuthSessionAsync } from "expo-web-browser";
 import { Typography } from "heroui-native";
 import { Alert, Linking } from "react-native";
 import { useUniwind } from "uniwind";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { ConnectorError, ConnectorHeader, ConnectorLoading } from "@/features/servers/components/connector-header";
 import {
   attentionCount,
@@ -362,7 +362,7 @@ export function MessagingConnectorPage({
               disclosure={false}
               supportingText={agent.title || undefined}
               leading={
-                <BloubAvatarThumbnail
+                <RobotAvatarThumbnail
                   agentId={agent.id}
                   serverId={agent.serverId}
                   hue={agent.avatarHue}

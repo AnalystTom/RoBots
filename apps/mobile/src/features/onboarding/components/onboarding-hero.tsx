@@ -14,7 +14,7 @@ import Animated, {
   withSpring,
   withTiming,
 } from "react-native-reanimated";
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import type { OnboardingMotion } from "@/features/onboarding/components/onboarding-motion";
 import { SPLASH_EASE_OUT } from "@/shared/lib/splash-motion";
 
@@ -186,17 +186,7 @@ export function OnboardingHero({
           glowStyle,
         ]}
       />
-      {drawn ? (
-        <BloubAvatarPreview
-          seed={seed}
-          hue={hue}
-          color={color}
-          size={HERO_SIZE}
-          mood={mood}
-          animateIdle={full}
-          transition="pop"
-        />
-      ) : null}
+      {drawn ? <RobotAvatarPreview seed={seed} hue={hue} color={color} size={HERO_SIZE} mood={mood} /> : null}
     </Animated.View>
   );
 }

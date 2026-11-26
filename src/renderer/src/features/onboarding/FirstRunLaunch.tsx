@@ -27,14 +27,7 @@ export function FirstRunLaunch(props: FirstRunLaunchProps) {
           <For each={props.team}>
             {(member) => (
               <span class="first-run-launch-member">
-                <AgentAvatar
-                  seed={member.seed}
-                  hue={member.hue}
-                  motion="idle"
-                  animationOffset={member.animationOffset}
-                  followPointer
-                  class="first-run-launch-avatar"
-                />
+                <AgentAvatar seed={member.seed} hue={member.hue} motion="idle" class="first-run-launch-avatar" />
               </span>
             )}
           </For>

@@ -22,7 +22,7 @@ import {
 } from "react-native-gesture-handler";
 import Animated, { type SharedValue, useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { useAppDrawer } from "@/features/servers/components/app-drawer-shell";
 import type { MobileAgent } from "@/features/workspace/context/mobile-workspace-context";
 import {
@@ -490,14 +490,13 @@ export function useHoldMenu(drag: ReturnType<typeof useChatDrag>, openAndroidMen
 
 export function AgentDragPreview({ agent }: { agent: MobileAgent }) {
   return (
-    <BloubAvatar
+    <RobotAvatar
       agentId={agent.id}
       serverId={agent.serverId}
       hue={agent.avatarHue}
       color={agent.avatarColor}
       seed={agent.avatarSeed}
       size={DRAG_AVATAR_SIZE}
-      animateIdle={false}
     />
   );
 }

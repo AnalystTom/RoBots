@@ -224,7 +224,7 @@ export function useLiveActivity({
       avatars.current.set(file, null);
       let written: string | null = null;
       try {
-        const dataUrl = await live.native.renderBloub(agent.avatarSeed, agent.avatarHue, mood, color);
+        const dataUrl = await live.native.renderAvatar(agent.avatarSeed, agent.avatarHue, color);
         if (disposed.current) return;
         const base = liveActivityBloubName(agent.avatarSeed, agent.avatarHue, mood, color);
         written = live.native.saveAvatar(base, dataUrl);

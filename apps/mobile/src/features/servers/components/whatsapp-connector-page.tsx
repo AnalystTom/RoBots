@@ -14,7 +14,7 @@ import UsersRound from "lucide-react-native/icons/users-round";
 import { Fragment } from "react";
 import { Alert } from "react-native";
 import { useCSSVariable, useUniwind } from "uniwind";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { ConnectorError, ConnectorHeader, ConnectorLoading } from "@/features/servers/components/connector-header";
 import {
   CONNECTION_KIND_KEYS,
@@ -320,7 +320,7 @@ export function WhatsAppConnectorPage({
               disclosure={false}
               supportingText={orchestrator.title || undefined}
               leading={
-                <BloubAvatarThumbnail
+                <RobotAvatarThumbnail
                   agentId={orchestrator.id}
                   serverId={orchestrator.serverId}
                   hue={orchestrator.avatarHue}

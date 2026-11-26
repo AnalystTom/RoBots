@@ -1,13 +1,9 @@
-import type { ExpressionId } from "@norbert_bodziony/bloub";
 import {
-  AVATAR_EXPRESSIONS,
-  type AvatarStyle,
-  avatarCandidateSeeds,
-  avatarSeedForFace,
-  bloubAvatarProfile,
-  SUPPORTED_AVATAR_SILHOUETTES,
-  type SupportedAvatarSilhouetteId,
-} from "@openbot/brand/bloub-avatar";
+  ROBOT_PRESET_IDS,
+  type RobotPresetId,
+  robotPresetIdForSeed,
+  robotPresetSeed,
+} from "@openbot/brand/robot-avatar";
 import * as Crypto from "expo-crypto";
 
 interface AvatarCandidates {
@@ -16,31 +12,24 @@ interface AvatarCandidates {
   seeds: string[];
 }
 
+const SHUFFLE_STEP = 5;
+
 export function createAvatarCandidates(seed: string, previous?: AvatarCandidates): AvatarCandidates {
   const namespace = previous?.namespace ?? seed;
   const batch = previous ? previous.batch + 1 : 0;
-  return { namespace, batch, seeds: avatarCandidateSeeds(namespace, seed, batch) };
+  const start = robotPresetIndex(seed) + batch * SHUFFLE_STEP;
+  const seeds = ROBOT_PRESET_IDS.map((_, offset) =>
+    robotPresetSeed(namespace, ROBOT_PRESET_IDS[(start + offset) % ROBOT_PRESET_IDS.length] ?? "assistant"),
+  );
+  return { namespace, batch, seeds };
 }
 
-export type AvatarFace = { shape: SupportedAvatarSilhouetteId; expression: ExpressionId };
-
-export function avatarSeedForStyledFace(faceKey: string, face: AvatarFace, style: AvatarStyle): string {
-  if (style === "plush") {
-    const own = bloubAvatarProfile(faceKey, null);
-    if (own.shape === face.shape && own.expression === face.expression) return faceKey;
-  }
-  return avatarSeedForFace(faceKey, face, style);
+function robotPresetIndex(seed: string): number {
+  return Math.max(0, ROBOT_PRESET_IDS.indexOf(robotPresetIdForSeed(seed)));
 }
 
-export function randomAvatarFace(current: AvatarFace): AvatarFace {
-  return {
-    shape: randomOther(SUPPORTED_AVATAR_SILHOUETTES, current.shape),
-    expression: randomOther(AVATAR_EXPRESSIONS, current.expression),
-  };
-}
-
-function randomOther<T>(items: readonly T[], current: T): T {
-  const others = items.filter((item) => item !== current);
+export function randomOtherRobotPreset(current: RobotPresetId): RobotPresetId {
+  const others = ROBOT_PRESET_IDS.filter((preset) => preset !== current);
   return others[Math.floor(Math.random() * others.length)] ?? current;
 }
 

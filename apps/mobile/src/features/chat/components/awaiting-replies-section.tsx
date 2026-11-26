@@ -3,7 +3,7 @@ import { Button, Spinner, Typography } from "heroui-native";
 import { View } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { AGENT_WAIT_ACTION, AGENT_WAIT_STATE } from "@/features/agents/components/agent-wait-badge";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import type { MobileAgent } from "@/features/workspace/context/mobile-workspace-context";
 import { useText } from "@/shared/lib/text";
@@ -68,7 +68,7 @@ export function AwaitingRepliesSection({
               {...(deliveryId && onOpenReply ? { onPress: () => onOpenReply(deliveryId) } : {})}
               leading={
                 agent ? (
-                  <BloubAvatarThumbnail
+                  <RobotAvatarThumbnail
                     agentId={agent.id}
                     serverId={agent.serverId}
                     hue={agent.avatarHue}

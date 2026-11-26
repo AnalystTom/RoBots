@@ -1,82 +1,7 @@
-import {
-  COLOR_BY_ID,
-  type ColorId,
-  EXPRESSIONS,
-  type ExpressionId,
-  SHAPES,
-  type ShapeId,
-} from "@norbert_bodziony/bloub";
+import { COLOR_BY_ID, type ColorId } from "@norbert_bodziony/bloub";
 import { type AvatarColor, type AvatarHue, nearestAvatarHue } from "@openbot/contracts/ipc";
 
-export type SupportedAvatarSilhouetteId = Exclude<ShapeId, "goutte">;
-
-export interface BloubAvatarProfile {
-  shape: SupportedAvatarSilhouetteId;
-  color: string;
-  expression: ExpressionId;
-}
-
 const AUTOMATIC_COLORS = ["rouge", "orange", "ambre", "vert", "turquoise", "bleu", "violet", "rose"] as const;
-const UNSUPPORTED_AVATAR_SILHOUETTE = "goutte" as const satisfies ShapeId;
-function isSupportedSilhouette<Silhouette extends ShapeId>(
-  silhouette: Silhouette,
-): silhouette is Exclude<Silhouette, typeof UNSUPPORTED_AVATAR_SILHOUETTE> {
-  return silhouette !== UNSUPPORTED_AVATAR_SILHOUETTE;
-}
-export const SUPPORTED_AVATAR_SILHOUETTES = SHAPES.map((option) => option.id).filter(isSupportedSilhouette);
-const SEEDED_AVATAR_SILHOUETTES = [
-  "cercle",
-  "galet",
-  "squircle",
-  "capsule",
-  "triangle",
-  "hexagone",
-  "nuage",
-  "goutte",
-  "carre",
-  "losange",
-  "pentagone",
-] as const satisfies readonly ShapeId[];
-type SeededSilhouette = (typeof SEEDED_AVATAR_SILHOUETTES)[number];
-type SeededSupportedSilhouette = Exclude<SeededSilhouette, typeof UNSUPPORTED_AVATAR_SILHOUETTE>;
-type NamedSilhouette = Exclude<ShapeId, SeededSilhouette>;
-const SEEDED_SUPPORTED_SILHOUETTES = SEEDED_AVATAR_SILHOUETTES.filter(isSupportedSilhouette);
-const NAMED_SILHOUETTE_LOOKALIKES: Readonly<Record<NamedSilhouette, SeededSupportedSilhouette>> = {
-  fantome: "squircle",
-  meduse: "galet",
-  poulpe: "nuage",
-};
-const NAMED_SILHOUETTE_SEED_PATTERN = /:([a-z]+):(?:face|flat):\d+$/;
-
-function isNamedSilhouette(silhouette: string): silhouette is NamedSilhouette {
-  return Object.hasOwn(NAMED_SILHOUETTE_LOOKALIKES, silhouette);
-}
-
-function namedSilhouette(seed: string): NamedSilhouette | null {
-  const silhouette = NAMED_SILHOUETTE_SEED_PATTERN.exec(seed)?.[1];
-  return silhouette !== undefined && isNamedSilhouette(silhouette) ? silhouette : null;
-}
-
-function seededSilhouette(seed: string): SeededSupportedSilhouette {
-  const silhouette = requiredItem(
-    SEEDED_AVATAR_SILHOUETTES,
-    stableIndex(`${seed}:shape`, SEEDED_AVATAR_SILHOUETTES.length),
-  );
-  return silhouette === UNSUPPORTED_AVATAR_SILHOUETTE
-    ? requiredItem(
-        SEEDED_SUPPORTED_SILHOUETTES,
-        stableIndex(`${seed}:shape:replacement`, SEEDED_SUPPORTED_SILHOUETTES.length),
-      )
-    : silhouette;
-}
-
-function seededLookalike(silhouette: SupportedAvatarSilhouetteId): SeededSupportedSilhouette {
-  return isNamedSilhouette(silhouette) ? NAMED_SILHOUETTE_LOOKALIKES[silhouette] : silhouette;
-}
-
-function seededExpression(seed: string): ExpressionId {
-  return requiredItem(EXPRESSIONS, stableIndex(`${seed}:expression`, EXPRESSIONS.length)).id;
-}
 
 const HUE_COLORS: Readonly<Record<AvatarHue, string>> = {
   0: colorHex("rouge"),
@@ -90,8 +15,6 @@ const HUE_COLORS: Readonly<Record<AvatarHue, string>> = {
   280: colorHex("violet"),
   320: colorHex("rose"),
 };
-
-export const AVATAR_EXPRESSIONS: readonly ExpressionId[] = EXPRESSIONS.map((option) => option.id);
 
 export const AVATAR_HUE_CHOICES: ReadonlyArray<{ hue: AvatarHue; label: string }> = [
   { hue: 0, label: "Red" },
@@ -158,19 +81,10 @@ export function isAvatarColorChoice(
   return choice.color === null ? (color ?? null) === null && hue === choice.hue : color === choice.color;
 }
 
-export function bloubAvatarProfile(
-  seed: string,
-  hue: AvatarHue | null,
-  color: AvatarColor | null = null,
-): BloubAvatarProfile {
-  const silhouette = namedSilhouette(seed) ?? seededSilhouette(seed);
-  const expression = seededExpression(seed);
+const ROBOT_PRESET_SEED_SUFFIX = /:robot:[a-z-]+$/;
 
-  return {
-    shape: silhouette,
-    expression,
-    color: color ?? (hue === null ? colorHex(automaticColor(seed)) : HUE_COLORS[hue]),
-  };
+export function avatarIdentitySeed(seed: string): string {
+  return seed.replace(ROBOT_PRESET_SEED_SUFFIX, "");
 }
 
 export function avatarHueSwatch(hue: AvatarHue): string {
@@ -178,7 +92,7 @@ export function avatarHueSwatch(hue: AvatarHue): string {
 }
 
 export function avatarHeadColor(seed: string, hue: AvatarHue | null, color: AvatarColor | null = null): string {
-  return bloubAvatarProfile(seed, hue, color).color;
+  return color ?? (hue === null ? colorHex(automaticColor(avatarIdentitySeed(seed))) : HUE_COLORS[hue]);
 }
 
 export type ServerPlushColor = (typeof AUTOMATIC_COLORS)[number];
@@ -193,78 +107,6 @@ export function serverPlushHex(serverId: string, color: string | null | undefine
 
 function automaticColor(seed: string): ServerPlushColor {
   return requiredItem(AUTOMATIC_COLORS, stableIndex(`${seed}:color`, AUTOMATIC_COLORS.length));
-}
-
-export function avatarCandidateSeeds(agentId: string, currentSeed: string, batch: number): string[] {
-  const candidates = [currentSeed];
-  const firstProfile = bloubAvatarProfile(currentSeed, null);
-  const unseenSilhouetteIds = new Set<SupportedAvatarSilhouetteId>(SEEDED_SUPPORTED_SILHOUETTES);
-  const usedExpressions = new Set<ExpressionId>([firstProfile.expression]);
-  unseenSilhouetteIds.delete(firstProfile.shape);
-  let index = 1;
-
-  while (unseenSilhouetteIds.size > 0) {
-    const candidate = `${agentId}:avatar:${batch}:${index}`;
-    index += 1;
-    if (candidates.includes(candidate)) continue;
-    const profile = bloubAvatarProfile(candidate, null);
-    if (!unseenSilhouetteIds.delete(profile.shape)) continue;
-    candidates.push(candidate);
-    usedExpressions.add(profile.expression);
-  }
-
-  while (candidates.length < 12) {
-    const candidate = `${agentId}:avatar:${batch}:${index}`;
-    index += 1;
-    if (candidates.includes(candidate)) continue;
-    const profile = bloubAvatarProfile(candidate, null);
-    if (usedExpressions.has(profile.expression)) continue;
-    candidates.push(candidate);
-    usedExpressions.add(profile.expression);
-  }
-
-  return candidates;
-}
-
-const FACE_SEED_TRIES = 10_000;
-
-export type AvatarStyle = "plush" | "flat";
-
-export const AVATAR_STYLES: readonly AvatarStyle[] = ["plush", "flat"];
-
-const STYLE_SEED_SEGMENT: Readonly<Record<AvatarStyle, string>> = { plush: "face", flat: "flat" };
-
-const FLAT_SEED_PATTERN = /:flat:\d+$/;
-
-export function avatarStyleForSeed(seed: string): AvatarStyle {
-  return FLAT_SEED_PATTERN.test(seed) ? "flat" : "plush";
-}
-
-export function avatarDefaultSeed(agentId: string, style: AvatarStyle): string {
-  if (style === "plush") return agentId;
-  const face = bloubAvatarProfile(agentId, null);
-  return avatarSeedForFace(agentId, { shape: face.shape, expression: face.expression }, style);
-}
-
-export function avatarSeedForFace(
-  agentId: string,
-  face: { shape: SupportedAvatarSilhouetteId; expression: ExpressionId },
-  style: AvatarStyle = "plush",
-): string {
-  const named = isNamedSilhouette(face.shape) ? face.shape : null;
-  const prefix = named ? `${agentId}:${named}` : agentId;
-  const seededShape = seededLookalike(face.shape);
-  for (let index = 0; index < FACE_SEED_TRIES; index += 1) {
-    const candidate = `${prefix}:${STYLE_SEED_SEGMENT[style]}:${index}`;
-    if (
-      namedSilhouette(candidate) === named &&
-      seededSilhouette(candidate) === seededShape &&
-      seededExpression(candidate) === face.expression
-    ) {
-      return candidate;
-    }
-  }
-  throw new Error("No avatar seed draws this face.");
 }
 
 export function avatarHueForColor(color: string): AvatarHue | null {
@@ -282,12 +124,12 @@ function stableIndex(value: string, length: number): number {
 
 function colorHex(color: ColorId): string {
   const value = COLOR_BY_ID.get(color)?.hex;
-  if (!value) throw new Error(`Bloub did not return a color for ${color}.`);
+  if (!value) throw new Error(`No avatar color is defined for ${color}.`);
   return value;
 }
 
 function requiredItem<T>(items: readonly T[], index: number): T {
   const item = items[index];
-  if (item === undefined) throw new Error("Bloub avatar options are empty.");
+  if (item === undefined) throw new Error("The avatar color list is empty.");
   return item;
 }

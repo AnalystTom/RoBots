@@ -10,7 +10,7 @@ import { type PropsWithChildren, type ReactNode, useCallback, useEffect, useStat
 import { Pressable, ScrollView, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { useLiveActivitiesPreference } from "@/features/settings/model/live-activities";
@@ -255,14 +255,13 @@ function ServerLevels({
                       <View className={agent.id === highlightShown ? "bg-control" : undefined}>
                         <SettingsRow
                           leading={
-                            <BloubAvatar
+                            <RobotAvatar
                               agentId={agent.id}
                               serverId={agent.serverId}
                               hue={agent.avatarHue}
                               color={agent.avatarColor}
                               seed={agent.avatarSeed}
                               size={AVATAR_SIZE}
-                              animateIdle={false}
                             />
                           }
                           supportingText={agent.title || undefined}

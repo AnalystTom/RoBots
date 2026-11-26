@@ -98,7 +98,6 @@ export function AgentHoneycomb(props: { rows: HoneycombCell[][]; stillUnder: () 
     observer.observe(comb);
     return () => observer.disconnect();
   });
-  const [hovered, setHovered] = createSignal<number | null>(null);
   return (
     <div ref={comb} class="agent-honeycomb">
       <For each={props.rows}>
@@ -110,8 +109,6 @@ export function AgentHoneycomb(props: { rows: HoneycombCell[][]; stillUnder: () 
                   ref={(element) => cells.set(cell.index, element)}
                   class="agent-honeycomb-cell"
                   data-kind={cell.tile.kind}
-                  onPointerEnter={() => setHovered(cell.index)}
-                  onPointerLeave={() => setHovered((index) => (index === cell.index ? null : index))}
                 >
                   {cell.tile.kind === "art" ? (
                     <span
@@ -127,10 +124,7 @@ export function AgentHoneycomb(props: { rows: HoneycombCell[][]; stillUnder: () 
                       <AgentAvatar
                         seed={cell.tile.seed}
                         hue={null}
-                        shape="squircle"
                         motion={awake().has(cell.index) && !scrolling() ? "always" : "hover"}
-                        animationOffset={scatteredPhase(cell.index)}
-                        followPointer={hovered() === cell.index}
                         class="agent-honeycomb-avatar"
                       />
                     </Show>

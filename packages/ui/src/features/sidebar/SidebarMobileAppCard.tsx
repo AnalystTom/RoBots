@@ -84,12 +84,7 @@ export function SidebarMobileAppCard(props: {
               data-lead={index() === LEAD_INDEX ? "" : undefined}
               style={{ "--sidebar-crew-index": String(index()) }}
             >
-              <AgentAvatar
-                agent={member}
-                motion="idle"
-                followPointer={pointerInSidebar()}
-                class="sidebar-mobile-app-crew-avatar"
-              />
+              <AgentAvatar agent={member} motion="idle" class="sidebar-mobile-app-crew-avatar" />
             </span>
           )}
         </For>

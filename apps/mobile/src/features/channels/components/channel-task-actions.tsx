@@ -1,7 +1,7 @@
 import type { ChannelTask } from "@openbot/contracts/ipc";
 import { Button, Typography } from "heroui-native";
 import { View } from "react-native";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { channelTaskCancelCards } from "@/features/channels/model/channel-task-actions";
 import { ChatMarkdown } from "@/features/chat/components/chat-markdown";
 import { SettingsSection } from "@/features/settings/components/settings-content";
@@ -66,7 +66,7 @@ function TaskActionCard({
       <View className="gap-3 p-4">
         <View className="flex-row items-center gap-2">
           {task.ownerAgentId ? (
-            <BloubAvatarThumbnail
+            <RobotAvatarThumbnail
               agentId={agent?.id}
               serverId={agent?.serverId}
               seed={agent?.avatarSeed ?? task.ownerAgentId}

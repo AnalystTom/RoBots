@@ -5,7 +5,7 @@ import type {
   CustomServerCheckoutResult,
   CustomServerPlan,
 } from "@openbot/contracts/custom-server-plans";
-import type { AgentStepActivity, AvatarHue, ServerSummary } from "@openbot/contracts/ipc";
+import type { AvatarHue, ServerSummary } from "@openbot/contracts/ipc";
 import {
   Alert,
   AlertContent,
@@ -40,29 +40,16 @@ export type ServerPaywallPhase = "offer" | "failed" | "checkout" | "paid";
 interface CrewMember {
   seed: string;
   hue: AvatarHue;
-  animationOffset: number;
-  activity: AgentStepActivity;
   wakeRank: number;
 }
 
 const CREW_HUES: readonly AvatarHue[] = [215, 30, 320, 150, 55, 280, 185];
-const CREW_ACTIVITIES: readonly AgentStepActivity[] = [
-  "searching",
-  "browsing",
-  "reading",
-  "working",
-  "editing",
-  "running",
-  "reviewing",
-];
 const WAKE_ORDER = [3, 2, 4, 1, 5, 0, 6];
 const WAKE_STEP_MS = 70;
 
 const CREW: readonly CrewMember[] = CREW_HUES.map((hue, index) => ({
   seed: `server-paywall-crew-${index}`,
   hue,
-  animationOffset: index * 0.35,
-  activity: CREW_ACTIVITIES[index] ?? "working",
   wakeRank: WAKE_ORDER.indexOf(index),
 }));
 
@@ -242,9 +229,6 @@ function CrewRow(props: { moodOf: (member: CrewMember) => AvatarMood; cheer: boo
             hue={member.hue}
             motion="idle"
             mood={props.moodOf(member)}
-            activity={member.activity}
-            animationOffset={member.animationOffset}
-            followPointer
             class="server-paywall-avatar"
           />
         )}

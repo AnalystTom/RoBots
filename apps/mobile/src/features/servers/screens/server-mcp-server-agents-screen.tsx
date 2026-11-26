@@ -4,7 +4,7 @@ import { Typography } from "heroui-native";
 import Check from "lucide-react-native/icons/check";
 import { useMemo } from "react";
 import { useCSSVariable } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { mcpAccessAllows, useMcpAccess } from "@/features/servers/model/use-mcp-access";
 import { useServerMcp } from "@/features/servers/model/use-server-mcp";
 import {
@@ -104,14 +104,13 @@ export function ServerMcpServerAgentsScreen() {
               disabled={action.isPending}
               disclosure={false}
               leading={
-                <BloubAvatar
+                <RobotAvatar
                   agentId={agent.id}
                   serverId={agent.serverId}
                   hue={agent.avatarHue}
                   color={agent.avatarColor}
                   seed={agent.avatarSeed}
                   size={32}
-                  animateIdle={false}
                 />
               }
               trailing={on ? <Check size={18} color={accent} strokeWidth={2} /> : null}

@@ -26,8 +26,8 @@ import Vibrate from "lucide-react-native/icons/vibrate";
 import WorkflowIcon from "lucide-react-native/icons/workflow";
 import { type ReactNode, useMemo } from "react";
 import { Pressable, View } from "react-native";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
 import { openChatFromPane, useChatListPane } from "@/features/agents/components/chat-list-pane-context";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { ChannelAvatar } from "@/features/channels/components/channel-avatar";
 import { showsAsImage } from "@/features/chat/components/attachment-preview";
 import {
@@ -119,14 +119,13 @@ function RowIcon({ icon: Icon }: { icon: LucideIcon }) {
 
 function AgentAvatar({ agent }: { agent: MobileAgent }) {
   return (
-    <BloubAvatar
+    <RobotAvatar
       agentId={agent.id}
       serverId={agent.serverId}
       hue={agent.avatarHue}
       color={agent.avatarColor}
       seed={agent.avatarSeed}
       size={AVATAR_SIZE}
-      animateIdle={false}
     />
   );
 }

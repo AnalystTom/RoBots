@@ -320,7 +320,6 @@ export function VoicePill(props: VoicePillProps) {
           agent={props.agent}
           mood={live() ? "working" : "waiting"}
           motion="idle"
-          workingFaces
           class="voice-pill-avatar"
         />
         <span class="voice-pill-phase sr-only" aria-live="polite">

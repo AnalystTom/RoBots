@@ -11813,10 +11813,6 @@ svg[data-icon="arrow-right"]:dir(rtl) {
   height: 100%;
 }
 
-.marketplace-site-avatar .bloub-avatar-svg {
-  scale: calc(1.45 / 1.15);
-}
-
 .marketplace-site-glyph {
   position: relative;
   width: auto;

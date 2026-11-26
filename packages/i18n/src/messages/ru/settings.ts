@@ -561,10 +561,10 @@ export const messages = {
   "settings.updates.autoDownload.description": "Скачивать новые версии, как только они появятся.",
   "settings.updates.managed.title": "Управляется Host Manager",
   "settings.updates.managed.description":
-    "Обновления этого Mac управляются автоматически через OpenBot Host Manager. Все пользователи используют одно приложение RoBots и обновляются вместе, когда зарегистрированные пользователи не заняты.",
+    "Обновления этого Mac управляются автоматически через RoBots Host Manager. Все пользователи используют одно приложение RoBots и обновляются вместе, когда зарегистрированные пользователи не заняты.",
   "settings.updates.target.latest": "Последнее обновление RoBots",
   "settings.updates.host.upToDate":
-    "Актуальная версия. OpenBot Host Manager поддерживает этот Mac в актуальном состоянии.",
+    "Актуальная версия. RoBots Host Manager поддерживает этот Mac в актуальном состоянии.",
   "settings.updates.host.ready": "{target} скачано. Ожидаем, пока остальные пользователи этого Mac освободятся.",
   "settings.updates.host.installing": "Установка {target}…",
   "settings.updates.host.failed": "Не удалось выполнить управляемое обновление. Обратитесь к администратору этого Mac.",

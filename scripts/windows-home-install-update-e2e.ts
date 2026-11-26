@@ -111,7 +111,7 @@ function registration(): Registration {
     $entry = $null
     if (Test-Path ${uninstallKey}) {
       $entry = Get-ChildItem ${uninstallKey} | Get-ItemProperty |
-        Where-Object { $_.DisplayName -like 'OpenBot*' } | Select-Object -First 1
+        Where-Object { $_.DisplayName -like 'RoBots*' } | Select-Object -First 1
     }
     $location = $null
     if ($entry) { $location = (Get-ItemProperty -LiteralPath "HKCU:\\Software\\$($entry.PSChildName)" -ErrorAction SilentlyContinue).InstallLocation }
@@ -151,7 +151,7 @@ function removeRegistration(): void {
   const keys = powershell(`
     if (Test-Path ${uninstallKey}) {
       Get-ChildItem ${uninstallKey} | Get-ItemProperty |
-        Where-Object { $_.DisplayName -like 'OpenBot*' } | ForEach-Object { $_.PSChildName }
+        Where-Object { $_.DisplayName -like 'RoBots*' } | ForEach-Object { $_.PSChildName }
     }`);
   for (const key of keys.split(/\r?\n/u).filter(Boolean)) {
     powershell(`Remove-Item -LiteralPath "${uninstallKey}\\${key}" -Recurse -Force -ErrorAction SilentlyContinue

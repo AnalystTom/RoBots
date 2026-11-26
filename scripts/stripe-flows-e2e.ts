@@ -2180,7 +2180,7 @@ const scenarios: Record<Scenario, (account: Account) => Promise<void>> = {
       );
       record(
         "boat",
-        "OpenBot in the VM redeems its claim and publishes the host with the server name",
+        "RoBots in the VM redeems its claim and publishes the host with the server name",
         host.host_name === name,
         host,
       );

@@ -1,4 +1,4 @@
-import { APP_LOGO_CORNER, APP_LOGO_EYE_POINTS, APP_LOGO_SIZE } from "@openbot/brand/app-logo-shape";
+import { ROBOTS_COLORS, ROBOTS_MARK, ROBOTS_MARK_SIZE } from "@openbot/brand/robots-mark";
 import { getShaderColorFromString, meshGradientFragmentShader, ShaderMount } from "@paper-design/shaders";
 import type { ContentImageJob, ContentImageLockup, ContentImageMark } from "./content-images";
 import { RIVAL_MARK_SHAPES, type RivalMarkName } from "./src/components/compare/rival-mark-shapes";
@@ -13,8 +13,8 @@ declare global {
 const SCRIM_COLOR = "26, 26, 26";
 const TITLE_MAX_LINES = 3;
 const TITLE_MAX_LINES_WITH_LOCKUP = 2;
-const LOGO_BACKGROUND = "#d6adf2";
-const LOGO_EYE = "#040007";
+const LOGO_CORNER_RATIO = 50 / 240;
+const LOGO_MARK_SCALE = 0.72;
 const FONT_FAMILY = '"Inter Variable", Inter, system-ui, sans-serif';
 
 window.openBotContentImage = { render: renderContentImage };
@@ -134,7 +134,7 @@ function drawLockup(context: CanvasRenderingContext2D, job: ContentImageJob, loc
   context.fillStyle = "rgba(255, 255, 255, 0.86)";
   context.textAlign = "center";
   const nameBaseline = logoTop + logoSize + nameGap + nameSize * 0.9;
-  context.fillText(lockup.left?.name ?? "OpenBot", left + logoSize / 2, nameBaseline);
+  context.fillText(lockup.left?.name ?? "RoBots", left + logoSize / 2, nameBaseline);
   context.fillText(lockup.rivalName, right + logoSize / 2, nameBaseline);
 
   const center = x + padX + column + vsMargin + vsWidth / 2;
@@ -209,31 +209,44 @@ function drawPlate(
 }
 
 function drawMark(context: CanvasRenderingContext2D, mark: ContentImageMark, x: number, y: number, size: number): void {
-  if (mark === "openbot") drawOpenBotMark(context, x, y, size);
+  if (mark === "openbot") drawRobotsMark(context, x, y, size);
   else drawRivalMark(context, mark, x, y, size);
 }
 
-function drawOpenBotMark(context: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+function drawRobotsMark(context: CanvasRenderingContext2D, x: number, y: number, size: number): void {
+  const { antennaStem, antennaBall, head, face, leftEye, rightEye } = ROBOTS_MARK;
   context.save();
   context.translate(x, y);
-  context.scale(size / APP_LOGO_SIZE, size / APP_LOGO_SIZE);
-  roundedRect(context, 0, 0, APP_LOGO_SIZE, APP_LOGO_SIZE, APP_LOGO_CORNER);
-  context.fillStyle = LOGO_BACKGROUND;
+  roundedRect(context, 0, 0, size, size, size * LOGO_CORNER_RATIO);
+  context.fillStyle = ROBOTS_COLORS.panel;
   context.fill();
-  context.clip();
-  context.strokeStyle = LOGO_EYE;
-  context.lineWidth = 9.5;
-  context.lineCap = "round";
-  context.lineJoin = "round";
-  for (const points of [APP_LOGO_EYE_POINTS.left, APP_LOGO_EYE_POINTS.right]) {
-    const values = points.split(/\s+/u).map(Number);
-    context.beginPath();
-    for (let index = 0; index + 1 < values.length; index += 2) {
-      context.lineTo(values[index] ?? 0, values[index + 1] ?? 0);
-    }
-    context.stroke();
-  }
+  const scale = (size * LOGO_MARK_SCALE) / ROBOTS_MARK_SIZE;
+  const offset = (size - ROBOTS_MARK_SIZE * scale) / 2;
+  context.translate(offset, offset);
+  context.scale(scale, scale);
+  roundedRect(context, antennaStem.x, antennaStem.y, antennaStem.width, antennaStem.height, antennaStem.rx);
+  context.fillStyle = ROBOTS_COLORS.antennaStem;
+  context.fill();
+  fillCircle(context, antennaBall.cx, antennaBall.cy, antennaBall.r, ROBOTS_COLORS.antennaBall);
+  roundedRect(context, head.x, head.y, head.width, head.height, head.rx);
+  context.fillStyle = ROBOTS_COLORS.head;
+  context.fill();
+  context.strokeStyle = ROBOTS_COLORS.headStroke;
+  context.lineWidth = head.strokeWidth;
+  context.stroke();
+  roundedRect(context, face.x, face.y, face.width, face.height, face.rx);
+  context.fillStyle = ROBOTS_COLORS.face;
+  context.fill();
+  fillCircle(context, leftEye.cx, leftEye.cy, leftEye.r, ROBOTS_COLORS.eye);
+  fillCircle(context, rightEye.cx, rightEye.cy, rightEye.r, ROBOTS_COLORS.eye);
   context.restore();
+}
+
+function fillCircle(context: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string): void {
+  context.beginPath();
+  context.arc(x, y, radius, 0, Math.PI * 2);
+  context.fillStyle = color;
+  context.fill();
 }
 
 function drawRivalMark(

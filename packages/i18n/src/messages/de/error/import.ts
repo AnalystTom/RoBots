@@ -3,7 +3,7 @@ import type { messages as source } from "../../en/error/import";
 
 export const messages = {
   "error.import.manifestNotJson": "{manifest} ist kein gültiges JSON.",
-  "error.import.notAgentExport": "{manifest} ist kein OpenBot-Agentenexport.",
+  "error.import.notAgentExport": "{manifest} ist kein RoBots-Agentenexport.",
   "error.import.newerExportSkill":
     "Dieser Export wurde mit einer neueren Exportfähigkeit erstellt. Aktualisiere RoBots und versuche es erneut.",
   "error.import.noAgents": "Der Export enthält keine Agenten.",
@@ -58,7 +58,7 @@ export const messages = {
     "{name}: Der Name der Fähigkeit „{skill}“ ist dem Namen einer anderen Fähigkeit zu ähnlich. Daher wird sie als „{renamed}“ gespeichert.",
   "error.import.transferRemoteTooLarge":
     "Eine Übertragungsdatei für einen beigetretenen Server muss kleiner als 100 MB sein. Deaktiviere die Dateien der Arbeitsbereiche oder exportiere weniger Agenten.",
-  "error.import.transferNotFile": "Diese Datei ist keine OpenBot-Übertragungsdatei.",
+  "error.import.transferNotFile": "Diese Datei ist keine RoBots-Übertragungsdatei.",
   "error.import.transferNewer":
     "Eine neuere Version von RoBots hat diese Datei erstellt. Aktualisiere RoBots und versuche es erneut.",
   "error.import.transferEmpty": "Die Datei enthält keine Agenten und keine Einstellungen.",

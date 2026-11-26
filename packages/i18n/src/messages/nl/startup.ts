@@ -5,12 +5,12 @@ export const messages = {
   "startup.failedTitle": "RoBots kan niet starten",
   "startup.failedBody":
     "{message}\n\nJe lokale gegevens zijn niet gereset of overschreven. Bekijk de handleiding voor probleemoplossing voor herstelstappen.",
-  "startup.archiveChangedTitle": "OpenBot-bestanden zijn gewijzigd",
+  "startup.archiveChangedTitle": "RoBots-bestanden zijn gewijzigd",
   "startup.archiveChangedBody":
-    "Een ander programma heeft het OpenBot-bestand app.asar gewijzigd. RoBots werkt nu, maar opent niet meer nadat je het afsluit.\n\nInstalleer RoBots opnieuw om het te herstellen. Je lokale gegevens blijven bewaard.",
+    "Een ander programma heeft het RoBots-bestand app.asar gewijzigd. RoBots werkt nu, maar opent niet meer nadat je het afsluit.\n\nInstalleer RoBots opnieuw om het te herstellen. Je lokale gegevens blijven bewaard.",
   "startup.archiveChangedDownload": "RoBots downloaden",
   "startup.filesDamagedBody":
-    "Sommige OpenBot-bestanden zijn beschadigd of ontbreken.\n\nInstalleer RoBots opnieuw om het te herstellen. Je lokale gegevens blijven bewaard.",
+    "Sommige RoBots-bestanden zijn beschadigd of ontbreken.\n\nInstalleer RoBots opnieuw om het te herstellen. Je lokale gegevens blijven bewaard.",
   "startup.newerDataUpdatingTitle": "RoBots wordt bijgewerkt",
   "startup.newerDataUpdatingBody":
     "Een nieuwere versie van RoBots heeft je gegevens opgeslagen. RoBots installeert de nieuwste versie en opent daarna opnieuw.\n\nJe lokale gegevens zijn niet gereset of overschreven.",
@@ -24,7 +24,7 @@ export const messages = {
   "startup.newerDataLoopBody":
     "Een nieuwere versie van RoBots heeft je gegevens opgeslagen, en deze versie ({version}) kan ze niet openen. RoBots {loopVersion} stopte meerdere keren achter elkaar voordat het opende, dus het wordt niet opnieuw geïnstalleerd.\n\nInstalleer een versie nieuwer dan {loopVersion} zodra er een beschikbaar is. Open de gids voor hulp.\n\nJe lokale gegevens zijn niet gereset of overschreven.",
   "startup.newerDataReleases": "Versies tonen",
-  "startup.recoveryWindowTitle": "OpenBot-herstel",
+  "startup.recoveryWindowTitle": "RoBots-herstel",
   "startup.recoveryTitle": "RoBots is niet geopend",
   "startup.recoveryBody": {
     one: "RoBots {version} stopte voordat het openging, {count} keer achter elkaar. Je lokale gegevens zijn niet gewist of overschreven.",

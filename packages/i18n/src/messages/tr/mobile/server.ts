@@ -1421,7 +1421,7 @@ export const messages = {
     "Bu derleme için sürüm denetimleri kullanılamıyor. Ana makine yöneticisinden uyumlu bir sürümü kontrol etmesini isteyin.",
   "mobile.server.update.externalTitle": "Kurulumu ana makine yönetir",
   "mobile.server.update.path.hostManager":
-    "OpenBot Host Manager, tüm kullanıcılar boştayken güncellemeleri yükler. Bir güncelleme başlamazsa ana makine yöneticisinden Host Manager durumunu kontrol etmesini isteyin.",
+    "RoBots Host Manager, tüm kullanıcılar boştayken güncellemeleri yükler. Bir güncelleme başlamazsa ana makine yöneticisinden Host Manager durumunu kontrol etmesini isteyin.",
   "mobile.server.update.path.hosted":
     "Barındırılan hizmet güncellemeleri arka planda indirir. İndirilen bir güncelleme, sunucu bir sonraki başlatılışında başlar. Sunucuyu durdurup sürdürmeden önce etkin çalışmanın bitmesini bekleyin. Sunucu eski bir sürümde kalırsa ana makine yöneticisiyle iletişime geçin.",
   "mobile.server.update.path.system":
@@ -1449,9 +1449,9 @@ export const messages = {
   "mobile.server.update.disabledTitle": "Uzaktan güncellemeler kapalı",
   "mobile.server.update.disabledDescription":
     "{name} kullanıcısı sunucu üyelerinin güncelleme yapmasını kapattı. RoBots uygulamasını güncellemesini veya o bilgisayarda Ayarlar > Güncellemeler bölümünü açıp “Sunucu üyelerinin güncelleme yapmasına izin ver” seçeneğini açmasını isteyin.",
-  "mobile.server.update.managedTitle": "Güncellemeleri OpenBot Host Manager yönetiyor",
+  "mobile.server.update.managedTitle": "Güncellemeleri RoBots Host Manager yönetiyor",
   "mobile.server.update.managedDescription":
-    "OpenBot Host Manager, {name} sunucusunu günceller. Ana makine yöneticisiyle iletişime geçin.",
+    "RoBots Host Manager, {name} sunucusunu günceller. Ana makine yöneticisiyle iletişime geçin.",
   "mobile.server.update.unsupportedTitle": "{name} kendini güncelleyemiyor",
   "mobile.server.update.unsupportedDescription":
     "Bu RoBots derlemesinde güncelleyici yok. {name} üzerine yeni bir sürüm yükleyin.",

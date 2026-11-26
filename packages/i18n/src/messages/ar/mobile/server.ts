@@ -1910,7 +1910,7 @@ export const messages = {
     "التحقق من الإصدارات غير متاح لهذا الإصدار. اطلب من مسؤول المضيف التحقق من وجود إصدار متوافق.",
   "mobile.server.update.externalTitle": "المضيف يتحكم في التثبيت",
   "mobile.server.update.path.hostManager":
-    "يثبّت OpenBot Host Manager التحديثات عندما يكون كل المستخدمين في وضع الخمول. اطلب من مسؤول المضيف التحقق من حالة Host Manager إذا لم يبدأ التحديث.",
+    "يثبّت RoBots Host Manager التحديثات عندما يكون كل المستخدمين في وضع الخمول. اطلب من مسؤول المضيف التحقق من حالة Host Manager إذا لم يبدأ التحديث.",
   "mobile.server.update.path.hosted":
     "تنزّل الخدمة المستضافة التحديثات في الخلفية. يبدأ التحديث المنزّل عند تشغيل الخادم في المرة التالية. انتظر انتهاء العمل النشط قبل إيقاف الخادم واستئنافه. إذا بقي على إصدار قديم، فاتصل بمسؤول المضيف.",
   "mobile.server.update.path.system":
@@ -1938,7 +1938,7 @@ export const messages = {
   "mobile.server.update.disabledDescription":
     "عطّل مستخدم {name} التحديثات من أعضاء الخادم. اطلب منه تحديث RoBots، أو فتح الإعدادات > التحديثات على ذلك الحاسوب وتشغيل «السماح بالتحديثات من أعضاء الخادم».",
   "mobile.server.update.managedTitle": "يتحكم Host Manager في التحديثات",
-  "mobile.server.update.managedDescription": "يحدّث OpenBot Host Manager {name}. اتصل بمسؤول المضيف.",
+  "mobile.server.update.managedDescription": "يحدّث RoBots Host Manager {name}. اتصل بمسؤول المضيف.",
   "mobile.server.update.unsupportedTitle": "لا يستطيع {name} تحديث نفسه",
   "mobile.server.update.unsupportedDescription":
     "لا يحتوي إصدار RoBots هذا على أداة تحديث. ثبّت إصدارًا جديدًا على {name}.",

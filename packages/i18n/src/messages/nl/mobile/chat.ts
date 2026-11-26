@@ -366,7 +366,7 @@ export const messages = {
   "mobile.chat.browserSecret.takeoverBody": "Voltooi deze stap in de browser op de computer waarop RoBots draait.",
   "mobile.chat.browserSecret.signInBlockedTitle": "Log in op je computer",
   "mobile.chat.browserSecret.signInBlockedBody":
-    "Deze site accepteert geen aanmelding vanaf de server. Open deze chat in de OpenBot-desktopapp op je computer en log daar in.",
+    "Deze site accepteert geen aanmelding vanaf de server. Open deze chat in de RoBots-desktopapp op je computer en log daar in.",
   "mobile.chat.browserSecret.takeoverReload":
     "RoBots kon het wachtwoord of de code niet helemaal invullen. Vul op de pagina in wat ontbreekt. Laad daarna de pagina opnieuw voordat je Ik ben klaar kiest.",
   "mobile.chat.browserSecret.takeoverFailed": "Het verzoek kan niet worden voltooid.",
@@ -457,14 +457,14 @@ export const messages = {
   "mobile.chat.approval.effect.permissions":
     "Toestaan geeft {name} deze machtigingen op {server}. Weigeren behoudt de huidige machtigingen.",
   "mobile.chat.approval.partial":
-    "{server} stuurt alleen het begin van dit verzoek naar de telefoon. Werk RoBots op {server} bij of open deze chat in de OpenBot-desktopapp om het toe te staan. Je kunt het hier weigeren.",
+    "{server} stuurt alleen het begin van dit verzoek naar de telefoon. Werk RoBots op {server} bij of open deze chat in de RoBots-desktopapp om het toe te staan. Je kunt het hier weigeren.",
   "mobile.chat.approval.loading": "Volledig verzoek laden…",
   "mobile.chat.approval.loadFailed": "Het volledige verzoek kon niet worden geladen. Je kunt het hier weigeren.",
   "mobile.chat.approval.retry": "Opnieuw",
   "mobile.chat.approval.report.bugHeadline": "Een bug gevonden? Laten we hem oplossen.",
   "mobile.chat.approval.report.ideaHeadline": "Een idee? Laten we het waarmaken.",
   "mobile.chat.approval.report.dontSend": "Niet nu",
-  "mobile.chat.approval.report.send": "Naar het OpenBot-team sturen",
+  "mobile.chat.approval.report.send": "Naar het RoBots-team sturen",
   "mobile.chat.approval.report.phoneAdds": "Deze telefoon voegt aan het rapport toe:",
   "mobile.chat.approval.allow": "Toestaan",
   "mobile.chat.approval.deny": "Weigeren",

@@ -24,7 +24,7 @@ export const messages = {
   "marketplace.description.apps": "Koppel de tools en diensten waarmee je agents werken.",
   "marketplace.description.agents": "Kant-en-klare agents met eigen instructies en vaardigheden.",
   "marketplace.description.skills": "Instructies die een agent een taak of tool leren.",
-  "marketplace.plugins.missing": "Deze plug-in staat niet in de OpenBot-catalogus.",
+  "marketplace.plugins.missing": "Deze plug-in staat niet in de RoBots-catalogus.",
   "marketplace.agents.loadingDetail": "Agentgegevens laden…",
   "marketplace.agents.skills": "Vaardigheden",
   "marketplace.agents.routines": "Routines",
@@ -35,9 +35,9 @@ export const messages = {
   "marketplace.agents.all": "Alle agents",
   "marketplace.agents.missing": "Deze agent staat niet in de Marktplaats.",
   "marketplace.agents.trust.reviewed":
-    "Gemaakt door een andere OpenBot-gebruiker. RoBots heeft hem beoordeeld voordat hij live ging.",
+    "Gemaakt door een andere RoBots-gebruiker. RoBots heeft hem beoordeeld voordat hij live ging.",
   "marketplace.agents.trust.reviewedBeforeAdd":
-    "Gemaakt door een andere OpenBot-gebruiker. RoBots heeft hem beoordeeld voordat hij live ging. Na het toevoegen kan hij namens jou handelen.",
+    "Gemaakt door een andere RoBots-gebruiker. RoBots heeft hem beoordeeld voordat hij live ging. Na het toevoegen kan hij namens jou handelen.",
   "marketplace.agents.trust.pending": "Gedeeld door de maker voordat RoBots hem beoordeelde.",
   "marketplace.agents.trust.pendingBeforeAdd":
     "Gedeeld door de maker voordat RoBots hem beoordeelde. Na het toevoegen kan hij namens jou handelen.",
@@ -98,7 +98,7 @@ export const messages = {
   "marketplace.xApp.title": "X",
   "marketplace.xApp.tagline": "Reageer op een post op X met @openbot_ en een agent doet het werk",
   "marketplace.xApp.description":
-    "X voegt één agent toe aan deze server, die ook X heet. Reageer op X op een willekeurige post en noem @openbot_ met wat je wilt: samenvatten, vertalen, een reactie opstellen, een notitie opslaan of een herinnering instellen. De OpenBot-extensie voor Chrome leest de post en stuurt hem naar de X-agent, en X plaatst je reactie zoals gewoonlijk. Het antwoord wacht in de X-chat in RoBots. De X-agent plaatst nooit iets, liket niets, volgt niemand en stuurt geen berichten op X.",
+    "X voegt één agent toe aan deze server, die ook X heet. Reageer op X op een willekeurige post en noem @openbot_ met wat je wilt: samenvatten, vertalen, een reactie opstellen, een notitie opslaan of een herinnering instellen. De RoBots-extensie voor Chrome leest de post en stuurt hem naar de X-agent, en X plaatst je reactie zoals gewoonlijk. Het antwoord wacht in de X-chat in RoBots. De X-agent plaatst nooit iets, liket niets, volgt niemand en stuurt geen berichten op X.",
   "marketplace.xApp.developer": "RoBots",
   "marketplace.xApp.notSetUp": "Niet ingesteld",
   "marketplace.xApp.setUp": "Instellen",
@@ -114,7 +114,7 @@ export const messages = {
   "marketplace.xApp.agentTitle": "Agent",
   "marketplace.xApp.agentDescription": "X beantwoordt elke post die je vanaf X stuurt in een eigen chat.",
   "marketplace.xApp.extensionTitle": "In Chrome",
-  "marketplace.xApp.extensionDescription": "X werkt alleen via de OpenBot-extensie voor Chrome.",
+  "marketplace.xApp.extensionDescription": "X werkt alleen via de RoBots-extensie voor Chrome.",
   "marketplace.xApp.extensionName": "RoBots voor Chrome",
   "marketplace.xApp.extensionNote":
     "Open het zijpaneel en log in op deze server. De extensie leest een post alleen als je reageert met @openbot_.",
@@ -125,9 +125,9 @@ export const messages = {
   "marketplace.xApp.extensionStepTitle": "RoBots toevoegen aan Chrome",
   "marketplace.xApp.extensionStepDescription":
     "De extensie leest een post op X als je reageert met @openbot_ en stuurt hem naar deze server.",
-  "marketplace.xApp.extensionStepStore": "Open de OpenBot-pagina in de Chrome Web Store",
+  "marketplace.xApp.extensionStepStore": "Open de RoBots-pagina in de Chrome Web Store",
   "marketplace.xApp.extensionStepAdd": "Klik op “Toevoegen aan Chrome”",
-  "marketplace.xApp.extensionStepSignIn": "Open het OpenBot-zijpaneel en log in op deze server",
+  "marketplace.xApp.extensionStepSignIn": "Open het RoBots-zijpaneel en log in op deze server",
   "marketplace.xApp.agentStepTitle": "De X-agent toevoegen",
   "marketplace.xApp.agentStepDescription":
     "X krijgt de posts die je vanaf X stuurt. RoBots voegt hem toe aan deze server.",
@@ -172,7 +172,7 @@ export const messages = {
   "marketplace.app.setup.desktopConnected": "Verbonden met {address}.",
   "marketplace.app.setup.open": "Geen login of sleutel nodig.",
   "marketplace.app.blocked.update":
-    "{host} draait een oudere OpenBot-versie die geen apps kan koppelen. Werk RoBots op {host} bij, of vraag de eigenaar dat te doen.",
+    "{host} draait een oudere RoBots-versie die geen apps kan koppelen. Werk RoBots op {host} bij, of vraag de eigenaar dat te doen.",
   "marketplace.app.blocked.member":
     "Alleen een eigenaar of beheerder van {host} kan daar apps koppelen. Vraag een van hen om {name} te koppelen, of om RoBots op {host} bij te werken zodat leden apps kunnen koppelen.",
   "marketplace.app.blocked.mac": "{name} werkt alleen op een Mac waarop RoBots draait.",
@@ -244,7 +244,7 @@ export const messages = {
     "Sla een notitie op in Cobrain met wat we vandaag hebben gedaan en wat er nog moet.",
   "marketplace.plugin.honcho.tagline": "Je geheugen in al je AI-tools",
   "marketplace.plugin.honcho.description":
-    "Honcho van Plastic Labs geeft agents een langetermijngeheugen over jou dat andere gekoppelde AI-tools kunnen delen. Agents slaan op wat ze leren, en Honcho redeneert erover om een model te maken van je voorkeuren, doelen en manier van werken. Agents stellen het vragen voordat ze beginnen. OpenBot-agents hebben ook hun eigen geheugen; Honcho is het geheugen dat je naar andere tools volgt. Berichten die agents opslaan, gaan naar je Honcho-account.",
+    "Honcho van Plastic Labs geeft agents een langetermijngeheugen over jou dat andere gekoppelde AI-tools kunnen delen. Agents slaan op wat ze leren, en Honcho redeneert erover om een model te maken van je voorkeuren, doelen en manier van werken. Agents stellen het vragen voordat ze beginnen. RoBots-agents hebben ook hun eigen geheugen; Honcho is het geheugen dat je naar andere tools volgt. Berichten die agents opslaan, gaan naar je Honcho-account.",
   "marketplace.plugin.honcho.app":
     "Langetermijngeheugen in je Honcho-werkruimten opslaan en bevragen via één MCP-server.",
   "marketplace.plugin.honcho.prompt.recall": "Vraag Honcho voordat we beginnen wat het weet over hoe ik graag werk.",
@@ -254,7 +254,7 @@ export const messages = {
   "marketplace.plugin.honcho.hint.apiKey": "Maak een sleutel op app.honcho.dev.",
   "marketplace.plugin.hindsight.tagline": "Geheugen dat leert met de tijd",
   "marketplace.plugin.hindsight.description":
-    "Hindsight van Vectorize geeft agents een langetermijngeheugen in Hindsight Cloud. Agents onthouden feiten en gebeurtenissen, halen ze op naar betekenis, tijd en entiteit, en denken erover na om mentale modellen te vormen. Herinneringen staan in banken, en agents kunnen een bank maken voor elk project of elke persoon. OpenBot-agents hebben ook hun eigen geheugen; Hindsight is het geheugen dat andere gekoppelde AI-tools kunnen delen. Wat agents onthouden, gaat naar je Hindsight Cloud-account.",
+    "Hindsight van Vectorize geeft agents een langetermijngeheugen in Hindsight Cloud. Agents onthouden feiten en gebeurtenissen, halen ze op naar betekenis, tijd en entiteit, en denken erover na om mentale modellen te vormen. Herinneringen staan in banken, en agents kunnen een bank maken voor elk project of elke persoon. RoBots-agents hebben ook hun eigen geheugen; Hindsight is het geheugen dat andere gekoppelde AI-tools kunnen delen. Wat agents onthouden, gaat naar je Hindsight Cloud-account.",
   "marketplace.plugin.hindsight.app":
     "Herinneringen in je Hindsight Cloud-banken onthouden, ophalen en overdenken via één MCP-server.",
   "marketplace.plugin.hindsight.prompt.recall":

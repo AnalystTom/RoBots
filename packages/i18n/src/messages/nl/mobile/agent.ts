@@ -340,7 +340,7 @@ export const messages = {
     "Turbomodus staat aan voor deze host, dus elke agent keurt automatisch goed.",
   "mobile.agent.access.workspaceNote": "De agent werkt in zijn werkruimte en de gedeelde map op de host.",
   "mobile.agent.access.askNote":
-    "De agent vraagt het je voordat hij een OpenBot-tool gebruikt of een site publiceert, en als zijn aanbieder om goedkeuring vraagt.",
+    "De agent vraagt het je voordat hij een RoBots-tool gebruikt of een site publiceert, en als zijn aanbieder om goedkeuring vraagt.",
   "mobile.agent.access.fullNote": "De agent handelt zonder te vragen, behalve bij vragen die hij aan jou stelt.",
   "mobile.agent.access.fullTitle": "Deze agent volledige toegang geven?",
   "mobile.agent.access.askTitle": "Deze agent buiten zijn werkruimte laten werken?",
@@ -410,7 +410,7 @@ export const messages = {
   "mobile.agent.planCard.label": "Plan tonen vóór lange taken",
   "mobile.agent.planCard.footer":
     "Vóór een lange taak toont de agent zijn plan. Hij begint na 10 s, of als je op Starten drukt.",
-  "mobile.agent.builtinMemory.label": "OpenBot-geheugen",
+  "mobile.agent.builtinMemory.label": "RoBots-geheugen",
   "mobile.agent.builtinMemory.footer":
     "De agent bewaart en leest zijn eigen herinneringen. Zet dit uit om alleen een geheugen-app zoals Mem0 te gebruiken. Bewaarde herinneringen blijven.",
   "mobile.agent.workspace.title": "Werkruimtemap",
@@ -672,7 +672,7 @@ export const messages = {
   "mobile.agent.folders.inShared": "{folder} staat in de gedeelde map, dus {agent} kan de map al wijzigen",
   "mobile.agent.folders.inFolder": "{folder} staat in {parent}, en die map is al toegevoegd",
   "mobile.agent.folders.protected":
-    "Je kunt {folder} niet toevoegen: de map bevat OpenBot-gegevens of bestanden van andere agents",
+    "Je kunt {folder} niet toevoegen: de map bevat RoBots-gegevens of bestanden van andere agents",
   "mobile.agent.folders.missing": "{folder} is geen map op de hostcomputer",
   "mobile.agent.folders.limit": {
     one: "Je kunt maximaal {count} map toevoegen",

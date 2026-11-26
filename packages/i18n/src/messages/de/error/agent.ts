@@ -23,7 +23,7 @@ export const messages = {
   "error.agent.toolCallNullValue":
     "Das Werkzeug wurde nicht ausgeführt. {name} braucht bei {paths} ein Objekt oder eine Liste, aber jedes dieser Listenelemente kam als null an. Sende den Aufruf erneut und gib jedes dieser Elemente als Zeichenkette mit seinem JSON an.",
   "error.agent.toolDescribeUnknownNames":
-    "tool_describe hat kein OpenBot-Werkzeug mit dem Namen {names} gefunden. Es beschreibt nur die OpenBot- und Browser-Werkzeuge, die openbot.tool_search auflistet, keine MCP-Werkzeuge.",
+    "tool_describe hat kein RoBots-Werkzeug mit dem Namen {names} gefunden. Es beschreibt nur die RoBots- und Browser-Werkzeuge, die openbot.tool_search auflistet, keine MCP-Werkzeuge.",
   "error.agent.toolDescribeDiscoveryNames":
     "Rufe {names} direkt auf. tool_describe beschreibt die Suchwerkzeuge nicht.",
   "error.agent.routineScheduleArgumentsInvalid":
@@ -110,7 +110,7 @@ export const messages = {
   "error.agent.changedWhileDuplicating": "Der Agent wurde während des Duplizierens geändert. Versuche es erneut.",
   "error.agent.duplicatedAgentGone": "Der duplizierte Agent existiert nicht mehr.",
   "error.agent.stateCorrupt":
-    "Der Agentenzustand ist beschädigt oder stammt aus einer neueren OpenBot-Version. Er wird nicht überschrieben.",
+    "Der Agentenzustand ist beschädigt oder stammt aus einer neueren RoBots-Version. Er wird nicht überschrieben.",
   "error.agent.oldRoleField":
     "Gespeicherte Agentenprofile verwenden das alte Feld role. Aktualisiere die Daten, bevor du RoBots startest.",
   "error.agent.duplicateIds": "Der Agentenzustand enthält doppelte Agenten-IDs. Er wird nicht überschrieben.",

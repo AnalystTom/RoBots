@@ -257,7 +257,7 @@ function summarize(report: Omit<HostStatusReport, "summary">): string {
     return `The host state has not advanced for ${formatDuration(report.stateAgeMs ?? 0)} while ${report.phase}. The daemon is not polling, so neither shutdown nor installation can continue.`;
   }
   if (report.unregisteredMain.length && report.phase === "waiting") {
-    return `OpenBot runs under unregistered UID ${report.unregisteredMain.join(", ")}. The host cannot start maintenance until it quits.`;
+    return `RoBots runs under unregistered UID ${report.unregisteredMain.join(", ")}. The host cannot start maintenance until it quits.`;
   }
   switch (report.phase) {
     case null:
@@ -278,7 +278,7 @@ function summarize(report: Omit<HostStatusReport, "summary">): string {
         : `Update ${version} is staged. Shutdown starts in ${formatDuration(soonest)} at the earliest.`;
     }
     case "stopping":
-      return `Every tenant was idle. OpenBot is quitting; installation starts when all ${report.remainingProcesses} remaining bundle processes have exited.`;
+      return `Every tenant was idle. RoBots is quitting; installation starts when all ${report.remainingProcesses} remaining bundle processes have exited.`;
     case "installing":
       return `Replacing OpenBot.app with ${report.pendingVersion ?? "the staged release"}. Do not interrupt.`;
     case "released":
@@ -353,7 +353,7 @@ export function formatHostStatus(report: HostStatusReport): string {
   if (report.stateAgeMs !== null) lines.push(`State age   ${formatDuration(report.stateAgeMs)}`);
   if (report.error) lines.push(`Error       ${report.error}`);
   if (report.unregisteredProcesses.length)
-    lines.push(`Unregistered OpenBot processes under UID ${report.unregisteredProcesses.join(", ")}`);
+    lines.push(`Unregistered RoBots processes under UID ${report.unregisteredProcesses.join(", ")}`);
   lines.push("", report.summary, "", "Tenants");
   for (const tenant of report.tenants) {
     const label = `${tenant.name ?? "unknown"} (${tenant.uid})`.padEnd(24);

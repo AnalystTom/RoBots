@@ -266,7 +266,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.hosted.stepActive": "in progress",
   "mobile.server.hosted.stepPending": "not started",
   "mobile.server.hosted.stepFailed": "failed",
-  "mobile.server.scan.notInvitation": "This QR code is not an RoBots invitation.",
+  "mobile.server.scan.notInvitation": "This QR code is not a RoBots invitation.",
   "mobile.server.scan.title": "Scan invitation",
   "mobile.server.role.owner": "owner",
   "mobile.server.role.admin": "admin",
@@ -1816,7 +1816,7 @@ export const messages = defineMessages("mobile.server", {
     "Release checks are not available for this build. Ask the host administrator to check for a compatible release.",
   "mobile.server.update.externalTitle": "The host controls installation",
   "mobile.server.update.path.hostManager":
-    "OpenBot Host Manager installs updates when all users are idle. Ask the host administrator to check the Host Manager status if an update does not start.",
+    "RoBots Host Manager installs updates when all users are idle. Ask the host administrator to check the Host Manager status if an update does not start.",
   "mobile.server.update.path.hosted":
     "The hosted service downloads updates in the background. A downloaded update starts when the server next starts. Wait for active work to finish before you stop and resume the server. If it stays on an old version, contact the host administrator.",
   "mobile.server.update.path.system":
@@ -1845,7 +1845,7 @@ export const messages = defineMessages("mobile.server", {
   "mobile.server.update.disabledDescription":
     "The user of {name} turned off updates from server members. Ask them to update RoBots, or to open Settings > Updates on that computer and turn on “Allow updates from server members”.",
   "mobile.server.update.managedTitle": "A Host Manager controls updates",
-  "mobile.server.update.managedDescription": "OpenBot Host Manager updates {name}. Contact the host administrator.",
+  "mobile.server.update.managedDescription": "RoBots Host Manager updates {name}. Contact the host administrator.",
   "mobile.server.update.unsupportedTitle": "{name} cannot update itself",
   "mobile.server.update.unsupportedDescription": "This RoBots build has no updater. Install a new version on {name}.",
   "mobile.server.update.restarting": "Restarting…",

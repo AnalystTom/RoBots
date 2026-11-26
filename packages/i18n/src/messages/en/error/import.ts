@@ -2,7 +2,7 @@ import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("error.import", {
   "error.import.manifestNotJson": "{manifest} is not valid JSON.",
-  "error.import.notAgentExport": "{manifest} is not an RoBots agent export.",
+  "error.import.notAgentExport": "{manifest} is not a RoBots agent export.",
   "error.import.newerExportSkill": "This export was made by a newer export skill. Update RoBots and try again.",
   "error.import.noAgents": "The export contains no agents.",
   "error.import.tooManyAgents": "The export contains more than {limit} agents.",
@@ -64,7 +64,7 @@ export const messages = defineMessages("error.import", {
     "{name}: RoBots could not save which agent came from this profile, so the next import adds it as a new agent.",
   "error.import.transferRemoteTooLarge":
     "A transfer file for a joined server must be under 100 MB. Turn off workspace files, or export fewer agents.",
-  "error.import.transferNotFile": "This file is not an RoBots transfer file.",
+  "error.import.transferNotFile": "This file is not a RoBots transfer file.",
   "error.import.transferNewer": "A newer version of RoBots made this file. Update RoBots and try again.",
   "error.import.transferEmpty": "The file contains no agents and no settings.",
   "error.import.transferTooLarge":

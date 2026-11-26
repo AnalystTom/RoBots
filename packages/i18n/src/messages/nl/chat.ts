@@ -175,7 +175,7 @@ export const messages = {
   "chat.usageLimit.failed": "Het model kon niet worden gewijzigd. Probeer het opnieuw.",
   "chat.marker.marketplaceSuggestion": "Stelde een app uit de marktplaats voor",
   "chat.marker.settingLink": "Toonde een instelling",
-  "chat.settingLink.desktopOnly": "Open hem in de OpenBot-app op je computer.",
+  "chat.settingLink.desktopOnly": "Open hem in de RoBots-app op je computer.",
   "chat.settingLink.agentChatOnly": "Open hem in je chat met deze agent.",
   "chat.marker.skillSuggestion": "Stelde een vaardigheid voor",
   "chat.marker.mcpSignIn": "Vroeg je in te loggen bij een MCP-server",
@@ -512,7 +512,7 @@ export const messages = {
   "chat.reference.open.thread": "Thread {name} openen",
   "chat.feedbackSent.title": "Bedankt voor je feedback 🙏",
   "chat.feedbackSent.badge": "Verzonden",
-  "chat.feedbackSent.body": "Het OpenBot-team leest het en pakt het op 💜",
+  "chat.feedbackSent.body": "Het RoBots-team leest het en pakt het op 💜",
   "chat.feedbackSent.openNamed": "Issue #{number} openen op GitHub",
   "chat.feedbackSent.remove": "Verwijderen",
   "chat.feedbackSent.removeConfirm":
@@ -536,7 +536,7 @@ export const messages = {
   "chat.feedbackSent.removeLimited": "Te veel pogingen. Wacht een minuut en probeer het dan opnieuw.",
   "chat.feedbackSent.removeNotFound": "RoBots kan deze melding niet vinden in de chat.",
   "chat.feedbackSent.removeMoved":
-    "RoBots kan deze melding niet verwijderen. Hij is naar een andere plek op GitHub verplaatst. Vraag het OpenBot-team om hem te verwijderen.",
+    "RoBots kan deze melding niet verwijderen. Hij is naar een andere plek op GitHub verplaatst. Vraag het RoBots-team om hem te verwijderen.",
   "chat.feedbackWithdrawn.title": "Melding verwijderd",
   "chat.feedbackWithdrawn.badge": "Verwijderd",
   "chat.feedbackWithdrawn.body":

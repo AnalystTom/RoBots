@@ -1367,7 +1367,7 @@ export const messages = {
     "이 빌드에서는 릴리스를 확인할 수 없어요. 호스트 관리자에게 호환되는 릴리스를 확인해 달라고 요청하세요.",
   "mobile.server.update.externalTitle": "호스트에서 설치를 관리해요",
   "mobile.server.update.path.hostManager":
-    "모든 사용자가 대기 상태일 때 OpenBot Host Manager가 업데이트를 설치해요. 업데이트가 시작되지 않으면 호스트 관리자에게 Host Manager 상태를 확인해 달라고 요청하세요.",
+    "모든 사용자가 대기 상태일 때 RoBots Host Manager가 업데이트를 설치해요. 업데이트가 시작되지 않으면 호스트 관리자에게 Host Manager 상태를 확인해 달라고 요청하세요.",
   "mobile.server.update.path.hosted":
     "호스팅 서비스가 백그라운드에서 업데이트를 다운로드해요. 다운로드된 업데이트는 서버가 다음에 시작될 때 적용돼요. 서버를 중지했다가 재개하기 전에 진행 중인 작업이 끝나기를 기다리세요. 이전 버전에서 바뀌지 않으면 호스트 관리자에게 문의하세요.",
   "mobile.server.update.path.system":
@@ -1396,7 +1396,7 @@ export const messages = {
     "{name} 사용자가 서버 멤버의 업데이트를 껐어요. RoBots을 업데이트하거나, 그 컴퓨터에서 설정 > 업데이트를 열고 ‘서버 멤버의 업데이트 허용’을 켜 달라고 요청하세요.",
   "mobile.server.update.managedTitle": "Host Manager가 업데이트를 관리해요",
   "mobile.server.update.managedDescription":
-    "OpenBot Host Manager가 {name}을(를) 업데이트해요. 호스트 관리자에게 문의하세요.",
+    "RoBots Host Manager가 {name}을(를) 업데이트해요. 호스트 관리자에게 문의하세요.",
   "mobile.server.update.unsupportedTitle": "{name}은(는) 스스로 업데이트할 수 없어요",
   "mobile.server.update.unsupportedDescription": "이 RoBots 빌드에는 업데이터가 없어요. {name}에 새 버전을 설치하세요.",
   "mobile.server.update.restarting": "다시 시작 중…",

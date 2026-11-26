@@ -21,7 +21,7 @@ export const messages = {
   "webClient.pane.navigation": "Navigatie in werkruimte",
   "webClient.pane.chat": "Chat",
   "webClient.pane.workspace": "Werkruimte",
-  "webClient.phoneApp.title": "Gebruik de OpenBot-app",
+  "webClient.phoneApp.title": "Gebruik de RoBots-app",
   "webClient.phoneApp.description":
     "Op een telefoon werkt RoBots het best in de app. Log in met hetzelfde e-mailadres.",
   "webClient.phoneApp.ios": "Downloaden voor iPhone",

@@ -737,7 +737,7 @@ export const messages = {
     "בדיקות גרסה אינן זמינות עבור המהדורה הזו. יש לבקש ממנהל המארח לבדוק אם יש גרסה תואמת.",
   "server.update.externalTitle": "המארח שולט בהתקנה",
   "server.update.path.hostManager":
-    "OpenBot Host Manager מתקין עדכונים כשכל המשתמשים לא פעילים. אם עדכון אינו מתחיל, יש לבקש ממנהל המארח לבדוק את מצב Host Manager.",
+    "RoBots Host Manager מתקין עדכונים כשכל המשתמשים לא פעילים. אם עדכון אינו מתחיל, יש לבקש ממנהל המארח לבדוק את מצב Host Manager.",
   "server.update.path.hosted":
     "השירות המתארח מוריד עדכונים ברקע. עדכון שהורד מתחיל כשהשרת מופעל בפעם הבאה. יש להמתין לסיום עבודה פעילה לפני עצירת השרת והמשכו. אם הוא נשאר בגרסה ישנה, יש ליצור קשר עם מנהל המארח.",
   "server.update.path.system":
@@ -765,7 +765,7 @@ export const messages = {
   "server.update.disabledDescription":
     "המשתמש של {name} כיבה עדכונים מחברי השרת. יש לבקש ממנו לעדכן את RoBots, או לפתוח במחשב שלו הגדרות > עדכונים ולהפעיל את ״אישור עדכונים מחברי שרת״.",
   "server.update.managedTitle": "Host Manager שולט בעדכונים",
-  "server.update.managedDescription": "OpenBot Host Manager מעדכן את {name}. יש ליצור קשר עם מנהל המארח.",
+  "server.update.managedDescription": "RoBots Host Manager מעדכן את {name}. יש ליצור קשר עם מנהל המארח.",
   "server.update.unsupportedTitle": "{name} אינו יכול לעדכן את עצמו",
   "server.update.unsupportedDescription": "במהדורה הזו של RoBots אין מנגנון עדכון. יש להתקין גרסה חדשה ב-{name}.",
   "server.update.restarting": "מופעל מחדש…",

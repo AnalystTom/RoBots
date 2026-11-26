@@ -17,5 +17,5 @@ export const messages = {
   "messaging.discordHelp.relay_unavailable":
     "RoBots kann auf diesem Computer keine Discord-Ereignisse empfangen. Melde dich an, gib diesem Computer in den Servereinstellungen einen Namen und lass RoBots geöffnet.",
   "messaging.discordHelp.not_linked":
-    "Dieser Discord-Server ist nicht mit diesem OpenBot-Server verknüpft. Wähle „Neu verbinden“, um ihn zu verknüpfen.",
+    "Dieser Discord-Server ist nicht mit diesem RoBots-Server verknüpft. Wähle „Neu verbinden“, um ihn zu verknüpfen.",
 } as const satisfies PartialTranslation<typeof source>;

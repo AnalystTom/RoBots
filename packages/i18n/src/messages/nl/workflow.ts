@@ -636,7 +636,7 @@ export const messages = {
   "workflow.file.import.files": "Te uploaden bestanden: {count}",
   "workflow.file.import.noUpload": "Deze server kan geen bestanden bewaren. De bestanden worden niet geïmporteerd.",
   "workflow.file.import.confirm": "Importeren",
-  "workflow.file.import.notFile": "Dit bestand is geen OpenBot-workflow.",
+  "workflow.file.import.notFile": "Dit bestand is geen RoBots-workflow.",
   "workflow.file.import.invalid": "Dit workflowbestand is beschadigd.",
   "workflow.file.import.newer": "Deze workflow heeft RoBots {version} of nieuwer nodig.",
   "workflow.file.import.newerUnknown": "Deze workflow heeft een nieuwere versie van RoBots nodig.",

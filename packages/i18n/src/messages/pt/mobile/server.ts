@@ -1441,7 +1441,7 @@ export const messages = {
     "A verificação de versões não está disponível nesta compilação. Peça ao administrador do computador anfitrião para buscar uma versão compatível.",
   "mobile.server.update.externalTitle": "O computador anfitrião controla a instalação",
   "mobile.server.update.path.hostManager":
-    "O OpenBot Host Manager instala atualizações quando todos os usuários estão ociosos. Se uma atualização não iniciar, peça ao administrador do computador anfitrião para verificar o status do Host Manager.",
+    "O RoBots Host Manager instala atualizações quando todos os usuários estão ociosos. Se uma atualização não iniciar, peça ao administrador do computador anfitrião para verificar o status do Host Manager.",
   "mobile.server.update.path.hosted":
     "O serviço hospedado baixa atualizações em segundo plano. Uma atualização baixada inicia na próxima inicialização do servidor. Aguarde o trabalho ativo terminar antes de parar e retomar o servidor. Se ele continuar em uma versão antiga, contate o administrador do computador anfitrião.",
   "mobile.server.update.path.system":
@@ -1471,7 +1471,7 @@ export const messages = {
     "O usuário de {name} desativou as atualizações por membros do servidor. Peça que atualize o RoBots ou que abra Configurações > Atualizações nesse computador e ative “Permitir atualizações por membros do servidor”.",
   "mobile.server.update.managedTitle": "Um Host Manager controla as atualizações",
   "mobile.server.update.managedDescription":
-    "O OpenBot Host Manager atualiza {name}. Entre em contato com o administrador do computador anfitrião.",
+    "O RoBots Host Manager atualiza {name}. Entre em contato com o administrador do computador anfitrião.",
   "mobile.server.update.unsupportedTitle": "{name} não pode se atualizar sozinho",
   "mobile.server.update.unsupportedDescription":
     "Esta compilação do RoBots não tem um atualizador. Instale uma nova versão em {name}.",

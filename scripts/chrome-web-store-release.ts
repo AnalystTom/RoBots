@@ -398,7 +398,7 @@ async function publish(manifest: Manifest, options: Options): Promise<void> {
   const result = await client.publish();
   const warnings = result.warningInfo?.warnings ?? [];
   summarize([
-    `Submitted OpenBot extension ${manifest.version} to the Chrome Web Store (state ${result.state ?? "unknown"}).`,
+    `Submitted RoBots extension ${manifest.version} to the Chrome Web Store (state ${result.state ?? "unknown"}).`,
     "The store publishes it to all users when the review passes. Chrome then updates each install within a few hours.",
     ...warnings.map((warning) => `- Warning ${warning.reason ?? ""}: ${warning.description ?? ""}`),
   ]);

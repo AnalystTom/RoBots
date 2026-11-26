@@ -17,9 +17,9 @@ export interface HelpMenuProps {
   onOpenWhatsNew: () => void;
   onOpenChangelog: () => void;
   onOpenGuides: () => void;
-  onOpenDiscord: () => void;
+  onOpenDiscord?: () => void;
   onReportProblem: () => void;
-  onSendFeedback: () => void;
+  onSendFeedback?: () => void;
   onOpenCreditsExplainer?: () => void;
   onOpenCreditPrices?: () => void;
 }
@@ -84,18 +84,26 @@ export function HelpMenu(props: HelpMenuProps) {
               <CreditIcon class="agent-context-icon size-4" />
               <span>{t("billing.credits.explainer.title")}</span>
             </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => props.onOpenDiscord()}>
-              <DiscordMark class="agent-context-icon size-4" />
-              <span>{t("app.help.discord")}</span>
-            </DropdownMenu.Item>
+            <Show when={props.onOpenDiscord}>
+              {(openDiscord) => (
+                <DropdownMenu.Item onSelect={() => openDiscord()()}>
+                  <DiscordMark class="agent-context-icon size-4" />
+                  <span>{t("app.help.discord")}</span>
+                </DropdownMenu.Item>
+              )}
+            </Show>
             <DropdownMenu.Item onSelect={() => props.onReportProblem()}>
               <Bug class="agent-context-icon size-4" aria-hidden="true" />
               <span>{t("app.help.reportProblem")}</span>
             </DropdownMenu.Item>
-            <DropdownMenu.Item onSelect={() => props.onSendFeedback()}>
-              <Megaphone class="agent-context-icon size-4" aria-hidden="true" />
-              <span>{t("account.menu.sendFeedback")}</span>
-            </DropdownMenu.Item>
+            <Show when={props.onSendFeedback}>
+              {(sendFeedback) => (
+                <DropdownMenu.Item onSelect={() => sendFeedback()()}>
+                  <Megaphone class="agent-context-icon size-4" aria-hidden="true" />
+                  <span>{t("account.menu.sendFeedback")}</span>
+                </DropdownMenu.Item>
+              )}
+            </Show>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>

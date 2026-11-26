@@ -1551,7 +1551,7 @@ export const messages = {
     "Для этой сборки проверка релизов недоступна. Попросите администратора хоста проверить совместимый релиз.",
   "mobile.server.update.externalTitle": "Установкой управляет хост",
   "mobile.server.update.path.hostManager":
-    "OpenBot Host Manager ставит обновления, когда все пользователи свободны. Если обновление не начинается, попросите администратора проверить статус Host Manager.",
+    "RoBots Host Manager ставит обновления, когда все пользователи свободны. Если обновление не начинается, попросите администратора проверить статус Host Manager.",
   "mobile.server.update.path.hosted":
     "Облачный сервис скачивает обновления в фоне. Скачанное обновление ставится при следующем запуске сервера. Дождитесь окончания текущей работы, прежде чем остановить и снова запустить сервер. Если версия не меняется, свяжитесь с администратором хоста.",
   "mobile.server.update.path.system":
@@ -1581,8 +1581,7 @@ export const messages = {
   "mobile.server.update.disabledDescription":
     "Пользователь {name} отключил обновления от участников сервера. Попросите его обновить RoBots или открыть на своём компьютере «Настройки» > «Обновления» и включить «Разрешить обновления от участников сервера».",
   "mobile.server.update.managedTitle": "Обновлениями управляет Host Manager",
-  "mobile.server.update.managedDescription":
-    "OpenBot Host Manager обновляет {name}. Обратитесь к администратору хоста.",
+  "mobile.server.update.managedDescription": "RoBots Host Manager обновляет {name}. Обратитесь к администратору хоста.",
   "mobile.server.update.unsupportedTitle": "{name} не может обновляться сам",
   "mobile.server.update.unsupportedDescription":
     "В этой сборке RoBots нет средства обновления. Установите новую версию на {name}.",

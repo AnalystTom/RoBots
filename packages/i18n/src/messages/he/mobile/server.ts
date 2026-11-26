@@ -1832,7 +1832,7 @@ export const messages = {
     "בדיקת גרסאות לא זמינה בבנייה הזו. יש לבקש ממנהל המארח לבדוק אם יש גרסה תואמת.",
   "mobile.server.update.externalTitle": "המארח שולט בהתקנה",
   "mobile.server.update.path.hostManager":
-    "OpenBot Host Manager מתקין עדכונים כשכל המשתמשים לא פעילים. אם עדכון לא מתחיל, יש לבקש ממנהל המארח לבדוק את הסטטוס של Host Manager.",
+    "RoBots Host Manager מתקין עדכונים כשכל המשתמשים לא פעילים. אם עדכון לא מתחיל, יש לבקש ממנהל המארח לבדוק את הסטטוס של Host Manager.",
   "mobile.server.update.path.hosted":
     "השירות המארח מוריד עדכונים ברקע. עדכון שהורד מתחיל כשהשרת מתחיל בפעם הבאה. יש להמתין לסיום עבודה פעילה לפני שעוצרים וממשיכים את השרת. אם הוא נשאר בגרסה ישנה, יש לפנות למנהל המארח.",
   "mobile.server.update.path.system":
@@ -1860,7 +1860,7 @@ export const messages = {
   "mobile.server.update.disabledDescription":
     "המשתמש של {name} כיבה עדכונים מחברי השרת. יש לבקש ממנו לעדכן את RoBots, או לפתוח במחשב שלו הגדרות > עדכונים ולהפעיל את ״אישור עדכונים מחברי שרת״.",
   "mobile.server.update.managedTitle": "Host Manager שולט בעדכונים",
-  "mobile.server.update.managedDescription": "OpenBot Host Manager מעדכן את {name}. יש לפנות למנהל המארח.",
+  "mobile.server.update.managedDescription": "RoBots Host Manager מעדכן את {name}. יש לפנות למנהל המארח.",
   "mobile.server.update.unsupportedTitle": "{name} לא יכול לעדכן את עצמו",
   "mobile.server.update.unsupportedDescription": "לבנייה הזו של RoBots אין מנגנון עדכון. יש להתקין גרסה חדשה ב-{name}.",
   "mobile.server.update.restarting": "מופעל מחדש…",

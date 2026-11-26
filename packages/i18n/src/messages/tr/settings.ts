@@ -545,9 +545,9 @@ export const messages = {
   "settings.updates.autoDownload.description": "Yeni sürümler kullanıma sunulduğunda indirin.",
   "settings.updates.managed.title": "Host Manager tarafından yönetiliyor",
   "settings.updates.managed.description":
-    "Bu Mac için güncellemeler OpenBot Host Manager tarafından otomatik yönetilir. Tüm kullanıcılar aynı RoBots uygulamasını paylaşır ve kayıtlı kullanıcılar boştayken birlikte güncellenir.",
+    "Bu Mac için güncellemeler RoBots Host Manager tarafından otomatik yönetilir. Tüm kullanıcılar aynı RoBots uygulamasını paylaşır ve kayıtlı kullanıcılar boştayken birlikte güncellenir.",
   "settings.updates.target.latest": "En son RoBots güncellemesi",
-  "settings.updates.host.upToDate": "Güncel. OpenBot Host Manager bu Mac'i güncel tutar.",
+  "settings.updates.host.upToDate": "Güncel. RoBots Host Manager bu Mac'i güncel tutar.",
   "settings.updates.host.ready": "{target} indirildi. Bu Mac'in diğer kullanıcılarının boşta olması bekleniyor.",
   "settings.updates.host.installing": "{target} yükleniyor…",
   "settings.updates.host.failed": "Yönetilen güncelleme başarısız oldu. Bu Mac'in yöneticisiyle iletişime geçin.",

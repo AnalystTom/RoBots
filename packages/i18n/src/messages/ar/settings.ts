@@ -561,9 +561,9 @@ export const messages = {
   "settings.updates.autoDownload.description": "تنزيل الإصدارات الجديدة عند توفرها.",
   "settings.updates.managed.title": "يديره Host Manager",
   "settings.updates.managed.description":
-    "يدير OpenBot Host Manager تحديثات جهاز Mac هذا تلقائيًا. يتشارك كل المستخدمين تطبيق RoBots نفسه ويُحدَّثون معًا عندما يكون المستخدمون المسجّلون في وضع الخمول.",
+    "يدير RoBots Host Manager تحديثات جهاز Mac هذا تلقائيًا. يتشارك كل المستخدمين تطبيق RoBots نفسه ويُحدَّثون معًا عندما يكون المستخدمون المسجّلون في وضع الخمول.",
   "settings.updates.target.latest": "أحدث تحديث لـ RoBots",
-  "settings.updates.host.upToDate": "محدّث. يُبقي OpenBot Host Manager جهاز Mac هذا محدّثًا.",
+  "settings.updates.host.upToDate": "محدّث. يُبقي RoBots Host Manager جهاز Mac هذا محدّثًا.",
   "settings.updates.host.ready": "تم تنزيل {target}. في انتظار أن يكون المستخدمون الآخرون لجهاز Mac هذا في وضع الخمول.",
   "settings.updates.host.installing": "جارٍ تثبيت {target}…",
   "settings.updates.host.failed": "فشل التحديث المُدار. تواصل مع مسؤول جهاز Mac هذا.",

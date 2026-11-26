@@ -109,9 +109,9 @@ export const messages = {
   "provider.codeLogin.copyLink": "Link kopieren",
   "provider.codeLogin.chatgptDeviceSetting":
     "Öffne ChatGPT auf einem Computer, gehe zu den Sicherheitseinstellungen und aktiviere die Anmeldung per Gerätecode für Codex. Bei einem Arbeitskonto aktiviert sie der Admin deines Workspace.",
-  "provider.useApp.title": "{name} in der OpenBot-App verbinden",
+  "provider.useApp.title": "{name} in der RoBots-App verbinden",
   "provider.useApp.description":
-    "Die Anmeldung bei {name} kehrt zu dem Computer zurück, der sie gestartet hat, und ein Browser-Tab kann sie nicht empfangen. Verbinde {name} in der OpenBot-App. Die App schließt die Anmeldung selbst ab.",
+    "Die Anmeldung bei {name} kehrt zu dem Computer zurück, der sie gestartet hat, und ein Browser-Tab kann sie nicht empfangen. Verbinde {name} in der RoBots-App. Die App schließt die Anmeldung selbst ab.",
   "provider.useApp.download": "App herunterladen",
   "provider.picker.noEndpoints": "Noch keine Endpunkte",
   "provider.picker.customCounts": "{endpoints} · {agents}",
@@ -292,7 +292,7 @@ export const messages = {
   "provider.settings.installedVersionIncomplete":
     "Einige Modelle brauchen einen Teil, der dieser Version fehlt. Lade die Version von RoBots, um sie zu nutzen.",
   "provider.settings.useInstalledVersion": "Installierte nutzen",
-  "provider.settings.useDownloadedVersion": "OpenBot-Version nutzen",
+  "provider.settings.useDownloadedVersion": "RoBots-Version nutzen",
   "provider.settings.cache": "Cache",
   "provider.settings.promptCache": "Prompt-Cache",
   "provider.settings.promptCacheDescription":

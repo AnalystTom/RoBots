@@ -161,7 +161,7 @@ export const messages = {
   "mobile.server.hosted.stepActive": "bezig",
   "mobile.server.hosted.stepPending": "niet gestart",
   "mobile.server.hosted.stepFailed": "mislukt",
-  "mobile.server.scan.notInvitation": "Deze QR-code is geen OpenBot-uitnodiging.",
+  "mobile.server.scan.notInvitation": "Deze QR-code is geen RoBots-uitnodiging.",
   "mobile.server.scan.title": "Scan uitnodiging",
   "mobile.server.role.owner": "eigenaar",
   "mobile.server.role.admin": "beheerder",
@@ -635,7 +635,7 @@ export const messages = {
   "mobile.server.browserProxies.saveFailed": "RoBots kon de proxy niet wijzigen.",
   "mobile.server.browserProxies.title": "Proxy's",
   "mobile.server.browserProxies.sectionHint":
-    "Een profiel met een proxy opent zijn pagina's via die proxy. Een lid deelt een computer vanuit de OpenBot-desktop-app.",
+    "Een profiel met een proxy opent zijn pagina's via die proxy. Een lid deelt een computer vanuit de RoBots-desktop-app.",
   "mobile.server.browserProxies.limit": "Een server kan maximaal {limit} proxy's hebben.",
   "mobile.server.browserProxies.add": "Proxy toevoegen",
   "mobile.server.browserProxies.new": "Nieuwe proxy",
@@ -663,7 +663,7 @@ export const messages = {
   "mobile.server.browserProxies.addressInvalid":
     "Dit is geen proxyadres. Gebruik socks5://host:1080, http://user:password@host:3128 of host:port:user:password.",
   "mobile.server.browserProxies.computerHint":
-    "De pagina's van de profielen die deze computer gebruiken, gaan via zijn internetverbinding zolang het lid hem deelt vanuit de OpenBot-desktop-app. De computer opent alleen openbare internetadressen.",
+    "De pagina's van de profielen die deze computer gebruiken, gaan via zijn internetverbinding zolang het lid hem deelt vanuit de RoBots-desktop-app. De computer opent alleen openbare internetadressen.",
   "mobile.server.browserProxies.profilesTitle": "Profielen",
   "mobile.server.browserProxies.delete": "Proxy verwijderen",
   "mobile.server.browserProxies.deleteHint": "Verwijderen zet de profielen van deze proxy op “Automatisch”.",
@@ -680,7 +680,7 @@ export const messages = {
   "mobile.server.browserProxies.change": "Proxy wijzigen",
   "mobile.server.browserProxies.choiceHint":
     "“Automatisch” gebruikt de proxy-instellingen van de computer waarop de server draait. Een wijziging sluit de open tabbladen van het profiel.",
-  "mobile.server.browserProxies.shareHint": "Deel je computer in de OpenBot-desktop-app om hem te gebruiken.",
+  "mobile.server.browserProxies.shareHint": "Deel je computer in de RoBots-desktop-app om hem te gebruiken.",
   "mobile.server.route.connectors": "Connectors",
   "mobile.server.connectors.unavailable":
     "Maak verbinding met deze server als eigenaar of beheerder om de connectors te beheren.",
@@ -894,7 +894,7 @@ export const messages = {
   "mobile.server.connectors.discord.installFailed": "Discord heeft de autorisatie niet voltooid. Probeer het opnieuw.",
   "mobile.server.connectors.telegram.title": "Telegram",
   "mobile.server.connectors.telegram.description":
-    "Voeg de OpenBot-bot toe aan een Telegram-groep of open een directe chat ermee. De Telegram Orchestrator vraagt het de juiste agent en antwoordt.",
+    "Voeg de RoBots-bot toe aan een Telegram-groep of open een directe chat ermee. De Telegram Orchestrator vraagt het de juiste agent en antwoordt.",
   "mobile.server.connectors.telegram.attention": {
     one: "{count} chat heeft aandacht nodig",
     other: "{count} chats hebben aandacht nodig",
@@ -904,7 +904,7 @@ export const messages = {
   "mobile.server.connectors.telegram.groupDescription": "Mensen noemen de bot of reageren op zijn berichten.",
   "mobile.server.connectors.telegram.directDescription": "Elk bericht in deze chat gaat naar de Telegram Orchestrator.",
   "mobile.server.connectors.telegram.helpRemoved":
-    "De OpenBot-bot zit niet meer in deze chat. Ontkoppel de chat en voeg de bot opnieuw toe.",
+    "De RoBots-bot zit niet meer in deze chat. Ontkoppel de chat en voeg de bot opnieuw toe.",
   "mobile.server.connectors.telegram.helpRelay":
     "RoBots op {host} kan geen Telegram-berichten ontvangen. Log op {host} in, geef de server een naam in Serverinstellingen en houd RoBots open.",
   "mobile.server.connectors.telegram.helpError":
@@ -930,7 +930,7 @@ export const messages = {
   "mobile.server.connectors.telegram.addAgent": "Telegram Orchestrator toevoegen",
   "mobile.server.connectors.telegram.disconnectTitle": "{chat} ontkoppelen?",
   "mobile.server.connectors.telegram.disconnectBody":
-    "De OpenBot-bot verlaat {chat} en RoBots stopt daar met antwoorden.",
+    "De RoBots-bot verlaat {chat} en RoBots stopt daar met antwoorden.",
   "mobile.server.connectors.telegram.disconnectKept": "De gesprekken en de Telegram Orchestrator blijven in RoBots.",
   "mobile.server.connectors.telegram.disconnectDeleted":
     "Dit is de laatste chat, dus de Telegram Orchestrator en zijn gesprekken worden uit RoBots verwijderd.",
@@ -1397,17 +1397,17 @@ export const messages = {
     "Releasecontroles zijn niet beschikbaar voor deze build. Vraag de hostbeheerder om te zoeken naar een compatibele release.",
   "mobile.server.update.externalTitle": "De host beheert de installatie",
   "mobile.server.update.path.hostManager":
-    "OpenBot Host Manager installeert updates als alle gebruikers inactief zijn. Vraag de hostbeheerder de status van Host Manager te controleren als een update niet start.",
+    "RoBots Host Manager installeert updates als alle gebruikers inactief zijn. Vraag de hostbeheerder de status van Host Manager te controleren als een update niet start.",
   "mobile.server.update.path.hosted":
     "De gehoste dienst downloadt updates op de achtergrond. Een gedownloade update start bij de volgende start van de server. Wacht tot actief werk klaar is voordat je de server stopt en hervat. Blijft hij op een oude versie, neem dan contact op met de hostbeheerder.",
   "mobile.server.update.path.system":
     "Voer op de host sudo openbot update uit om de nieuwste release te installeren. Deze opdracht stopt RoBots. Wacht eerst tot actief werk klaar is. Automatische downloads worden bij de volgende opstart geïnstalleerd.",
   "mobile.server.update.path.container":
-    "Haal op de Docker-host de nieuwe OpenBot-image op en maak de container opnieuw met dezelfde datavolumes. Wacht eerst tot actief werk klaar is. Houd de bestaande volumes om je gegevens te bewaren.",
+    "Haal op de Docker-host de nieuwe RoBots-image op en maak de container opnieuw met dezelfde datavolumes. Wacht eerst tot actief werk klaar is. Houd de bestaande volumes om je gegevens te bewaren.",
   "mobile.server.update.path.manual":
-    "Deze installatie kan zichzelf niet vervangen. Vraag de hostbeheerder de compatibele release van github.com/nightly-labs/openbot/releases te installeren. Houd de bestaande OpenBot-gegevens.",
+    "Deze installatie kan zichzelf niet vervangen. Vraag de hostbeheerder de compatibele release van github.com/nightly-labs/openbot/releases te installeren. Houd de bestaande RoBots-gegevens.",
   "mobile.server.update.path.unavailable":
-    "Dit is een ontwikkelbuild. Gebruik een geïnstalleerde OpenBot-release om naar updates te zoeken.",
+    "Dit is een ontwikkelbuild. Gebruik een geïnstalleerde RoBots-release om naar updates te zoeken.",
   "mobile.server.update.check": "Zoek naar updates",
   "mobile.server.update.start": "Bijwerken bij inactiviteit",
   "mobile.server.update.restartNow": "Nu herstarten",
@@ -1427,10 +1427,10 @@ export const messages = {
     "De gebruiker van {name} heeft updates door serverleden uitgezet. Vraag diegene om RoBots bij te werken, of om op die computer Instellingen > Updates te openen en “Sta updates van serverleden toe” aan te zetten.",
   "mobile.server.update.managedTitle": "Een Host Manager beheert updates",
   "mobile.server.update.managedDescription":
-    "OpenBot Host Manager werkt {name} bij. Neem contact op met de hostbeheerder.",
+    "RoBots Host Manager werkt {name} bij. Neem contact op met de hostbeheerder.",
   "mobile.server.update.unsupportedTitle": "{name} kan zichzelf niet bijwerken",
   "mobile.server.update.unsupportedDescription":
-    "Deze OpenBot-build heeft geen updater. Installeer een nieuwe versie op {name}.",
+    "Deze RoBots-build heeft geen updater. Installeer een nieuwe versie op {name}.",
   "mobile.server.update.restarting": "Herstarten…",
   "mobile.server.update.loadFailed": "De updatestatus van {name} is niet geladen.",
   "mobile.server.update.dialog.offerTitle": "{name} bijwerken naar RoBots {version}",
@@ -1455,7 +1455,7 @@ export const messages = {
   "mobile.server.update.reason.initialization": "het opstarten van RoBots",
   "mobile.server.update.reason.other": "ander werk",
   "mobile.server.update.actionFailed": "De serveractie is mislukt.",
-  "mobile.server.update.unavailable": "Maak verbinding met deze server om de OpenBot-updates te zien.",
+  "mobile.server.update.unavailable": "Maak verbinding met deze server om de RoBots-updates te zien.",
   "mobile.server.update.loading": "Updates laden…",
   "mobile.server.route.sites": "Sites",
   "mobile.server.settings.sites": "Sites",
@@ -1560,7 +1560,7 @@ export const messages = {
     "RoBots kopieert ze naar deze server. Je ziet elk onderdeel voordat er iets verandert.",
   "mobile.server.import.hermesNote": "Exporteer een .zip-bestand uit Hermes.",
   "mobile.server.import.grokNote": "In de cloud. Een exportagent daar maakt een .zip-bestand.",
-  "mobile.server.import.transfer": "Andere OpenBot-server",
+  "mobile.server.import.transfer": "Andere RoBots-server",
   "mobile.server.import.transferNote": "Gebruik Overdracht om agents en instellingen samen te verplaatsen.",
   "mobile.server.import.grokLede":
     "Een exportagent in Grok Bot verpakt namen, instructies, avatars, vaardigheden, routines, herinneringen en de bestanden die je meeneemt in één .zip-bestand.",
@@ -1738,7 +1738,7 @@ export const messages = {
   "mobile.server.ownerTransfer.cancelFailed": "De overdracht is niet geannuleerd.",
   "mobile.server.ownerTransfer.incomingTitle": "Eigenaar van {server} worden?",
   "mobile.server.ownerTransfer.incomingBody":
-    "{name} wil jou eigenaar van {server} maken. Je krijgt volledige controle over de server, en de agents, chats, routines en opgeslagen aanmeldingen blijven erop. {name} verliest de toegang. Iedereen die nog kan inloggen op de computer waarop de server draait, kan je OpenBot-account gebruiken. Wijzig de wachtwoorden en SSH-sleutels ervan.",
+    "{name} wil jou eigenaar van {server} maken. Je krijgt volledige controle over de server, en de agents, chats, routines en opgeslagen aanmeldingen blijven erop. {name} verliest de toegang. Iedereen die nog kan inloggen op de computer waarop de server draait, kan je RoBots-account gebruiken. Wijzig de wachtwoorden en SSH-sleutels ervan.",
   "mobile.server.ownerTransfer.accept": "Accepteren",
   "mobile.server.ownerTransfer.decline": "Weigeren",
   "mobile.server.ownerTransfer.accepted": "Je bent nu eigenaar van {server}.",

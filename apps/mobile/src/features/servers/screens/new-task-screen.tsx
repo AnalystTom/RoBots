@@ -7,7 +7,7 @@ import Check from "lucide-react-native/icons/check";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { taskStartId } from "@/features/servers/model/task-start-id";
 import { useServerTasks } from "@/features/servers/model/use-server-tasks";
@@ -141,14 +141,13 @@ export function NewTaskScreen() {
 function TaskAgentAvatar({ agent }: { agent: MobileAgent }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <BloubAvatar
+      <RobotAvatar
         agentId={agent.id}
         serverId={agent.serverId}
         hue={agent.avatarHue}
         color={agent.avatarColor}
         seed={agent.avatarSeed}
         size={AVATAR_SIZE}
-        animateIdle={false}
       />
     </View>
   );

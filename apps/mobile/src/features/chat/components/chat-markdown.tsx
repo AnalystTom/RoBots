@@ -32,7 +32,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { ChatLinkIcon } from "@/features/chat/components/chat-link-icon";
 import { ChatHorizontalScrollView } from "@/features/chat/components/chat-swipe-gesture";
@@ -431,7 +431,7 @@ function AgentMention({ agent, presentation }: { agent: MobileAgent; presentatio
   const chip = mentionChip(presentation);
   return (
     <View collapsable={false} className={chip.className} style={chip.style}>
-      <BloubAvatarThumbnail
+      <RobotAvatarThumbnail
         agentId={agent.id}
         serverId={agent.serverId}
         hue={agent.avatarHue}

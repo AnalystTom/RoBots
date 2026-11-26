@@ -18,7 +18,7 @@ import X from "lucide-react-native/icons/x";
 import { useEffect, useState } from "react";
 import { View } from "react-native";
 import { useCSSVariable, useUniwind } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { useChannels } from "@/features/channels/components/use-channels";
 import { DAY_STRIP_LENGTH, DayStrip } from "@/features/servers/components/day-strip";
@@ -430,14 +430,13 @@ function AgentStack({ agents, serverId }: { agents: MobileAgent[]; serverId: str
     <View className="flex-row items-center" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {shown.map((agent, index) => (
         <View key={agent.id} style={{ marginLeft: index === 0 ? 0 : -AVATAR_SIZE / 3 }}>
-          <BloubAvatar
+          <RobotAvatar
             agentId={agent.id}
             serverId={serverId}
             hue={agent.avatarHue}
             color={agent.avatarColor}
             seed={agent.avatarSeed}
             size={AVATAR_SIZE}
-            animateIdle={false}
           />
         </View>
       ))}

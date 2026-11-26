@@ -5,7 +5,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Typography } from "heroui-native";
 import Check from "lucide-react-native/icons/check";
 import { useCSSVariable, useUniwind } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import {
   SettingsContent,
@@ -102,14 +102,13 @@ function AgentChoice({ node, agents }: { node: WorkflowNode; agents: readonly Mo
           checked={agent.id === selected}
           disclosure={false}
           leading={
-            <BloubAvatar
+            <RobotAvatar
               agentId={agent.id}
               serverId={agent.serverId}
               hue={agent.avatarHue}
               color={agent.avatarColor}
               seed={agent.avatarSeed}
               size={30}
-              animateIdle={false}
             />
           }
           trailing={agent.id === selected ? <Check size={18} color={accent} strokeWidth={2} /> : null}

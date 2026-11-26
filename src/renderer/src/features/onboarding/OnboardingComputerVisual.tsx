@@ -65,7 +65,6 @@ export function OnboardingComputerVisual(props: { avatar: OnboardingAvatarVarian
           seed={props.avatar.seed}
           hue={props.avatar.hue}
           motion="idle"
-          animationOffset={props.avatar.animationOffset}
           class="onboarding-computer-avatar-agent"
         />
       </div>

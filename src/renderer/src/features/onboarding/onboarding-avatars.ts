@@ -5,7 +5,6 @@ const ONBOARDING_AVATAR_HUES: readonly AvatarHue[] = [0, 30, 55, 100, 150, 185, 
 export type OnboardingAvatarVariant = {
   seed: string;
   hue: AvatarHue;
-  animationOffset: number;
 };
 
 export function onboardingSessionSeed(): string {
@@ -16,7 +15,6 @@ export function createOnboardingAvatarVariant(sessionSeed: string, slot: string)
   return {
     seed: `${sessionSeed}:${slot}:${randomUnit().toString(36)}`,
     hue: randomItem(ONBOARDING_AVATAR_HUES),
-    animationOffset: randomUnit() * 2.4,
   };
 }
 

@@ -15,7 +15,7 @@ export function QuitShortcutHintView(props: { agents: ClientAgentSummary[] }) {
         <Show when={props.agents.length > 0}>
           <span class="quit-shortcut-avatars" aria-hidden="true">
             <For each={props.agents.slice(0, MAX_AVATARS)}>
-              {(agent) => <AgentAvatar agent={agent} motion="idle" mood="working" workingFaces />}
+              {(agent) => <AgentAvatar agent={agent} motion="idle" mood="working" />}
             </For>
           </span>
         </Show>

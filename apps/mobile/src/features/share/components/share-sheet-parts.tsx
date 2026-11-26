@@ -2,7 +2,7 @@ import { attachmentMimeTypeForName } from "@openbot/contracts/attachment-files";
 import { Typography } from "heroui-native";
 import Check from "lucide-react-native/icons/check";
 import { useCSSVariable } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { AttachmentThumbnail } from "@/features/chat/components/attachment-preview";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import type { MobileAgent } from "@/features/workspace/context/mobile-workspace-context";
@@ -56,14 +56,13 @@ export function AgentChoice({
       disclosure={false}
       accessibilityLabel={agent.name}
       leading={
-        <BloubAvatar
+        <RobotAvatar
           agentId={agent.id}
           serverId={agent.serverId}
           hue={agent.avatarHue}
           color={agent.avatarColor}
           seed={agent.avatarSeed}
           size={36}
-          animateIdle={false}
         />
       }
       trailing={checked ? <Check size={18} color={accent} strokeWidth={2} /> : null}

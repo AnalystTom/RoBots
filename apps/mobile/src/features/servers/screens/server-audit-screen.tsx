@@ -12,7 +12,7 @@ import UserRoundPlus from "lucide-react-native/icons/user-round-plus";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { useCSSVariable, useUniwind } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import {
   AUDIT_FILTER_KEYS,
   AUDIT_FILTERS,
@@ -208,14 +208,13 @@ export function ServerAuditScreen() {
               supportingText={actor ? `${actor} · ${time}` : time}
               leading={
                 change.kind === "agent-level" ? (
-                  <BloubAvatar
+                  <RobotAvatar
                     agentId={change.agent.id}
                     serverId={serverId}
                     hue={profile?.avatarHue ?? null}
                     color={profile?.avatarColor ?? null}
                     seed={profile?.avatarSeed ?? change.agent.id}
                     size={36}
-                    animateIdle={false}
                   />
                 ) : (
                   <ChangeMark change={change} />

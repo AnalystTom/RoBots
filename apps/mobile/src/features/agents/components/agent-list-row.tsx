@@ -8,11 +8,11 @@ import { AgentAndroidMenu, AgentContextMenuLink } from "@/features/agents/compon
 import { AgentPinSwipeRow } from "@/features/agents/components/agent-pin-swipe-row";
 import { AgentUnreadBadge } from "@/features/agents/components/agent-unread-badge";
 import { AgentWaitBadge, AgentWaitChip, agentListStateLabel } from "@/features/agents/components/agent-wait-badge";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
 import { AgentDragPreview, useChatDrag, useHoldMenu } from "@/features/agents/components/chat-drag";
 import { ChatLinkPressable } from "@/features/agents/components/chat-link-pressable";
 import { useChatRowBackground } from "@/features/agents/components/chat-list-pane-context";
 import { CHAT_ROW_AVATAR_SIZE, ChatRowHeading, ChatRowTime } from "@/features/agents/components/chat-row";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { useChatPinToggle } from "@/features/agents/components/use-chat-pin-toggle";
 import { useWaitingChannel } from "@/features/channels/components/use-waiting-channel";
 import {
@@ -60,8 +60,8 @@ export const AgentListRow = memo(function AgentListRow({ agent, leftInset = 20, 
   const unreadCount = useAgentListUnreadCount(agent.id);
   const unreadThreads = useAgentListUnreadThreads(agent.id);
   const waitReason = agentListWaitReason(activity);
-  const bloub = (
-    <BloubAvatar
+  const face = (
+    <RobotAvatar
       agentId={agent.id}
       serverId={agent.serverId}
       hue={agent.avatarHue}
@@ -69,7 +69,6 @@ export const AgentListRow = memo(function AgentListRow({ agent, leftInset = 20, 
       seed={agent.avatarSeed}
       avatarUrl={agent.avatarUrl}
       size={CHAT_ROW_AVATAR_SIZE}
-      animateIdle={false}
       rings
       activityMood={agentActivityMood(activity)}
     />
@@ -81,7 +80,7 @@ export const AgentListRow = memo(function AgentListRow({ agent, leftInset = 20, 
   ) : null;
   const avatar = (
     <View style={{ width: CHAT_ROW_AVATAR_SIZE, height: CHAT_ROW_AVATAR_SIZE }}>
-      {bloub}
+      {face}
       {waitBadge}
     </View>
   );

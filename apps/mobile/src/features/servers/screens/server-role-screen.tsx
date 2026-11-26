@@ -9,7 +9,7 @@ import { Typography } from "heroui-native";
 import { useRef, useState } from "react";
 import { Alert } from "react-native";
 import { useUniwind } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { AccessLevelMenu } from "@/features/servers/components/access-level-menu";
 import { AGENT_ACCESS_LEVEL_KEYS } from "@/features/servers/model/server-role";
 import { everyoneLevel, roleLevel, useServerRoles } from "@/features/servers/model/use-server-roles";
@@ -169,14 +169,13 @@ export function ServerRoleScreen() {
               key={agent.id}
               disclosure={false}
               leading={
-                <BloubAvatar
+                <RobotAvatar
                   agentId={agent.id}
                   serverId={agent.serverId}
                   hue={agent.avatarHue}
                   color={agent.avatarColor}
                   seed={agent.avatarSeed}
                   size={36}
-                  animateIdle={false}
                 />
               }
               trailing={

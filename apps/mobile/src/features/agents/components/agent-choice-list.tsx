@@ -7,7 +7,7 @@ import EllipsisVertical from "lucide-react-native/icons/ellipsis-vertical";
 import { memo, useLayoutEffect, useMemo, useRef } from "react";
 import { View } from "react-native";
 import { useCSSVariable, useUniwind } from "uniwind";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { SettingsRow } from "@/features/settings/components/settings-content";
 import { MenuView } from "@/shared/components/menu-view";
 import { isAndroid } from "@/shared/lib/platform";
@@ -38,7 +38,7 @@ export const AgentChoiceRow = memo(function AgentChoiceRow({
       multiple
       disclosure={false}
       leading={
-        <BloubAvatarThumbnail
+        <RobotAvatarThumbnail
           agentId={id}
           serverId={serverId}
           seed={avatarSeed}

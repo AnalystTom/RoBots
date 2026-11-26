@@ -18,6 +18,8 @@
     "./app-logo-shape": "./src/app-logo-shape.ts",
     "./wordmark-shape": "./src/wordmark-shape.ts",
     "./robots-mark": "./src/robots-mark.ts",
+    "./robot-avatar": "./src/robot-avatar.ts",
+    "./robot-character": "./src/robot-character.ts",
     "./provider-logo-shape": "./src/provider-logo-shape.ts",
     "./connector-mark-shape": "./src/connector-mark-shape.ts"
   },

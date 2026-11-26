@@ -3,7 +3,7 @@ import { Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
 import { useState } from "react";
 import { View } from "react-native";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { ChatMarkdown } from "@/features/chat/components/chat-markdown";
 import { type MobileAgent, useMobileWorkspaceSelector } from "@/features/workspace/context/mobile-workspace-context";
 import { useColumnWidth } from "@/shared/components/adaptive-split";
@@ -55,14 +55,13 @@ export function useAgentChatPreview(agent: MobileAgent) {
     <Link.Preview style={{ width, height }}>
       <View className="flex-1 bg-background">
         <View className="flex-row items-center gap-3 px-4" style={{ height: HEADER_HEIGHT }}>
-          <BloubAvatar
+          <RobotAvatar
             agentId={agent.id}
             serverId={agent.serverId}
             hue={agent.avatarHue}
             color={agent.avatarColor}
             seed={agent.avatarSeed}
             size={36}
-            animateIdle={false}
           />
           <Typography.Paragraph className="min-w-0 flex-1" weight="semibold" numberOfLines={1}>
             {agent.name}

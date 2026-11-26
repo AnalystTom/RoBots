@@ -1,5 +1,5 @@
 import { View } from "react-native";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { ProviderMark } from "@/features/servers/components/provider-mark";
 import type { MobileAgent } from "@/features/workspace/context/mobile-workspace-context";
 
@@ -15,7 +15,7 @@ export function AgentProviderAvatar({ agent, size }: { agent: MobileAgent; size:
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <BloubAvatarThumbnail
+      <RobotAvatarThumbnail
         agentId={agent.id}
         serverId={agent.serverId}
         hue={agent.avatarHue}

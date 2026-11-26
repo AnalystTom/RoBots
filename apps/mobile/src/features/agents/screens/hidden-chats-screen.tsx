@@ -4,7 +4,7 @@ import { useThemeColor } from "heroui-native/hooks";
 import Eye from "lucide-react-native/icons/eye";
 import { type ReactNode, useMemo } from "react";
 import { Pressable, View } from "react-native";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { ChannelAvatar } from "@/features/channels/components/channel-avatar";
 import { useChannels } from "@/features/channels/components/use-channels";
 import { useMobileWorkspace } from "@/features/workspace/context/mobile-workspace-context";
@@ -42,14 +42,13 @@ export function HiddenChatsScreen() {
       name: agent.name,
       href: { pathname: "/chat/[agentId]" as const, params: { agentId: agent.id, serverId: agent.serverId } },
       avatar: (
-        <BloubAvatar
+        <RobotAvatar
           agentId={agent.id}
           serverId={agent.serverId}
           hue={agent.avatarHue}
           color={agent.avatarColor}
           seed={agent.avatarSeed}
           size={46}
-          animateIdle={false}
         />
       ),
       show: canUnhideAgent(agent.id)

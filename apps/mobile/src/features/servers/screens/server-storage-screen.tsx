@@ -14,7 +14,7 @@ import { useState } from "react";
 import { Alert, View } from "react-native";
 import { useCSSVariable } from "uniwind";
 import { Size, StoredFile } from "@/features/agents/components/agent-files";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { StorageRing } from "@/features/servers/components/storage-ring";
 import { TrailingValue } from "@/features/servers/components/trailing-value";
@@ -229,14 +229,13 @@ export function ServerStorageScreen() {
               <SettingsRow
                 key={row.agentId}
                 leading={
-                  <BloubAvatar
+                  <RobotAvatar
                     agentId={row.agentId}
                     serverId={serverId}
                     hue={agent?.avatarHue ?? null}
                     color={agent?.avatarColor ?? null}
                     seed={agent?.avatarSeed ?? row.agentId}
                     size={36}
-                    animateIdle={false}
                   />
                 }
                 supportingText={`${t("mobile.agent.files.fileCount", { count: row.fileCount })} · ${t("mobile.server.storage.chatCount", { count: row.conversationCount })}`}

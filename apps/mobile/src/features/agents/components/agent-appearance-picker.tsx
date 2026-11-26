@@ -1,33 +1,25 @@
-import type { ExpressionId } from "@norbert_bodziony/bloub";
+import { type AvatarColorChoice, type AvatarColorPresetId, avatarIdentitySeed } from "@openbot/brand/bloub-avatar";
 import {
-  AVATAR_COLOR_CHOICES,
-  AVATAR_EXPRESSIONS,
-  type AvatarColorChoice,
-  type AvatarColorPresetId,
-  type AvatarStyle,
-  avatarDefaultSeed,
-  avatarHeadColor,
-  avatarHueForColor,
-  avatarStyleForSeed,
-  bloubAvatarProfile,
-  isAvatarColorChoice,
-  SUPPORTED_AVATAR_SILHOUETTES,
-  type SupportedAvatarSilhouetteId,
-} from "@openbot/brand/bloub-avatar";
+  isRobotColorChoice,
+  ROBOT_COLOR_CHOICES,
+  ROBOT_PRESET_IDS,
+  type RobotPresetId,
+  robotAvatarFill,
+  robotPresetIdForSeed,
+  robotPresetSeed,
+} from "@openbot/brand/robot-avatar";
 import type { AvatarColor, AvatarHue } from "@openbot/contracts/ipc";
 import type { MobileTextKey } from "@openbot/i18n/mobile";
 import { Button, Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
 import RotateCcw from "lucide-react-native/icons/rotate-ccw";
 import Shuffle from "lucide-react-native/icons/shuffle";
-import { memo, type ReactNode, useCallback, useMemo, useState } from "react";
+import { memo, type ReactNode, useCallback, useState } from "react";
 import { Pressable, View } from "react-native";
 import { AgentColorGlow } from "@/features/agents/components/agent-color-glow";
-import { AvatarThumbnail, BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
-import { UsageSegments } from "@/features/agents/components/usage-segments";
-import { type AvatarFace, avatarSeedForStyledFace, randomAvatarFace } from "@/features/agents/model/avatar-candidates";
+import { AvatarThumbnail, RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
+import { randomOtherRobotPreset } from "@/features/agents/model/avatar-candidates";
 import { haptics } from "@/shared/lib/haptics";
-import { isAndroid } from "@/shared/lib/platform";
 import { useText } from "@/shared/lib/text";
 import type { AgentPhotoProps } from "./agent-photo";
 
@@ -80,8 +72,7 @@ interface AgentAppearancePickerProps extends AgentPhotoProps {
   onColorChange: (value: AgentColorValue) => void;
 }
 
-const SHAPE_COLUMNS = 5;
-const EYES_COLUMNS = 8;
+const ROBOT_COLUMNS = 7;
 const COLOR_COLUMNS = 9;
 
 export function AgentAppearancePicker({
@@ -103,37 +94,14 @@ export function AgentAppearancePicker({
   const { t } = useText();
   const [firstSeed] = useState(seed);
   const faceKey = agentId ?? firstSeed;
-  const targetColor = avatarHeadColor(seed, hue, color);
-  const style = avatarStyleForSeed(seed);
-  const { shape, expression } = bloubAvatarProfile(seed, null);
-  const resetSeed = useMemo(() => avatarDefaultSeed(faceKey, style), [faceKey, style]);
-
-  const selectSeed = useCallback(
-    (next: string) => {
-      if (next === seed) return;
-      const nextColor = avatarHeadColor(next, null);
-      if (color === null && hue === null && nextColor !== targetColor) {
-        onColorChange({ hue: avatarHueForColor(targetColor), color: null });
-      } else if (color === null && next === faceKey && hue === avatarHueForColor(nextColor)) {
-        onColorChange({ hue: null, color: null });
-      }
-      onSeedChange(next);
-    },
-    [color, faceKey, hue, onColorChange, onSeedChange, seed, targetColor],
+  const targetColor = robotAvatarFill(seed, hue, color);
+  const preset = robotPresetIdForSeed(seed);
+  const selectPreset = useCallback(
+    (next: RobotPresetId) => onSeedChange(robotPresetSeed(faceKey, next)),
+    [faceKey, onSeedChange],
   );
-  const selectFace = useCallback(
-    (change: Partial<AvatarFace> & { style?: AvatarStyle }) => {
-      const face = { shape: change.shape ?? shape, expression: change.expression ?? expression };
-      selectSeed(avatarSeedForStyledFace(faceKey, face, change.style ?? style));
-    },
-    [expression, faceKey, selectSeed, shape, style],
-  );
-  const selectStyle = useCallback((next: AvatarStyle) => selectFace({ style: next }), [selectFace]);
-  const resetFace = useCallback(() => selectSeed(resetSeed), [resetSeed, selectSeed]);
-  const shuffleFace = useCallback(
-    () => selectFace(randomAvatarFace({ shape, expression })),
-    [expression, selectFace, shape],
-  );
+  const resetFace = useCallback(() => onSeedChange(avatarIdentitySeed(faceKey)), [faceKey, onSeedChange]);
+  const shuffleFace = useCallback(() => selectPreset(randomOtherRobotPreset(preset)), [preset, selectPreset]);
 
   return (
     <View className="gap-5">
@@ -145,7 +113,7 @@ export function AgentAppearancePicker({
         })}
       >
         {colorGlow ? <AgentColorGlow color={targetColor} centerY={PREVIEW_SIZE / 2} height={GLOW_HEIGHT} /> : null}
-        <BloubAvatarPreview
+        <RobotAvatarPreview
           agentId={agentId}
           serverId={serverId}
           imageUrl={imageUrl}
@@ -153,7 +121,6 @@ export function AgentAppearancePicker({
           hue={hue}
           color={color}
           size={PREVIEW_SIZE}
-          transition="pop"
         />
       </View>
       {nameField}
@@ -164,33 +131,18 @@ export function AgentAppearancePicker({
       ) : null}
       {showFaces ? (
         <>
-          <AvatarStyleOptions style={style} disabled={disabled} onStyleChange={selectStyle} />
-          <AvatarShapeOptions
+          <RobotPresetOptions
             faceKey={faceKey}
-            style={style}
-            shape={shape}
-            expression={expression}
+            preset={preset}
             hue={hue}
             color={color}
-            shownColor={targetColor}
             disabled={disabled}
-            onSelect={selectFace}
-            canReset={seed !== resetSeed}
+            onSelect={selectPreset}
+            canReset={seed !== avatarIdentitySeed(faceKey)}
             onReset={resetFace}
             onShuffle={shuffleFace}
           />
-          <AvatarEyesOptions
-            faceKey={faceKey}
-            style={style}
-            shape={shape}
-            expression={expression}
-            hue={hue}
-            color={color}
-            shownColor={targetColor}
-            disabled={disabled}
-            onSelect={selectFace}
-          />
-          <AvatarColorOptions hue={hue} color={color} disabled={disabled} onColorChange={onColorChange} />
+          <AvatarColorOptions seed={seed} hue={hue} color={color} disabled={disabled} onColorChange={onColorChange} />
         </>
       ) : null}
     </View>
@@ -251,36 +203,6 @@ export function HeadingAction({
   );
 }
 
-const AvatarStyleOptions = memo(function AvatarStyleOptions({
-  style,
-  disabled,
-  onStyleChange,
-}: {
-  style: AvatarStyle;
-  disabled: boolean;
-  onStyleChange: (style: AvatarStyle) => void;
-}) {
-  const { t } = useText();
-  const options = useMemo(
-    () => [
-      { value: "plush" as const, label: t("mobile.agent.appearance.stylePlush") },
-      { value: "flat" as const, label: t("mobile.agent.appearance.styleFlat") },
-    ],
-    [t],
-  );
-  return (
-    <AppearanceSection title={t("mobile.agent.appearance.styleHeading")} plain>
-      <UsageSegments
-        options={options}
-        value={style}
-        disabled={disabled}
-        accessibilityLabel={t("mobile.agent.appearance.style")}
-        onChange={onStyleChange}
-      />
-    </AppearanceSection>
-  );
-});
-
 export function ChoiceCell({
   columns,
   label,
@@ -322,36 +244,27 @@ export function ChoiceCell({
   );
 }
 
-interface FaceOptionsProps {
-  faceKey: string;
-  style: AvatarStyle;
-  shape: SupportedAvatarSilhouetteId;
-  expression: ExpressionId;
-  hue: AvatarHue | null;
-  color: AvatarColor | null;
-  shownColor: string;
-  disabled: boolean;
-  onSelect: (face: Partial<AvatarFace>) => void;
-}
-
-function choiceHue(hue: AvatarHue | null, color: AvatarColor | null, shownColor: string): AvatarHue | null {
-  return color === null && hue === null ? avatarHueForColor(shownColor) : hue;
-}
-
-const AvatarShapeOptions = memo(function AvatarShapeOptions({
+const RobotPresetOptions = memo(function RobotPresetOptions({
   faceKey,
-  style,
-  shape,
-  expression,
+  preset,
   hue,
   color,
-  shownColor,
   disabled,
   onSelect,
   canReset,
   onReset,
   onShuffle,
-}: FaceOptionsProps & { canReset: boolean; onReset: () => void; onShuffle: () => void }) {
+}: {
+  faceKey: string;
+  preset: RobotPresetId;
+  hue: AvatarHue | null;
+  color: AvatarColor | null;
+  disabled: boolean;
+  onSelect: (preset: RobotPresetId) => void;
+  canReset: boolean;
+  onReset: () => void;
+  onShuffle: () => void;
+}) {
   const { t } = useText();
   const actions = (
     <>
@@ -371,14 +284,6 @@ const AvatarShapeOptions = memo(function AvatarShapeOptions({
       />
     </>
   );
-  const seeds = useMemo(
-    () =>
-      SUPPORTED_AVATAR_SILHOUETTES.map((option) =>
-        avatarSeedForStyledFace(faceKey, { shape: option, expression }, style),
-      ),
-    [expression, faceKey, style],
-  );
-  const thumbnailHue = choiceHue(hue, color, shownColor);
   return (
     <AppearanceSection title={t("mobile.agent.appearance.shape")} actions={actions}>
       <View
@@ -386,69 +291,16 @@ const AvatarShapeOptions = memo(function AvatarShapeOptions({
         accessibilityRole="radiogroup"
         accessibilityLabel={t("mobile.agent.appearance.shape")}
       >
-        {SUPPORTED_AVATAR_SILHOUETTES.map((option, index) => (
+        {ROBOT_PRESET_IDS.map((option, index) => (
           <ChoiceCell
             key={option}
-            columns={SHAPE_COLUMNS}
+            columns={ROBOT_COLUMNS}
             label={t("mobile.agent.appearance.shapeOption", { number: index + 1 })}
-            checked={option === shape}
+            checked={option === preset}
             disabled={disabled}
-            onPress={() => onSelect({ shape: option })}
+            onPress={() => onSelect(option)}
           >
-            <AvatarThumbnail
-              seed={seeds[index] ?? faceKey}
-              hue={thumbnailHue}
-              color={color}
-              size={40}
-              animateColor={!isAndroid}
-            />
-          </ChoiceCell>
-        ))}
-      </View>
-    </AppearanceSection>
-  );
-});
-
-const AvatarEyesOptions = memo(function AvatarEyesOptions({
-  faceKey,
-  style,
-  shape,
-  expression,
-  hue,
-  color,
-  shownColor,
-  disabled,
-  onSelect,
-}: FaceOptionsProps) {
-  const { t } = useText();
-  const seeds = useMemo(
-    () => AVATAR_EXPRESSIONS.map((option) => avatarSeedForStyledFace(faceKey, { shape, expression: option }, style)),
-    [faceKey, shape, style],
-  );
-  const thumbnailHue = choiceHue(hue, color, shownColor);
-  return (
-    <AppearanceSection title={t("mobile.agent.appearance.eyes")}>
-      <View
-        className="flex-row flex-wrap"
-        accessibilityRole="radiogroup"
-        accessibilityLabel={t("mobile.agent.appearance.eyes")}
-      >
-        {AVATAR_EXPRESSIONS.map((option, index) => (
-          <ChoiceCell
-            key={option}
-            columns={EYES_COLUMNS}
-            label={t("mobile.agent.appearance.eyesOption", { number: index + 1 })}
-            checked={option === expression}
-            disabled={disabled}
-            onPress={() => onSelect({ expression: option })}
-          >
-            <AvatarThumbnail
-              seed={seeds[index] ?? faceKey}
-              hue={thumbnailHue}
-              color={color}
-              size={30}
-              animateColor={!isAndroid}
-            />
+            <AvatarThumbnail seed={robotPresetSeed(faceKey, option)} hue={hue} color={color} size={36} />
           </ChoiceCell>
         ))}
       </View>
@@ -457,11 +309,13 @@ const AvatarEyesOptions = memo(function AvatarEyesOptions({
 });
 
 const AvatarColorOptions = memo(function AvatarColorOptions({
+  seed,
   hue,
   color,
   disabled,
   onColorChange,
 }: {
+  seed: string;
   hue: AvatarHue | null;
   color: AvatarColor | null;
   disabled: boolean;
@@ -476,8 +330,8 @@ const AvatarColorOptions = memo(function AvatarColorOptions({
         accessibilityRole="radiogroup"
         accessibilityLabel={t("mobile.agent.appearance.color")}
       >
-        {AVATAR_COLOR_CHOICES.map((choice) => {
-          const checked = isAvatarColorChoice(choice, hue, color);
+        {ROBOT_COLOR_CHOICES.map((choice) => {
+          const checked = isRobotColorChoice(choice, seed, hue, color);
           return (
             <ChoiceCell
               key={choice.swatch}

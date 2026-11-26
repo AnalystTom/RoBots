@@ -60,11 +60,6 @@
   gap: var(--openbot-space-2);
 }
 
-.avatar-style-tabs {
-  text-transform: none;
-  letter-spacing: normal;
-}
-
 .avatar-editor-actions {
   display: flex;
   align-items: center;
@@ -197,8 +192,8 @@
   padding: 4px 10px 12px;
 }
 
-.avatar-shape-grid {
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+.avatar-robot-grid {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
 }
 
 .avatar-face-choice,
@@ -242,17 +237,6 @@
   --server-plush-logo-size: 30px;
 
   max-width: none;
-}
-
-.avatar-eyes-grid .avatar-face-choice {
-  height: 46px;
-}
-
-.avatar-eyes-grid .agent-avatar {
-  --agent-avatar-optical-offset: calc(38px * -0.14);
-
-  width: 38px;
-  height: 38px;
 }
 
 .avatar-color-grid {

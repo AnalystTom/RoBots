@@ -1,3 +1,4 @@
+import { isAbsolute } from "node:path";
 import { fileURLToPath } from "node:url";
 import { cloudflare } from "@cloudflare/vite-plugin";
 import solidPlugin from "@solidjs/vite-plugin";
@@ -28,7 +29,6 @@ export default defineConfig(({ command }) => {
     optimizeDeps: {
       exclude: ["@norbert_bodziony/bloub", "@norbert_bodziony/bloub/plush"],
     },
-    // in each copy, so the minifier moves `/*!` and `@license` comments to the end of each file.
     esbuild: { legalComments: "eof" },
     build: {
       assetsInlineLimit: (file) => (file.endsWith(".vtt") ? false : undefined),
@@ -40,13 +40,18 @@ export default defineConfig(({ command }) => {
       host: readApiHost(process.env.OPENBOT_API_HOST),
       port,
       strictPort: true,
-      allowedHosts: [".openbot.localhost", ".trycloudflare.com"],
+      allowedHosts: [
+        ".openbot.localhost",
+        ".trycloudflare.com",
+        ...readAllowedHosts(process.env.OPENBOT_API_ALLOWED_HOSTS),
+      ],
     },
     plugins: [
       developmentLanGuard(),
       developmentApnsProxy(),
       cloudflare({
         viteEnvironment: { name: "ssr" },
+        persistState: readPersistState(process.env.OPENBOT_API_STATE_DIR),
         config(config) {
           if (command === "serve") {
             config.services = config.services?.filter((service) => service.binding !== "EMAIL_RELAY");
@@ -116,6 +121,20 @@ function bloubServerBuild(): Plugin {
       return imports.length === 0 ? null : { code: `${imports.join("\n")}\n${rewritten}`, map: null };
     },
   };
+}
+
+function readAllowedHosts(value: string | undefined): string[] {
+  return (value ?? "")
+    .split(",")
+    .map((host) => host.trim())
+    .filter((host) => /^[a-z0-9.-]+$/u.test(host));
+}
+
+function readPersistState(value: string | undefined): true | { path: string } {
+  const path = value?.trim() ?? "";
+  if (path === "") return true;
+  if (!isAbsolute(path)) throw new Error("OPENBOT_API_STATE_DIR must be an absolute path.");
+  return { path };
 }
 
 function readApiHost(value: string | undefined): "127.0.0.1" | "0.0.0.0" {

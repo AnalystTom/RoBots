@@ -354,7 +354,7 @@ import { StoredStateFailure } from "../backend/stored-state-effects";
 import type { TeamChatStore } from "../backend/team-chat-store";
 import { agentAccessLevel } from "./agent-access-store";
 import { LifecycleGate } from "./lifecycle-gate";
-import { listenLoopback } from "./listen-loopback";
+import { listenLoopback, listenLoopbackExact } from "./listen-loopback";
 import { mcpAccessLevel } from "./mcp-access-store";
 import { RemoteScreenError } from "./remote-screen-gateway";
 import { RemoteWorkflowError, remoteCall, toRemoteWorkflowError } from "./remote-service-effects";
@@ -730,7 +730,11 @@ export class TeamApiServer {
       socket.write("HTTP/1.1 404 Not Found\r\nConnection: close\r\n\r\n");
       socket.destroy();
     });
-    const port = yield* remoteCall(() => listenLoopback(server, () => new Error(sourceText("error.team.bindFailed"))));
+    const listenPort = this.#options.listenPort;
+    const noPort = () => new Error(sourceText("error.team.bindFailed"));
+    const port = yield* remoteCall(() =>
+      listenPort === undefined ? listenLoopback(server, noPort) : listenLoopbackExact(server, noPort, listenPort),
+    );
     this.#port = port;
     this.#agentListener = (event, memberId) => this.#broadcastAgentEvent(event, memberId);
     this.#options.agents.on("event", this.#agentListener);

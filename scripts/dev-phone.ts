@@ -5,9 +5,11 @@ import { promisify } from "node:util";
 import { parseMobileConnectUrl } from "@openbot/contracts/mobile-connect";
 import { isDynamicRecord, isNumber, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger } from "@openbot/logging";
-import { connectToDevApp } from "./dev-automation/cdp-client";
+import QRCode from "qrcode";
+import { type ConnectOptions, connectToDevApp } from "./dev-automation/cdp-client";
 import { type DevInstanceRecord, readDevInstanceRecords, selectDevInstance } from "./dev-automation/instance-registry";
 import { type DevStackRecord, isSameWorktree, readDevStackRecords } from "./dev-automation/stack-registry";
+import { readRobotsServerConfig, robotsServerUrls } from "./robots-server/config";
 
 const projectRoot = resolve(import.meta.dirname, "..");
 const MOBILE_PACKAGE = "run.openbot.mobile";
@@ -22,12 +24,17 @@ const runCommand = promisify(execFile);
 export interface DevPhoneOptions {
   stackRoot: string;
   serial: string | null;
+  robotsServer: boolean;
 }
 
 export function parseDevPhoneArgs(args: readonly string[]): DevPhoneOptions {
   const value = (name: string) =>
     args.find((argument) => argument.startsWith(`--${name}=`))?.slice(`--${name}=`.length) || null;
-  return { stackRoot: resolve(value("stack-root") ?? projectRoot), serial: value("serial") };
+  return {
+    stackRoot: resolve(value("stack-root") ?? projectRoot),
+    serial: value("serial"),
+    robotsServer: args.includes("--robots-server"),
+  };
 }
 
 export interface PhoneStackPorts {
@@ -93,7 +100,27 @@ async function selectPhone(requested: string | null): Promise<string> {
   return serial;
 }
 
-function findStack(stackRoot: string): { ports: PhoneStackPorts; desktop: DevInstanceRecord } {
+interface PairingDesktop {
+  port: number;
+  connect: ConnectOptions;
+}
+
+function devInstanceDesktop(record: DevInstanceRecord): PairingDesktop {
+  return {
+    port: record.remoteDebuggingPort,
+    connect: { expectedRendererPort: record.rendererPort, ownerPid: record.pid },
+  };
+}
+
+function robotsServerDesktop(): { desktop: PairingDesktop; accountUrl: string } {
+  const config = readRobotsServerConfig();
+  return {
+    desktop: { port: config.localPorts.hostDebug, connect: { pageSelector: "/index.html" } },
+    accountUrl: robotsServerUrls(config).account,
+  };
+}
+
+function findStack(stackRoot: string): { ports: PhoneStackPorts; desktop: PairingDesktop } {
   const stack = readDevStackRecords()
     .filter((record) => isSameWorktree(record, stackRoot) && record.services.includes("remote"))
     .at(-1);
@@ -107,14 +134,11 @@ function findStack(stackRoot: string): { ports: PhoneStackPorts; desktop: DevIns
   if (selection.kind !== "selected" || selection.match !== "worktree") {
     throw new Error(`The dev stack in ${stackRoot} has no single desktop app to pair with.`);
   }
-  return { ports, desktop: selection.record };
+  return { ports, desktop: devInstanceDesktop(selection.record) };
 }
 
-async function evaluateInDesktop<T>(desktop: DevInstanceRecord, expression: string, parse: (value: unknown) => T) {
-  const session = await connectToDevApp(desktop.remoteDebuggingPort, cdpLogger, {
-    expectedRendererPort: desktop.rendererPort,
-    ownerPid: desktop.pid,
-  });
+async function evaluateInDesktop<T>(desktop: PairingDesktop, expression: string, parse: (value: unknown) => T) {
+  const session = await connectToDevApp(desktop.port, cdpLogger, desktop.connect);
   try {
     return parse(await session.page.evaluate(expression));
   } finally {
@@ -128,7 +152,7 @@ function readPairingLink(ticket: unknown): string {
   return link;
 }
 
-async function waitForPairing(desktop: DevInstanceRecord, since: number): Promise<void> {
+async function waitForPairing(desktop: PairingDesktop, since: number): Promise<void> {
   const deadline = Date.now() + PAIRING_CONFIRM_MS;
   while (Date.now() < deadline) {
     const paired = await evaluateInDesktop(desktop, "window.openbot.auth.listMobileConnectedDevices()", (devices) =>
@@ -140,19 +164,44 @@ async function waitForPairing(desktop: DevInstanceRecord, since: number): Promis
   throw new Error("The phone did not confirm the pairing within a minute. Tap Connect in RoBots, then run again.");
 }
 
+async function openPairingLink(desktop: PairingDesktop, serial: string): Promise<void> {
+  const link = await evaluateInDesktop(desktop, "window.openbot.auth.createMobileConnect()", readPairingLink);
+  const sentAt = Date.now() - 1_000;
+  await adb(serial, ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", `'${link}'`, MOBILE_PACKAGE]);
+  logger.info("Opened the pairing link in RoBots. Tap Connect on the phone.");
+  await waitForPairing(desktop, sentAt);
+}
+
+async function pairWithRobotsServer(options: DevPhoneOptions): Promise<void> {
+  const { desktop, accountUrl } = robotsServerDesktop();
+  logger.info(
+    `The phone reaches the always-on server over Tailscale at ${accountUrl}. Keep Tailscale on in the phone.`,
+  );
+  const serials = readAdbDeviceSerials(await adb(null, ["devices"]).catch(() => ""));
+  const serial = options.serial ?? (serials.length === 1 ? serials[0] : null);
+  if (serial) {
+    await openPairingLink(desktop, serial);
+    logger.info(`Paired the phone ${serial} with the always-on server.`);
+    return;
+  }
+  const link = await evaluateInDesktop(desktop, "window.openbot.auth.createMobileConnect()", readPairingLink);
+  process.stderr.write(await QRCode.toString(link, { type: "terminal", small: true }));
+  logger.info("In RoBots on the phone, select Scan QR code and scan this code within two minutes.");
+}
+
 async function main(): Promise<void> {
   const options = parseDevPhoneArgs(process.argv.slice(2));
+  if (options.robotsServer) {
+    await pairWithRobotsServer(options);
+    return;
+  }
   const { ports, desktop } = findStack(options.stackRoot);
   const serial = await selectPhone(options.serial);
   for (const port of [ports.api, ports.signal]) await adb(serial, ["reverse", `tcp:${port}`, `tcp:${port}`]);
   logger.info(
     `The phone ${serial} reaches the account API :${ports.api} and signal :${ports.signal} on this computer.`,
   );
-  const link = await evaluateInDesktop(desktop, "window.openbot.auth.createMobileConnect()", readPairingLink);
-  const sentAt = Date.now() - 1_000;
-  await adb(serial, ["shell", "am", "start", "-a", "android.intent.action.VIEW", "-d", `'${link}'`, MOBILE_PACKAGE]);
-  logger.info("Opened the pairing link in RoBots. Tap Connect on the phone.");
-  await waitForPairing(desktop, sentAt);
+  await openPairingLink(desktop, serial);
   logger.info(`Paired the phone ${serial} with the desktop in ${options.stackRoot}.`);
 }
 

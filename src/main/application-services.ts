@@ -244,7 +244,7 @@ import { CustomProviderStore } from "./custom-provider-store";
 import { MCP_OAUTH_REDIRECT_URL } from "./deep-link-router";
 import { desktopShowsAgentEvent } from "./desktop-notifications";
 import { DetachedBrowserWindow } from "./detached-browser-window";
-import { shouldAutoStartHost } from "./development-profile";
+import { readDevelopmentTeamApiPort, shouldAutoStartHost } from "./development-profile";
 import {
   applyDevelopmentRemoteAccount,
   type DevelopmentRemoteRole,
@@ -3621,6 +3621,8 @@ export async function createApplicationServices({
     updateRemoteHostAppearance: (hostId, appearance) =>
       centralAuth.updateRemoteHostAppearance(hostId, appearance).pipe(toRemoteWorkflowError),
     localDevelopmentHost: developmentRemoteRole === "host",
+    teamApiPort:
+      developmentRemoteRole === "host" ? readDevelopmentTeamApiPort(process.env.OPENBOT_DEV_TEAM_API_PORT) : undefined,
     passwordOwner: localServerChild !== null,
     logDirectory: join(app.getPath("userData"), "logs", "remote"),
     removeLegacyRemoteDesktopCredential: () =>

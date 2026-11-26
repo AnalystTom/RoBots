@@ -136,6 +136,7 @@ interface MemberAuditActor {
 type ForwardedApiOptions = ConstructorParameters<typeof TeamApiServer>[0];
 
 interface HostServiceOptions {
+  teamApiPort?: number | undefined;
   onMemberUse?: ForwardedApiOptions["onMemberUse"];
   channels?: ChannelService;
   mcpServers?: ForwardedApiOptions["mcpServers"];
@@ -478,6 +479,7 @@ export class HostService extends EventEmitter<HostEvents> {
           })
         : undefined;
     this.#api = new TeamApiServer({
+      ...(options.teamApiPort === undefined ? {} : { listenPort: options.teamApiPort }),
       ...(options.onMemberUse === undefined ? {} : { onMemberUse: options.onMemberUse }),
       appVersion: options.appVersion,
       store: options.store,

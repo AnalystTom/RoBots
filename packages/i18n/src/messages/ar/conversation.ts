@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "فتح الدردشة الرئيسية",
   "conversation.header.resumeRemote": "استئناف التحكم عن بُعد",
   "conversation.header.openRemote": "فتح التحكم عن بُعد",
+  "conversation.header.call": "الاتصال بـ {name}",
+  "conversation.header.endCall": "إنهاء المكالمة",
   "conversation.header.publish": "نشر الوكيل",
   "conversation.header.browserActing": "{name} يتحكم في المتصفح",
   "conversation.header.agentFallback": "وكيل",

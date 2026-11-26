@@ -44,6 +44,8 @@ export const messages = defineMessages("conversation", {
   "conversation.header.mainChat": "Open main chat",
   "conversation.header.resumeRemote": "Resume remote control",
   "conversation.header.openRemote": "Open remote control",
+  "conversation.header.call": "Call {name}",
+  "conversation.header.endCall": "End call",
   "conversation.header.publish": "Publish agent",
   "conversation.header.browserActing": "{name} is controlling the browser",
   "conversation.header.agentFallback": "Agent",

@@ -6,20 +6,18 @@ export const messages = {
   "error.workflow.versionMissing": "Esta versión del flujo de trabajo ya no existe.",
   "error.workflow.annotation": "Los textos, las notas y las formas no pueden tener conexiones.",
   "error.workflow.port": "Un paso no puede recibir este tipo de entrada.",
-  "error.workflow.unknownValue":
-    "Este OpenBot no conoce un ajuste de un paso. Actualiza OpenBot y vuelve a intentarlo.",
+  "error.workflow.unknownValue": "Este RoBots no conoce un ajuste de un paso. Actualiza RoBots y vuelve a intentarlo.",
   "error.workflow.branch": "Solo una condición puede tener conexiones de sí y no.",
   "error.workflow.conditionBranch": "Cada conexión de una condición debe ser sí o no.",
   "error.workflow.duplicateEdge": "Estos dos pasos ya tienen esta conexión.",
   "error.workflow.serverTooOld":
-    "Este servidor no admite flujos de trabajo. Actualiza OpenBot en el ordenador que lo ejecuta.",
+    "Este servidor no admite flujos de trabajo. Actualiza RoBots en el ordenador que lo ejecuta.",
   "error.workflow.newerSteps":
-    "Este flujo de trabajo tiene pasos de una versión más reciente de OpenBot. Actualiza OpenBot para cambiarlo.",
-  "error.workflow.nodeUnsupported":
-    "Esta versión de OpenBot aún no puede ejecutar pasos de imagen, archivo ni mensaje.",
-  "error.workflow.interrupted": "OpenBot se detuvo mientras se ejecutaba este paso. Ejecútalo de nuevo.",
+    "Este flujo de trabajo tiene pasos de una versión más reciente de RoBots. Actualiza RoBots para cambiarlo.",
+  "error.workflow.nodeUnsupported": "Esta versión de RoBots aún no puede ejecutar pasos de imagen, archivo ni mensaje.",
+  "error.workflow.interrupted": "RoBots se detuvo mientras se ejecutaba este paso. Ejecútalo de nuevo.",
   "error.workflow.agentMissing": "Elige un agente para este paso.",
-  "error.workflow.handoffFailed": "OpenBot no pudo enviar este paso a su agente.",
+  "error.workflow.handoffFailed": "RoBots no pudo enviar este paso a su agente.",
   "error.workflow.agentStepEnded": "El mensaje al agente se eliminó antes de que respondiera.",
   "error.workflow.agentStepStopped": "El agente se detuvo antes de responder a este paso. Ejecuta el paso de nuevo.",
   "error.workflow.conditionUnclear": "El modelo no respondió sí o no.",
@@ -46,7 +44,7 @@ export const messages = {
   "error.workflow.modelUnavailable": "El modelo de este paso no está disponible. Elige otro modelo para este paso.",
   "error.workflow.providerBusy": "El proveedor está ocupado. Espera unos minutos y ejecuta el paso de nuevo.",
   "error.workflow.providerOffline":
-    "OpenBot no pudo conectar con el proveedor. Comprueba la conexión a internet y ejecuta el paso de nuevo.",
+    "RoBots no pudo conectar con el proveedor. Comprueba la conexión a internet y ejecuta el paso de nuevo.",
   "error.workflow.providerBilling":
     "La cuenta no tiene crédito, o su plan no incluye este modelo. Revisa el plan o elige otro modelo.",
   "error.workflow.modelRefused": "El proveedor no permite este modelo para esta cuenta. Elige otro modelo.",
@@ -76,7 +74,7 @@ export const messages = {
   "error.workflow.noDecision": "Este paso no espera una decisión.",
   "error.workflow.outputPlaceMissing": "Elige un lugar de mensajería para esta salida.",
   "error.workflow.outputChannelMissing": "Elige un canal para esta salida.",
-  "error.workflow.outputChannelFailed": "OpenBot no pudo publicar el resultado en el canal. Ejecuta el paso de nuevo.",
+  "error.workflow.outputChannelFailed": "RoBots no pudo publicar el resultado en el canal. Ejecuta el paso de nuevo.",
   "error.workflow.discordNoMessage":
     "Esta salida actúa sobre el mensaje de Discord que inició la ejecución. Inicia la ejecución desde una mención en Discord o elige Publicar en canal.",
   "error.workflow.slackNoMessage":
@@ -87,7 +85,7 @@ export const messages = {
     "La conexión de mensajería de esta salida está desactivada o se eliminó. Elige un lugar de nuevo.",
   "error.workflow.outputNotRunning":
     "La conexión de mensajería no está en marcha ahora. Inténtalo de nuevo cuando lo esté.",
-  "error.workflow.outputRefused": "El lugar rechazó la publicación. Asegúrate de que OpenBot pueda publicar allí.",
+  "error.workflow.outputRefused": "El lugar rechazó la publicación. Asegúrate de que RoBots pueda publicar allí.",
   "error.workflow.outputUncertain":
     "La publicación se detuvo a medio camino. Una parte puede estar ya en el lugar. Revísalo antes de intentarlo de nuevo.",
   "error.workflow.tooLarge":
@@ -108,12 +106,12 @@ export const messages = {
   "error.workflow.githubChoseNothing": "El modelo no eligió ninguna etiqueta ni persona de este repositorio.",
   "error.workflow.githubNotConnected": "Conecta GitHub en el ordenador que ejecuta este flujo de trabajo.",
   "error.workflow.githubNoAccess":
-    "La aplicación de GitHub de OpenBot no puede ver este repositorio ni este elemento. Abre GitHub y dale acceso.",
+    "La aplicación de GitHub de RoBots no puede ver este repositorio ni este elemento. Abre GitHub y dale acceso.",
   "error.workflow.githubNoWrite":
-    "La aplicación de GitHub de OpenBot no puede cambiar este repositorio. Abre GitHub y dale acceso.",
+    "La aplicación de GitHub de RoBots no puede cambiar este repositorio. Abre GitHub y dale acceso.",
   "error.workflow.githubLocked": "Esta conversación está bloqueada en GitHub.",
   "error.workflow.githubRefused": "GitHub rechazó el cambio: {detail}",
-  "error.workflow.githubUnreachable": "OpenBot no pudo conectar con GitHub. Ejecuta el paso de nuevo.",
+  "error.workflow.githubUnreachable": "RoBots no pudo conectar con GitHub. Ejecuta el paso de nuevo.",
   "error.workflow.githubUncertain":
     "El cambio se detuvo a medio camino. Puede que ya esté en GitHub. Revísalo antes de ejecutar el paso de nuevo.",
   "error.workflow.githubNoEvent":
@@ -127,7 +125,7 @@ export const messages = {
     "Sunra usa imágenes de entrada solo con una cuenta personal. Selecciona tu cuenta personal en Sunra o quita las conexiones de imágenes.",
   "error.workflow.sunraFailed": "Sunra no pudo crear el archivo: {reason}",
   "error.workflow.sunraTimeout":
-    "Sunra no terminó el archivo a tiempo. Revisa el proyecto OpenBot en sunra.ai antes de volver a ejecutar el paso.",
+    "Sunra no terminó el archivo a tiempo. Revisa el proyecto RoBots en sunra.ai antes de volver a ejecutar el paso.",
   "error.workflow.higgsfieldSignIn": "Inicia sesión en Higgsfield en Apps para usar los modelos de Higgsfield.",
   "error.workflow.higgsfieldNoCredits":
     "Tu cuenta de Higgsfield no tiene créditos suficientes. Añade créditos en higgsfield.ai/pricing y vuelve a ejecutar el paso.",

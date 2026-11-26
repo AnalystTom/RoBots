@@ -8,7 +8,7 @@ export const messages = {
   "server.connection.sleeping": "{name} ruht",
   "server.connection.waking": "{name} wird gestartet",
   "server.connection.startProgress": "{step} · {time}",
-  "server.connection.providerLimit": "Der Cloud-Anbieter begrenzt gerade neue Starts. OpenBot versucht es bald erneut.",
+  "server.connection.providerLimit": "Der Cloud-Anbieter begrenzt gerade neue Starts. RoBots versucht es bald erneut.",
   "server.connection.updating": "{name} wird aktualisiert",
   "server.connection.loading": "{name} wird geladen",
   "server.connection.connecting": "Verbindung mit {name} wird hergestellt",
@@ -21,7 +21,7 @@ export const messages = {
   "server.connection.cachedHint":
     "Geladene Inhalte und Entwürfe bleiben erhalten. Serveraktionen werden nach dem erneuten Verbinden fortgesetzt.",
   "server.connection.computerOffline":
-    "{name} ist offline. Prüfe, ob sein Computer eingeschaltet und OpenBot geöffnet ist und Server veröffentlichen unter Servereinstellungen > Mitglieder aktiviert ist.",
+    "{name} ist offline. Prüfe, ob sein Computer eingeschaltet und RoBots geöffnet ist und Server veröffentlichen unter Servereinstellungen > Mitglieder aktiviert ist.",
   "server.connection.conversationFailed": "Die Unterhaltung konnte nicht geladen werden. Versuche es erneut.",
   "server.connection.panelsFailed":
     "Einige Bereiche des Arbeitsbereichs konnten nicht geladen werden. Versuche es erneut.",
@@ -31,14 +31,14 @@ export const messages = {
   "server.connection.details": "Details",
 
   "server.status.steps": "Verbindungsschritte",
-  "server.status.updateCause": "{name} startet neu, um OpenBot {version} zu installieren.",
+  "server.status.updateCause": "{name} startet neu, um RoBots {version} zu installieren.",
   "server.status.updateCauseNoVersion": "{name} startet neu, um ein OpenBot-Update zu installieren.",
-  "server.status.wakeCause": "{name} war gestoppt. OpenBot startet den Server wieder.",
+  "server.status.wakeCause": "{name} war gestoppt. RoBots startet den Server wieder.",
   "server.status.connectCause": "Diese App verbindet sich mit {name}.",
   "server.status.connectionCause":
     "Diese App hat die Verbindung zu {name} verloren. Sie verbindet sich automatisch erneut.",
   "server.status.stepUpdate": "Update installieren",
-  "server.status.stepUpdateDetail": "OpenBot stoppt, installiert das Update und startet wieder.",
+  "server.status.stepUpdateDetail": "RoBots stoppt, installiert das Update und startet wieder.",
   "server.status.stepWake": "Server starten",
   "server.status.stepWakeDetail": "Das kann einige Minuten dauern.",
   "server.status.stepConnect": "Verbinden",
@@ -47,7 +47,7 @@ export const messages = {
   "server.status.stepLoadDetail": "Agenten und Chats werden vom Server geladen.",
   "server.status.elapsed": "Vergangen: {time}",
   "server.compatibility.updateClientTitle": "Diese OpenBot-App aktualisieren",
-  "server.compatibility.updateHostTitle": "OpenBot auf {name} aktualisieren",
+  "server.compatibility.updateHostTitle": "RoBots auf {name} aktualisieren",
   "server.compatibility.unsafeDataTitle": "Der Host hat unsichere Daten zurückgegeben",
   "server.compatibility.cannotConnectTitle": "Verbindung mit {name} nicht möglich",
   "server.compatibility.safeModeTitle": "{name} startet nicht",
@@ -56,7 +56,7 @@ export const messages = {
   "server.compatibility.updateHostDescription":
     "Der Host unterstützt nur ältere Protokolle als diese App. Aktualisiere den Host und versuche es erneut.",
   "server.compatibility.unsafeDataDescription":
-    "OpenBot hat diese Verbindung beendet, weil Daten eines bekannten Nachrichtentyps ungültig waren. Deine aktuellen Arbeitsbereichsdaten wurden nicht geändert.",
+    "RoBots hat diese Verbindung beendet, weil Daten eines bekannten Nachrichtentyps ungültig waren. Deine aktuellen Arbeitsbereichsdaten wurden nicht geändert.",
   "server.compatibility.clientVersion": "Client-Version",
   "server.compatibility.hostVersion": "Host-Version",
   "server.compatibility.negotiatedProtocol": "Ausgehandeltes Protokoll",
@@ -83,7 +83,7 @@ export const messages = {
   "server.join.account": "Konto",
   "server.join.emailBound": "Diese Einladung funktioniert nur für den E-Mail-Empfänger.",
   "server.join.unknownDate": "Unbekannt",
-  "server.add.title": "OpenBot rund um die Uhr auf einem externen Server ausführen",
+  "server.add.title": "RoBots rund um die Uhr auf einem externen Server ausführen",
   "server.add.description":
     "OpenBot-Server halten deine Agenten und Routinen am Laufen, auch wenn dein Computer aus ist. Wir kümmern uns um Infrastruktur und Wartung, damit dein Server ohne technische Einrichtung bereit ist.",
   "server.add.billing.label": "Abrechnungszeitraum",
@@ -120,19 +120,19 @@ export const messages = {
   "server.local.creating": "Server wird erstellt…",
   "server.local.createFailed": "Der Server konnte nicht erstellt werden.",
   "server.local.createFailedRetry":
-    "Etwas ist schiefgelaufen. Versuche es erneut. Wenn es wieder fehlschlägt, starte OpenBot neu.",
+    "Etwas ist schiefgelaufen. Versuche es erneut. Wenn es wieder fehlschlägt, starte RoBots neu.",
   "server.local.limitReached":
     "Auf diesem Computer sind höchstens {limit} Server möglich. Löschen Sie einen, um einen neuen zu erstellen.",
   "server.local.deleteConfirmTitle": "{name} löschen?",
   "server.local.deleteConfirmDescription":
-    "OpenBot stoppt den Server und verschiebt seine Agenten, Chats und Dateien in den Papierkorb.",
+    "RoBots stoppt den Server und verschiebt seine Agenten, Chats und Dateien in den Papierkorb.",
   "server.local.deleting": "Server wird gelöscht…",
   "server.local.deletedTitle": "{name} gelöscht",
   "server.install.title": "Neuer Server auf einem anderen Computer",
   "server.install.description":
-    "Führe diesen Befehl auf einem Linux-Computer oder VPS aus, der dir gehört. Er installiert OpenBot und fügt den Server zu diesem Konto hinzu.",
+    "Führe diesen Befehl auf einem Linux-Computer oder VPS aus, der dir gehört. Er installiert RoBots und fügt den Server zu diesem Konto hinzu.",
   "server.install.making": "Befehl für dieses Konto wird erstellt…",
-  "server.install.failed": "OpenBot konnte keinen Befehl erstellen. Prüfe die Internetverbindung.",
+  "server.install.failed": "RoBots konnte keinen Befehl erstellen. Prüfe die Internetverbindung.",
   "server.install.copyForAgent": "Für einen KI-Agenten kopieren",
   "server.install.expiresIn": "Funktioniert einmal. Läuft in {time} ab.",
   "server.install.newCommand": "Neuer Befehl",
@@ -142,10 +142,10 @@ export const messages = {
   "server.install.offline": "{name} ist offline.",
   "server.install.expired": "Dieser Befehl ist abgelaufen. Erstelle einen neuen.",
   "server.install.agentPrompt":
-    'Installiere OpenBot auf diesem Linux-Server und melde ihn bei meinem OpenBot-Konto an.\nFühre diesen Befehl als root aus. Er stellt keine Fragen und dauert einige Minuten:\n\n{command}\n\nEr endet mit der Zeile "OpenBot is connected to your account." und dem Exit-Code 0.\nDer Befehl funktioniert einmal, 15 Minuten lang. Speichere ihn nirgends.',
+    'Installiere RoBots auf diesem Linux-Server und melde ihn bei meinem OpenBot-Konto an.\nFühre diesen Befehl als root aus. Er stellt keine Fragen und dauert einige Minuten:\n\n{command}\n\nEr endet mit der Zeile "RoBots is connected to your account." und dem Exit-Code 0.\nDer Befehl funktioniert einmal, 15 Minuten lang. Speichere ihn nirgends.',
   "server.install.setUpWithAgent": "Mit einem Agenten einrichten",
   "server.install.sshAgentPrompt":
-    "Verbinde dich per SSH mit meinem Linux-Server und installiere dort OpenBot als Server.\n\nSSH-Adresse (user@host):",
+    "Verbinde dich per SSH mit meinem Linux-Server und installiere dort RoBots als Server.\n\nSSH-Adresse (user@host):",
   "server.add.limit.title": "Dieses Konto hat die maximale Anzahl von Servern",
   "server.add.limit.description": {
     one: "Ein Konto kann {count} kostenpflichtigen Server haben. Lösche zuerst einen Server, um einen weiteren hinzuzufügen.",
@@ -166,15 +166,15 @@ export const messages = {
   "server.hosted.defaultName": "Cloud-Server",
   "server.hosted.defaultNameNumbered": "Cloud-Server {number}",
   "server.hosted.step.create": "Maschine erstellen",
-  "server.hosted.step.start": "OpenBot starten",
+  "server.hosted.step.start": "RoBots starten",
   "server.hosted.step.connect": "Mit deinem Konto verbinden",
   "server.hosted.detail.create.reserve": "Private Maschine wird reserviert",
-  "server.hosted.detail.create.copy": "OpenBot wird auf die Maschine kopiert",
+  "server.hosted.detail.create.copy": "RoBots wird auf die Maschine kopiert",
   "server.hosted.detail.create.key": "Einmaliger Anmeldeschlüssel wird hinzugefügt",
   "server.hosted.detail.start.boot": "Maschine wird eingeschaltet",
   "server.hosted.detail.start.restore": "Daten werden wiederhergestellt",
-  "server.hosted.detail.start.app": "OpenBot wird gestartet",
-  "server.hosted.detail.start.wait": "Warten auf eine Antwort von OpenBot",
+  "server.hosted.detail.start.app": "RoBots wird gestartet",
+  "server.hosted.detail.start.wait": "Warten auf eine Antwort von RoBots",
   "server.hosted.detail.connect.signIn": "Anmeldung mit deinem Konto läuft",
   "server.hosted.detail.connect.publish": "Server wird deinem Konto hinzugefügt",
   "server.hosted.detail.connect.check": "Verbindung wird geprüft",
@@ -244,7 +244,7 @@ export const messages = {
   "server.plan.deletedOn": "Löschung am {date}",
   "server.plan.dialogTitle": "Lass deine Agenten nicht gehen",
   "server.plan.dialogDescription":
-    "{name} wurde gestoppt, weil der Tarif beendet ist. Am {date} löscht OpenBot die Agenten mit allen Chats und Dateien.",
+    "{name} wurde gestoppt, weil der Tarif beendet ist. Am {date} löscht RoBots die Agenten mit allen Chats und Dateien.",
   "server.plan.dialogDaysLeft": {
     one: "Noch {count} Tag",
     other: "Noch {count} Tage",
@@ -284,7 +284,7 @@ export const messages = {
   "server.compatibility.versionMismatchDescription":
     "Die Verbindung verwendet Protokoll {protocol}. Einige neuere Funktionen sind möglicherweise nicht verfügbar. Client {clientVersion}; Host {hostVersion}.",
   "server.compatibility.versionMismatchUpdateHostDescription":
-    "Aktualisiere OpenBot auf {name}, um alle Funktionen zu verwenden. Die Verbindung verwendet Protokoll {protocol}. Client {clientVersion}; Host {hostVersion}.",
+    "Aktualisiere RoBots auf {name}, um alle Funktionen zu verwenden. Die Verbindung verwendet Protokoll {protocol}. Client {clientVersion}; Host {hostVersion}.",
   "server.compatibility.versionMismatchUpdateClientDescription":
     "Aktualisiere diese OpenBot-App, um alle Funktionen zu verwenden. Die Verbindung verwendet Protokoll {protocol}. Client {clientVersion}; Host {hostVersion}.",
   "server.connection.failedTitle": "Die Verbindung ist fehlgeschlagen",
@@ -306,7 +306,7 @@ export const messages = {
   "server.settings.desktopDescription": "Richte den Desktop dieses Servers ein oder verbinde dich damit.",
   "server.settings.storageTitle": "Speicher",
   "server.settings.storageDescription":
-    "Sieh nach, was OpenBot auf der Festplatte dieses Servers speichert, und gib Speicherplatz frei.",
+    "Sieh nach, was RoBots auf der Festplatte dieses Servers speichert, und gib Speicherplatz frei.",
   "server.settings.hostedSitesTitle": "Websites",
   "server.settings.hostedSitesDescription":
     "Die statischen Websites, die Agenten dieses Servers auf openbot.site veröffentlicht haben.",
@@ -344,9 +344,9 @@ export const messages = {
   "server.settings.nameTooLong": "Verwende höchstens {limit} Zeichen.",
   "server.settings.actionFailedTitle": "Serveraktion fehlgeschlagen",
   "server.settings.actionFailed": "Die Serveraktion ist fehlgeschlagen.",
-  "server.settings.imageReadFailed": "OpenBot konnte dieses Bild nicht lesen.",
+  "server.settings.imageReadFailed": "RoBots konnte dieses Bild nicht lesen.",
   "server.settings.copyFailedTitle": "Kopieren fehlgeschlagen",
-  "server.settings.copyFailed": "OpenBot konnte diesen Wert nicht kopieren.",
+  "server.settings.copyFailed": "RoBots konnte diesen Wert nicht kopieren.",
   "server.settings.unavailableTitle": "Servereinstellungen nicht verfügbar",
   "server.settings.reset": "Zurücksetzen",
   "server.settings.unsavedChanges": "Nicht gespeicherte Änderungen",
@@ -504,7 +504,7 @@ export const messages = {
   "server.settings.restartTitle": "Neu starten",
   "server.settings.restarting": "Wird neu gestartet…",
   "server.settings.restartedTitle": "{name} startet neu",
-  "server.settings.restartHiddenDescription": "OpenBot verbindet sich automatisch wieder, wenn der Server zurück ist.",
+  "server.settings.restartHiddenDescription": "RoBots verbindet sich automatisch wieder, wenn der Server zurück ist.",
   "server.settings.restartHide": "Ausblenden",
   "server.settings.restartProgressTitle": "{name} wird neu gestartet",
   "server.settings.restartProgressDescription": "{time} · meist etwa eine Minute. Du kannst dieses Fenster ausblenden.",
@@ -568,7 +568,7 @@ export const messages = {
       "Dieser Server hat die maximale Anzahl von {count} Mitgliedern. Entferne ein Mitglied, um eine neue Person einzuladen.",
   },
   "server.invite.qrLabel": "Einladungs-QR-Code",
-  "server.invite.qrDescription": "Scanne diesen Code in OpenBot Mobile, um diesem Server beizutreten.",
+  "server.invite.qrDescription": "Scanne diesen Code in RoBots Mobile, um diesem Server beizutreten.",
   "server.invite.accepted": "Einladung angenommen",
   "server.invite.expired": "Einladung abgelaufen",
   "server.invite.sent": "Einladung gesendet",
@@ -576,7 +576,7 @@ export const messages = {
   "server.invite.acceptedDescription":
     "Das Mitglied ist diesem Server beigetreten. Erstelle einen neuen Link, um eine weitere Person einzuladen.",
   "server.invite.expiredDescription": "Erstelle einen neuen Link, um jemanden einzuladen.",
-  "server.invite.linkReadyDescription": "Teile den Link oder scanne den QR-Code in OpenBot Mobile.",
+  "server.invite.linkReadyDescription": "Teile den Link oder scanne den QR-Code in RoBots Mobile.",
   "server.invite.pendingTitle": "Ausstehende Einladungen",
   "server.invite.pendingCount": "{total} ausstehend",
   "server.invite.noPending": "Keine ausstehenden Einladungen.",
@@ -605,7 +605,7 @@ export const messages = {
   "server.desktop.connectionUnavailable": "Verbindung nicht verfügbar",
   "server.desktop.hostOffline": "Host ist offline",
   "server.desktop.hostOfflineDescription": "Verbinde dich erneut mit dem Host, bevor du seinen Desktop öffnest.",
-  "server.desktop.hostUpdateDescription": "Aktualisiere OpenBot auf dem Host, um die Fernsteuerung zu verwenden.",
+  "server.desktop.hostUpdateDescription": "Aktualisiere RoBots auf dem Host, um die Fernsteuerung zu verwenden.",
   "server.desktop.serviceAvailable": "Dienst verfügbar",
   "server.desktop.serviceNotReady": "Dienst nicht bereit",
   "server.desktop.serviceNotReadyDescription":
@@ -620,7 +620,7 @@ export const messages = {
   "server.desktop.accessMembers": "Alle Mitglieder",
   "server.desktop.askLabel": "Auf diesem Computer fragen",
   "server.desktop.askDescription":
-    "Jede Sitzung wartet, bis eine Person an diesem Computer sie erlaubt. Ohne Antwort innerhalb von 30 Sekunden lehnt OpenBot sie ab.",
+    "Jede Sitzung wartet, bis eine Person an diesem Computer sie erlaubt. Ohne Antwort innerhalb von 30 Sekunden lehnt RoBots sie ab.",
   "server.desktop.activeTitle": "Aktive Remotedesktop-Sitzungen: {active}",
   "server.desktop.activeDescription": "Beendet jede Sitzung sofort. Mitglieder können erneut fragen.",
   "server.desktop.stopAll": "Alle Fernsteuerungen beenden",
@@ -632,9 +632,9 @@ export const messages = {
   "server.settings.providersSwitchNote": "Wechsle zu {name}, um seine KI-Anbieter zu verwalten.",
   "server.settings.providersSwitch": "Zu diesem Server wechseln",
   "server.settings.updatesTitle": "Updates",
-  "server.settings.updatesDescription": "Aktualisiere OpenBot auf dem Computer, auf dem dieser Server läuft.",
-  "server.update.hostTitle": "OpenBot auf {name}",
-  "server.update.version": "OpenBot {version}",
+  "server.settings.updatesDescription": "Aktualisiere RoBots auf dem Computer, auf dem dieser Server läuft.",
+  "server.update.hostTitle": "RoBots auf {name}",
+  "server.update.version": "RoBots {version}",
   "server.update.status.idle": "Suche nach Updates, um die neueste Version zu finden.",
   "server.update.status.checking": "Updates werden gesucht…",
   "server.update.status.available": "{version} ist verfügbar.",
@@ -642,11 +642,11 @@ export const messages = {
   "server.update.status.downloadingUnknown": "{version} wird heruntergeladen…",
   "server.update.status.ready": "{version} wurde heruntergeladen.",
   "server.update.status.installing": "{name} wird neu gestartet, um das Update zu installieren.",
-  "server.update.status.upToDate": "OpenBot ist auf {name} aktuell.",
+  "server.update.status.upToDate": "RoBots ist auf {name} aktuell.",
   "server.update.status.checkFailed": "{name} konnte nicht nach Updates suchen. Versuche es erneut.",
   "server.update.status.downloadFailed": "{name} konnte das Update nicht herunterladen. Versuche es erneut.",
   "server.update.status.installFailed":
-    "{name} konnte das Update nicht installieren. Stelle sicher, dass kein anderer Benutzer dieses Computers OpenBot ausführt, und versuche es erneut.",
+    "{name} konnte das Update nicht installieren. Stelle sicher, dass kein anderer Benutzer dieses Computers RoBots ausführt, und versuche es erneut.",
   "server.update.releaseCheckFailed":
     "{name} konnte den Versions-Feed nicht lesen. Prüfe die Netzwerkverbindung des Hosts und versuche es erneut.",
   "server.update.releaseUnavailable":
@@ -657,7 +657,7 @@ export const messages = {
   "server.update.path.hosted":
     "Der gehostete Dienst lädt Updates im Hintergrund herunter. Ein heruntergeladenes Update startet beim nächsten Serverstart. Warte, bis aktive Aufgaben beendet sind, bevor du den Server stoppst und fortsetzt. Bleibt er bei einer alten Version, kontaktiere den Host-Administrator.",
   "server.update.path.system":
-    "Führe auf dem Host sudo openbot update aus, um die neueste Version zu installieren. Dieser Befehl beendet OpenBot. Warte zuerst, bis aktive Aufgaben beendet sind. Automatische Downloads werden beim nächsten Systemstart installiert.",
+    "Führe auf dem Host sudo openbot update aus, um die neueste Version zu installieren. Dieser Befehl beendet RoBots. Warte zuerst, bis aktive Aufgaben beendet sind. Automatische Downloads werden beim nächsten Systemstart installiert.",
   "server.update.path.container":
     "Lade auf dem Docker-Host das neue OpenBot-Image herunter und erstelle den Container mit denselben Datenvolumes neu. Warte zuerst, bis aktive Aufgaben beendet sind. Behalte die vorhandenen Volumes, um deine Daten zu erhalten.",
   "server.update.path.manual":
@@ -680,7 +680,7 @@ export const messages = {
   "server.update.waitingFor": "Warten auf {reasons}.",
   "server.update.disabledTitle": "Remote-Updates sind deaktiviert",
   "server.update.disabledDescription":
-    "Der Benutzer von {name} hat Updates durch Servermitglieder deaktiviert. Bitte ihn, OpenBot zu aktualisieren oder auf seinem Computer Einstellungen > Updates zu öffnen und „Updates durch Servermitglieder erlauben“ zu aktivieren.",
+    "Der Benutzer von {name} hat Updates durch Servermitglieder deaktiviert. Bitte ihn, RoBots zu aktualisieren oder auf seinem Computer Einstellungen > Updates zu öffnen und „Updates durch Servermitglieder erlauben“ zu aktivieren.",
   "server.update.managedTitle": "Ein Host Manager steuert Updates",
   "server.update.managedDescription": "OpenBot Host Manager aktualisiert {name}. Kontaktiere den Host-Administrator.",
   "server.update.unsupportedTitle": "{name} kann sich nicht selbst aktualisieren",
@@ -689,20 +689,20 @@ export const messages = {
   "server.update.restarting": "Wird neu gestartet…",
   "server.update.loadFailed": "Der Update-Status von {name} wurde nicht geladen.",
   "server.update.hostAction": "Host aktualisieren",
-  "server.update.dialog.offerTitle": "{name} auf OpenBot {version} aktualisieren",
+  "server.update.dialog.offerTitle": "{name} auf RoBots {version} aktualisieren",
   "server.update.dialog.offerDescription":
-    "{name} nutzt OpenBot {current}. Zuerst wird das Update heruntergeladen, dann startet {name} neu.",
+    "{name} nutzt RoBots {current}. Zuerst wird das Update heruntergeladen, dann startet {name} neu.",
   "server.update.dialog.offerReadyDescription":
-    "{name} nutzt OpenBot {current}. Das Update ist heruntergeladen. {name} startet neu, um es zu installieren.",
+    "{name} nutzt RoBots {current}. Das Update ist heruntergeladen. {name} startet neu, um es zu installieren.",
   "server.update.dialog.progressTitle": "{name} wird aktualisiert",
   "server.update.dialog.progressDescription": "{time} · Du kannst dieses Fenster ausblenden.",
-  "server.update.dialog.doneTitle": "{name} nutzt jetzt OpenBot {version}",
+  "server.update.dialog.doneTitle": "{name} nutzt jetzt RoBots {version}",
   "server.update.dialog.doneDescription": "Das Update hat {time} gedauert.",
   "server.update.dialog.failedTitle": "{name} wurde nicht aktualisiert",
   "server.update.dialog.restartFailed": "{name} ist nicht wieder online. Prüfe den Host und versuche es dann erneut.",
-  "server.update.dialog.notInstalled": "{name} wurde mit OpenBot {current} neu gestartet. Versuche das Update erneut.",
+  "server.update.dialog.notInstalled": "{name} wurde mit RoBots {current} neu gestartet. Versuche das Update erneut.",
   "server.update.dialog.steps": "Update-Schritte",
-  "server.update.dialog.downloadStep": "OpenBot {version} herunterladen",
+  "server.update.dialog.downloadStep": "RoBots {version} herunterladen",
   "server.update.dialog.downloadPending": "Agenten arbeiten während des Downloads weiter.",
   "server.update.dialog.downloadPreparing": "Download wird vorbereitet…",
   "server.update.dialog.downloadRunning": "{progress} · Agenten arbeiten weiter.",
@@ -711,10 +711,10 @@ export const messages = {
   "server.update.dialog.restartPending": "Mitglieder verlieren die Verbindung für etwa eine Minute.",
   "server.update.dialog.restartWaiting": "Warten auf {reasons}.",
   "server.update.dialog.restartSoon": "Der Neustart beginnt gleich.",
-  "server.update.dialog.restartRunning": "OpenBot {version} wird gestartet…",
+  "server.update.dialog.restartRunning": "RoBots {version} wird gestartet…",
   "server.update.dialog.onlineStep": "Wieder online",
   "server.update.dialog.onlinePending": "Mitglieder verbinden sich automatisch erneut.",
-  "server.update.dialog.onlineDone": "Nach {time} auf OpenBot {version}.",
+  "server.update.dialog.onlineDone": "Nach {time} auf RoBots {version}.",
   "server.update.dialog.waitIdle": "Warten, bis die Agenten inaktiv sind",
   "server.update.dialog.waitIdleDescription":
     "Der Neustart wartet, bis Agentendurchläufe und Routinen-Ausführungen abgeschlossen sind.",
@@ -740,15 +740,15 @@ export const messages = {
   "server.update.reason.fileTransfer": "eine Dateiübertragung",
   "server.update.reason.browserControl": "Browsersteuerung durch einen Agenten",
   "server.update.reason.updateOperation": "einen weiteren Update-Schritt",
-  "server.update.reason.initialization": "den Start von OpenBot",
+  "server.update.reason.initialization": "den Start von RoBots",
   "server.update.reason.other": "andere Aufgaben",
   "server.restartNotice.waitingTitle": "{name} startet neu, um ein Update zu installieren",
-  "server.restartNotice.waitingVersionTitle": "{name} startet neu, um OpenBot {version} zu installieren",
+  "server.restartNotice.waitingVersionTitle": "{name} startet neu, um RoBots {version} zu installieren",
   "server.restartNotice.waitingDescription":
-    "Der Neustart wartet, bis seine Agenten inaktiv sind. Du wirst kurz getrennt. Danach verbindet sich OpenBot automatisch erneut.",
+    "Der Neustart wartet, bis seine Agenten inaktiv sind. Du wirst kurz getrennt. Danach verbindet sich RoBots automatisch erneut.",
   "server.restartNotice.restartingTitle": "{name} wird neu gestartet, um ein Update zu installieren",
   "server.restartNotice.restartingDescription":
-    "OpenBot verbindet sich automatisch erneut, sobald {name} wieder verfügbar ist.",
+    "RoBots verbindet sich automatisch erneut, sobald {name} wieder verfügbar ist.",
   "server.restartNotice.backTitle": "{name} ist wieder online",
   "server.settings.personalityTitle": "Persönlichkeit",
   "server.settings.personalityDescription": "Lege fest, wie die Agenten auf diesem Server mit dir sprechen.",

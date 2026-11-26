@@ -3,6 +3,9 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "הגדרת ההרשאות זמינה ב-macOS.",
+  "status.remote.setupLinuxNeedsX11": "המארח הזה פועל בהפעלת Wayland. שולחן עבודה מרוחק ב-Linux לוכד רק הפעלת X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "לא ניתן היה להפעיל את שירות שולחן העבודה המרוחק. ודא שתצוגת X11 שב-DISPLAY זמינה.",
   "status.remote.setupInstallHost": "יש להתקין את רכיב המארח של שולחן העבודה המרוחק ולבדוק שוב.",
   "status.remote.setupUpdateRuntime": "יש לעדכן את סביבת ההרצה של שולחן העבודה המרוחק כדי לבדוק הרשאות של macOS.",
   "status.remote.setupCheckFailed": "Sunshine לא הצליח להשלים את בדיקת ההרשאות. יש לבדוק את הסשן של המארח ולנסות שוב.",

@@ -29,13 +29,18 @@ import { createStore, For, onSettled, Show } from "solid-js";
 import { serverSupportsCapability } from "./server-capabilities";
 import { serversPort } from "./servers-port";
 
-const CHECKS = [
+const MAC_CHECKS = [
   ["screenRecording", "remoteDesktop.setup.check.screenRecording"],
   ["accessibility", "remoteDesktop.setup.check.accessibility"],
   ["service", "remoteDesktop.setup.check.service"],
   ["displays", "remoteDesktop.setup.check.displays"],
   ["guiSession", "remoteDesktop.setup.check.guiSession"],
-] as const satisfies readonly (readonly [string, AppTextKey])[];
+] as const satisfies readonly (readonly [keyof RemoteDesktopSetupStatus, AppTextKey])[];
+const LINUX_CHECKS = [
+  ["guiSession", "remoteDesktop.setup.check.x11Session"],
+  ["service", "remoteDesktop.setup.check.service"],
+  ["displays", "remoteDesktop.setup.check.displays"],
+] as const satisfies readonly (readonly [keyof RemoteDesktopSetupStatus, AppTextKey])[];
 const LABELS = {
   "not-checked": "remoteDesktop.setup.state.notChecked",
   checking: "remoteDesktop.setup.state.checking",
@@ -169,7 +174,7 @@ export function RemoteDesktopSetup(props: { server: ServerSummary; platform: "da
         busy: true,
         error: null,
         test: null,
-        videoOnly: local() && !canTest(),
+        videoOnly: !canTest(),
         video: false,
         picture: false,
       });
@@ -262,10 +267,13 @@ export function RemoteDesktopSetup(props: { server: ServerSummary; platform: "da
     };
   });
 
+  const linuxHost = () => state.result?.platform === "linux";
+  const checks = () => (linuxHost() ? LINUX_CHECKS : MAC_CHECKS);
   const canTest = () =>
     state.result?.platform === "darwin" &&
-    CHECKS.every(([key]) => state.result?.[key] === "allowed") &&
+    MAC_CHECKS.every(([key]) => state.result?.[key] === "allowed") &&
     !state.result.restartRequired;
+  const canWatch = () => linuxHost() && LINUX_CHECKS.every(([key]) => state.result?.[key] === "allowed");
 
   return (
     <Show when={supported()} fallback={<Text>{t("remoteDesktop.setup.hostUpdateRequired")}</Text>}>
@@ -310,7 +318,7 @@ export function RemoteDesktopSetup(props: { server: ServerSummary; platform: "da
               </Button>
             </ItemActions>
           </Item>
-          <For each={CHECKS}>
+          <For each={checks()}>
             {([key, label]) => {
               const status = () =>
                 state.checking ? "checking" : state.checkFailed ? "failed" : (state.result?.[key] ?? "not-checked");
@@ -349,7 +357,9 @@ export function RemoteDesktopSetup(props: { server: ServerSummary; platform: "da
           </For>
           <Item>
             <ItemContent>
-              <ItemDescription>{t("remoteDesktop.setup.grantHelp")}</ItemDescription>
+              <Show when={!linuxHost()}>
+                <ItemDescription>{t("remoteDesktop.setup.grantHelp")}</ItemDescription>
+              </Show>
               <Show when={state.result?.restartRequired}>
                 <ItemDescription>{t("remoteDesktop.setup.restartRequired")}</ItemDescription>
               </Show>
@@ -398,7 +408,7 @@ export function RemoteDesktopSetup(props: { server: ServerSummary; platform: "da
               <Button
                 size="sm"
                 variant="outline"
-                disabled={(!local() && !canTest()) || state.checking}
+                disabled={(!local() && !canTest() && !canWatch()) || state.checking}
                 loading={state.busy}
                 onClick={() => void start()}
               >

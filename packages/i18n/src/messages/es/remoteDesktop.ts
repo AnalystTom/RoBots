@@ -26,6 +26,7 @@ export const messages = {
   "remoteDesktop.setup.check.service": "Servicio de Sunshine",
   "remoteDesktop.setup.check.displays": "Disponibilidad de pantallas",
   "remoteDesktop.setup.check.guiSession": "Sesión de usuario de macOS",
+  "remoteDesktop.setup.check.x11Session": "Sesión de escritorio X11",
   "remoteDesktop.setup.state.notChecked": "Sin comprobar",
   "remoteDesktop.setup.state.checking": "Comprobando…",
   "remoteDesktop.setup.state.allowed": "Permitido",

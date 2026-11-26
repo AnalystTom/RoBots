@@ -355,26 +355,28 @@ export function RemoteDesktopSetup(props: { server: ServerSummary; platform: "da
               );
             }}
           </For>
-          <Item>
-            <ItemContent>
-              <Show when={!linuxHost()}>
-                <ItemDescription>{t("remoteDesktop.setup.grantHelp")}</ItemDescription>
+          <Show when={!linuxHost() || state.result?.message}>
+            <Item>
+              <ItemContent>
+                <Show when={!linuxHost()}>
+                  <ItemDescription>{t("remoteDesktop.setup.grantHelp")}</ItemDescription>
+                </Show>
+                <Show when={state.result?.restartRequired}>
+                  <ItemDescription>{t("remoteDesktop.setup.restartRequired")}</ItemDescription>
+                </Show>
+                <Show when={state.result?.message}>
+                  <ItemDescription>{sourceText(state.result?.message ?? "")}</ItemDescription>
+                </Show>
+              </ItemContent>
+              <Show when={local()}>
+                <ItemActions>
+                  <Button size="sm" variant="ghost" disabled={state.busy} onClick={() => void open("reveal")}>
+                    {t("remoteDesktop.setup.showInFinder")}
+                  </Button>
+                </ItemActions>
               </Show>
-              <Show when={state.result?.restartRequired}>
-                <ItemDescription>{t("remoteDesktop.setup.restartRequired")}</ItemDescription>
-              </Show>
-              <Show when={state.result?.message}>
-                <ItemDescription>{sourceText(state.result?.message ?? "")}</ItemDescription>
-              </Show>
-            </ItemContent>
-            <Show when={local()}>
-              <ItemActions>
-                <Button size="sm" variant="ghost" disabled={state.busy} onClick={() => void open("reveal")}>
-                  {t("remoteDesktop.setup.showInFinder")}
-                </Button>
-              </ItemActions>
-            </Show>
-          </Item>
+            </Item>
+          </Show>
           <Item>
             <ItemContent>
               <ItemTitle>{t("remoteDesktop.setup.liveTest")}</ItemTitle>

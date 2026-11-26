@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { ROBOTS_COLORS, ROBOTS_VARIANT_ANTENNA, robotsMonoMarkSvg } from "@openbot/brand/robots-mark";
 import { APP_LOGO_COLOR_HEX, DEFAULT_APP_LOGO_COLOR } from "@openbot/contracts/app-logo-color";
 import { createOpenBotLogger } from "@openbot/logging";
+import { brandProblems, scanVisibleBrand, writeBrandReport } from "./robots-brand-guard";
 import {
   ADAPTIVE_FOREGROUND,
   BRAND_NAME,
@@ -32,7 +33,25 @@ import { planSiteAssets, SITE_EXPLICIT_EDITS, SITE_TEXT_SCOPES } from "./robots-
 const CATALOG_DIRECTORY = "packages/i18n/src/messages";
 const logger = createOpenBotLogger("robots-brand");
 
+const WHATS_NEW_LANGUAGES = [
+  "ar",
+  "de",
+  "es",
+  "fr",
+  "he",
+  "it",
+  "ja",
+  "ko",
+  "nl",
+  "pl",
+  "pt",
+  "ru",
+  "tr",
+  "zh",
+] as const;
 const DEV_HOST_NAME = "RoBots Dev Host";
+const UPSTREAM_RELEASES = "github.com/nightly-labs/openbot/releases";
+const ROBOTS_RELEASES = "github.com/AnalystTom/robots-openbot/releases";
 const APP_ICON_PREVIEW_MARK = "apps/mobile/assets/icons/app-icon-preview-mark.png";
 
 const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
@@ -99,6 +118,67 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("apps/browser-extension/src/client-browser-messages.ts", `export const OPENBOT_GROUP_TITLE = "OpenBot";`),
   renamed("apps/browser-extension/vite.config.ts", `name: development ? "OpenBot (Dev)" : "OpenBot",`),
   renamed("apps/browser-extension/vite.config.ts", `action: { default_title: "OpenBot",`),
+  renamed("src/main/maintenance-service.ts", "`OpenBot-backup-"),
+  renamed("src/main/maintenance-service.ts", "`OpenBot-diagnostics-"),
+  renamed("src/main/maintenance-service.ts", "`OpenBot-start-diagnostics-"),
+  renamed("src/main/maintenance-service.ts", `application: { name: "OpenBot",`),
+  renamed("packages/contracts/src/two-step-code.ts", "otpauth://totp/OpenBot?"),
+  renamed("src/main/onepassword-connector-service.ts", `integrationName: "OpenBot",`),
+  renamed("src/main/near-wallet-service.ts", `const AGENT_NAME = "OpenBot";`),
+  replaced("src/main/link-auth.ts", `connection_label: \`\${LINK_CLIENT_HINT} on`, `connection_label: \`RoBots on`),
+  renamed("src/backend/claude-client.ts", `const CLAUDE_SESSION_TITLE = "OpenBot";`),
+  ...[
+    "src/backend/acp-client.ts",
+    "src/backend/acp-sign-in.ts",
+    "src/backend/agent/codex-login.ts",
+    "src/backend/agent/provider-runtime.ts",
+  ].map((file) => renamed(file, `title: "OpenBot", version: "0.1.0"`)),
+  renamed("src/backend/browser-profiles/browser-proxy-relay.ts", `realm="OpenBot"`),
+  renamed("src/backend/workflows/sunra-media.ts", `const SUNRA_PROJECT_NAME = "OpenBot";`),
+  renamed("src/main/routine-feed-ics.ts", `"PRODID:-//OpenBot//Routines//EN"`),
+  renamed("src/main/ipc/app-handlers.ts", "Feedback%20for%20OpenBot%20"),
+  replaced(
+    "apps/mobile/app.json",
+    `    "updates": {
+      "url": "https://updates.openbot.run/manifest",
+      "codeSigningCertificate": "./certs/certificate.pem",
+      "codeSigningMetadata": {
+        "keyid": "main",
+        "alg": "rsa-v1_5-sha256"
+      }
+    }`,
+    `    "updates": {
+      "enabled": false
+    }`,
+  ),
+  renamed("apps/mobile-updates/src/index.ts", `"OpenBot mobile updates."`),
+  renamed("src/renderer/src/preview/fixtures.ts", `  name: "OpenBot",`),
+  renamed("src/renderer/src/preview/fixtures.ts", `creatorName: "OpenBot",`),
+  renamed("apps/auth-api/src/components/marketplace/marketplace-prototype-fixtures.ts", `creatorName: "OpenBot",`),
+  renamed("apps/auth-api/src/lib/android-apk.ts", "`OpenBot-"),
+  replaced("scripts/install-server.sh", "OpenBot.AppImage", "RoBots.AppImage"),
+  replaced(
+    "scripts/install-server.sh",
+    `"OpenBot-$version-$architecture.AppImage"`,
+    `"RoBots-$version-$architecture.AppImage"`,
+  ),
+  ...["chmod +x OpenBot-*.AppImage", "./OpenBot-*.AppImage", "./OpenBot-*.AppImage --appimage-extract"].map((command) =>
+    renamed("apps/auth-api/src/lib/download-pages.ts", command),
+  ),
+  renamed("apps/status/src/model.ts", "Cloud servers that OpenBot runs for you"),
+  renamed("apps/auth-api/src/components/marketplace/marketplace-prototype-fixtures.ts", `creatorName === "OpenBot"`),
+  ...[
+    `"Application Support", "OpenBot", "automation"`,
+    `"Roaming"), "OpenBot", "automation"`,
+    `".config"), "OpenBot", "automation"`,
+  ].map((line) => renamed("resources/cli/openbot-cli.mjs", line)),
+  ...[...WHATS_NEW_LANGUAGES.map((language) => `whats-new/${language}.json`), "whats-new-releases.json"].map((file) =>
+    replaced(
+      `src/renderer/src/features/updates/${file}`,
+      "~/.config/OpenBot/gpu-crash.json",
+      "~/.config/RoBots/gpu-crash.json",
+    ),
+  ),
   ...[
     "apps/browser-extension/microphone.html",
     "apps/browser-extension/offscreen.html",
@@ -137,6 +217,15 @@ const TEXT_SCOPES: readonly TextScope[] = [
   { root: "apps/mobile/modules", files: CODE_FILE, style: "code" },
   { root: "resources/cli", files: CODE_FILE, style: "code" },
   { root: "electron-builder.yml", files: /\.yml$/, style: "code" },
+  { root: "apps/browser-extension", files: /^apps\/browser-extension\/[^/]+\.(ts|html)$/, style: "code" },
+  { root: "remote/api/src", files: CODE_FILE, style: "code" },
+  { root: "apps/status", files: /\.(html|ts|tsx)$/, style: "code" },
+  { root: "apps/site-router/src", files: CODE_FILE, style: "code" },
+  { root: "apps/mobile-updates/src", files: CODE_FILE, style: "code" },
+  { root: "resources/managed-skills", files: /\.md$/, style: "prose" },
+  { root: "resources/agent-import", files: /\.md$/, style: "prose" },
+  { root: "scripts/install-server.sh", files: /\.sh$/, style: "code" },
+  { root: "build/macos/host-updates", files: /(postinstall|preinstall)$/, style: "code" },
   {
     root: "scripts",
     files: CODE_FILE,
@@ -234,7 +323,11 @@ async function planText(problems: string[]): Promise<PlannedFile[]> {
   for (const scope of TEXT_SCOPES) {
     for (const path of scopeFiles(scope)) {
       const text = await read(path);
-      if (text.includes(UPSTREAM_NAME)) contents.set(path, rebrandProse(text, scope.style, isEnglishText(path)));
+      if (text.includes(UPSTREAM_NAME) || text.includes(UPSTREAM_RELEASES))
+        contents.set(
+          path,
+          rebrandProse(text, scope.style, isEnglishText(path)).replaceAll(UPSTREAM_RELEASES, ROBOTS_RELEASES),
+        );
     }
   }
   return [...contents].map(([path, text]) => ({ path, content: Buffer.from(text) }));
@@ -384,7 +477,18 @@ async function main(): Promise<void> {
   }
   if (mode === "check") {
     if (changed.length === 0) {
-      logger.info(`The ${BRAND_NAME} brand is applied.`);
+      const report = await scanVisibleBrand();
+      await writeBrandReport(report);
+      const guardProblems = brandProblems(report);
+      if (guardProblems.length > 0) {
+        logger.error(
+          `User-visible text still shows ${UPSTREAM_NAME}. Rebrand it in scripts/robots-brand.ts or, with a reason, allow it in scripts/robots-brand-allowlist.ts:\n${guardProblems.map((problem) => `  ${problem}`).join("\n")}`,
+        );
+        process.exit(1);
+      }
+      logger.info(
+        `The ${BRAND_NAME} brand is applied. ${report.allowed} of ${report.mentions} mentions of ${UPSTREAM_NAME} in ${report.filesScanned} user-visible files are allowed.`,
+      );
       return;
     }
     logger.error(

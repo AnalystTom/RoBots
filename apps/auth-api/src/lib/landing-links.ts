@@ -39,7 +39,7 @@ export const OPENBOT_LINKS = {
   guides: "/guides",
   marketplace: "/marketplace",
   changelog: "/changelog",
-  releases: "https://github.com/nightly-labs/openbot/releases",
+  releases: "https://github.com/AnalystTom/robots-openbot/releases",
   repository: "https://github.com/nightly-labs/openbot",
   license: "https://github.com/nightly-labs/openbot/blob/main/LICENSE",
   privacy: "https://github.com/nightly-labs/openbot/blob/main/PRIVACY.md",

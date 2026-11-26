@@ -32,7 +32,7 @@ function extensionManifest(apiUrl: string, webUrl: string, development: boolean)
       const manifest = {
         manifest_version: 3,
         name: development ? "RoBots (Dev)" : "RoBots",
-        description: "Chat with your OpenBot agents beside any page.",
+        description: "Chat with your RoBots agents beside any page.",
         version: rootPackage.version,
         icons: { 16: "icons/icon-16.png", 32: "icons/icon-32.png", 48: "icons/icon-48.png", 128: "icons/icon-128.png" },
         action: { default_title: "RoBots", default_icon: { 16: "icons/icon-16.png", 32: "icons/icon-32.png" } },

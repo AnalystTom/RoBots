@@ -7,6 +7,7 @@ import type { Page } from "playwright-core";
 import { developmentUserDataName } from "../src/main/development-profile";
 import { developmentRemoteConnectionPath } from "../src/main/development-runtime-directory";
 import { type AutomationSession, connectToDevApp } from "./dev-automation/cdp-client";
+import { readDevInstanceRecords } from "./dev-automation/instance-registry";
 import { type DevStackRecord, readDevStackRecords } from "./dev-automation/stack-registry";
 import { resolveDevelopmentAppDataRoot } from "./development-state-paths";
 
@@ -18,7 +19,7 @@ const HOST_INSTANCE_ID = "47212";
 const PEER_INSTANCE_ID = "47213";
 const STACK_START_MS = 300_000;
 const UI_WAIT_MS = 120_000;
-const THROWAWAY_AGENT = "Owner Dock Throwaway";
+const THROWAWAY_AGENT = `Owner Dock Throwaway ${Date.now().toString(36)}`;
 
 interface ShareConnection {
   serverId: string;
@@ -77,11 +78,18 @@ function readConnection(child: ChildProcess): string | null {
 const sessions: AutomationSession[] = [];
 
 async function openApp(record: DevStackRecord): Promise<Page> {
+  const debugPort = portOf(record, "app-debug");
+  const instance = await poll(
+    "the app instance record",
+    () => readDevInstanceRecords().find((candidate) => candidate.remoteDebuggingPort === debugPort) ?? null,
+    STACK_START_MS,
+  );
   const session = await poll(
     "the app window",
     () =>
-      connectToDevApp(portOf(record, "app-debug"), logger, {
-        expectedRendererPort: portOf(record, "app-renderer"),
+      connectToDevApp(debugPort, logger, {
+        expectedRendererPort: instance.rendererPort,
+        ownerPid: instance.pid,
       }).catch(() => null),
     STACK_START_MS,
   );

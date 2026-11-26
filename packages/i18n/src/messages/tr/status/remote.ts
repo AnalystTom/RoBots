@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "İzin kurulumu macOS üzerinde kullanılabilir.",
+  "status.remote.setupLinuxNeedsX11":
+    "Bu ana makine bir Wayland oturumu çalıştırıyor. Linux'ta uzak masaüstü yalnızca X11 oturumunu yakalar.",
+  "status.remote.setupLinuxServiceFailed":
+    "Uzak masaüstü hizmeti başlatılamadı. DISPLAY içindeki X11 ekranına erişilebildiğini kontrol edin.",
   "status.remote.setupInstallHost": "Uzak masaüstü ana makine bileşenini yükleyin, ardından tekrar kontrol edin.",
   "status.remote.setupUpdateRuntime": "macOS izinlerini kontrol etmek için uzak masaüstü çalışma zamanını güncelleyin.",
   "status.remote.setupCheckFailed":

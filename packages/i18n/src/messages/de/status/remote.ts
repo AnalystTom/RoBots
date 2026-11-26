@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "Die Einrichtung der Berechtigungen ist unter macOS verfügbar.",
+  "status.remote.setupLinuxNeedsX11":
+    "Dieser Host läuft in einer Wayland-Sitzung. Der Remote-Desktop unter Linux erfasst nur eine X11-Sitzung.",
+  "status.remote.setupLinuxServiceFailed":
+    "Der Remote-Desktop-Dienst konnte nicht starten. Prüfe, ob die X11-Anzeige in DISPLAY erreichbar ist.",
   "status.remote.setupInstallHost": "Installiere die Host-Komponente des Remote-Desktops und prüfe erneut.",
   "status.remote.setupUpdateRuntime":
     "Aktualisiere die Remote-Desktop-Laufzeit, um die macOS-Berechtigungen zu prüfen.",

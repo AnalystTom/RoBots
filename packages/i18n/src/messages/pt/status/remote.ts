@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "A configuração de permissões está disponível no macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Este host executa uma sessão Wayland. A área de trabalho remota no Linux captura apenas uma sessão X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Não foi possível iniciar o serviço de área de trabalho remota. Verifique se a tela X11 em DISPLAY está acessível.",
   "status.remote.setupInstallHost":
     "Instale o componente de área de trabalho remota do computador anfitrião e verifique novamente.",
   "status.remote.setupUpdateRuntime":

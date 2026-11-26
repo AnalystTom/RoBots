@@ -1,6 +1,6 @@
 import { INPUT_LIMITS } from "@openbot/contracts/input-limits";
 import { type Ref, useState } from "react";
-import { StyleSheet, TextInput, type TextInputInstance, View } from "react-native";
+import { StyleSheet, TextInput, type TextInputInstance, type TextInputProps, View } from "react-native";
 import Animated from "react-native-reanimated";
 
 import { SIGN_IN_CONTROL_HEIGHT, useSignInColors } from "@/features/auth/components/sign-in-colors";
@@ -19,8 +19,35 @@ interface EmailFieldProps {
   editable: boolean;
   visible: boolean;
   reduced: boolean;
-  kind?: "email" | "invite";
+  kind?: "email" | "invite" | "password";
 }
+
+const FIELD_KINDS = {
+  email: {
+    keyboardType: "email-address",
+    autoComplete: "email",
+    textContentType: "emailAddress",
+    returnKeyType: "send",
+    maxLength: INPUT_LIMITS.email,
+    secureTextEntry: false,
+  },
+  invite: {
+    keyboardType: "url",
+    autoComplete: "off",
+    textContentType: "none",
+    returnKeyType: "send",
+    maxLength: INPUT_LIMITS.inviteUrl,
+    secureTextEntry: false,
+  },
+  password: {
+    keyboardType: "default",
+    autoComplete: "current-password",
+    textContentType: "password",
+    returnKeyType: "go",
+    maxLength: INPUT_LIMITS.password,
+    secureTextEntry: true,
+  },
+} as const satisfies Record<NonNullable<EmailFieldProps["kind"]>, TextInputProps>;
 
 export function EmailField({
   ref,
@@ -36,7 +63,7 @@ export function EmailField({
   reduced,
   kind = "email",
 }: EmailFieldProps) {
-  const email = kind === "email";
+  const field = FIELD_KINDS[kind];
   const colors = useSignInColors();
   const [focused, setFocused] = useState(false);
   const shake = useShake(rejection, reduced);
@@ -75,15 +102,16 @@ export function EmailField({
           placeholder={placeholder}
           placeholderTextColor={colors.muted}
           accessibilityLabel={label}
-          keyboardType={email ? "email-address" : "url"}
+          keyboardType={field.keyboardType}
           autoCapitalize="none"
-          autoComplete={email ? "email" : "off"}
-          textContentType={email ? "emailAddress" : "none"}
+          autoComplete={field.autoComplete}
+          textContentType={field.textContentType}
+          secureTextEntry={field.secureTextEntry}
           autoCorrect={false}
           spellCheck={false}
-          returnKeyType="send"
+          returnKeyType={field.returnKeyType}
           submitBehavior="submit"
-          maxLength={email ? INPUT_LIMITS.email : INPUT_LIMITS.inviteUrl}
+          maxLength={field.maxLength}
           {...selectionColorProps(colors.brand)}
           className="flex-1 px-4 font-sans text-[17px]"
           style={{ color: colors.text }}

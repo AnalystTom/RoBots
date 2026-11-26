@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import { useIsFocused } from "expo-router/react-navigation";
 import { Typography } from "heroui-native";
 import { useThemeColor } from "heroui-native/hooks";
@@ -25,7 +26,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { mobileAnalytics } from "@/features/analytics/mobile-analytics";
-import { type MobileSession, redeemMobileConnectUrl } from "@/features/auth/api/mobile-auth";
+import { fetchMobileSignInMethods, type MobileSession, redeemMobileConnectUrl } from "@/features/auth/api/mobile-auth";
 import type { EmailCodeInputHandle } from "@/features/auth/components/email-code-input";
 import { QrScanner, type ScannerMode, type ScanStatus } from "@/features/auth/components/qr-scanner";
 import {
@@ -147,7 +148,12 @@ export function SignInScreen({ notice }: { notice?: SignInNotice }) {
     };
   }, [finished, reduced]);
 
-  const signIn = useEmailSignIn({ connect: setFinished, reduced });
+  const signInMethods = useQuery({ queryKey: ["account-sign-in-methods"], queryFn: fetchMobileSignInMethods });
+  const signIn = useEmailSignIn({
+    connect: setFinished,
+    reduced,
+    robotsAccount: signInMethods.data?.robotsAccount ?? false,
+  });
   const { step } = signIn;
   const emailInput = useRef<TextInputInstance>(null);
   const codeInput = useRef<EmailCodeInputHandle>(null);

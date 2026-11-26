@@ -21,6 +21,7 @@ interface AccountLoginProps {
   onVerifyEmailCode: (challengeId: string, code: string, referralCode?: string) => Promise<void>;
   onReset: () => Promise<void>;
   onOpenCompanySignIn?: () => Promise<void>;
+  onSignInWithRobotsAccount?: ((email: string, password: string, referralCode?: string) => Promise<void>) | undefined;
   consent?: JSX.Element;
   notice?: JSX.Element;
   language?: TranslatedLocale;
@@ -30,7 +31,7 @@ interface AccountLoginProps {
   revealed?: boolean;
 }
 
-type PendingAction = "retry" | "send" | "check" | "verify" | "resend" | "reset" | "company";
+type PendingAction = "retry" | "send" | "check" | "verify" | "resend" | "reset" | "company" | "password";
 type LoginStep = "email" | "code" | "company";
 type LoginTransition = "none" | "forward" | "back";
 
@@ -55,6 +56,7 @@ export function AccountLogin(props: AccountLoginProps) {
   const { t, sourceText } = useText();
   const [email, setEmail] = createSignal("");
   const [code, setCode] = createSignal("");
+  const [password, setPassword] = createSignal("");
   const [inviteCode, setInviteCode] = createSignal(
     untrack(() => (props.initialInviteCode ? referralCodeFromInput(props.initialInviteCode) : null)),
   );
@@ -155,8 +157,14 @@ export function AccountLogin(props: AccountLoginProps) {
     }
     return retryIn > 0 ? t("account.login.tryAgainIn", { time: formatTimer(retryIn) }) : t("account.login.sendCode");
   };
+  const passwordSignIn = () => props.onSignInWithRobotsAccount !== undefined;
   const emailBusy = () =>
-    pendingAction() === "send" || pendingAction() === "check" || props.state.status === "signing_in";
+    pendingAction() === "send" ||
+    pendingAction() === "check" ||
+    pendingAction() === "password" ||
+    props.state.status === "signing_in";
+  const emailSubmitDisabled = () =>
+    emailBusy() || !email().trim() || emailRetryIn() > 0 || (passwordSignIn() && !password());
   const codeBusy = () => pendingAction() === "verify";
   const resendBusy = () => pendingAction() === "resend";
   const formIssue = createMemo(() => {
@@ -301,6 +309,12 @@ export function AccountLogin(props: AccountLoginProps) {
     hideEmailError();
   }
 
+  function handlePasswordInput(value: string): void {
+    setPassword(value);
+    setIssueVisible(false);
+    setLocalError(null);
+  }
+
   function handleCodeInput(value: string): void {
     setCode(value);
     setIssueVisible(false);
@@ -329,6 +343,31 @@ export function AccountLogin(props: AccountLoginProps) {
     } catch (error) {
       showActionError(error, t("account.login.sendFailed"), true);
     } finally {
+      setPendingAction(null);
+    }
+  }
+
+  async function submitPassword(): Promise<void> {
+    const signIn = props.onSignInWithRobotsAccount;
+    if (!signIn || pendingAction() || emailBusy() || emailRetryIn() > 0) return;
+    const validationError = validateEmail(email());
+    if (validationError) {
+      showEmailError(validationError);
+      emailInput?.focus();
+      return;
+    }
+    const normalizedEmail = normalizeEmailAddress(email());
+    if (!normalizedEmail || !password()) return;
+    setEmail(normalizedEmail);
+    setIssueVisible(false);
+    setLocalError(null);
+    setPendingAction("password");
+    try {
+      await signIn(normalizedEmail, password(), props.inviteField ? (inviteCode() ?? undefined) : undefined);
+    } catch (error) {
+      showActionError(error, t("account.login.signInFailed"), true);
+    } finally {
+      setPassword("");
       setPendingAction(null);
     }
   }
@@ -436,7 +475,9 @@ export function AccountLogin(props: AccountLoginProps) {
                     ? t("account.login.companyTitle")
                     : codeSent()
                       ? t("account.login.checkInboxTitle")
-                      : t("account.login.signInTitle")}
+                      : passwordSignIn()
+                        ? t("account.login.robotsAccountTitle")
+                        : t("account.login.signInTitle")}
           </h1>
           <p id="account-login-description" class="account-login-description">
             <Show
@@ -458,7 +499,9 @@ export function AccountLogin(props: AccountLoginProps) {
                       ? sourceText(currentIssue()?.message ?? t("account.login.unavailableDescription"))
                       : keyringChanged()
                         ? t("account.login.keyringChangedDescription")
-                        : t("account.login.signInDescription")
+                        : passwordSignIn()
+                          ? t("account.login.robotsAccountDescription")
+                          : t("account.login.signInDescription")
                 }
               >
                 {verified() ? (
@@ -577,7 +620,7 @@ export function AccountLogin(props: AccountLoginProps) {
                   novalidate
                   onSubmit={(event) => {
                     event.preventDefault();
-                    void submitEmail();
+                    void (passwordSignIn() ? submitPassword() : submitEmail());
                   }}
                 >
                   <label class="sr-only" for="account-email">
@@ -616,6 +659,23 @@ export function AccountLogin(props: AccountLoginProps) {
                       {presentedEmailError()}
                     </p>
                   </div>
+                  <Show when={passwordSignIn()}>
+                    <label class="sr-only" for="account-password">
+                      {t("account.login.password")}
+                    </label>
+                    <div class="account-login-email-field t-input-wrap">
+                      <Input
+                        class="t-input"
+                        id="account-password"
+                        type="password"
+                        autocomplete="current-password"
+                        placeholder={t("account.login.password")}
+                        maxlength={INPUT_LIMITS.password}
+                        value={password()}
+                        onValueChange={handlePasswordInput}
+                      />
+                    </div>
+                  </Show>
                   <Show when={formIssue()}>
                     {(issue) => (
                       <p class="account-login-error" role="alert">
@@ -637,13 +697,18 @@ export function AccountLogin(props: AccountLoginProps) {
                     variant="default"
                     type="submit"
                     class="account-login-primary"
-                    disabled={emailBusy() || !email().trim() || emailRetryIn() > 0}
+                    disabled={emailSubmitDisabled()}
                   >
-                    <Show when={emailBusy()} fallback={emailSubmitLabel()}>
+                    <Show
+                      when={emailBusy()}
+                      fallback={passwordSignIn() ? t("account.login.signIn") : emailSubmitLabel()}
+                    >
                       <span class="account-login-button-spinner" aria-hidden="true" />
-                      {pendingAction() === "check"
-                        ? t("account.login.checkingDelivery")
-                        : t("account.login.sendingCode")}
+                      {passwordSignIn()
+                        ? t("account.login.signingIn")
+                        : pendingAction() === "check"
+                          ? t("account.login.checkingDelivery")
+                          : t("account.login.sendingCode")}
                     </Show>
                   </Button>
                   {props.consent}

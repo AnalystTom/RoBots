@@ -19,6 +19,8 @@ import type {
   MobileConnectTicket,
 } from "@openbot/contracts/ipc";
 import {
+  type AccountSignInMethods,
+  decodeAccountSignInMethods,
   decodeCompanySignInScimToken,
   decodeCompanySignInSettings,
   isSignalHomeId,
@@ -156,6 +158,7 @@ const STARTUP_RETRY_DELAYS_MS = [250, 500, 1_000, 2_000] as const;
 const UNAVAILABLE_RETRY_DELAYS_MS = [5_000, 10_000, 20_000, 30_000, 60_000] as const;
 const MAX_UNAVAILABLE_RETRY_AFTER_SECONDS = 60 * 60;
 const EMAIL_CODE_REQUEST_TIMEOUT_MS = 35_000;
+const ROBOTS_ACCOUNT_SIGN_IN_TIMEOUT_MS = 30_000;
 const RESEND_FALLBACK_DELAY_MS = 60_000;
 const DEFINITIVE_EMAIL_CODE_REQUEST_FAILURES = new Set([
   "email_delivery_failed",
@@ -1883,6 +1886,54 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
               issue: centralAuthIssue(error, "email_sign_in_failed", sourceText("error.auth.codeNotVerified")),
             });
           }),
+        ),
+      );
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly signInMethods = Effect.fn("CentralAuth.signInMethods")(
+    function* (
+      this: CentralAuthManager,
+    ): Effect.fn.Return<AccountSignInMethods, CentralAuthOperationError, CentralAuthTransport> {
+      return yield* this.#requestEffect("/v1/auth/methods", { method: "GET" }, decodeAccountSignInMethods);
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly signInWithRobotsAccount = Effect.fn("CentralAuth.signInWithRobotsAccount")(
+    function* (
+      this: CentralAuthManager,
+      email: string,
+      password: string,
+      referralCode?: string,
+    ): Effect.fn.Return<CentralAuthState, CentralAuthOperationError, CentralAuthTransport> {
+      this.#setState({ status: "signing_in" });
+      return yield* Effect.gen({ self: this }, function* () {
+        const session = yield* this.#requestEffect(
+          "/v1/auth/robots/sign-in",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ email, password, ...(referralCode ? { referralCode } : {}) }),
+          },
+          decodeSessionResponse,
+          ROBOTS_ACCOUNT_SIGN_IN_TIMEOUT_MS,
+        );
+        yield* this.#applyClaimedSession(session);
+        return this.getState();
+      }).pipe(
+        Effect.catch(({ cause: error }) =>
+          Effect.sync(() =>
+            this.#setState({
+              status: "error",
+              issue: centralAuthIssue(
+                error,
+                "robots_account_sign_in_failed",
+                sourceText("error.auth.robotsAccountSignInFailed"),
+              ),
+            }),
+          ),
         ),
       );
     },

@@ -63,6 +63,7 @@ import {
   RemoteControlPlaneError,
   verifyRemoteServiceSignature,
 } from "./remote-control-plane";
+import { robotsAccountConfigured, robotsAccountFromUrl } from "./robots-account";
 import { SkillMarketplace, SkillMarketplaceError } from "./skill-marketplace";
 import { SlackAppError, SlackAppService } from "./slack-app";
 import {
@@ -105,7 +106,12 @@ export function requestAuthService(): AuthService {
       new CompanySignInService(bindings)
         .usesCompanySignIn(email)
         .pipe(Effect.mapError(() => new AuthOperationError({ message: "Account operation failed." }))),
+    robotsAccount: robotsAccountFromUrl(bindings.ROBOTS_ACCOUNT_URL, (input, init) => fetch(input, init)),
   });
+}
+
+export function requestSignInMethods(): { robotsAccount: boolean } {
+  return { robotsAccount: robotsAccountConfigured(requireWorkerBindings(env).ROBOTS_ACCOUNT_URL) };
 }
 
 export function requestCompanySignIn(): CompanySignInService {

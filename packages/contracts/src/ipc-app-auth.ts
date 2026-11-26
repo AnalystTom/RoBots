@@ -293,6 +293,22 @@ export interface VerifyEmailCodeInput {
   referralCode?: string;
 }
 
+export interface RobotsAccountSignInInput {
+  email: string;
+  password: string;
+  referralCode?: string;
+}
+
+export interface AccountSignInMethods {
+  robotsAccount: boolean;
+}
+
+export const NO_ROBOTS_ACCOUNT_SIGN_IN: AccountSignInMethods = { robotsAccount: false };
+
+export function decodeAccountSignInMethods(value: unknown): AccountSignInMethods {
+  return { robotsAccount: requiredBoolean(decodeRecord(value, "sign-in methods"), "robotsAccount") };
+}
+
 export type MacPermissionId = "screen-recording" | "accessibility";
 
 export const MAC_AUTOMATION_TARGETS = [

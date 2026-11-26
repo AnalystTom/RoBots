@@ -90,6 +90,11 @@ export function createMockAuth(options: MockAuthOptions, { emit }: MockRuntime) 
       };
       return clone(authState);
     },
+    getSignInMethods: async () => ({ robotsAccount: false }),
+    signInWithRobotsAccount: async ({ email }) => {
+      authState = { status: "signed_in", user: { id: "user-1", email, name: "Norbert", avatarUrl: null } };
+      return clone(authState);
+    },
     verifyEmailCode: async () => {
       const email = authState.status === "code_sent" ? authState.email : "person@example.com";
       const user: CentralAuthUser = {

@@ -5,7 +5,7 @@ import { runCauseEffect } from "../../backend/effect-boundary";
 import type { CentralAuthManager } from "../central-auth-manager";
 import type { HostService } from "../host-service";
 import { createHostedMobileConnect, createHostedMobileConnectLink } from "../mobile-connect-host";
-import { parseChatColor, parseEmailCodeVerification, parseProfileName } from "./app-inputs";
+import { parseChatColor, parseEmailCodeVerification, parseProfileName, parseRobotsAccountSignIn } from "./app-inputs";
 import { parseAvatarImage } from "./avatar-inputs";
 import { handler, type IpcGroupHandlers, payloadHandler } from "./define-ipc-group";
 import { isObject, requireString, stringPayload } from "./validation";
@@ -38,6 +38,10 @@ export function accountIpcHandlers({
         runCauseEffect(
           centralAuth.verifyEmailCode(verification.challengeId, verification.code, verification.referralCode),
         ),
+      ),
+      getSignInMethods: handler(() => runCauseEffect(centralAuth.signInMethods())),
+      signInWithRobotsAccount: payloadHandler(parseRobotsAccountSignIn, (input) =>
+        runCauseEffect(centralAuth.signInWithRobotsAccount(input.email, input.password, input.referralCode)),
       ),
       updateName: payloadHandler(parseProfileName, (name) => runCauseEffect(centralAuth.updateName(name))),
       updateAvatar: payloadHandler(parseAvatarImage, (parsed) => runCauseEffect(centralAuth.updateAvatar(parsed))),

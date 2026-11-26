@@ -40,6 +40,7 @@ import type {
   RemoteSessionReusePreference,
   RendererTimingReport,
   ReplaceHostedSiteInput,
+  RobotsAccountSignInInput,
   SaveSetupInput,
   SetAgentDockInteractiveInput,
   SetAgentDockXWaylandInput,
@@ -459,6 +460,15 @@ export function parseEmailCodeVerification(input: unknown): VerifyEmailCodeInput
   return {
     challengeId: requireString(input.challengeId, "challengeId", INPUT_LIMITS.identifier),
     code: requireString(input.code, "code", 32),
+    ...(isReferralCode(input.referralCode) ? { referralCode: input.referralCode } : {}),
+  };
+}
+
+export function parseRobotsAccountSignIn(input: unknown): RobotsAccountSignInInput {
+  if (!isObject(input)) throw new Error("Sign-in details are required.");
+  return {
+    email: requireString(input.email, "email", INPUT_LIMITS.email),
+    password: requireString(input.password, "password", INPUT_LIMITS.password),
     ...(isReferralCode(input.referralCode) ? { referralCode: input.referralCode } : {}),
   };
 }

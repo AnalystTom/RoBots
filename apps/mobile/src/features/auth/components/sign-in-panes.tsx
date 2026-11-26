@@ -331,20 +331,24 @@ export function EmailPane({
 }) {
   const { t } = useText();
   const colors = useSignInColors();
-  const { retryIn, deliveryUnconfirmed, sending, companySignIn, usesCompanySignIn } = signIn;
+  const { retryIn, deliveryUnconfirmed, sending, companySignIn, usesCompanySignIn, robotsAccount } = signIn;
   const label = companySignIn
     ? t("mobile.auth.email.companyWaiting")
     : sending
-      ? t("mobile.auth.email.sending")
-      : usesCompanySignIn && retryIn === 0
-        ? t("mobile.auth.email.companyContinue")
-        : deliveryUnconfirmed
-          ? retryIn > 0
-            ? t("mobile.auth.email.checkAgainIn", { time: formatTimer(retryIn) })
-            : t("mobile.auth.email.checkDelivery")
-          : retryIn > 0
-            ? t("mobile.auth.email.tryAgainIn", { time: formatTimer(retryIn) })
-            : t("mobile.auth.email.send");
+      ? robotsAccount
+        ? t("mobile.auth.robots.signingIn")
+        : t("mobile.auth.email.sending")
+      : robotsAccount && retryIn === 0
+        ? t("mobile.auth.robots.signIn")
+        : usesCompanySignIn && retryIn === 0
+          ? t("mobile.auth.email.companyContinue")
+          : deliveryUnconfirmed
+            ? retryIn > 0
+              ? t("mobile.auth.email.checkAgainIn", { time: formatTimer(retryIn) })
+              : t("mobile.auth.email.checkDelivery")
+            : retryIn > 0
+              ? t("mobile.auth.email.tryAgainIn", { time: formatTimer(retryIn) })
+              : t("mobile.auth.email.send");
   const labelKey = companySignIn
     ? "company-waiting"
     : sending
@@ -357,6 +361,8 @@ export function EmailPane({
             ? "check"
             : "send";
   const inviteRejected = signIn.emailIssue?.code === "invalid_invite_code";
+  const passwordRejected =
+    signIn.emailIssue?.code === "password_required" || signIn.emailIssue?.code === "robots_account_invalid_credentials";
   const message = signIn.emailIssue
     ? { key: `email-${signIn.rejection}`, text: signIn.emailIssue.message, color: colors.danger }
     : usesCompanySignIn
@@ -366,11 +372,13 @@ export function EmailPane({
     <View onLayout={({ nativeEvent: { layout } }) => onLayout(layout.height)}>
       <PaneItem index={0} motion={motion}>
         <Typography.Heading type="h2" accessibilityRole="header" className="tracking-openbot-tight">
-          {t("mobile.auth.email.title")}
+          {robotsAccount ? t("mobile.auth.robots.title") : t("mobile.auth.email.title")}
         </Typography.Heading>
       </PaneItem>
       <PaneItem index={1} motion={motion} className="mt-2.5">
-        <Typography.Paragraph color="muted">{t("mobile.auth.email.description")}</Typography.Paragraph>
+        <Typography.Paragraph color="muted">
+          {robotsAccount ? t("mobile.auth.robots.description") : t("mobile.auth.email.description")}
+        </Typography.Paragraph>
       </PaneItem>
       <PaneItem index={2} motion={motion} className="mt-5">
         <EmailField
@@ -381,11 +389,28 @@ export function EmailPane({
           placeholder={t("mobile.auth.email.placeholder")}
           label={t("mobile.auth.email.label")}
           invalid={signIn.emailIssue?.code === "invalid_email"}
-          rejection={inviteRejected ? 0 : signIn.rejection}
+          rejection={inviteRejected || passwordRejected ? 0 : signIn.rejection}
           editable={!sending}
           visible
           reduced={reduced}
         />
+        {robotsAccount ? (
+          <View className="mt-2">
+            <EmailField
+              kind="password"
+              value={signIn.password}
+              onChangeText={signIn.setPassword}
+              onSubmit={signIn.sendCode}
+              placeholder={t("mobile.auth.robots.password")}
+              label={t("mobile.auth.robots.password")}
+              invalid={passwordRejected}
+              rejection={passwordRejected ? signIn.rejection : 0}
+              editable={!sending}
+              visible
+              reduced={reduced}
+            />
+          </View>
+        ) : null}
         <View className="mt-2">
           <EmailField
             kind="invite"

@@ -2,7 +2,12 @@ import { type AvatarMimeType, isValidAvatarImage } from "@openbot/contracts/avat
 import { companySignInErrorKey, MOBILE_COMPANY_SIGN_IN_RETURN } from "@openbot/contracts/company-sign-in";
 import { AVATAR_IMAGE_LIMITS } from "@openbot/contracts/input-limits";
 import { OPENBOT_CONTROL_PLANE_ORIGIN } from "@openbot/contracts/invite-links";
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
+import {
+  type AccountSignInMethods,
+  type CentralAuthUser,
+  decodeAccountSignInMethods,
+  NO_ROBOTS_ACCOUNT_SIGN_IN,
+} from "@openbot/contracts/ipc";
 import {
   isMobileConnectDevelopmentHost,
   isMobileConnectHostBinding,
@@ -31,6 +36,7 @@ const MOBILE_DEVICE_ID_KEY = "openbot.mobile.device-id.v1";
 const MOBILE_AUTH_REQUEST_TIMEOUT_MS = 10_000;
 const MOBILE_EMAIL_CODE_REQUEST_TIMEOUT_MS = 35_000;
 const MOBILE_COMPANY_START_TIMEOUT_MS = 20_000;
+const MOBILE_ROBOTS_ACCOUNT_TIMEOUT_MS = 30_000;
 
 const serializeMobileSessionStorage = serialQueue();
 const serializeMobileProfile = serialQueue();
@@ -192,6 +198,49 @@ export function verifyMobileEmailCode(
   });
 }
 
+export async function fetchMobileSignInMethods(): Promise<AccountSignInMethods> {
+  const response = await withMobileAuthRequestTimeout(async (signal) => {
+    const request = await fetch(new URL("/v1/auth/methods", mobileAccountApiUrl()).toString(), { signal });
+    return { response: request, body: await readResponseBody(request, signal) };
+  });
+  return response.response.ok ? decodeAccountSignInMethods(response.body) : NO_ROBOTS_ACCOUNT_SIGN_IN;
+}
+
+export function signInMobileWithRobotsAccount(
+  email: string,
+  password: string,
+  referralCode?: string,
+): Promise<MobileSession> {
+  return exclusiveSignIn(async () => {
+    const address = normalizeEmailAddress(email);
+    if (!address) {
+      throw new MobileEmailSignInError(currentText().t("mobile.auth.email.error.invalidEmail"), "invalid_email");
+    }
+    void retryMobileSessionRevocations();
+    const current = await serializeMobileSessionStorage(() => readStoredSessionAndRevokeInvalid(true));
+    if (current) throw new Error(currentText().t("mobile.auth.error.alreadySignedIn"));
+    const device = await mobileDeviceIdentity();
+    const apiUrl = mobileAccountApiUrl();
+    const { response, body } = await mobileEmailRequest(
+      "/v1/mobile-auth/robots/sign-in",
+      {
+        email: address,
+        password,
+        deviceId: device.id,
+        deviceName: device.name,
+        platform: device.platform,
+        ...(referralCode ? { referralCode } : {}),
+      },
+      {},
+      MOBILE_ROBOTS_ACCOUNT_TIMEOUT_MS,
+    );
+    if (!response.ok) throw mobileEmailError(response, body, "mobile.auth.robots.error.failed");
+    const session = decodeMobileSession(body, apiUrl, "email");
+    await saveMobileSession(session);
+    return session;
+  });
+}
+
 export function signInMobileWithCompany(email: string): Promise<MobileSession | null> {
   return exclusiveSignIn(async () => {
     const address = normalizeEmailAddress(email);
@@ -297,6 +346,10 @@ const EMAIL_SIGN_IN_ERRORS = new Map<string, MobileTextKey>([
   ["invalid_sign_in_code", "mobile.auth.email.error.codeIncorrect"],
   ["sign_in_code_expired", "mobile.auth.email.error.codeExpired"],
   ["too_many_code_attempts", "mobile.auth.email.error.tooManyAttempts"],
+  ["robots_account_invalid_credentials", "mobile.auth.robots.error.credentials"],
+  ["robots_account_email_unverified", "mobile.auth.robots.error.unverified"],
+  ["robots_account_unavailable", "mobile.auth.robots.error.unavailable"],
+  ["robots_account_rate_limited", "mobile.auth.email.error.wait"],
 ]);
 
 function errorCode(body: DynamicRecord | null): string {

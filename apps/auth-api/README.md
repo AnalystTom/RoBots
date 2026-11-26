@@ -336,6 +336,17 @@ who has the code can sign in to it. Change the code after a review. The encrypte
 has both values, and `scripts/deploy-auth-api.ts` puts them. The CI deploy keeps the values that the
 Worker has.
 
+`ROBOTS_ACCOUNT_URL` turns on sign-in with a RoBots account (Better Auth). Set it to the web origin of
+the RoBots account service, for example `http://127.0.0.1:5193`; that origin must serve `/api/auth/*`
+and be a trusted origin of the service. `GET /v1/auth/methods` then returns `{ "robotsAccount": true }`,
+and the desktop and mobile sign-in screens show an email and password form. `POST /v1/auth/robots/sign-in`
+and `POST /v1/mobile-auth/robots/sign-in` send the email and password to the account service, read the
+signed-in user, sign that RoBots session out again, and require a verified email. Then they make the same
+OpenBot session as the email-code sign-in for that email. The Worker does not log or keep the password.
+When the variable is not set, the email-code sign-in works as before and the password routes answer
+`404 robots_account_sign_in_unavailable`. `bun run test:robots-account-sign-in` checks both modes against
+a throwaway Better Auth service.
+
 Use `bun run api:deploy:test` for the isolated `openbot-auth-api-test` Worker
 and the `openbot-auth-test` D1 database.
 

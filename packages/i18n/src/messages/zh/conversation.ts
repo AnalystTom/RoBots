@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "打开主聊天",
   "conversation.header.resumeRemote": "恢复远程控制",
   "conversation.header.openRemote": "打开远程控制",
+  "conversation.header.call": "呼叫 {name}",
+  "conversation.header.endCall": "结束通话",
   "conversation.header.publish": "发布助手",
   "conversation.header.browserActing": "{name} 正在控制浏览器",
   "conversation.header.agentFallback": "助手",

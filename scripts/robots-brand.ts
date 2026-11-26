@@ -33,6 +33,7 @@ const CATALOG_DIRECTORY = "packages/i18n/src/messages";
 const logger = createOpenBotLogger("robots-brand");
 
 const DEV_HOST_NAME = "RoBots Dev Host";
+const APP_ICON_PREVIEW_MARK = "apps/mobile/assets/icons/app-icon-preview-mark.png";
 
 const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("package.json", `"productName": "OpenBot",`),
@@ -103,6 +104,24 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
     "apps/browser-extension/offscreen.html",
     "apps/browser-extension/sidepanel.html",
   ].map((file) => renamed(file, "<title>OpenBot")),
+  ...[
+    "apps/mobile/src/features/settings/components/app-icon-row.tsx",
+    "apps/mobile/src/features/settings/screens/app-icon-settings-screen.tsx",
+  ].map((file) => ({
+    file,
+    from: "@/assets/icons/app-icon.icon/Assets/eyes.png",
+    to: `@/${APP_ICON_PREVIEW_MARK.slice("apps/mobile/".length)}`,
+  })),
+  {
+    file: "apps/mobile/src/features/settings/components/app-icon-row.tsx",
+    from: "style={{ width: 23, height: 11 }}",
+    to: "style={{ width: 22, height: 22 }}",
+  },
+  {
+    file: "apps/mobile/src/features/settings/screens/app-icon-settings-screen.tsx",
+    from: "const EYES_WIDTH = 0.72;\nconst EYES_ASPECT = 1584 / 3480;",
+    to: "const EYES_WIDTH = 0.62;\nconst EYES_ASPECT = 1;",
+  },
 ];
 
 const TEXT_SCOPES: readonly TextScope[] = [
@@ -280,6 +299,7 @@ function planIcons(): PlannedFile[] {
   );
   files.push(png("apps/mobile/assets/icons/android-adaptive-eyes.png", iconSvg(ADAPTIVE_FOREGROUND), 1024));
   files.push(png("apps/mobile/assets/icons/notification-icon.png", robotsMonoMarkSvg("#ffffff"), 96));
+  files.push(png(APP_ICON_PREVIEW_MARK, robotsMonoMarkSvg("#ffffff"), 512));
   files.push(png("apps/mobile/assets/splash/eyes.png", iconSvg(MARK_ONLY), 960));
   for (const size of [16, 32, 48, 128]) {
     files.push(

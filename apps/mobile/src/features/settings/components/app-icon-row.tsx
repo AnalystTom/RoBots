@@ -3,7 +3,7 @@ import { router } from "expo-router";
 import { Typography } from "heroui-native";
 import { useEffect } from "react";
 import { View } from "react-native";
-import eyesAsset from "@/assets/icons/app-icon.icon/Assets/eyes.png";
+import eyesAsset from "@/assets/icons/app-icon-preview-mark.png";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { APP_ICON_LABELS, appIconLook, loadAppIcon, useAppIcon } from "@/features/settings/model/app-icon";
 import { useText } from "@/shared/lib/text";
@@ -30,7 +30,7 @@ export function AppIconSection() {
           >
             <Image
               source={eyesAsset}
-              style={{ width: 23, height: 11 }}
+              style={{ width: 22, height: 22 }}
               tintColor={look.eyes}
               contentFit="contain"
               accessible={false}

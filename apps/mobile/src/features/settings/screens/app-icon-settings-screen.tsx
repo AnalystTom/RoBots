@@ -33,7 +33,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 import { useCSSVariable } from "uniwind";
-import eyesAsset from "@/assets/icons/app-icon.icon/Assets/eyes.png";
+import eyesAsset from "@/assets/icons/app-icon-preview-mark.png";
 import { SettingsContent } from "@/features/settings/components/settings-content";
 import {
   APP_ICON_LABELS,
@@ -54,8 +54,8 @@ const SNAP = { duration: 400, dampingRatio: 0.8, reduceMotion: ReduceMotion.Syst
 const DIGIT_SPRING = { duration: 350, dampingRatio: 0.9, reduceMotion: ReduceMotion.System } as const;
 const EASE_OUT = Easing.bezier(0.23, 1, 0.32, 1);
 const RUBBER = 0.35;
-const EYES_WIDTH = 0.72;
-const EYES_ASPECT = 1584 / 3480;
+const EYES_WIDTH = 0.62;
+const EYES_ASPECT = 1;
 const DIGIT_HEIGHT = 34;
 const SLOPE = 0.42;
 const DIGITS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];

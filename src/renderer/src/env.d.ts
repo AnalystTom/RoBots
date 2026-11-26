@@ -3,6 +3,10 @@
 import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 
 declare global {
+  interface ImportMetaEnv {
+    readonly RENDERER_VITE_OPENBOT_AGENT_DOCK?: "shown";
+  }
+
   interface HighlightRegistry {
     set(name: string, highlight: Highlight): this;
     delete(name: string): boolean;

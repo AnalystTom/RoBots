@@ -4,7 +4,11 @@ import { Effect, Result } from "effect";
 import { z } from "zod";
 import type { CentralAuthManager } from "./central-auth-manager";
 import { developmentRemoteConnectionPath } from "./development-runtime-directory";
-import { DEVELOPMENT_REMOTE_CLIENT_USERNAME, type HostService } from "./host-service";
+import {
+  DEVELOPMENT_REMOTE_CLIENT_USERNAME,
+  type DevelopmentConnectionAccount,
+  type HostService,
+} from "./host-service";
 import type { DevelopmentRemoteServerConnection, RemoteServerManager } from "./remote-server-manager";
 import { RemoteWorkflowError, remoteCall, remoteDecode, toRemoteWorkflowError } from "./remote-service-effects";
 import { writeSetupState } from "./setup-store";
@@ -18,6 +22,27 @@ const DEVELOPMENT_CLIENT_EMAIL = "openbot-dev-client@example.com";
 
 export function readDevelopmentClientTransport(value: string | undefined): DevelopmentClientTransport {
   return value === "webrtc" ? "webrtc" : "http";
+}
+
+export function readDevelopmentConnectionAccount(value: string | undefined): DevelopmentConnectionAccount {
+  return value === "owner" ? "owner" : "member";
+}
+
+export interface DevelopmentPeer {
+  email: string;
+  sharedServerId: string | null;
+}
+
+export function readDevelopmentPeer(peerConnection: string | undefined): DevelopmentPeer {
+  const parsed = peerConnection
+    ? Result.try(() => developmentRemoteServerConnectionSchema.parse(JSON.parse(peerConnection)))
+    : null;
+  if (!parsed || Result.isFailure(parsed)) return { email: DEVELOPMENT_CLIENT_EMAIL, sharedServerId: null };
+  const connection = parsed.success;
+  return {
+    email: connection.role === "owner" ? connection.username : DEVELOPMENT_CLIENT_EMAIL,
+    sharedServerId: connection.serverId,
+  };
 }
 
 export function readDevelopmentHostEmail(value: string | undefined): string {
@@ -39,8 +64,10 @@ const developmentRemoteServerConnectionSchema: z.ZodType<DevelopmentRemoteServer
 export interface DevelopmentRemoteAccountOptions {
   role: DevelopmentRemoteRole;
   testClientEnabled: boolean;
+  connectionAccount: DevelopmentConnectionAccount;
   clientTransport: DevelopmentClientTransport;
   hostEmail: string;
+  peerEmail: string;
   centralAuth: CentralAuthManager;
   teamStore: TeamStore;
   setupFile: string;
@@ -50,8 +77,10 @@ export interface DevelopmentRemoteAccountOptions {
 export const applyDevelopmentRemoteAccount = Effect.fn("DevelopmentRemote.applyAccount")(function* ({
   role,
   testClientEnabled,
+  connectionAccount,
   clientTransport,
   hostEmail,
+  peerEmail,
   centralAuth,
   teamStore,
   setupFile,
@@ -62,7 +91,7 @@ export const applyDevelopmentRemoteAccount = Effect.fn("DevelopmentRemote.applyA
       ? (teamStore.getOwnerEmail() ?? hostEmail)
       : clientTransport === "webrtc"
         ? DEVELOPMENT_HOST_EMAIL
-        : DEVELOPMENT_CLIENT_EMAIL;
+        : peerEmail;
   const user = yield* ensureDevelopmentAccount(centralAuth, email);
   yield* teamStore.activateAccount(user);
   if (role === "host" && !teamStore.configured) {
@@ -71,7 +100,7 @@ export const applyDevelopmentRemoteAccount = Effect.fn("DevelopmentRemote.applyA
   if (role === "client" && !setupCompleted) {
     yield* writeSetupState(setupFile, { preferredProvider: "codex", preferredModel: null }).pipe(toRemoteWorkflowError);
   }
-  if (role === "host" && !testClientEnabled) {
+  if (role === "host" && (!testClientEnabled || connectionAccount === "owner")) {
     const technicalMember = teamStore
       .listMembers()
       .find((member) => member.username === DEVELOPMENT_REMOTE_CLIENT_USERNAME);
@@ -84,6 +113,7 @@ export const applyDevelopmentRemoteAccount = Effect.fn("DevelopmentRemote.applyA
 export interface DevelopmentRemoteRoleOptions {
   role: DevelopmentRemoteRole;
   testClientEnabled: boolean;
+  connectionAccount: DevelopmentConnectionAccount;
   clientTransport: DevelopmentClientTransport;
   host: HostService;
   remoteServers: RemoteServerManager;
@@ -92,6 +122,7 @@ export interface DevelopmentRemoteRoleOptions {
 export const startDevelopmentRemoteRole = Effect.fn("DevelopmentRemote.startRole")(function* ({
   role,
   testClientEnabled,
+  connectionAccount,
   clientTransport,
   host,
   remoteServers,
@@ -100,7 +131,8 @@ export const startDevelopmentRemoteRole = Effect.fn("DevelopmentRemote.startRole
     yield* remoteCall(() => rm(developmentRemoteConnectionPath(), { force: true }));
     const status = yield* host.start();
     if (status.phase !== "online") yield* host.startLoopbackOnly();
-    if (testClientEnabled) yield* writeDevelopmentRemoteConnection(yield* host.createDevelopmentConnection());
+    if (testClientEnabled)
+      yield* writeDevelopmentRemoteConnection(yield* host.createDevelopmentConnection(connectionAccount));
     return;
   }
   if (clientTransport === "webrtc") return;

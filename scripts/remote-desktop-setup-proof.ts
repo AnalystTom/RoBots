@@ -21,7 +21,9 @@ try {
   await page.setViewportSize({ width: 1280, height: 860 });
   const setup = await page.evaluate(async (name) => {
     const api = window.openbot;
-    const server = (await api.servers.list()).find((candidate) => candidate.name === name);
+    const server = (await api.servers.list()).find(
+      (candidate) => candidate.name === name && candidate.state === "online",
+    );
     if (!server) throw new Error(`No server named ${name}.`);
     return { server, setup: await api.remoteDesktop.checkSetup(server.id) };
   }, serverName);

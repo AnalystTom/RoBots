@@ -129,6 +129,8 @@
     "dev:share": "bun scripts/dev-services.ts share",
     "dev:peer": "bun scripts/dev-peer.ts",
     "dev:remote": "bun scripts/dev-remote.ts",
+    "build:robots-android": "bun scripts/robots-clients.ts android",
+    "build:robots-mac": "bun scripts/robots-clients.ts mac",
     "server:install": "bun scripts/robots-server/cli.ts install",
     "server:status": "bun scripts/robots-server/cli.ts status",
     "test:robots-server": "bun scripts/robots-server-e2e.ts",

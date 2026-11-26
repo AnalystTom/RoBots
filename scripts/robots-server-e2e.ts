@@ -72,6 +72,18 @@ async function createAgent(connection: OwnerConnection, name: string) {
   return agentSchema.parse(reply.json);
 }
 
+async function createAgentOnReadyHost(connection: OwnerConnection, name: string) {
+  const deadline = Date.now() + AGENT_STOP_MS;
+  for (;;) {
+    try {
+      return await createAgent(connection, name);
+    } catch (error) {
+      if (Date.now() > deadline || !String(error).includes("answered 500")) throw error;
+      await new Promise((resolveDelay) => setTimeout(resolveDelay, 5_000));
+    }
+  }
+}
+
 async function deleteAgent(connection: OwnerConnection, agentId: string): Promise<void> {
   const deadline = Date.now() + AGENT_STOP_MS;
   for (;;) {
@@ -171,7 +183,7 @@ async function main(): Promise<void> {
   });
   const before = await step("the owner lists agents", () => listAgents(connection));
   const name = `Always-on check ${Date.now().toString(36)}`;
-  const created = await step("the owner creates an agent", () => createAgent(connection, name));
+  const created = await step("the owner creates an agent", () => createAgentOnReadyHost(connection, name));
   await step("the new agent is in the list", async () => {
     assert.ok((await listAgents(connection)).some((agent) => agent.id === created.id));
     assert.equal((await listAgents(connection)).length, before.length + 1);

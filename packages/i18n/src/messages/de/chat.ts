@@ -501,7 +501,7 @@ export const messages = {
   "chat.suggestion.detailsNamed": "{name} im Marketplace öffnen",
   "chat.suggestion.dismissed": "Vorschlag für {name} ausgeblendet.",
   "chat.suggestion.undo": "Rückgängig",
-  "chat.suggestion.localOnly": "Verbinde {name} in OpenBot auf deinem eigenen Computer.",
+  "chat.suggestion.localOnly": "Verbinde {name} in RoBots auf deinem eigenen Computer.",
   "chat.suggestion.unavailable": "Dieser Server kann {name} nicht verbinden.",
   "chat.suggestion.notAllowed": "Nur der Serverbesitzer oder ein Admin kann {name} verbinden.",
   "chat.mcpSignIn.notNeeded": "{name} funktioniert jetzt ohne Anmeldung.",
@@ -539,16 +539,15 @@ export const messages = {
     "Die Anfrage steht in deinem Nachrichtenfeld. Vervollständige sie und sende sie dann.",
   "chat.feedbackSent.keep": "Behalten",
   "chat.feedbackSent.removing": "Wird entfernt…",
-  "chat.feedbackSent.removeFailed":
-    "OpenBot konnte ihn nicht entfernen. Prüfe deine Verbindung und versuche es erneut.",
-  "chat.feedbackSent.removeSignedOut": "Melde dich bei OpenBot an, um ihn zu entfernen.",
+  "chat.feedbackSent.removeFailed": "RoBots konnte ihn nicht entfernen. Prüfe deine Verbindung und versuche es erneut.",
+  "chat.feedbackSent.removeSignedOut": "Melde dich bei RoBots an, um ihn zu entfernen.",
   "chat.feedbackSent.removeNotYours":
-    "OpenBot kann diesen Bericht nicht entfernen. Er wurde gesendet, bevor Berichte entfernt werden konnten, oder mit einem anderen Konto.",
-  "chat.feedbackSent.removeUnavailable": "OpenBot kann gerade keine Berichte entfernen. Versuche es später erneut.",
+    "RoBots kann diesen Bericht nicht entfernen. Er wurde gesendet, bevor Berichte entfernt werden konnten, oder mit einem anderen Konto.",
+  "chat.feedbackSent.removeUnavailable": "RoBots kann gerade keine Berichte entfernen. Versuche es später erneut.",
   "chat.feedbackSent.removeLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
-  "chat.feedbackSent.removeNotFound": "OpenBot findet diesen Bericht nicht im Chat.",
+  "chat.feedbackSent.removeNotFound": "RoBots findet diesen Bericht nicht im Chat.",
   "chat.feedbackSent.removeMoved":
-    "OpenBot kann diesen Bericht nicht entfernen. Er wurde an eine andere Stelle auf GitHub verschoben. Bitte das OpenBot-Team, ihn zu entfernen.",
+    "RoBots kann diesen Bericht nicht entfernen. Er wurde an eine andere Stelle auf GitHub verschoben. Bitte das OpenBot-Team, ihn zu entfernen.",
   "chat.feedbackWithdrawn.title": "Bericht entfernt",
   "chat.feedbackWithdrawn.badge": "Entfernt",
   "chat.feedbackWithdrawn.body":

@@ -24,6 +24,10 @@ describe("rebrandProse", () => {
     ["  // OpenBot keeps the file.", "  // OpenBot keeps the file."],
     ["   * OpenBot keeps the file.", "   * OpenBot keeps the file."],
     [`const label = "Add to OpenBot"; // OpenBot`, `const label = "Add to RoBots"; // OpenBot`],
+    ["`C:\\\\Users\\\\user\\\\OpenBot\\\\Agents`", "`C:\\\\Users\\\\user\\\\OpenBot\\\\Agents`"],
+    ["/(?:^|\\/)OpenBot\\/Shared\\//u", "/(?:^|\\/)OpenBot\\/Shared\\//u"],
+    ["/webhooks for OpenBot\\. @Bob/u", "/webhooks for RoBots\\. @Bob/u"],
+    ["'refuses OpenBot\\'s own bot'", "'refuses RoBots\\'s own bot'"],
   ])("keeps code identifiers and comments in %j", (input, output) => {
     expect(rebrandProse(input, "code")).toBe(output);
   });

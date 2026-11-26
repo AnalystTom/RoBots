@@ -7,7 +7,8 @@ export const UPSTREAM_NAME = "OpenBot";
 export const BRAND_NAME = "RoBots";
 const KEPT_PHRASES = [" Dev"] as const;
 const HEBREW_LETTER = /[֐-׿]/;
-const WORD_OR_PATH = /[A-Za-z0-9_@/.]/;
+const WORD_OR_PATH = /[A-Za-z0-9_@/.\\]/;
+const ESCAPED_PUNCTUATION = /[.,;:!?)'"]/;
 const WORD_OR_JOINER = /[A-Za-z0-9_/@-]/;
 
 export interface ExplicitEdit {
@@ -57,6 +58,7 @@ function isProseMention(text: string, index: number, style: TextStyle): boolean 
   if (before === "-" && !HEBREW_LETTER.test(text[index - 2] ?? "")) return false;
   if (before !== "-" && WORD_OR_PATH.test(before)) return false;
   if (WORD_OR_JOINER.test(after) && !(style === "prose" && isCompoundWord(text, end))) return false;
+  if (after === "\\" && !ESCAPED_PUNCTUATION.test(text[end + 1] ?? "")) return false;
   if (after === "." && /[A-Za-z0-9]/.test(text[end + 1] ?? "")) return false;
   if (style === "code" && (isBareLiteral(before, after) || isCommentLine(text, index))) return false;
   return !KEPT_PHRASES.some((phrase) => text.startsWith(phrase, end));

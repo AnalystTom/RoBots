@@ -82,7 +82,7 @@ export const SITE_EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   ),
   replaced(
     site("lib/site-metadata.ts"),
-    `"Meet RoBots on a dark grid background"`,
+    `"Meet OpenBot on a dark grid background"`,
     `"The RoBots robot mark and name on a dark background"`,
   ),
   renamed("apps/auth-api/scripts/smtp-stall-e2e.ts", `{ name: "OpenBot", email: CONFIG.from }`),

@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "メインチャットを開く",
   "conversation.header.resumeRemote": "リモート操作を再開",
   "conversation.header.openRemote": "リモート操作を開く",
+  "conversation.header.call": "{name} に電話",
+  "conversation.header.endCall": "通話を終了",
   "conversation.header.publish": "エージェントを公開",
   "conversation.header.browserActing": "{name} がブラウザーを操作しています",
   "conversation.header.agentFallback": "エージェント",

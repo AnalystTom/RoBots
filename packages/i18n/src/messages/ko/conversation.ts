@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "메인 채팅 열기",
   "conversation.header.resumeRemote": "원격 제어 재개",
   "conversation.header.openRemote": "원격 제어 열기",
+  "conversation.header.call": "{name}에게 전화",
+  "conversation.header.endCall": "통화 종료",
   "conversation.header.publish": "에이전트 게시",
   "conversation.header.browserActing": "{name}이(가) 브라우저를 제어하고 있어요",
   "conversation.header.agentFallback": "에이전트",

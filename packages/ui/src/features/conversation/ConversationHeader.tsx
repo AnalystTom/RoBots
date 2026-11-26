@@ -1,4 +1,4 @@
-import { Badge, Button, Clock3, Lock } from "@openbot/ui";
+import { Badge, Button, Clock3, Lock, Phone, PhoneOff } from "@openbot/ui";
 import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
 import type { AgentProfile } from "@openbot/ui/data";
 import { AgentAvatar } from "@openbot/ui/features/agents/AgentAvatar";
@@ -20,6 +20,7 @@ export interface ConversationHeaderProps {
   onOpenSettings: () => void;
   onOpenChat?: (() => void) | undefined;
   remoteControl?: ConversationHeaderRemoteControl | undefined;
+  call?: ConversationHeaderCall | undefined;
   pinnedMessages?: PinnedMessagesProps | undefined;
   threads?: JSX.Element | undefined;
   titleSelected?: boolean | undefined;
@@ -35,6 +36,11 @@ export interface ConversationHeaderRemoteControl {
   active: boolean;
   visible: boolean;
   onOpen: (trigger: HTMLButtonElement) => void;
+}
+
+export interface ConversationHeaderCall {
+  active: boolean;
+  onToggle: () => void;
 }
 
 const AGENT_TITLE_MIN_EM = 4;
@@ -170,6 +176,27 @@ export function ConversationHeader(props: ConversationHeaderProps) {
         </Show>
         <Show when={props.agent}>
           <ProviderModelPicker {...props.modelPicker} />
+        </Show>
+        <Show when={props.agent && props.call}>
+          {(call) => (
+            <Button
+              variant="ghost"
+              type="button"
+              class="header-panel-toggle conversation-call-button"
+              aria-label={
+                call().active
+                  ? t("conversation.header.endCall")
+                  : t("conversation.header.call", { name: props.agent?.name ?? "" })
+              }
+              aria-pressed={call().active ? "true" : "false"}
+              data-active={call().active ? "" : undefined}
+              onClick={() => call().onToggle()}
+            >
+              <Show when={call().active} fallback={<Phone aria-hidden="true" />}>
+                <PhoneOff aria-hidden="true" />
+              </Show>
+            </Button>
+          )}
         </Show>
         <Show when={props.remoteControl}>
           {(control) => (

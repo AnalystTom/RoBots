@@ -1,0 +1,49 @@
+{
+  "agent": "Chief",
+  "checks": [
+    {
+      "name": "header: the agent chat header shows a Call button",
+      "passed": true,
+      "detail": {
+        "pressed": "false"
+      }
+    },
+    {
+      "name": "call: Call opens the voice conversation for the agent",
+      "passed": true,
+      "detail": {
+        "open": true,
+        "phase": "Listening",
+        "error": null
+      }
+    },
+    {
+      "name": "call: the call reaches the listening state without an error",
+      "passed": true,
+      "detail": {
+        "phases": ["Listening"],
+        "mode": "transcribed"
+      }
+    },
+    {
+      "name": "call: the microphone is open during the call",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "header: the Call button becomes End call while the call runs",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "end: End call closes the conversation",
+      "passed": true,
+      "detail": null
+    },
+    {
+      "name": "end: End call releases the microphone",
+      "passed": true,
+      "detail": null
+    }
+  ]
+}

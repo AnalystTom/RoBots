@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "פתיחת הצ'אט הראשי",
   "conversation.header.resumeRemote": "חידוש השליטה מרחוק",
   "conversation.header.openRemote": "פתיחת השליטה מרחוק",
+  "conversation.header.call": "להתקשר אל {name}",
+  "conversation.header.endCall": "סיום השיחה",
   "conversation.header.publish": "פרסום הסוכן",
   "conversation.header.browserActing": "{name} שולט בדפדפן",
   "conversation.header.agentFallback": "סוכן",

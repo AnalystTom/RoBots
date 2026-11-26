@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "Hauptchat öffnen",
   "conversation.header.resumeRemote": "Fernsteuerung fortsetzen",
   "conversation.header.openRemote": "Fernsteuerung öffnen",
+  "conversation.header.call": "{name} anrufen",
+  "conversation.header.endCall": "Anruf beenden",
   "conversation.header.publish": "Agenten veröffentlichen",
   "conversation.header.browserActing": "{name} steuert den Browser",
   "conversation.header.agentFallback": "Agent",

@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "Ana sohbeti aç",
   "conversation.header.resumeRemote": "Uzaktan kontrolü sürdür",
   "conversation.header.openRemote": "Uzaktan kontrolü aç",
+  "conversation.header.call": "{name} ara",
+  "conversation.header.endCall": "Aramayı bitir",
   "conversation.header.publish": "Ajanı yayımla",
   "conversation.header.browserActing": "{name} tarayıcıyı kontrol ediyor",
   "conversation.header.agentFallback": "Ajan",

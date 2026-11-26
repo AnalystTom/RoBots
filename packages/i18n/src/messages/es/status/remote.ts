@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "La configuración de permisos está disponible en macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Este host usa una sesión Wayland. El escritorio remoto en Linux solo captura una sesión X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "No se pudo iniciar el servicio de escritorio remoto. Comprueba que la pantalla X11 de DISPLAY esté disponible.",
   "status.remote.setupInstallHost": "Instala el componente de host del escritorio remoto y vuelve a comprobarlo.",
   "status.remote.setupUpdateRuntime":
     "Actualiza el entorno de ejecución del escritorio remoto para comprobar los permisos de macOS.",

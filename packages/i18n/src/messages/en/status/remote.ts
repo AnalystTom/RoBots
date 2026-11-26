@@ -2,6 +2,10 @@ import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("status.remote", {
   "status.remote.setupMacOnly": "Permission setup is available on macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "This host runs a Wayland session. Remote desktop on Linux captures an X11 session only.",
+  "status.remote.setupLinuxServiceFailed":
+    "The remote desktop service could not start. Check that the X11 display in DISPLAY is reachable.",
   "status.remote.setupInstallHost": "Install the remote desktop host component, then check again.",
   "status.remote.setupUpdateRuntime": "Update the remote desktop runtime to check macOS permissions.",
   "status.remote.setupCheckFailed":

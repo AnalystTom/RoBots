@@ -242,9 +242,16 @@ export class RemoteScreenGateway {
       activeSessions: this.#sessions.size,
       message: null,
     };
-    if (this.#options.platform !== "darwin" || !this.#options.runtimePaths) {
+    if (this.#options.platform === "linux") {
+      result.guiSession = this.#linuxWithoutX11 ? "blocked" : "allowed";
+      if (this.#linuxWithoutX11) {
+        result.message = sourceText("status.remote.setupLinuxNeedsX11");
+        return result;
+      }
+    }
+    if (this.#options.platform === "win32" || !this.#options.runtimePaths) {
       result.message =
-        this.#options.platform !== "darwin"
+        this.#options.platform === "win32"
           ? sourceText("status.remote.setupMacOnly")
           : sourceText("status.remote.setupInstallHost");
       return result;
@@ -256,6 +263,10 @@ export class RemoteScreenGateway {
           const attempt0 = yield* Effect.gen({ self: this }, function* () {
             yield* this.#ensureRuntime();
             result.service = "allowed";
+            if (this.#options.platform === "linux") {
+              result.displays = this.#runtimeState?.displays.length ? "allowed" : "unavailable";
+              return result;
+            }
             if (!this.#runtime?.checkSetup) {
               result.message = sourceText("status.remote.setupUpdateRuntime");
               return result;
@@ -289,7 +300,11 @@ export class RemoteScreenGateway {
           }).pipe(Effect.result);
           if (Result.isFailure(attempt0)) {
             result.service = "failed";
-            result.message = sourceText("status.remote.setupServiceFailed");
+            result.message = sourceText(
+              this.#options.platform === "linux"
+                ? "status.remote.setupLinuxServiceFailed"
+                : "status.remote.setupServiceFailed",
+            );
           } else if (attempt0.success !== undefined) return attempt0.success;
         }),
       () =>

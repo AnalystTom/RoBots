@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "Instellen van toestemmingen is beschikbaar op macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Deze host draait een Wayland-sessie. Extern bureaublad op Linux legt alleen een X11-sessie vast.",
+  "status.remote.setupLinuxServiceFailed":
+    "De service voor extern bureaublad kon niet starten. Controleer of het X11-scherm in DISPLAY bereikbaar is.",
   "status.remote.setupInstallHost": "Installeer het hostonderdeel voor extern bureaublad en controleer opnieuw.",
   "status.remote.setupUpdateRuntime":
     "Werk de runtime voor extern bureaublad bij om de macOS-toestemmingen te controleren.",

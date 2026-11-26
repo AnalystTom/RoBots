@@ -3,6 +3,8 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "权限设置仅在 macOS 上可用。",
+  "status.remote.setupLinuxNeedsX11": "此主机运行的是 Wayland 会话。Linux 上的远程桌面只能捕获 X11 会话。",
+  "status.remote.setupLinuxServiceFailed": "远程桌面服务无法启动。请检查 DISPLAY 中的 X11 显示是否可访问。",
   "status.remote.setupInstallHost": "请先安装远程桌面主机组件，然后重新检查。",
   "status.remote.setupUpdateRuntime": "请更新远程桌面运行时以检查 macOS 权限。",
   "status.remote.setupCheckFailed": "Sunshine 未能完成权限检查，请检查主机会话后重试。",

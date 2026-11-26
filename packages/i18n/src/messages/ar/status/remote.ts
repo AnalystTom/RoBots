@@ -3,6 +3,9 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "إعداد الأذونات متاح على macOS.",
+  "status.remote.setupLinuxNeedsX11": "يعمل هذا المضيف بجلسة Wayland. يلتقط سطح المكتب البعيد على Linux جلسة X11 فقط.",
+  "status.remote.setupLinuxServiceFailed":
+    "تعذّر تشغيل خدمة سطح المكتب البعيد. تحقّق من إمكانية الوصول إلى شاشة X11 المحددة في DISPLAY.",
   "status.remote.setupInstallHost": "ثبّت مكوّن مضيف سطح المكتب البعيد، ثم تحقّق مرة أخرى.",
   "status.remote.setupUpdateRuntime": "حدّث بيئة تشغيل سطح المكتب البعيد للتحقق من أذونات macOS.",
   "status.remote.setupCheckFailed": "تعذّر على Sunshine إكمال التحقق من الأذونات. تحقّق من جلسة المضيف، ثم أعد المحاولة.",

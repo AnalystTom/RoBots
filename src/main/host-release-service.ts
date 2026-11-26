@@ -3,6 +3,7 @@ import type { HostReleaseStatus, UpdateStatus } from "@openbot/contracts/ipc";
 import { isNewerRelease, isValidSemver } from "@openbot/contracts/release-version";
 import { Deferred, Effect, Exit, Schema } from "effect";
 import { parse } from "yaml";
+import { RELEASE_FEED_BASE_URL } from "./download-url";
 
 class ReleaseCheckFailed extends Schema.TaggedError<ReleaseCheckFailed>()("ReleaseCheckFailed", {}) {}
 
@@ -18,17 +19,17 @@ function releaseTarget(platform: NodeJS.Platform, arch: string): ReleaseTarget |
   if (platform === "linux")
     return {
       feed: arch === "arm64" ? "latest-linux-arm64.yml" : "latest-linux.yml",
-      asset: (version) => `OpenBot-${version}-${arch === "x64" ? "x86_64" : "arm64"}.AppImage`,
+      asset: (version) => `RoBots-${version}-${arch === "x64" ? "x86_64" : "arm64"}.AppImage`,
     };
   if (platform === "darwin")
     return {
       feed: "latest-mac.yml",
-      asset: (version) => `OpenBot-${version}-${arch}.zip`,
+      asset: (version) => `RoBots-${version}-${arch}.zip`,
     };
   if (platform === "win32" && arch === "x64")
     return {
       feed: "latest.yml",
-      asset: (version) => `OpenBot-${version}-x64.exe`,
+      asset: (version) => `RoBots-${version}-x64.exe`,
     };
   return null;
 }
@@ -42,6 +43,7 @@ interface HostReleaseOptions {
   updateStatus: () => Pick<UpdateStatus, "phase" | "managedByHost">;
   installationMode: string | null;
   fetch?: typeof fetch;
+  feedBaseUrl?: string | null;
 }
 
 export const readInstallationMode = Effect.fn("HostRelease.readInstallationMode")(function* () {
@@ -57,14 +59,18 @@ export const readInstallationMode = Effect.fn("HostRelease.readInstallationMode"
 export class HostReleaseService {
   readonly #options: HostReleaseOptions;
   readonly #target: ReleaseTarget | null;
+  readonly #feedBaseUrl: string | null;
   #phase: HostReleaseStatus["phase"] = "idle";
   #latestVersion: string | null = null;
   #pending: Deferred.Deferred<HostReleaseStatus> | null = null;
 
   constructor(options: HostReleaseOptions) {
     this.#options = options;
+    this.#feedBaseUrl = options.feedBaseUrl === undefined ? RELEASE_FEED_BASE_URL : options.feedBaseUrl;
     this.#target =
-      options.packaged && isValidSemver(options.currentVersion) ? releaseTarget(options.platform, options.arch) : null;
+      this.#feedBaseUrl !== null && options.packaged && isValidSemver(options.currentVersion)
+        ? releaseTarget(options.platform, options.arch)
+        : null;
   }
 
   snapshot(): HostReleaseStatus {
@@ -96,9 +102,10 @@ export class HostReleaseService {
     this.#phase = "checking";
     this.#latestVersion = null;
     const target = this.#target;
+    const feedBaseUrl = this.#feedBaseUrl;
     return yield* Effect.gen({ self: this }, function* () {
       const version = yield* Effect.tryPromise({
-        try: (signal) => fetchLatestRelease(target, this.#options.fetch ?? fetch, signal),
+        try: (signal) => fetchLatestRelease(target, feedBaseUrl ?? "", this.#options.fetch ?? fetch, signal),
         catch: () => new ReleaseCheckFailed(),
       });
       this.#latestVersion = version;
@@ -121,8 +128,13 @@ export class HostReleaseService {
   }).bind(this);
 }
 
-async function fetchLatestRelease(target: ReleaseTarget, request: typeof fetch, signal: AbortSignal): Promise<string> {
-  const response = await request(`https://github.com/nightly-labs/openbot/releases/latest/download/${target.feed}`, {
+async function fetchLatestRelease(
+  target: ReleaseTarget,
+  feedBaseUrl: string,
+  request: typeof fetch,
+  signal: AbortSignal,
+): Promise<string> {
+  const response = await request(`${feedBaseUrl}/${target.feed}`, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
   });
   if (!response.ok || !response.body) {
@@ -153,5 +165,6 @@ async function fetchLatestRelease(target: ReleaseTarget, request: typeof fetch, 
 export function fetchLatestLinuxRelease(arch: string, request: typeof fetch, signal: AbortSignal): Promise<string> {
   const target = releaseTarget("linux", arch);
   if (!target) return Promise.reject(new Error("No release for this machine"));
-  return fetchLatestRelease(target, request, signal);
+  if (RELEASE_FEED_BASE_URL === null) return Promise.reject(new Error("No release feed is configured"));
+  return fetchLatestRelease(target, RELEASE_FEED_BASE_URL, request, signal);
 }

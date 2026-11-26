@@ -1,0 +1,52 @@
+import { strict as assert } from "node:assert";
+import { spawnSync } from "node:child_process";
+import { mkdir, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { createOpenBotLogger } from "@openbot/logging";
+import { brandProblems, scanVisibleBrand } from "./robots-brand-guard";
+import { ROOT } from "./robots-brand-overlay";
+
+const logger = createOpenBotLogger("robots-brand-e2e");
+const REPORT = join(ROOT, ".openbot-build/robots-brand/e2e.json");
+
+const real = spawnSync("bun", ["scripts/robots-brand.ts", "check"], { cwd: ROOT, encoding: "utf8" });
+assert.equal(real.status, 0, `The real tree must pass the brand check:\n${real.stderr}${real.stdout}`);
+
+const regression = await scanVisibleBrand({
+  "src/renderer/src/features/e2e/Probe.tsx": "export const Probe = () => <h1>Welcome to OpenBot</h1>;\n",
+});
+const regressionProblems = brandProblems(regression);
+assert.ok(
+  regressionProblems.some((problem) => problem.includes("Probe.tsx:1") && problem.includes("OpenBot")),
+  "A new user-visible OpenBot string must fail the check.",
+);
+
+const channel = await scanVisibleBrand({
+  "src/main/Probe.ts": 'const feed = "https://github.com/nightly-labs/openbot/releases/latest/download/latest.yml";\n',
+});
+assert.ok(
+  channel.updateChannels.some((match) => match.file === "src/main/Probe.ts"),
+  "A link to the upstream release feed must fail the check.",
+);
+
+const allowed = await scanVisibleBrand({
+  "src/main/Probe.ts": 'const header = { "OpenBot-Protocol-Version": "1" };\n',
+});
+assert.deepEqual(brandProblems(allowed), [], "An allowed wire header must pass.");
+
+await mkdir(join(ROOT, ".openbot-build/robots-brand"), { recursive: true });
+await writeFile(
+  REPORT,
+  `${JSON.stringify(
+    {
+      realTreeExit: real.status,
+      mentionsInRealTree: regression.mentions,
+      injectedRegressionProblems: regressionProblems,
+      injectedChannelMatches: channel.updateChannels,
+      allowedHeaderProblems: brandProblems(allowed),
+    },
+    null,
+    2,
+  )}\n`,
+);
+logger.info(`RoBots brand e2e passed. Report: ${REPORT}`);

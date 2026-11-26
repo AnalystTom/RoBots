@@ -269,10 +269,10 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
         text: "Download the AppImage for your processor. To find which one you need, run this command: x86_64 means x64, and aarch64 means arm64.",
         code: "uname -m",
       },
-      { text: "Make the AppImage executable.", code: "chmod +x OpenBot-*.AppImage" },
+      { text: "Make the AppImage executable.", code: "chmod +x RoBots-*.AppImage" },
       {
         text: "Run it. On the first start, RoBots adds itself to your app launcher, so that openbot:// links open it.",
-        code: "./OpenBot-*.AppImage",
+        code: "./RoBots-*.AppImage",
       },
       CONNECT_STEP,
     ],
@@ -282,7 +282,7 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
         steps: [
           {
             text: "These distributions restrict the user namespaces that the Electron sandbox needs, so RoBots exits during launch until you install its AppArmor profile. Take the profile out of the AppImage:",
-            code: "./OpenBot-*.AppImage --appimage-extract resources/linux/openbot.apparmor",
+            code: "./RoBots-*.AppImage --appimage-extract resources/linux/openbot.apparmor",
           },
           {
             text: "Install the profile, then reload AppArmor:",

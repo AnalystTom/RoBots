@@ -1,2 +1,3 @@
-export const DOWNLOAD_URL = "https://openbot.run/download";
-export const RELEASES_URL = "https://github.com/nightly-labs/openbot/releases";
+export const RELEASES_URL = "https://github.com/AnalystTom/robots-openbot/releases";
+export const DOWNLOAD_URL = RELEASES_URL;
+export const RELEASE_FEED_BASE_URL: string | null = null;

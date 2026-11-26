@@ -1150,7 +1150,7 @@ command -v age >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -
     if (!VERSION_PATTERN.test(version) || !asset || !/^[0-9a-f]{64}$/u.test(sha256)) {
       throw new Error(`Release ${release.tag_name} has no x86_64 AppImage with a SHA-256.`);
     }
-    if (!asset.browser_download_url.startsWith("https://github.com/nightly-labs/openbot/releases/download/")) {
+    if (!asset.browser_download_url.startsWith("https://github.com/AnalystTom/robots-openbot/releases/download/")) {
       throw new Error(`The AppImage of release ${version} is not on the releases of the repository.`);
     }
     return { version, url: asset.browser_download_url, sha256 };

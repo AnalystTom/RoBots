@@ -190,7 +190,7 @@
     "date": "2026-11-19",
     "notices": [
       "Actualiza también a esta versión cada servidor al que te has unido. En un servidor, las copias pequeñas de las imágenes del lienzo de flujos de trabajo, las duraciones de vídeo personalizadas y los agentes que terminan una solicitud sin “Continuar” solo funcionan cuando el servidor tiene esta versión.",
-      "En Linux, si RoBots sigue lento después de la actualización, elimina el archivo `~/.config/OpenBot/gpu-crash.json` y vuelve a iniciar RoBots.",
+      "En Linux, si RoBots sigue lento después de la actualización, elimina el archivo `~/.config/RoBots/gpu-crash.json` y vuelve a iniciar RoBots.",
       "Si configuraste Pensamiento en Ajustes del proveedor para un agente de Mistral, vuelve a seleccionar el nivel en el menú Esfuerzo y restablece la fila antigua de Pensamiento."
     ],
     "groups": [

@@ -38,10 +38,10 @@ class CliError extends Error {
 function automationDir() {
   const override = process.env.OPENBOT_AUTOMATION_DIR;
   if (override) return override;
-  if (process.platform === "darwin") return join(homedir(), "Library", "Application Support", "OpenBot", "automation");
+  if (process.platform === "darwin") return join(homedir(), "Library", "Application Support", "RoBots", "automation");
   if (process.platform === "win32")
-    return join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "OpenBot", "automation");
-  return join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "OpenBot", "automation");
+    return join(process.env.APPDATA ?? join(homedir(), "AppData", "Roaming"), "RoBots", "automation");
+  return join(process.env.XDG_CONFIG_HOME ?? join(homedir(), ".config"), "RoBots", "automation");
 }
 
 /** @returns {Promise<{ url: string, token: string }>} */

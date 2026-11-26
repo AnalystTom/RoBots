@@ -1454,7 +1454,7 @@ export const messages = {
   "mobile.server.update.path.container":
     "En el host de Docker, descarga la nueva imagen de RoBots y vuelve a crear el contenedor con los mismos volúmenes de datos. Espera primero a que termine el trabajo activo. Conserva los volúmenes existentes para preservar tus datos.",
   "mobile.server.update.path.manual":
-    "Esta instalación no puede reemplazarse a sí misma. Pide al administrador del host que instale la versión compatible de github.com/nightly-labs/openbot/releases. Conserva los datos existentes de RoBots.",
+    "Esta instalación no puede reemplazarse a sí misma. Pide al administrador del host que instale la versión compatible de github.com/AnalystTom/robots-openbot/releases. Conserva los datos existentes de RoBots.",
   "mobile.server.update.path.unavailable":
     "Esta es una versión de desarrollo. Usa una versión instalada de RoBots para buscar actualizaciones.",
   "mobile.server.update.check": "Buscar actualizaciones",

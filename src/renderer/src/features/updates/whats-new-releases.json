@@ -190,7 +190,7 @@
     "date": "2026-11-19",
     "notices": [
       "Update each joined server to this version too. On a server, small copies of the pictures on the Workflows canvas, Custom video lengths and agents that finish a request without a \"continue\" work only when the server has this version.",
-      "On Linux, if RoBots is still slow after the upgrade, delete the file `~/.config/OpenBot/gpu-crash.json` and start RoBots again.",
+      "On Linux, if RoBots is still slow after the upgrade, delete the file `~/.config/RoBots/gpu-crash.json` and start RoBots again.",
       "If you set Thinking under Provider settings for a Mistral agent, select the level again in the Effort menu and reset the old Thinking row."
     ],
     "groups": [

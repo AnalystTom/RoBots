@@ -73,7 +73,7 @@ export const requestLinkDeviceCode = Effect.fn("Link.requestDeviceCode")(functio
     {
       client_id: LINK_CLIENT_ID,
       scope: LINK_SCOPE,
-      connection_label: `${LINK_CLIENT_HINT} on ${hostname()}`,
+      connection_label: `RoBots on ${hostname()}`,
       client_hint: LINK_CLIENT_HINT,
     },
     options.signal,

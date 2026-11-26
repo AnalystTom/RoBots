@@ -564,6 +564,7 @@
     "check:assets": "bun scripts/check-image-assets.ts",
     "robots:brand": "bun scripts/robots-brand.ts apply",
     "check:robots-brand": "bun scripts/robots-brand.ts check",
+    "test:robots-brand": "bun scripts/robots-brand-e2e.ts",
     "check:doc-links": "bun scripts/check-doc-links.ts",
     "check:app-minimum-version": "bun scripts/check-app-minimum-version.ts",
     "check:agent-context": "bun scripts/agent-context-budget.ts",

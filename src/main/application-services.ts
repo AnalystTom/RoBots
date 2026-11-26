@@ -249,7 +249,9 @@ import {
   applyDevelopmentRemoteAccount,
   type DevelopmentRemoteRole,
   readDevelopmentClientTransport,
+  readDevelopmentConnectionAccount,
   readDevelopmentHostEmail,
+  readDevelopmentPeer,
   startDevelopmentRemoteRole,
 } from "./development-remote-bootstrap";
 import { performDynamicIslandCriticalAction } from "./dynamic-island-actions";
@@ -1085,6 +1087,9 @@ export async function createApplicationServices({
   let criticalActionTargets: { agents: AgentService; host: HostService; remoteServers: RemoteServerManager } | null =
     null;
   const windowKind = aboveAppsWindowKind(Boolean(hostedServer || serverModeEnvironment || localServerChild));
+  const developmentPeer = readDevelopmentPeer(
+    developmentRemoteRole === "client" ? process.env.OPENBOT_DEV_PEER_CONNECTION : undefined,
+  );
   const language = new LanguageService({
     path: join(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE),
     systemLocale: app.getLocale(),
@@ -2905,8 +2910,10 @@ export async function createApplicationServices({
       applyDevelopmentRemoteAccount({
         role: developmentRemoteRole,
         testClientEnabled: developmentTestClientEnabled,
+        connectionAccount: readDevelopmentConnectionAccount(process.env.OPENBOT_DEV_CONNECTION_ACCOUNT),
         clientTransport: readDevelopmentClientTransport(process.env.OPENBOT_DEV_CLIENT_TRANSPORT),
         hostEmail: readDevelopmentHostEmail(process.env.OPENBOT_DEV_HOST_EMAIL),
+        peerEmail: developmentPeer.email,
         centralAuth,
         teamStore,
         setupFile,
@@ -3890,7 +3897,10 @@ export async function createApplicationServices({
       },
       webrtcTransport: new TeamWebRtcClientTransport({
         bridge: teamWebRtcBridge,
-        listHosts: () => centralAuth.listRemoteHosts(),
+        listHosts: () =>
+          centralAuth
+            .listRemoteHosts()
+            .pipe(Effect.map((hosts) => hosts.filter((host) => host.hostId !== developmentPeer.sharedServerId))),
         startSession: (hostId) => centralAuth.startRemoteSession(hostId),
         issueTicket: (sessionId, clientPublicKey) => centralAuth.issueRemoteSessionTicket(sessionId, clientPublicKey),
         endSession: (sessionId) => centralAuth.endRemoteSession(sessionId),
@@ -3994,6 +4004,7 @@ export async function createApplicationServices({
       startDevelopmentRemoteRole({
         role: developmentRemoteRole,
         testClientEnabled: developmentTestClientEnabled,
+        connectionAccount: readDevelopmentConnectionAccount(process.env.OPENBOT_DEV_CONNECTION_ACCOUNT),
         clientTransport: readDevelopmentClientTransport(process.env.OPENBOT_DEV_CLIENT_TRANSPORT),
         host,
         remoteServers,

@@ -26,7 +26,7 @@ export interface AgentDockPreference {
 }
 
 const DEFAULT_PREFERENCE: AgentDockPreference = {
-  shown: !import.meta.env.DEV,
+  shown: !import.meta.env.DEV || import.meta.env.RENDERER_VITE_OPENBOT_AGENT_DOCK === "shown",
   placement: "screen",
   display: { kind: "window" },
   edge: "right",

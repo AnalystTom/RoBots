@@ -80,12 +80,12 @@ export function developmentEnvironmentForTarget(
     ...environment,
     OPENBOT_DEV_TEST_CLIENT_ENABLED: target === "test-client" || target === "share" ? "1" : "0",
   };
-  if (target === "share") return { ...base, OPENBOT_API_HOST: "127.0.0.1" };
+  if (target === "share") return { ...base, OPENBOT_API_HOST: "127.0.0.1", OPENBOT_DEV_CONNECTION_ACCOUNT: "owner" };
   if (target !== "peer") return base;
   if (!environment.OPENBOT_AUTH_API_URL || !environment[PEER_CONNECTION_VARIABLE]) {
     throw new Error("Start a peer app with `bun run dev:peer <ssh-host>`, not with the peer target directly.");
   }
-  return { ...base, OPENBOT_DEV_REMOTE_ROLE: "client" };
+  return { ...base, OPENBOT_DEV_REMOTE_ROLE: "client", RENDERER_VITE_OPENBOT_AGENT_DOCK: "shown" };
 }
 
 export function writePeerConnection(environment: NodeJS.ProcessEnv): void {
@@ -145,7 +145,11 @@ export function createDevelopmentServiceSpec(
   }
 
   const isTestClient = name === "test-client";
-  const outputDirectory = isTestClient ? "out-dev-test-client" : "out-dev-app";
+  const outputDirectory = isTestClient
+    ? "out-dev-test-client"
+    : childEnvironment.OPENBOT_DEV_REMOTE_ROLE === "client"
+      ? "out-dev-peer"
+      : "out-dev-app";
   const electronVite = resolvePackageBin(projectRoot, "electron-vite");
   return {
     name,

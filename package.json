@@ -128,6 +128,7 @@
     "dev:test-client": "bun scripts/dev-services.ts test-client",
     "dev:share": "bun scripts/dev-services.ts share",
     "dev:peer": "bun scripts/dev-peer.ts",
+    "dev:phone": "bun scripts/dev-phone.ts",
     "dev:extension": "bun scripts/dev-extension.ts",
     "dev:all": "bun scripts/dev-services.ts all",
     "dev:slack": "bun scripts/dev-services.ts app --slack",

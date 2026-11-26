@@ -3,6 +3,7 @@ node_modules/
 out/
 out-*/
 dist/
+dist-android/
 apps/*/dist/
 apps/*/.wrangler/
 apps/*/worker-configuration.d.ts

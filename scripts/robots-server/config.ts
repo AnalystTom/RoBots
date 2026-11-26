@@ -26,7 +26,7 @@ interface RobotsServerUrls {
 
 export const DEFAULT_ROBOTS_SERVER_CONFIG = {
   ownerEmail: "openbot-dev-host@example.com",
-  robotsAccountUrl: "http://127.0.0.1:3193",
+  robotsAccountUrl: "http://127.0.0.1:5193",
   localPorts: { account: 3195, signal: 3196, signalHealth: 3197, teamApi: 3198, hostDebug: 3199 },
   tailnetPorts: { account: 10010, signal: 10011, host: 10012 },
 } as const;

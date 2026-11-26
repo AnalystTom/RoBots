@@ -33,22 +33,6 @@ import { planSiteAssets, SITE_EXPLICIT_EDITS, SITE_TEXT_SCOPES } from "./robots-
 const CATALOG_DIRECTORY = "packages/i18n/src/messages";
 const logger = createOpenBotLogger("robots-brand");
 
-const WHATS_NEW_LANGUAGES = [
-  "ar",
-  "de",
-  "es",
-  "fr",
-  "he",
-  "it",
-  "ja",
-  "ko",
-  "nl",
-  "pl",
-  "pt",
-  "ru",
-  "tr",
-  "zh",
-] as const;
 const DEV_HOST_NAME = "RoBots Dev Host";
 const UPSTREAM_RELEASES = "github.com/nightly-labs/openbot/releases";
 const ROBOTS_RELEASES = "github.com/AnalystTom/robots-openbot/releases";
@@ -168,18 +152,6 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("apps/status/src/model.ts", "Cloud servers that OpenBot runs for you"),
   renamed("apps/auth-api/src/components/marketplace/marketplace-prototype-fixtures.ts", `creatorName === "OpenBot"`),
   ...[
-    `"Application Support", "OpenBot", "automation"`,
-    `"Roaming"), "OpenBot", "automation"`,
-    `".config"), "OpenBot", "automation"`,
-  ].map((line) => renamed("resources/cli/openbot-cli.mjs", line)),
-  ...[...WHATS_NEW_LANGUAGES.map((language) => `whats-new/${language}.json`), "whats-new-releases.json"].map((file) =>
-    replaced(
-      `src/renderer/src/features/updates/${file}`,
-      "~/.config/OpenBot/gpu-crash.json",
-      "~/.config/RoBots/gpu-crash.json",
-    ),
-  ),
-  ...[
     "apps/browser-extension/microphone.html",
     "apps/browser-extension/offscreen.html",
     "apps/browser-extension/sidepanel.html",
@@ -235,6 +207,7 @@ const TEXT_SCOPES: readonly TextScope[] = [
       "scripts/robots-brand-overlay.ts",
       "scripts/robots-brand-overlay.test.ts",
       "scripts/robots-brand-site.ts",
+      "scripts/robots-brand-e2e.ts",
       "scripts/build-production-catalog.ts",
       "scripts/build-remote-desktop-runtime.ts",
       "scripts/cla.ts",

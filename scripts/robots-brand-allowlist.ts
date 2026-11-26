@@ -66,9 +66,9 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
   {
     id: "data-paths",
     reason:
-      "Folders on disk: ~/OpenBot/Agents, ~/OpenBot/Shared, /opt/OpenBot, the macOS host manager folder, the Windows install folders. A rename would hide the data of an existing install, and migrations are irreversible.",
+      "Folders on disk: the user data folder of the packaged app (pinned to RoBots so existing profiles carry over), ~/OpenBot/Agents, ~/OpenBot/Shared, /opt/OpenBot, the macOS host manager folder, the Windows install folders. A rename would hide the data of an existing install, and migrations are irreversible.",
     files: /./,
-    text: /OpenBot\/(Shared|Agents|Bots|Sites|Servers|HostManager|hosted|staged)|"OpenBot", "(automation|provider-runtimes|openbot-dev-instances|dev|Servers)"|join\(homedir\(\), "OpenBot"|join\(homePath, "OpenBot"\)|\/opt\/OpenBot|Application Support\/OpenBot|\$(PROFILE|APPDATA)\\OpenBot|"~\/OpenBot|segment === "OpenBot"|~\/OpenBot|OpenBot\\\/Shared/,
+    text: /OpenBot\/(Shared|Agents|Bots|Sites|Servers|HostManager|hosted|staged)|"OpenBot", "(automation|provider-runtimes|openbot-dev-instances|dev|Servers)"|join\(homedir\(\), "OpenBot"|join\(homePath, "OpenBot"\)|\/opt\/OpenBot|Application Support\/OpenBot|\$(PROFILE|APPDATA)\\OpenBot|"~\/OpenBot|segment === "OpenBot"|~\/OpenBot|\.config\/OpenBot|USER_DATA_DIRECTORY_NAME = "OpenBot"|OpenBot\\\/Shared/,
   },
   {
     id: "native-module-names",

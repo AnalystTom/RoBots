@@ -1,6 +1,6 @@
 import { type ChildProcess, execFileSync, spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { type NetworkInterfaceInfo, networkInterfaces } from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -44,7 +44,9 @@ import { prepareDevelopmentEnvironment } from "./prepare-dev-environment";
 const logger = createOpenBotLogger("dev-services");
 
 export type DevelopmentService = "api" | "remote" | "app" | "test-client";
-type DevelopmentTarget = Exclude<DevelopmentService, "remote"> | "all";
+type DevelopmentTarget = Exclude<DevelopmentService, "remote"> | "all" | "share" | "peer";
+const PEER_CONNECTION_VARIABLE = "OPENBOT_DEV_PEER_CONNECTION";
+const DEVELOPMENT_API_READY_TIMEOUT_MS = 180_000;
 type DevelopmentNetworkInterfaces = NodeJS.Dict<Array<Pick<NetworkInterfaceInfo, "address" | "family" | "internal">>>;
 
 export interface DevelopmentServiceSpec {
@@ -74,10 +76,24 @@ export function developmentEnvironmentForTarget(
   target: DevelopmentTarget,
   environment: NodeJS.ProcessEnv = process.env,
 ): NodeJS.ProcessEnv {
-  return {
+  const base = {
     ...environment,
-    OPENBOT_DEV_TEST_CLIENT_ENABLED: target === "test-client" ? "1" : "0",
+    OPENBOT_DEV_TEST_CLIENT_ENABLED: target === "test-client" || target === "share" ? "1" : "0",
   };
+  if (target === "share") return { ...base, OPENBOT_API_HOST: "127.0.0.1" };
+  if (target !== "peer") return base;
+  if (!environment.OPENBOT_AUTH_API_URL || !environment[PEER_CONNECTION_VARIABLE]) {
+    throw new Error("Start a peer app with `bun run dev:peer <ssh-host>`, not with the peer target directly.");
+  }
+  return { ...base, OPENBOT_DEV_REMOTE_ROLE: "client" };
+}
+
+export function writePeerConnection(environment: NodeJS.ProcessEnv): void {
+  const connection = environment[PEER_CONNECTION_VARIABLE];
+  if (!connection) return;
+  const path = developmentRemoteConnectionPath(environment);
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
+  writeFileSync(path, `${connection}\n`, { encoding: "utf8", mode: 0o600 });
 }
 
 const scriptsRoot = dirname(fileURLToPath(import.meta.url));
@@ -98,6 +114,7 @@ const DEFAULT_REMOTE_DEBUGGING_PORTS = {
 export function servicesForTarget(target: DevelopmentTarget): DevelopmentService[] {
   if (target === "all") return ["api", "remote", "app"];
   if (target === "test-client") return ["api", "remote", "app", "test-client"];
+  if (target === "peer") return ["app"];
   if (target === "api") return ["api"];
   return ["api", "remote", "app"];
 }
@@ -217,10 +234,14 @@ export interface DevelopmentInvocation {
   foreground: boolean;
 }
 
+function isDevelopmentTarget(value: string): value is DevelopmentTarget {
+  return ["api", "app", "test-client", "all", "share", "peer"].includes(value);
+}
+
 export function parseDevelopmentTarget(args: string[]): DevelopmentInvocation {
   const target = args.find((argument) => !argument.startsWith("--")) ?? "all";
-  if (target !== "api" && target !== "app" && target !== "test-client" && target !== "all") {
-    throw new Error(`Unknown development target: ${target}. Use api, app, test-client, or all.`);
+  if (!isDevelopmentTarget(target)) {
+    throw new Error(`Unknown development target: ${target}. Use api, app, test-client, share, peer, or all.`);
   }
   const unsupportedOption = args.find(
     (argument) => argument.startsWith("--") && !DEVELOPMENT_OPTIONS.some((option) => option === argument),
@@ -330,6 +351,8 @@ async function main(): Promise<void> {
   const closeSlackTunnels = slack ? await attachSlackTunnels(specs, projectRoot) : null;
 
   try {
+    const app = specs.find((spec) => spec.name === "app");
+    if (target === "peer" && app) writePeerConnection(app.env);
     const seed = developmentProfileToSeed(specs);
     if (seed) seedDevelopmentProfile(seed.profile, seed.env);
 
@@ -652,7 +675,7 @@ function isPrivateIpv4(address: string): boolean {
 async function waitForDevelopmentApi(portValue: string | undefined, child: ChildProcess): Promise<void> {
   const port = readPort(portValue);
   if (!port) throw new Error("The development API port is missing.");
-  const deadline = Date.now() + 30_000;
+  const deadline = Date.now() + DEVELOPMENT_API_READY_TIMEOUT_MS;
   while (Date.now() < deadline) {
     if (child.exitCode !== null) throw new Error("The development Auth API stopped before it became ready.");
     try {

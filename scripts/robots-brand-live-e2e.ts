@@ -13,10 +13,8 @@ import { ROOT, UPSTREAM_NAME } from "./robots-brand-overlay";
 const logger = createOpenBotLogger("robots-brand-live-e2e");
 const upstreamName = new RegExp(UPSTREAM_NAME, "i");
 const MAIN_UI_HEADING = "Choose your language";
-const LOADING_TITLE = "Connecting to RoBots";
-type RenderedPage = { text: string; landmark: boolean };
-function isMainUi({ text, landmark }: RenderedPage): boolean {
-  return !text.includes(LOADING_TITLE) && (text.includes(MAIN_UI_HEADING) || landmark);
+function isMainUi(visibleText: string): boolean {
+  return visibleText.includes(MAIN_UI_HEADING);
 }
 
 const ARTIFACT_DIR = join(ROOT, ".openbot-build/robots-brand/live");
@@ -218,19 +216,13 @@ async function main(): Promise<void> {
         .flatMap((context) => context.pages())
         .filter((item) => !item.url().startsWith("devtools://"));
       for (const candidate of pages) {
-        const rendered = await candidate
-          .evaluate(() => ({ text: document.body?.innerText ?? "", landmark: document.querySelector("main") !== null }))
-          .catch((): RenderedPage => ({ text: "", landmark: false }));
-        if (isMainUi(rendered)) return candidate;
+        const visibleText = await candidate.evaluate(() => document.body?.innerText ?? "").catch(() => "");
+        if (isMainUi(visibleText)) return candidate;
       }
       return undefined;
     });
     await delay(2000);
-    const rendered = await page.evaluate(() => ({
-      text: document.body.innerText,
-      landmark: document.querySelector("main") !== null,
-    }));
-    const visibleText = rendered.text;
+    const visibleText = await page.evaluate(() => document.body.innerText);
     const screenshotPath = join(ARTIFACT_DIR, "main-window.png");
     await page.screenshot({ path: screenshotPath });
     const documentTitle = await page.title();
@@ -244,7 +236,7 @@ async function main(): Promise<void> {
       documentTitle,
       visibleTextSample: visibleText.slice(0, 1500),
       visibleUpstreamMatches: visibleText.split("\n").filter((line) => upstreamName.test(line)),
-      mainUiRendered: isMainUi(rendered),
+      mainUiRendered: isMainUi(visibleText),
       screenshot: screenshotPath,
       stderrTail: stderr.slice(-2000),
     };
@@ -262,7 +254,8 @@ async function main(): Promise<void> {
       `No menu label may say ${UPSTREAM_NAME}.`,
     );
     assert.deepEqual(report.visibleUpstreamMatches, [], `No visible line may say ${UPSTREAM_NAME}.`);
-    assert.ok(report.mainUiRendered, "The rendered page must show the main RoBots UI, not the loading splash.");
+    assert.ok(report.mainUiRendered, "The rendered page must show the onboarding heading, not the loading splash.");
+    assert.match(visibleText, /RoBots/, "The rendered main UI must show the RoBots name.");
 
     await browser.close();
     logger.info(JSON.stringify(report, null, 2));

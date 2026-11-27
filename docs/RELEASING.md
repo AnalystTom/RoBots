@@ -451,6 +451,9 @@ A store that a newer version replaced is `Skipped (Android)`, and `/changelog` s
 `bun run mobile:release` does each step from a menu and opens the pull request
 (`apps/mobile/README.md#release-menu`).
 
+Over-the-air updates are disabled in RoBots builds (`updates.enabled` is `false`), so the
+`mobile:ota:*` commands below reach no phone until RoBots runs its own update server.
+
 A fix with no native change can go to the phones of a store version with no store review, as an
 over-the-air update: `bun run mobile:ota:publish`. Its notes get a section with a fourth number, such
 as `1.5.0.1`, from `bun run mobile:release:ota`; the store version and `app.json` do not change. The

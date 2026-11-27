@@ -5,6 +5,8 @@ answers the [Expo Updates protocol](https://docs.expo.dev/technical-specs/expo-u
 1, for the `expo-updates` client in each store binary. It replaces EAS Update: the binaries name
 this server in `updates.url` of `apps/mobile/app.json`.
 
+OTA is disabled in RoBots builds (`updates.enabled` is `false`). This Worker reaches no phone until RoBots runs its own update server.
+
 How to publish, roll out and take back an update is in
 [the mobile README](../mobile/README.md#over-the-air-updates). This file describes the server.
 

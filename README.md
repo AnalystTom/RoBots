@@ -456,8 +456,8 @@ See [web client delivery](docs/web-client.md) for the release gate and focused c
 | `bun run check:assets` | Fail when a tracked image or video file is outside the product asset directories. Pull request screenshots go in the pull request body. |
 | `bun run check:doc-links` | Fail when a link in a tracked Markdown file names a Markdown file that does not exist, or an anchor that the file does not have. |
 | `bun run robots:brand` | Apply the RoBots brand overlay to the tracked files: user-visible strings, icons and site assets. Upstream sync can run it again. |
-| `bun run check:robots-brand` | Fail when the tree still shows OpenBot to a user, or when the overlay is not applied. Runs in `check:desktop:static`. |
-| `bun run test:robots-brand` | Run the brand guard against the real tree, and against a probe that adds a visible OpenBot string or an upstream update channel. |
+| `bun run check:robots-brand` | Fail when the tree still shows the upstream product name to a user, or when the overlay is not applied. Runs in `check:desktop:static`. |
+| `bun run test:robots-brand` | Run the brand guard against the real tree, and against a probe that adds a visible upstream product name or an upstream update channel. |
 | `bun run test:robots-brand-live` | Start the built app and check that its main window and app name say RoBots. Needs `bun run build` first. |
 | `bun run verify:preload` | After `bun run build`, run the built preload with a fake Electron. Fail when it loads a module that a sandboxed preload cannot load, uses `import()`, or exposes a method that `IPC_ENDPOINTS` does not name. |
 | `bun run types:ratchet` | Hold each TypeScript option in `tools/typescript/type-baseline.json` to its error count per file in every project that extends `tsconfig.base.json`. A new error fails. Add `--write` after a fix to lower the baseline, or `--add=<option>` to start an option at its current counts. |

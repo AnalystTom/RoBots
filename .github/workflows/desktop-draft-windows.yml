@@ -1,0 +1,39 @@
+name: Desktop draft (windows)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag or commit to build.
+        type: string
+        default: main
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop-draft-windows
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build unsigned windows installers and attach them to the draft release
+    runs-on: [self-hosted, ci-linux]
+    timeout-minutes: 120
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+        with:
+          install: none
+
+      - name: Build and upload to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/desktop-draft-release.sh windows --ref HEAD --upload

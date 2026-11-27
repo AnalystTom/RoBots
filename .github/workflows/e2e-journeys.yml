@@ -1,0 +1,36 @@
+name: First-run journeys
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-journeys-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: [self-hosted, ci-linux]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: AnalystTom/ci/actions/check@v1
+        with:
+          scripts: build test:e2e:replay
+      - name: Write journey reports to the job summary
+        if: always()
+        run: |
+          {
+            echo "## First-run journeys"
+            for report in .openbot-build/e2e-journeys/web/report.json .openbot-build/e2e-journeys/desktop.json; do
+              if [ -f "$report" ]; then
+                echo "### $report"
+                echo '```json'
+                cat "$report"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

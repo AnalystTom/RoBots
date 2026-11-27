@@ -103,6 +103,8 @@ which starts all projects at the same time. The hook used it until it selected p
 33 CPU-seconds and 8 GB of memory for each commit of code.
 
 The source of truth for CI is [.github/workflows/ci.yml](../.github/workflows/ci.yml).
+The first-run journeys run in a separate workflow, [.github/workflows/e2e-journeys.yml](../.github/workflows/e2e-journeys.yml),
+on the `[self-hosted, ci-linux]` runners. See [scripts/e2e/README.md](../scripts/e2e/README.md).
 Its main jobs are:
 
 | Job | Runner | Commands |

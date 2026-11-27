@@ -14,6 +14,7 @@ import { readLocalRuntimeVars } from "./src/server/runtime-env";
 export default defineConfig(({ command }) => {
   const port = readApiPort(process.env.OPENBOT_API_PORT);
   const localRuntimeVars = command === "serve" ? readLocalRuntimeVars(process.env) : {};
+  const localStatePath = command === "serve" ? process.env.OPENBOT_DEV_API_STATE_PATH : undefined;
   if (localRuntimeVars.APNS_PRIVATE_KEY) {
     localRuntimeVars.APNS_ORIGIN = `http://127.0.0.1:${port}${DEVELOPMENT_APNS_PATH}`;
   }
@@ -28,7 +29,6 @@ export default defineConfig(({ command }) => {
     optimizeDeps: {
       exclude: ["@norbert_bodziony/bloub", "@norbert_bodziony/bloub/plush"],
     },
-    // in each copy, so the minifier moves `/*!` and `@license` comments to the end of each file.
     esbuild: { legalComments: "eof" },
     build: {
       assetsInlineLimit: (file) => (file.endsWith(".vtt") ? false : undefined),
@@ -47,6 +47,7 @@ export default defineConfig(({ command }) => {
       developmentApnsProxy(),
       cloudflare({
         viteEnvironment: { name: "ssr" },
+        ...(localStatePath ? { persistState: { path: localStatePath } } : {}),
         config(config) {
           if (command === "serve") {
             config.services = config.services?.filter((service) => service.binding !== "EMAIL_RELAY");

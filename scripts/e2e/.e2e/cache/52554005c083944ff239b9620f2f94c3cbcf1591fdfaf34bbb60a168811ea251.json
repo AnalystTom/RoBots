@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "trace-1",
+  "createdAt": "2026-11-27T00:25:42.090Z",
+  "payload": {
+    "actions": [
+      {
+        "name": "tap",
+        "summary": "tap button \"Send sign-in code\" in \"Sign in to OpenBot\"",
+        "target": {
+          "role": "button",
+          "name": "Send sign-in code",
+          "within": "Sign in to OpenBot"
+        }
+      }
+    ],
+    "executor": {
+      "name": "claude-code",
+      "version": "1"
+    },
+    "recordedFor": {
+      "testId": "tests/web-sign-in.e2e.ts::web%20requests%20an%20email%20sign-in%20code",
+      "targetId": "web",
+      "instructionDigest": "7bc4ca0c39a2a2228be65e66961d672871282e609d423bb33653d7eef7303c0b",
+      "paramsDigest": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "callIndex": 0,
+      "agent": "default"
+    },
+    "summary": "Tapped \"Send sign-in code\" once (n3011). The screen now shows the \"Check your inbox\" region with a one-time code entry and the message \"We sent a code to [test email].\"",
+    "startPath": "/app",
+    "endPath": "/app",
+    "endAnchors": [
+      {
+        "role": "status",
+        "name": "Enter all 8 characters to continue."
+      },
+      {
+        "role": "heading",
+        "name": "Check your inbox"
+      },
+      {
+        "role": "textbox",
+        "name": "One-time code",
+        "inputPurpose": "one-time-code"
+      },
+      {
+        "role": "button",
+        "name": "Change email"
+      },
+      {
+        "role": "region",
+        "name": "Check your inbox"
+      },
+      {
+        "role": "group",
+        "name": "One-time code entry"
+      }
+    ],
+    "goneAnchors": [
+      {
+        "role": "status",
+        "name": "Loading OpenBot"
+      },
+      {
+        "role": "heading",
+        "name": "Sign in to OpenBot"
+      },
+      {
+        "text": "Use your email to sign in or create an account. We’ll send you a one-time code."
+      },
+      {
+        "text": "Email"
+      },
+      {
+        "role": "button",
+        "name": "Send sign-in code"
+      },
+      {
+        "role": "checkbox",
+        "name": "Help make OpenBot better"
+      },
+      {
+        "text": "Help make OpenBot better"
+      },
+      {
+        "text": "Share usage with your account. Never chats or files."
+      }
+    ],
+    "endWaitMs": 13144,
+    "keyedBy": {
+      "cacheSchema": "trace-1",
+      "policyVersion": "conservative/6",
+      "project": "5889efafb9d795b3b665d7ede4ed5e37441d5d77f45bc86c43d3d3ea8e4872bc",
+      "platform": "web",
+      "engineName": "web",
+      "engineSpiVersion": 1,
+      "appIdentity": "9e03c0662dc17c7853af8f9da7a94b236b974785f01b06f5aa026d656f52b491",
+      "agentContextDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  }
+}

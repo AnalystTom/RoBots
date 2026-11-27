@@ -1,0 +1,218 @@
+import { strict as assert } from "node:assert";
+import { spawn, type ChildProcess } from "node:child_process";
+import { createServer } from "node:net";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright-core";
+import { ROOT } from "./robots-brand-overlay";
+
+const ARTIFACT_DIR = join(ROOT, ".openbot-build/robots-brand/live");
+const ELECTRON = join(ROOT, "node_modules/electron/dist/electron");
+const APP_ENTRY = join(ROOT, "out/main/start.js");
+const DEADLINE_MS = 180_000;
+
+type MainProbe = {
+  windows: { title: string; visible: boolean }[];
+  appName: string;
+  menuLabels: string[];
+};
+
+async function freePort(): Promise<number> {
+  return new Promise((resolve, reject) => {
+    const server = createServer();
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => {
+      const address = server.address();
+      server.close(() => (address && typeof address === "object" ? resolve(address.port) : reject(new Error("no port"))));
+    });
+  });
+}
+
+async function waitFor<T>(label: string, read: () => Promise<T | undefined>): Promise<T> {
+  const started = Date.now();
+  let lastError: unknown;
+  for (;;) {
+    try {
+      const value = await read();
+      if (value !== undefined) return value;
+    } catch (error) {
+      lastError = error;
+    }
+    if (Date.now() - started > DEADLINE_MS)
+      throw new Error(`Timed out waiting for ${label}: ${String(lastError ?? "no value")}`);
+    await delay(1000);
+  }
+}
+
+async function inspectorSocketUrl(port: number): Promise<string> {
+  const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as {
+    type?: string;
+    webSocketDebuggerUrl?: string;
+  }[];
+  const url = targets.find((target) => target.type === "node" && target.webSocketDebuggerUrl)?.webSocketDebuggerUrl;
+  if (!url) throw new Error("no main-process inspector target yet");
+  return url;
+}
+
+function evaluateInMain<T>(socketUrl: string, expression: string): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const socket = new WebSocket(socketUrl);
+    socket.addEventListener("open", () => socket.send(JSON.stringify({ id: 0, method: "Runtime.enable" })));
+    socket.addEventListener("message", (event) => {
+      const message = JSON.parse(String(event.data)) as {
+        id?: number;
+        result?: { result?: { value?: T }; exceptionDetails?: { text?: string; exception?: { description?: string } } };
+      };
+      if (message.id === 0) {
+        socket.send(
+          JSON.stringify({
+            id: 1,
+            method: "Runtime.evaluate",
+            params: { expression, returnByValue: true, awaitPromise: true },
+          }),
+        );
+        return;
+      }
+      if (message.id !== 1) return;
+      socket.close();
+      if (message.result?.exceptionDetails) {
+        reject(new Error(message.result.exceptionDetails.exception?.description ?? message.result.exceptionDetails.text ?? "main evaluation failed"));
+        return;
+      }
+      resolve(message.result?.result?.value as T);
+    });
+    socket.addEventListener("error", () => reject(new Error("inspector socket error")));
+  });
+}
+
+const MAIN_PROBE = `(() => {
+  const electron = process.mainModule.require("electron");
+  const labels = [];
+  const collect = (menu) => {
+    if (!menu) return;
+    for (const item of menu.items) {
+      if (item.label) labels.push(item.label);
+      if (item.submenu) collect(item.submenu);
+    }
+  };
+  collect(electron.Menu.getApplicationMenu());
+  return JSON.stringify({
+    windows: electron.BrowserWindow.getAllWindows().map((window) => ({
+      title: window.getTitle(),
+      visible: window.isVisible(),
+    })),
+    appName: electron.app.getName(),
+    menuLabels: labels,
+  });
+})()`;
+
+async function probeMain(socketUrl: string): Promise<MainProbe> {
+  return JSON.parse(await evaluateInMain<string>(socketUrl, MAIN_PROBE)) as MainProbe;
+}
+
+async function stopProcessGroup(child: ChildProcess): Promise<void> {
+  if (!child.pid || child.exitCode !== null || child.signalCode !== null) return;
+  const exited = new Promise<void>((resolve) => child.once("exit", () => resolve()));
+  process.kill(-child.pid, "SIGTERM");
+  const stopped = await Promise.race([exited.then(() => true), delay(5000).then(() => false)]);
+  if (!stopped) process.kill(-child.pid, "SIGKILL");
+  await exited;
+}
+
+async function main(): Promise<void> {
+  await mkdir(ARTIFACT_DIR, { recursive: true });
+  const home = await mkdtemp(join(tmpdir(), "robots-live-home-"));
+  const cdpPort = await freePort();
+  const inspectPort = await freePort();
+  const child: ChildProcess = spawn(
+    ELECTRON,
+    [
+      "--no-sandbox",
+      "--ozone-platform=headless",
+      "--disable-gpu",
+      `--remote-debugging-port=${cdpPort}`,
+      `--inspect=127.0.0.1:${inspectPort}`,
+      APP_ENTRY,
+    ],
+    {
+      cwd: ROOT,
+      detached: true,
+      env: {
+        ...process.env,
+        HOME: home,
+        XDG_CONFIG_HOME: join(home, ".config"),
+        XDG_DATA_HOME: join(home, ".local/share"),
+        XDG_CACHE_HOME: join(home, ".cache"),
+      },
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+  let stderr = "";
+  child.stderr?.on("data", (chunk: Buffer) => {
+    stderr += chunk.toString();
+  });
+
+  try {
+    const socketUrl = await waitFor("main-process inspector", () => inspectorSocketUrl(inspectPort));
+    const probe = await waitFor("a RoBots window", async () => {
+      const current = await probeMain(socketUrl);
+      return current.windows.length > 0 ? current : undefined;
+    });
+
+    const hiddenBeforeShow = probe.windows.every((window) => !window.visible);
+    await evaluateInMain<string>(
+      socketUrl,
+      `(() => { process.mainModule.require("electron").BrowserWindow.getAllWindows().forEach((window) => window.show()); return "shown"; })()`,
+    );
+
+    const browser = await waitFor("renderer over CDP", () =>
+      chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`),
+    );
+    const page = await waitFor("a rendered page", async () => {
+      const pages = browser.contexts().flatMap((context) => context.pages());
+      const candidate = pages.find((item) => !item.url().startsWith("devtools://"));
+      if (!candidate) return undefined;
+      const text = await candidate.evaluate(() => document.body?.innerText ?? "");
+      return text.trim().length > 0 ? candidate : undefined;
+    });
+    await delay(2000);
+    const visibleText = await page.evaluate(() => document.body.innerText);
+    const screenshotPath = join(ARTIFACT_DIR, "main-window.png");
+    await page.screenshot({ path: screenshotPath });
+    const documentTitle = await page.title();
+
+    const report = {
+      electronExitCode: child.exitCode,
+      windows: probe.windows,
+      hiddenBeforeShow,
+      appName: probe.appName,
+      menuLabels: probe.menuLabels,
+      documentTitle,
+      visibleOpenBotMatches: visibleText.split("\n").filter((line) => /openbot/i.test(line)),
+      visibleRoBotsMatches: visibleText.split("\n").filter((line) => /robots/i.test(line)).length,
+      screenshot: screenshotPath,
+      stderrTail: stderr.slice(-2000),
+    };
+    await writeFile(join(ARTIFACT_DIR, "live-e2e.json"), `${JSON.stringify(report, null, 2)}\n`);
+
+    assert.ok(probe.windows.length > 0, "The app must open a window.");
+    for (const window of probe.windows) {
+      assert.match(window.title, /RoBots/, "Every window title must say RoBots.");
+      assert.doesNotMatch(window.title, /OpenBot/i, "No window title may say OpenBot.");
+    }
+    assert.equal(probe.appName, "RoBots", "The app name must be RoBots.");
+    assert.deepEqual(probe.menuLabels.filter((label) => /openbot/i.test(label)), [], "No menu label may say OpenBot.");
+    assert.deepEqual(report.visibleOpenBotMatches, [], "No visible line may say OpenBot.");
+    assert.ok(report.visibleRoBotsMatches > 0, "The rendered page must say RoBots.");
+
+    await browser.close();
+    console.log(JSON.stringify(report, null, 2));
+  } finally {
+    await stopProcessGroup(child);
+    await rm(home, { recursive: true, force: true });
+  }
+}
+
+await main();

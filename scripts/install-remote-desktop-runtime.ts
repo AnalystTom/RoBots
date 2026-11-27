@@ -1,6 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { constants } from "node:fs";
-import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
@@ -186,12 +185,16 @@ async function verifyChecksumFile(root: string, fileName: string): Promise<void>
   }
 }
 
+async function assertOwnerWritable(path: string): Promise<void> {
+  if (((await stat(path)).mode & 0o200) === 0) throw new Error(`Runtime path is not user-writable: ${path}`);
+}
+
 async function assertTreeUserWritable(root: string): Promise<void> {
-  await access(root, constants.R_OK | constants.W_OK | constants.X_OK);
+  await assertOwnerWritable(root);
   for (const entry of await readdir(root, { withFileTypes: true })) {
     const path = join(root, entry.name);
     if (entry.isDirectory()) await assertTreeUserWritable(path);
-    else if (entry.isFile()) await access(path, constants.R_OK | constants.W_OK);
+    else if (entry.isFile()) await assertOwnerWritable(path);
   }
 }
 

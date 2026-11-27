@@ -1,14 +1,13 @@
 import { spawnSync } from "node:child_process";
 import {
-  accessSync,
   chmodSync,
-  constants,
   copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
   readFileSync,
   rmSync,
+  statSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -363,14 +362,7 @@ check(
   "a voice target without a runtime package must fail",
 );
 
-const isUserWritable = (path: string) => {
-  try {
-    accessSync(path, constants.W_OK);
-    return true;
-  } catch {
-    return false;
-  }
-};
+const isOwnerWritable = (path: string) => (statSync(path).mode & 0o200) !== 0;
 
 const runtimeArchiveRoot = mkdtempSync(join(tmpdir(), "desktop-draft-runtime-"));
 try {
@@ -388,8 +380,8 @@ try {
   const extracted = join(runtimeArchiveRoot, "extracted");
   await extractRuntimeArchive(archive, extracted);
   const extractedDir = join(extracted, "remote-desktop-runtime", "darwin");
-  check(isUserWritable(extractedDir), "the extracted runtime directory must be user-writable");
-  check(isUserWritable(join(extractedDir, "runtime.bin")), "the extracted runtime file must be user-writable");
+  check(isOwnerWritable(extractedDir), "the extracted runtime directory must be owner-writable");
+  check(isOwnerWritable(join(extractedDir, "runtime.bin")), "the extracted runtime file must be owner-writable");
 } finally {
   spawnSync("chmod", ["-R", "u+rwX", runtimeArchiveRoot]);
   rmSync(runtimeArchiveRoot, { recursive: true, force: true });

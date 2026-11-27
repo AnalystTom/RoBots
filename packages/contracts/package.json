@@ -4,6 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
+    "./development-sign-in": "./src/development-sign-in.ts",
     "./live-activity-relay": "./src/live-activity-relay.ts",
     "./notification-relay": "./src/notification-relay.ts",
     "./agent-mention-rank": "./src/agent-mention-rank.ts",

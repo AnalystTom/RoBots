@@ -45,9 +45,16 @@ export function readDevelopmentPeer(peerConnection: string | undefined): Develop
   };
 }
 
-export function readDevelopmentHostEmail(value: string | undefined): string {
+export function readDevelopmentAccountCodeKey(value: string | undefined): string | null {
+  const key = value?.trim();
+  return key && key.length >= 32 ? key : null;
+}
+
+export function readDevelopmentHostEmail(value: string | undefined, accountCodeKey: string | null): string {
   const email = value?.trim().toLowerCase();
-  return email && /^[a-z0-9.-]{1,64}@example\.com$/u.test(email) ? email : DEVELOPMENT_HOST_EMAIL;
+  if (!email) return DEVELOPMENT_HOST_EMAIL;
+  if (/^[a-z0-9.-]{1,64}@example\.com$/u.test(email)) return email;
+  return accountCodeKey !== null && /^[^\s@]{1,64}@[^\s@]+\.[^\s@]+$/u.test(email) ? email : DEVELOPMENT_HOST_EMAIL;
 }
 
 const developmentRemoteServerConnectionSchema: z.ZodType<DevelopmentRemoteServerConnection> = z.object({

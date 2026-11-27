@@ -50,6 +50,7 @@ interface AuthServiceOptions {
   repository: AuthRepository;
   delivery: EmailCodeDelivery | null;
   exposeDevelopmentCode?: boolean;
+  developmentCodeKey?: string | null;
   storeReviewSignIn?: StoreReviewSignIn | null;
   now?: () => number;
   flushSessionRevocations?: () => Effect.Effect<void, RemoteFailure>;
@@ -59,6 +60,7 @@ interface AuthServiceOptions {
   referrals?: Referrals;
   usesCompanySignIn?: (email: string) => Effect.Effect<boolean, AuthOperationError>;
   robotsAccount?: RobotsAccount | null;
+  robotsAccountAllowedEmails?: ReadonlySet<string> | null;
 }
 
 export interface StoreReviewSignIn {
@@ -86,6 +88,7 @@ class AuthDependencies extends Context.Service<
     repository: AuthRepository;
     delivery: EmailCodeDelivery | null;
     exposeDevelopmentCode: boolean;
+    developmentCodeKey: string | null;
     storeReviewSignIn: StoreReviewSignIn | null;
     now: () => number;
     flushSessionRevocations: () => Effect.Effect<void, RemoteFailure>;
@@ -95,6 +98,7 @@ class AuthDependencies extends Context.Service<
     referrals: Referrals | null;
     usesCompanySignIn: (email: string) => Effect.Effect<boolean, AuthOperationError>;
     robotsAccount: RobotsAccount | null;
+    robotsAccountAllowedEmails: ReadonlySet<string> | null;
   }
 >()("@openbot/auth-api/AuthDependencies") {}
 
@@ -128,6 +132,7 @@ export class AuthService {
       repository: options.repository,
       delivery: options.delivery,
       exposeDevelopmentCode: options.exposeDevelopmentCode ?? false,
+      developmentCodeKey: options.developmentCodeKey || null,
       storeReviewSignIn: options.storeReviewSignIn ?? null,
       now: options.now ?? Date.now,
       flushSessionRevocations: options.flushSessionRevocations ?? (() => Effect.void),
@@ -137,6 +142,7 @@ export class AuthService {
       referrals: options.referrals ?? null,
       usesCompanySignIn: options.usesCompanySignIn ?? (() => Effect.succeed(false)),
       robotsAccount: options.robotsAccount ?? null,
+      robotsAccountAllowedEmails: options.robotsAccountAllowedEmails ?? null,
     });
   }
 
@@ -154,8 +160,10 @@ export class AuthService {
       emailInput: string,
       sourceIp: string,
       idempotencyKey?: string,
+      presentedDevelopmentCodeKey: string | null = null,
     ): Effect.fn.Return<EmailSignInStart, AuthWorkflowFailure, AuthDependencies> {
       const dependencies = yield* AuthDependencies;
+      const revealCode = revealsDevelopmentCode(dependencies, presentedDevelopmentCodeKey);
       if (!this.configured) {
         return yield* new AuthServiceError(
           503,
@@ -183,7 +191,7 @@ export class AuthService {
       const challengeHash = yield* sha256(challengeId);
       if (idempotencyKey) {
         const existing = yield* dependencies.repository.findEmailChallenge(challengeHash);
-        if (existing) return yield* this.#replayEmailSignIn(existing, email, challengeId, now);
+        if (existing) return yield* this.#replayEmailSignIn(existing, email, challengeId, now, revealCode);
       }
 
       yield* this.#enforceRateLimit(`start:email:${email}`, 5, now);
@@ -191,7 +199,7 @@ export class AuthService {
 
       if (idempotencyKey) {
         const existing = yield* dependencies.repository.findEmailChallenge(challengeHash);
-        if (existing) return yield* this.#replayEmailSignIn(existing, email, challengeId, now);
+        if (existing) return yield* this.#replayEmailSignIn(existing, email, challengeId, now, revealCode);
       }
 
       const latestChallenge = yield* dependencies.repository.latestEmailChallengeAt(email);
@@ -208,7 +216,9 @@ export class AuthService {
       const storeReviewCode = storeReviewCodeFor(dependencies.storeReviewSignIn, email);
       const code =
         storeReviewCode ??
-        (dependencies.exposeDevelopmentCode ? yield* developmentOneTimeCode(challengeId) : generateOneTimeCode());
+        (dependencies.exposeDevelopmentCode
+          ? yield* developmentOneTimeCode(challengeId, dependencies.developmentCodeKey)
+          : generateOneTimeCode());
       const expiresAt = now + CHALLENGE_TTL_MS;
       const codeHash = yield* sha256(normalizeOneTimeCode(code));
       const sourceIpHash = yield* sha256(normalizeSourceIp(sourceIp));
@@ -224,7 +234,7 @@ export class AuthService {
       if (!created) {
         const existing = yield* dependencies.repository.findEmailChallenge(challengeHash);
         if (!existing) return yield* new AuthOperationError({ message: "Account operation failed." });
-        return yield* this.#replayEmailSignIn(existing, email, challengeId, now);
+        return yield* this.#replayEmailSignIn(existing, email, challengeId, now, revealCode);
       }
       const delivery = dependencies.delivery;
       const deliveryResult = yield* Effect.result(
@@ -256,7 +266,7 @@ export class AuthService {
         challengeId,
         expiresAt,
         resendAt: now + RESEND_COOLDOWN_MS,
-        ...(dependencies.exposeDevelopmentCode ? { developmentCode: code } : {}),
+        ...(revealCode ? { developmentCode: code } : {}),
       };
     },
     (operation) => operation.pipe(Effect.mapError(authFailure), Effect.provide(this.#layer)),
@@ -268,6 +278,7 @@ export class AuthService {
     email: string,
     challengeId: string,
     now: number,
+    revealCode: boolean,
   ): Effect.fn.Return<EmailSignInStart, AuthWorkflowFailure, AuthDependencies> {
     const dependencies = yield* AuthDependencies;
     if (challenge.email !== email) {
@@ -306,7 +317,9 @@ export class AuthService {
       challengeId,
       expiresAt: challenge.expiresAt,
       resendAt: challenge.createdAt + RESEND_COOLDOWN_MS,
-      ...(dependencies.exposeDevelopmentCode ? { developmentCode: yield* developmentOneTimeCode(challengeId) } : {}),
+      ...(revealCode
+        ? { developmentCode: yield* developmentOneTimeCode(challengeId, dependencies.developmentCodeKey) }
+        : {}),
     };
   });
 
@@ -446,10 +459,12 @@ export class AuthService {
     const now = dependencies.now();
     yield* this.#enforceRateLimit(`robots-account:ip:${normalizeSourceIp(input.sourceIp)}`, 30, now);
     yield* this.#enforceRateLimit(`robots-account:email:${email}`, 10, now);
+    yield* requireAllowedRobotsAccount(dependencies.robotsAccountAllowedEmails, email);
     const verifiedEmail = yield* robotsAccount.verifiedEmail(email, input.password).pipe(
       Effect.mapError(robotsAccountFailure),
       Effect.flatMap((address) => authValidate(() => normalizeEmail(address))),
     );
+    yield* requireAllowedRobotsAccount(dependencies.robotsAccountAllowedEmails, verifiedEmail);
     if (yield* dependencies.usesCompanySignIn(verifiedEmail)) {
       return yield* new AuthServiceError(
         409,
@@ -1094,8 +1109,29 @@ function generateOneTimeCode(): string {
   return `${raw.slice(0, 4)}-${raw.slice(4)}`;
 }
 
-const developmentOneTimeCode = Effect.fn("Auth.developmentCode")(function* (challengeId: string) {
-  const digest = yield* sha256(`development-code:${challengeId}`);
+function revealsDevelopmentCode(
+  dependencies: { exposeDevelopmentCode: boolean; developmentCodeKey: string | null },
+  presentedKey: string | null,
+): boolean {
+  if (!dependencies.exposeDevelopmentCode) return false;
+  if (dependencies.developmentCodeKey === null) return true;
+  return presentedKey !== null && constantTimeEqual(presentedKey, dependencies.developmentCodeKey);
+}
+
+function constantTimeEqual(left: string, right: string): boolean {
+  const a = new TextEncoder().encode(left);
+  const b = new TextEncoder().encode(right);
+  let difference = a.length ^ b.length;
+  for (let index = 0; index < Math.max(a.length, b.length); index += 1) {
+    difference |= (a[index] ?? 0) ^ (b[index] ?? 0);
+  }
+  return difference === 0;
+}
+
+const developmentOneTimeCode = Effect.fn("Auth.developmentCode")(function* (challengeId: string, key: string | null) {
+  const digest = yield* sha256(
+    key === null ? `development-code:${challengeId}` : `development-code:${key}:${challengeId}`,
+  );
   const raw = [...digest.slice(0, ONE_TIME_CODE_LENGTH)]
     .map((character) => ONE_TIME_CODE_ALPHABET[character.charCodeAt(0) & 31])
     .join("");
@@ -1160,6 +1196,20 @@ export function normalizeMobileDevice(input: MobileAuthDeviceIdentity): MobileAu
     throw new AuthServiceError(400, "invalid_mobile_device", "The mobile device platform is invalid.");
   }
   return { id: input.id, name, platform: input.platform };
+}
+
+function requireAllowedRobotsAccount(
+  allowedEmails: ReadonlySet<string> | null,
+  email: string,
+): Effect.Effect<void, AuthServiceError> {
+  if (allowedEmails === null || allowedEmails.has(email)) return Effect.void;
+  return Effect.fail(
+    new AuthServiceError(
+      403,
+      "robots_account_not_allowed",
+      "This RoBots account cannot sign in to this server. Ask the server owner to add your email.",
+    ),
+  );
 }
 
 function robotsAccountFailure(error: RobotsAccountError): AuthServiceError {

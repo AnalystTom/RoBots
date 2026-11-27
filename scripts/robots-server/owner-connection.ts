@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from "node:crypto";
+import { DEVELOPMENT_CODE_KEY_HEADER } from "@openbot/contracts/development-sign-in";
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { TEAM_APP_VERSION_HEADER, TEAM_PROTOCOL_VERSION_HEADER } from "@openbot/contracts/team-protocol/v1";
 import { z } from "zod";
@@ -30,6 +31,7 @@ const apiErrorSchema = z.object({
 });
 const challengeSchema = z.object({ challengeId: z.string().min(1), developmentCode: z.string().min(1) });
 const sessionSchema = z.object({ sessionToken: z.string().min(1) });
+const transferSchema = z.object({ transferId: z.string().min(1) });
 const hostsSchema = z.object({
   hosts: z.array(z.object({ hostId: z.string().min(1), role: z.string() })),
 });
@@ -45,7 +47,7 @@ const identitySchema = z.object({
   publicKey: z.string().min(1),
 });
 
-class AccountServiceRefusal extends Error {
+export class AccountServiceRefusal extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
@@ -65,9 +67,9 @@ async function requestJson<T>(url: string, init: RequestInit, schema: z.ZodType<
     throw new AccountServiceRefusal(
       response.status,
       refusal.success ? refusal.data.error.code : "http_error",
-      refusal.success
-        ? refusal.data.error.message
-        : `${init.method ?? "GET"} ${new URL(url).pathname} answered ${response.status}.`,
+      `${init.method ?? "GET"} ${new URL(url).pathname} answered ${response.status}: ${
+        refusal.success ? refusal.data.error.message : "no error body"
+      }`,
       Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
     );
   }
@@ -98,11 +100,11 @@ async function retryShortWaits<T>(operation: () => Promise<T>, attempts: number)
   }
 }
 
-export async function signInAccount(accountUrl: string, email: string): Promise<string> {
+export async function signInWithDevelopmentCodeKey(accountUrl: string, email: string, key: string): Promise<string> {
   const start = () =>
     requestJson(
       `${accountUrl}/v1/auth/email/start`,
-      jsonPost({ email }, { "Idempotency-Key": randomUUID() }),
+      jsonPost({ email }, { "Idempotency-Key": randomUUID(), [DEVELOPMENT_CODE_KEY_HEADER]: key }),
       challengeSchema,
     );
   const challenge = await retryShortWaits(start, 3);
@@ -112,6 +114,43 @@ export async function signInAccount(accountUrl: string, email: string): Promise<
     sessionSchema,
   );
   return session.sessionToken;
+}
+
+export async function signInWithPassword(accountUrl: string, email: string, password: string): Promise<string> {
+  const session = await requestJson(
+    `${accountUrl}/v1/auth/robots/sign-in`,
+    jsonPost({ email, password }),
+    sessionSchema,
+  );
+  return session.sessionToken;
+}
+
+export async function transferServerOwnership(input: {
+  accountUrl: string;
+  serverId: string;
+  fromToken: string;
+  toEmail: string;
+  toToken: string;
+}): Promise<void> {
+  const { transferId } = await requestJson(
+    `${input.accountUrl}/v2/remote/hosts/${encodeURIComponent(input.serverId)}/owner-transfer`,
+    jsonPost({ email: input.toEmail }, { Authorization: `Bearer ${input.fromToken}` }),
+    transferSchema,
+  );
+  await requestJson(
+    `${input.accountUrl}/v2/remote/owner-transfers/${encodeURIComponent(transferId)}/accept`,
+    jsonPost({}, { Authorization: `Bearer ${input.toToken}` }),
+    z.unknown(),
+  );
+}
+
+export async function readServerIdentity(hostUrl: string) {
+  const challenge = randomBytes(24).toString("base64url");
+  return requestJson(
+    `${hostUrl}${TEAM_API_ROUTES.identity}?challenge=${encodeURIComponent(challenge)}`,
+    { headers: teamHeaders() },
+    identitySchema,
+  );
 }
 
 export async function listAccountHosts(accountUrl: string, accountToken: string) {
@@ -132,12 +171,7 @@ export function teamHeaders(token?: string): Record<string, string> {
 }
 
 export async function createOwnerConnection(input: OwnerConnectionInput): Promise<OwnerConnection> {
-  const challenge = randomBytes(24).toString("base64url");
-  const identity = await requestJson(
-    `${input.hostUrl}${TEAM_API_ROUTES.identity}?challenge=${encodeURIComponent(challenge)}`,
-    { headers: teamHeaders() },
-    identitySchema,
-  );
+  const identity = await readServerIdentity(input.hostUrl);
   const authorization = { Authorization: `Bearer ${input.accountToken}` };
   const hosts = await listAccountHosts(input.accountUrl, input.accountToken);
   if (hosts.find((candidate) => candidate.hostId === identity.serverId)?.role !== "owner") {

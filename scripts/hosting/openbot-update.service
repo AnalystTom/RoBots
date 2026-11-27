@@ -1,5 +1,5 @@
 [Unit]
-Description=Stage an OpenBot update
+Description=Stage a RoBots update
 Wants=network-online.target
 After=network-online.target
 

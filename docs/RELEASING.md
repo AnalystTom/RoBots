@@ -53,7 +53,7 @@ The Docker image needs no secret: the `docker-publish` job pushes with `GITHUB_T
 even when the source repository is public. A successful push does not confirm public access.
 
 After the first push, a package administrator must open the
-[RoBots package](https://github.com/orgs/nightly-labs/packages/container/package/openbot):
+[RoBots package](https://github.com/users/AnalystTom/packages/container/package/robots-openbot):
 
 1. Open **Package settings** and set **Change visibility** to **Public**.
 2. Check that the package is linked to `AnalystTom/robots-openbot`. The Dockerfile sets the
@@ -62,7 +62,7 @@ After the first push, a package administrator must open the
 
 If **Public** is disabled by organization administrators, an organization owner must enable
 **Public** under **Package creation** in the
-[organization package settings](https://github.com/organizations/nightly-labs/settings/packages).
+[organization package settings](https://github.com/settings/packages).
 Make RoBots public, then restore the previous organization policy. Existing public packages stay
 public when this creation permission is disabled again.
 

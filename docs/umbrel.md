@@ -6,14 +6,7 @@ iPhone app or `openbot.run/app`, as any other server.
 
 ## Install
 
-The app is in the RoBots community app store,
-[nightly-labs/openbot-umbrel-store](https://github.com/nightly-labs/openbot-umbrel-store). It is not in
-the official Umbrel App Store yet.
-
-1. On your Umbrel, open the **App Store**.
-2. Open the **⋯** menu at the top right and select **Community App Stores**.
-3. Paste `https://github.com/nightly-labs/openbot-umbrel-store` and select **Add**.
-4. Open the **RoBots** store and install **RoBots**.
+No RoBots Umbrel store exists yet.
 
 Umbrel keeps the data of an app in a folder with the name of its app id, here `openbot-server`. An
 RoBots app from another store has another id and does not get that data.

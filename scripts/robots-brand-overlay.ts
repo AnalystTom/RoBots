@@ -5,7 +5,7 @@ import { ROBOTS_COLORS, type RobotsIconOptions, robotsIconSvg } from "@openbot/b
 export const ROOT = resolve(import.meta.dirname, "..");
 export const UPSTREAM_NAME = "OpenBot";
 export const BRAND_NAME = "RoBots";
-export const UPSTREAM_REPOSITORY = /nightly-labs\/openbot(?![\w-])/;
+export const UPSTREAM_REPOSITORY = /nightly-labs\/openbot(?!\w)/;
 const UPSTREAM_IMAGE = /ghcr\.io\/nightly-labs\/openbot(?![\w-])/g;
 export const ROBOTS_REPOSITORY = "AnalystTom/robots-openbot";
 export const ROBOTS_IMAGE = "ghcr.io/analysttom/robots-openbot";

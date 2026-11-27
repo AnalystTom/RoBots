@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
 import { parseDevRemoteInvocation } from "../dev-remote";
-import { DEFAULT_ROBOTS_SERVER_CONFIG, parseRobotsServerConfig, robotsServerUrls } from "./config";
+import {
+  DEFAULT_ROBOTS_SERVER_CONFIG,
+  parseRobotsServerConfig,
+  readEmailList,
+  robotsAccountAllowedEmails,
+  robotsServerUrls,
+} from "./config";
+import { rebindTeamOwner } from "./host-profile";
 import { tailnetServeConflicts, tailnetServes } from "./tailnet-serve";
 import { renderRobotsServerUnit } from "./units";
 
 const TAILNET_HOST = "bigmachine1.tail3c0431.ts.net";
 const config = parseRobotsServerConfig({
   ...DEFAULT_ROBOTS_SERVER_CONFIG,
+  ownerEmail: "Owner@Example.com",
   repoRoot: "/home/user/DEV/openbot",
   dataDir: "/home/user/.local/share/robots-server",
   tailnetHost: TAILNET_HOST,
@@ -76,8 +84,47 @@ describe("robots server", () => {
       accountUrl: `https://${TAILNET_HOST}:10010`,
       hostUrl: `https://${TAILNET_HOST}:10012`,
       signalUrl: `wss://${TAILNET_HOST}:10011/v1/signal`,
-      ownerEmail: DEFAULT_ROBOTS_SERVER_CONFIG.ownerEmail,
+      ownerEmail: null,
+      passwordFile: null,
+      syncToServer: true,
     });
+    expect(parseDevRemoteInvocation([TAILNET_HOST, "--no-sync"]).syncToServer).toBe(false);
+    expect(parseDevRemoteInvocation([TAILNET_HOST, "--email=Me@Example.com"]).ownerEmail).toBe("me@example.com");
     expect(() => parseDevRemoteInvocation(["russki@bigmachine1"])).toThrow(/Usage/u);
+  });
+
+  it("lets only the owner and the listed emails use RoBots sign-in", () => {
+    expect(config.ownerEmail).toBe("owner@example.com");
+    expect(config.allowedEmails).toEqual([]);
+    expect(config.robotsAccountUrl).toBe("https://app.tryrobots.app");
+    expect(
+      robotsAccountAllowedEmails({ ...config, allowedEmails: readEmailList(" a@example.com,owner@example.com ") }),
+    ).toBe("owner@example.com,a@example.com");
+    expect(() => readEmailList("not-an-email")).toThrow(/email/u);
+    expect(() => parseRobotsServerConfig({ ...config, ownerEmail: "nobody" })).toThrow(/invalid/u);
+  });
+
+  it("hands the active server of an adopted profile to the configured owner", () => {
+    const owner = (accountId: string) => ({ id: accountId, role: "owner", accountId, email: "old@example.com" });
+    const { file, server } = rebindTeamOwner(
+      {
+        version: 2,
+        activeAccountId: "account-2",
+        hosts: [
+          { serverId: "one", serverName: "Old team", members: [owner("account-1")] },
+          { serverId: "two", serverName: "Active", members: [owner("account-2"), { id: "m", role: "member" }] },
+        ],
+      },
+      "owner@example.com",
+    );
+    expect(server).toEqual({ serverId: "two", serverName: "Active" });
+    expect(JSON.parse(JSON.stringify(file))).toMatchObject({
+      activeAccountId: null,
+      hosts: [
+        { members: [{ accountId: "account-1", email: "old@example.com" }] },
+        { members: [{ email: "owner@example.com", username: "owner@example.com" }, { id: "m" }] },
+      ],
+    });
+    expect(JSON.parse(JSON.stringify(file)).hosts[1].members[0].accountId).toBeUndefined();
   });
 });

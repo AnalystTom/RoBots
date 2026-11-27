@@ -12,12 +12,17 @@ import {
   ROBOTS_SERVER_SERVICES,
   type RobotsServerConfig,
   type RobotsServerService,
+  readEmailList,
+  readInstalledRobotsServerConfig,
   readRobotsServerConfig,
   robotsServerDataPaths,
   robotsServerUnitName,
   robotsServerUrls,
   writeRobotsServerConfig,
 } from "./config";
+import { adoptHostProfile } from "./host-profile";
+import { moveServerOwnership, ownerSignInOnServer, retryUntil, waitForOwnerConnection } from "./owner-migration";
+import { hasLocalChanges, headCommit, LIVE_BRANCH, recordBuiltCommit, shortCommit } from "./server-version";
 import {
   accountMigrationLaunch,
   ROBOTS_SERVER_BUILD_DIRECTORY,
@@ -81,29 +86,48 @@ function lingerEnabled(): boolean {
   return result.stdout.trim() === "yes";
 }
 
+function restartUnits(services: readonly RobotsServerService[]): Promise<void> {
+  runSync("systemctl", ["--user", "restart", ...services.map(robotsServerUnitName)]);
+  return Promise.resolve();
+}
+
 async function install(args: readonly string[]): Promise<void> {
   const dataDir = option(args, "data-dir") ?? defaultRobotsServerDataDir();
+  const previous = readInstalledRobotsServerConfig(dataDir);
+  const [ownerEmail] = readEmailList(option(args, "owner-email") ?? previous?.ownerEmail ?? "");
+  if (!ownerEmail) throw new Error("Usage: bun run server:install --owner-email=<your RoBots account email>");
+  const allowedEmails = option(args, "allow-emails");
   const config: RobotsServerConfig = {
     ...DEFAULT_ROBOTS_SERVER_CONFIG,
     localPorts: { ...DEFAULT_ROBOTS_SERVER_CONFIG.localPorts },
     tailnetPorts: { ...DEFAULT_ROBOTS_SERVER_CONFIG.tailnetPorts },
-    ownerEmail: option(args, "owner-email") ?? DEFAULT_ROBOTS_SERVER_CONFIG.ownerEmail,
+    ownerEmail,
+    allowedEmails: allowedEmails === undefined ? (previous?.allowedEmails ?? []) : readEmailList(allowedEmails),
     robotsAccountUrl: option(args, "robots-account-url") ?? DEFAULT_ROBOTS_SERVER_CONFIG.robotsAccountUrl,
     repoRoot: ROBOTS_SERVER_REPO_ROOT,
     dataDir,
     tailnetHost: readTailnetHost(),
   };
   writeRobotsServerConfig(config);
-  ensureRobotsServerIdentity(dataDir);
-  for (const path of [robotsServerDataPaths(dataDir).accountState, robotsServerDataPaths(dataDir).hostProfile]) {
+  const identity = ensureRobotsServerIdentity(dataDir);
+  const paths = robotsServerDataPaths(dataDir);
+  for (const path of [paths.accountState, paths.hostProfile, paths.hostRegistry]) {
     mkdirSync(path, { recursive: true, mode: 0o700 });
   }
-  write(`Building the host into ${ROBOTS_SERVER_BUILD_DIRECTORY}/.`);
+  const commit = headCommit(config.repoRoot);
+  if (hasLocalChanges(config.repoRoot)) {
+    throw new Error(
+      `${config.repoRoot} has local changes. Commit them first, so that clients can run the same version.`,
+    );
+  }
+  write(`Building ${shortCommit(commit)} into ${ROBOTS_SERVER_BUILD_DIRECTORY}/.`);
   runSync(
     join(config.repoRoot, "node_modules", ".bin", "electron-vite"),
     ["build", "--outDir", ROBOTS_SERVER_BUILD_DIRECTORY],
     { cwd: config.repoRoot },
   );
+  recordBuiltCommit(config.repoRoot, join(config.repoRoot, ROBOTS_SERVER_BUILD_DIRECTORY), commit);
+  write(`Published ${shortCommit(commit)} as origin/${LIVE_BRANCH}.`);
   const unitDirectory = join(process.env.XDG_CONFIG_HOME?.trim() || join(homedir(), ".config"), "systemd", "user");
   mkdirSync(unitDirectory, { recursive: true });
   for (const service of ROBOTS_SERVER_SERVICES) {
@@ -121,8 +145,37 @@ async function install(args: readonly string[]): Promise<void> {
   }
   runSync("systemctl", ["--user", "daemon-reload"]);
   runSync("systemctl", ["--user", "enable", ...ROBOTS_SERVER_SERVICES.map(robotsServerUnitName)]);
-  runSync("systemctl", ["--user", "restart", ...ROBOTS_SERVER_SERVICES.map(robotsServerUnitName)]);
+  const profileSource = option(args, "host-profile-from");
+  if (profileSource) {
+    runSync("systemctl", ["--user", "stop", robotsServerUnitName("host")]);
+    const adopted = adoptHostProfile({
+      source: profileSource,
+      destination: paths.hostProfile,
+      ownerEmail: config.ownerEmail,
+    });
+    write(`The host now runs ${adopted.server.serverName} from ${profileSource}.`);
+    if (adopted.previous) write(`The previous host profile is kept in ${adopted.previous}.`);
+  }
+  await restartUnits(ROBOTS_SERVER_SERVICES);
   publishTailnetServes(config);
+  if (profileSource) {
+    const token = await retryUntil(
+      `${config.ownerEmail} signs in on the server`,
+      () => ownerSignInOnServer(config, identity, config.ownerEmail),
+      READY_TIMEOUT_MS,
+    );
+    const connection = await waitForOwnerConnection(config, token);
+    write(`${connection.username} owns ${connection.serverName}.`);
+  } else if (previous && previous.ownerEmail !== config.ownerEmail) {
+    write(`Moving the server from its previous owner to ${config.ownerEmail}.`);
+    const moved = await moveServerOwnership({
+      config,
+      identity,
+      previousOwnerEmail: previous.ownerEmail,
+      restartHost: () => restartUnits(["host"]),
+    });
+    write(moved === "moved" ? "The server has its new owner." : "The owner already owns the server.");
+  }
   printStatus(config);
   if (!lingerEnabled()) {
     write("The services stop when you log out. To keep them running, run once:");
@@ -136,6 +189,7 @@ function printStatus(config: RobotsServerConfig): void {
   write(`Signal:          ${urls.signal} (local 127.0.0.1:${config.localPorts.signal})`);
   write(`Host Team API:   ${urls.host} (local 127.0.0.1:${config.localPorts.teamApi})`);
   write(`Owner account:   ${config.ownerEmail}`);
+  write(`RoBots sign-in:  ${config.robotsAccountUrl} (${config.allowedEmails.length + 1} allowed emails)`);
   write(`Data:            ${config.dataDir}`);
   for (const service of ROBOTS_SERVER_SERVICES) {
     const state = spawnSync("systemctl", ["--user", "is-active", robotsServerUnitName(service)], { encoding: "utf8" });
@@ -193,15 +247,31 @@ async function run(args: readonly string[]): Promise<number> {
   return runForeground(robotsServerLaunch(config, service, identity, process.env));
 }
 
+async function transferOwner(args: readonly string[]): Promise<void> {
+  const config = readRobotsServerConfig(option(args, "data-dir"));
+  const [previousOwnerEmail] = readEmailList(option(args, "from") ?? "");
+  if (!previousOwnerEmail) throw new Error("Usage: robots-server transfer-owner --from=<previous owner email>");
+  const moved = await moveServerOwnership({
+    config,
+    identity: ensureRobotsServerIdentity(config.dataDir),
+    previousOwnerEmail,
+    restartHost: () => restartUnits(["host"]),
+  });
+  write(moved === "moved" ? `The server now belongs to ${config.ownerEmail}.` : "The owner already owns the server.");
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   if (command === "install") return install(args);
   if (command === "status") return printStatus(readRobotsServerConfig(option(args, "data-dir")));
+  if (command === "transfer-owner") return transferOwner(args);
   if (command === "run") {
     process.exitCode = await run(args);
     return;
   }
-  throw new Error("Usage: bun scripts/robots-server/cli.ts <install|status|run <service>>");
+  throw new Error(
+    "Usage: bun scripts/robots-server/cli.ts <install|status|transfer-owner --from=<email>|run <service>>",
+  );
 }
 
 if (import.meta.main) {

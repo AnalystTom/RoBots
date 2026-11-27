@@ -4,6 +4,7 @@ import { chmod, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises"
 import { dirname } from "node:path";
 import { companySignInErrorKey } from "@openbot/contracts/company-sign-in";
 import { CREDIT_MEDIA_HOST_HEADER, CREDIT_MEDIA_HOST_TOKEN_HEADER } from "@openbot/contracts/credit-media";
+import { DEVELOPMENT_CODE_KEY_HEADER } from "@openbot/contracts/development-sign-in";
 import type { HostKeyHandover } from "@openbot/contracts/host-key-handover";
 import { parseHostedServerClaim } from "@openbot/contracts/hosted-servers";
 import type {
@@ -115,6 +116,7 @@ interface CentralAuthManagerOptions {
   emailCodeRequestTimeoutMs?: number;
   companySignInBrowser?: CompanySignInBrowser | null;
   confirmSessionAtStart?: boolean;
+  developmentCodeKey?: string | null;
 }
 
 interface StoredMobileConnectLink {
@@ -255,6 +257,7 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
       emailCodeRequestTimeoutMs: options.emailCodeRequestTimeoutMs ?? EMAIL_CODE_REQUEST_TIMEOUT_MS,
       companySignInBrowser: options.companySignInBrowser ?? null,
       confirmSessionAtStart: options.confirmSessionAtStart ?? false,
+      developmentCodeKey: options.developmentCodeKey ?? null,
     };
   }
 
@@ -1786,6 +1789,9 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
           headers: {
             "Content-Type": "application/json",
             "Idempotency-Key": request.idempotencyKey,
+            ...(this.#options.developmentCodeKey
+              ? { [DEVELOPMENT_CODE_KEY_HEADER]: this.#options.developmentCodeKey }
+              : {}),
           },
           body: JSON.stringify({ email: request.email }),
         },
@@ -1936,6 +1942,21 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
           ),
         ),
       );
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
+  readonly adoptSession = Effect.fn("CentralAuth.adoptSession")(
+    function* (
+      this: CentralAuthManager,
+      sessionToken: string,
+    ): Effect.fn.Return<CentralAuthUser, CentralAuthOperationError, CentralAuthTransport> {
+      const user = yield* this.#requestEffect(
+        "/v1/me",
+        { method: "GET", headers: { Authorization: `Bearer ${sessionToken}` } },
+        decodeCentralAuthUser,
+      );
+      return yield* this.#applyClaimedSession({ sessionToken, user });
     },
     (operation) => this.#owned(operation),
   ).bind(this);

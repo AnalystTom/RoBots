@@ -44,6 +44,7 @@ import type {
 } from "./central-auth-records";
 import type { RemoteConnectTrace } from "./remote-connect-trace";
 import { LOCAL_TEAM_PROTOCOL, transportFailure } from "./remote-server-connection-status";
+import { logRefusedHostAnswer } from "./remote-server-errors";
 import {
   type RemoteFileProgress,
   RemoteWorkflowError,
@@ -598,16 +599,16 @@ export class TeamWebRtcClientTransport extends EventEmitter<TeamWebRtcClientTran
                   })
                 : decodeTeamProtocolV10WebRtcHttpResponse(method, path, status, envelope.body),
             ).pipe(
-              Effect.mapError(
-                () =>
-                  new RemoteWorkflowError({
-                    cause: new TeamWebRtcRequestError(
-                      502,
-                      "protocol_error",
-                      "The host returned an invalid response body.",
-                    ),
-                  }),
-              ),
+              Effect.mapError(({ cause }) => {
+                logRefusedHostAnswer(method, path, cause);
+                return new RemoteWorkflowError({
+                  cause: new TeamWebRtcRequestError(
+                    502,
+                    "protocol_error",
+                    "The host returned an invalid response body.",
+                  ),
+                });
+              }),
             );
         if (this.#sendsWireExtensions(hostId)) {
           addSkillSuggestionNames(body, envelope.body);

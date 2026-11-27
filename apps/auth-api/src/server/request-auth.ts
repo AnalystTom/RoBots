@@ -63,7 +63,7 @@ import {
   RemoteControlPlaneError,
   verifyRemoteServiceSignature,
 } from "./remote-control-plane";
-import { robotsAccountConfigured, robotsAccountFromUrl } from "./robots-account";
+import { robotsAccountAllowedEmails, robotsAccountConfigured, robotsAccountFromUrl } from "./robots-account";
 import { SkillMarketplace, SkillMarketplaceError } from "./skill-marketplace";
 import { SlackAppError, SlackAppService } from "./slack-app";
 import {
@@ -88,14 +88,19 @@ export function requestAccountAttribution(): AccountAttribution {
   return new AccountAttribution({ database: bindings.DB, analytics: accountAnalytics(bindings) });
 }
 
+function developmentCodesExposed(bindings: WorkerBindings): boolean {
+  return bindings.AUTH_EXPOSE_DEVELOPMENT_CODE === "true";
+}
+
 export function requestAuthService(): AuthService {
   const bindings = requireWorkerBindings(env);
-  const exposeDevelopmentCode = bindings.AUTH_EXPOSE_DEVELOPMENT_CODE === "true";
+  const exposeDevelopmentCode = developmentCodesExposed(bindings);
   const analytics = accountAnalytics(bindings);
   return new AuthService({
     repository: new D1AuthRepository(bindings.DB),
     delivery: exposeDevelopmentCode ? null : createEmailCodeDelivery(bindings, analytics),
     exposeDevelopmentCode,
+    developmentCodeKey: bindings.AUTH_DEVELOPMENT_CODE_KEY?.trim() || null,
     storeReviewSignIn: readStoreReviewSignIn(bindings.STORE_REVIEW_EMAIL, bindings.STORE_REVIEW_CODE),
     flushSessionRevocations: () => Effect.sync(() => schedule(deliverPendingRemoteAuthEvents(bindings, Date.now()))),
     profileChanged: (userId) => notifyAccountProfileChanged(bindings, userId, schedule),
@@ -107,6 +112,7 @@ export function requestAuthService(): AuthService {
         .usesCompanySignIn(email)
         .pipe(Effect.mapError(() => new AuthOperationError({ message: "Account operation failed." }))),
     robotsAccount: robotsAccountFromUrl(bindings.ROBOTS_ACCOUNT_URL, (input, init) => fetch(input, init)),
+    robotsAccountAllowedEmails: robotsAccountAllowedEmails(bindings.ROBOTS_ACCOUNT_ALLOWED_EMAILS),
   });
 }
 
@@ -529,11 +535,13 @@ export function requestContactMessageServices(): ContactMessageServices {
 
 export function requestTeamInviteEmailDelivery(): TeamInviteEmailDelivery | null {
   const bindings = requireWorkerBindings(env);
+  if (developmentCodesExposed(bindings)) return null;
   return createTeamInviteEmailDelivery(bindings, accountAnalytics(bindings));
 }
 
 export function requestOwnerTransferEmailDelivery(): OwnerTransferEmailDelivery | null {
   const bindings = requireWorkerBindings(env);
+  if (developmentCodesExposed(bindings)) return null;
   return createOwnerTransferEmailDelivery(bindings, accountAnalytics(bindings));
 }
 

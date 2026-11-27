@@ -173,6 +173,7 @@ import { AnalyticsPreferenceService } from "./analytics-preference-service";
 import { readAnalyticsPreference, saveAnalyticsDefault } from "./analytics-preference-store";
 import { providerAuthKind } from "./analytics-provider-auth";
 import { AppBehaviorService } from "./app-behavior-service";
+import { reportedAppVersion } from "./app-version";
 import { AppearanceService } from "./appearance-service";
 import { ApprovalAutomation, readApprovalAutomation } from "./approval-automation-store";
 import { AttachmentPreviews } from "./attachment-previews";
@@ -248,11 +249,13 @@ import { readDevelopmentTeamApiPort, shouldAutoStartHost } from "./development-p
 import {
   applyDevelopmentRemoteAccount,
   type DevelopmentRemoteRole,
+  readDevelopmentAccountCodeKey,
   readDevelopmentClientTransport,
   readDevelopmentConnectionAccount,
   readDevelopmentHostEmail,
   readDevelopmentPeer,
   startDevelopmentRemoteRole,
+  takeDevelopmentPeerAccountToken,
 } from "./development-remote-bootstrap";
 import { performDynamicIslandCriticalAction } from "./dynamic-island-actions";
 import { DynamicIslandFailed, DynamicIslandWindowController, toDynamicIslandFailed } from "./dynamic-island-window";
@@ -1087,8 +1090,10 @@ export async function createApplicationServices({
   let criticalActionTargets: { agents: AgentService; host: HostService; remoteServers: RemoteServerManager } | null =
     null;
   const windowKind = aboveAppsWindowKind(Boolean(hostedServer || serverModeEnvironment || localServerChild));
+  const developmentPeerAccountToken = takeDevelopmentPeerAccountToken(process.env);
   const developmentPeer = readDevelopmentPeer(
     developmentRemoteRole === "client" ? process.env.OPENBOT_DEV_PEER_CONNECTION : undefined,
+    developmentRemoteRole === "client" ? developmentPeerAccountToken : undefined,
   );
   const language = new LanguageService({
     path: join(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE),
@@ -1237,9 +1242,12 @@ export async function createApplicationServices({
       }),
   });
   teardown.push(TEARDOWN_ORDER.agentDock, "the agent dock", () => agentDock.destroy());
+  const developmentAccountCodeKey =
+    developmentRemoteRole === "host" ? readDevelopmentAccountCodeKey(process.env.OPENBOT_DEV_ACCOUNT_CODE_KEY) : null;
   const centralAuth = createCentralAuthManager({
     companySignInBrowser: { open: (url) => shell.openExternal(url), language: () => language },
     confirmSessionAtStart: hostedServer !== null && hostedServer !== undefined,
+    developmentCodeKey: developmentAccountCodeKey,
   });
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
   centralAuth.on("changed", forwardCentralAuth);
@@ -2912,8 +2920,9 @@ export async function createApplicationServices({
         testClientEnabled: developmentTestClientEnabled,
         connectionAccount: readDevelopmentConnectionAccount(process.env.OPENBOT_DEV_CONNECTION_ACCOUNT),
         clientTransport: readDevelopmentClientTransport(process.env.OPENBOT_DEV_CLIENT_TRANSPORT),
-        hostEmail: readDevelopmentHostEmail(process.env.OPENBOT_DEV_HOST_EMAIL),
+        hostEmail: readDevelopmentHostEmail(process.env.OPENBOT_DEV_HOST_EMAIL, developmentAccountCodeKey),
         peerEmail: developmentPeer.email,
+        peerAccountToken: developmentPeer.accountToken,
         centralAuth,
         teamStore,
         setupFile,
@@ -3343,7 +3352,7 @@ export async function createApplicationServices({
   });
   const host = new HostService({
     onMemberUse: (memberId) => accountActivity.memberUsed(memberId),
-    appVersion: app.getVersion(),
+    appVersion: reportedAppVersion(),
     store: teamStore,
     agents: service,
     signInWaits: service.signInWaits,
@@ -3576,7 +3585,7 @@ export async function createApplicationServices({
         .pipe(toRemoteWorkflowError),
     preferredSignalHome: () => hostSignalHome.preferred(),
     signalHomeAnswers: (home) => hostSignalHome.answers(home),
-    ...(serverModeEnvironment && !hostedServer
+    ...((serverModeEnvironment || developmentRemoteRole === "host") && !hostedServer
       ? {
           requestTransferredOwnerSession: (hostId: string) =>
             centralAuth.requestTransferredOwnerSession(hostId).pipe(toRemoteWorkflowError),

@@ -1,3 +1,4 @@
+import { DEVELOPMENT_CODE_KEY_HEADER } from "@openbot/contracts/development-sign-in";
 import { isString } from "@openbot/contracts/runtime-values";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Effect } from "effect";
@@ -18,7 +19,12 @@ export const Route = createFileRoute("/v1/auth/email/start")({
             }
             const idempotencyKey = request.headers.get("Idempotency-Key") ?? undefined;
             return json(
-              yield* requestAuthService().startEmailSignIn(body.email, requestSourceIp(request), idempotencyKey),
+              yield* requestAuthService().startEmailSignIn(
+                body.email,
+                requestSourceIp(request),
+                idempotencyKey,
+                request.headers.get(DEVELOPMENT_CODE_KEY_HEADER),
+              ),
             );
           }),
           (error) => {

@@ -42,6 +42,8 @@ export interface WorkerBindings {
   STORE_REVIEW_EMAIL?: string;
   STORE_REVIEW_CODE?: string;
   ROBOTS_ACCOUNT_URL?: string;
+  ROBOTS_ACCOUNT_ALLOWED_EMAILS?: string;
+  AUTH_DEVELOPMENT_CODE_KEY?: string;
   SITE_REPORT_HASH_SECRET?: string;
   COMPANY_SIGN_IN_SECRET?: string;
   HOSTED_ARCHIVE_KEY_SECRET?: string;

@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { access, cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
@@ -85,6 +86,7 @@ export async function installRemoteDesktopRuntime(
     listArchiveEntries(archive);
     await mkdir(extracted, { recursive: true });
     execFileSync("tar", ["-xzf", archive, "-C", extracted, "--no-same-owner"], { stdio: "inherit" });
+    await makeTreeUserWritable(extracted);
     const extractedRuntime = join(extracted, "remote-desktop-runtime");
     await rejectNonRegularFiles(extractedRuntime);
     await verifyRuntimeTree(extractedRuntime, target, lock);
@@ -178,6 +180,21 @@ async function verifyChecksumFile(root: string, fileName: string): Promise<void>
     const path = join(root, ...name.split("/"));
     if (sha256(await readFile(path)) !== match[1]) throw new Error(`Invalid runtime checksum for ${name}.`);
   }
+}
+
+async function assertTreeUserWritable(root: string): Promise<void> {
+  await access(root, constants.R_OK | constants.W_OK | constants.X_OK);
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    const path = join(root, entry.name);
+    if (entry.isDirectory()) await assertTreeUserWritable(path);
+    else if (entry.isFile()) await access(path, constants.R_OK | constants.W_OK);
+  }
+}
+
+async function makeTreeUserWritable(root: string): Promise<void> {
+  if (process.platform === "win32") return;
+  execFileSync("chmod", ["-R", "u+rwX", root]);
+  await assertTreeUserWritable(root);
 }
 
 async function installRuntimeTree(source: string, destination: string, target: RemoteDesktopTarget): Promise<void> {

@@ -1,15 +1,15 @@
 {
   "schemaVersion": "trace-1",
-  "createdAt": "2026-11-27T00:25:42.090Z",
+  "createdAt": "2026-11-27T17:43:43.004Z",
   "payload": {
     "actions": [
       {
         "name": "tap",
-        "summary": "tap button \"Send sign-in code\" in \"Sign in to OpenBot\"",
+        "summary": "tap button \"Send sign-in code\" in \"Sign in to RoBots\"",
         "target": {
           "role": "button",
           "name": "Send sign-in code",
-          "within": "Sign in to OpenBot"
+          "within": "Sign in to RoBots"
         }
       }
     ],
@@ -25,7 +25,7 @@
       "callIndex": 0,
       "agent": "default"
     },
-    "summary": "Tapped \"Send sign-in code\" once (n3011). The screen now shows the \"Check your inbox\" region with a one-time code entry and the message \"We sent a code to [test email].\"",
+    "summary": "Tapped \"Send sign-in code\" once. The screen now shows the \"Check your inbox\" region with a one-time code entry (8 characters) and the message sent to the test email address.",
     "startPath": "/app",
     "endPath": "/app",
     "endAnchors": [
@@ -58,11 +58,11 @@
     "goneAnchors": [
       {
         "role": "status",
-        "name": "Loading OpenBot"
+        "name": "Loading RoBots"
       },
       {
         "role": "heading",
-        "name": "Sign in to OpenBot"
+        "name": "Sign in to RoBots"
       },
       {
         "text": "Use your email to sign in or create an account. We’ll send you a one-time code."
@@ -76,16 +76,16 @@
       },
       {
         "role": "checkbox",
-        "name": "Help make OpenBot better"
+        "name": "Help make RoBots better"
       },
       {
-        "text": "Help make OpenBot better"
+        "text": "Help make RoBots better"
       },
       {
         "text": "Share usage with your account. Never chats or files."
       }
     ],
-    "endWaitMs": 13144,
+    "endWaitMs": 13843,
     "keyedBy": {
       "cacheSchema": "trace-1",
       "policyVersion": "conservative/6",

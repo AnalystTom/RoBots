@@ -1077,6 +1077,7 @@ export function configureApplicationMenu(
       {
         role: "appMenu",
         submenu: [
+          ...(process.platform === "darwin" ? [] : [{ role: "about" as const }, { type: "separator" as const }]),
           {
             label: translate("menu.stopAllAgents"),
             accelerator: "CommandOrControl+.",

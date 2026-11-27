@@ -325,6 +325,11 @@ if (commandLineUserDataDirectory) {
   app.setPath("userData", join(app.getPath("appData"), USER_DATA_DIRECTORY_NAME));
 }
 app.setName("RoBots");
+app.setAboutPanelOptions({
+  applicationName: "RoBots",
+  applicationVersion: app.getVersion(),
+  copyright: "Copyright © 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością",
+});
 const systemTimezone =
   serverMode || hostedServer || localServerChild
     ? applyServerTimezone(join(app.getPath("userData"), SERVER_TIMEZONE_PREFERENCE_FILE), process.env)

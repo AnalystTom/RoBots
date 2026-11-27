@@ -14,10 +14,10 @@ export async function firstChat(page: Page): Promise<void> {
   if (!code) throw new Error("The local account service did not show a development code.");
   await page.getByRole("textbox", { name: "One-time code" }).fill(code);
 
-  const telemetry = page.getByRole("checkbox", { name: "Help make OpenBot better" });
+  const telemetry = page.getByRole("checkbox", { name: "Help make RoBots better" });
   if (await telemetry.isChecked()) await telemetry.uncheck();
   await page.getByRole("button", { name: "Use my AI subscription" }).click();
-  await page.getByRole("button", { name: "Open OpenBot" }).click();
+  await page.getByRole("button", { name: "Open RoBots" }).click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(agent);
   await page.getByRole("button", { name: "Create agent", exact: true }).click();
 

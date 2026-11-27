@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { applyBuiltInServer, readBuiltInServer } from "./built-in-server";
+import { applyBuiltInServer, builtInServerUserData, readBuiltInServer } from "./built-in-server";
 
 const server = {
   accountUrl: "https://bigmachine1.tail3c0431.ts.net:10010",
@@ -41,5 +41,13 @@ describe("built-in server", () => {
     const chosen: NodeJS.ProcessEnv = { OPENBOT_AUTH_API_URL: "https://api.example.com" };
     applyBuiltInServer(chosen, server);
     expect(chosen).toEqual({ OPENBOT_AUTH_API_URL: "https://api.example.com" });
+  });
+});
+
+describe("built-in server profile", () => {
+  it("keeps its own folder apart from other RoBots and OpenBot apps", () => {
+    expect(builtInServerUserData("/Users/tom/Library/Application Support")).toBe(
+      "/Users/tom/Library/Application Support/RoBots Team",
+    );
   });
 });

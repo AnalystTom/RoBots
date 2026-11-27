@@ -1,3 +1,7 @@
+import { join } from "node:path";
+
+export const BUILT_IN_SERVER_APP = { productName: "RoBots Team", appId: "app.openbot.desktop.team" } as const;
+
 export interface BuiltInServer {
   accountUrl: string;
   signalUrl: string;
@@ -27,4 +31,8 @@ export function applyBuiltInServer(environment: NodeJS.ProcessEnv, server: Built
   if (!server || environment.OPENBOT_AUTH_API_URL || environment.OPENBOT_REMOTE_SIGNAL_URL) return;
   environment.OPENBOT_AUTH_API_URL = server.accountUrl;
   environment.OPENBOT_REMOTE_SIGNAL_URL = server.signalUrl;
+}
+
+export function builtInServerUserData(appDataDirectory: string): string {
+  return join(appDataDirectory, BUILT_IN_SERVER_APP.productName);
 }

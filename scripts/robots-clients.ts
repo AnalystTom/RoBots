@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { extractFile } from "@electron/asar";
 import { createOpenBotLogger } from "@openbot/logging";
-import { type BuiltInServer, readBuiltInServer } from "../src/main/built-in-server";
+import { BUILT_IN_SERVER_APP, type BuiltInServer, readBuiltInServer } from "../src/main/built-in-server";
 import { DEFAULT_ROBOTS_SERVER_CONFIG, isTailnetHost } from "./robots-server/config";
 import { readScriptArguments } from "./script-arguments";
 
@@ -82,6 +82,12 @@ function newestBuildTool(sdk: string, name: string): string {
   return join(directory, version, name);
 }
 
+export function updatesDisabled(manifestTree: string): boolean {
+  const lines = manifestTree.split("\n");
+  const name = lines.findIndex((line) => line.includes('"expo.modules.updates.ENABLED"'));
+  return name !== -1 && /android:value\([^)]*\)="?false"?\s*$/u.test(lines[name + 1] ?? "");
+}
+
 function readAbis(value: string | undefined): string[] {
   const abis = (value ?? "arm64-v8a,x86_64").split(",").map((abi) => abi.trim());
   const unknown = abis.filter((abi) => !ANDROID_ABIS.includes(abi));
@@ -113,6 +119,8 @@ function buildAndroid(server: BuiltInServer, abis: string[], outDirectory: strin
   if (label !== "RoBots") throw new Error(`The APK is named ${label ?? "nothing"}, not RoBots.`);
   const bundle = output("unzip", ["-p", built, "assets/index.android.bundle"]);
   if (!bundle.includes(server.accountUrl)) throw new Error(`The embedded bundle does not name ${server.accountUrl}.`);
+  const manifest = output(newestBuildTool(sdk, "aapt2"), ["dump", "xmltree", "--file", "AndroidManifest.xml", built]);
+  if (!updatesDisabled(manifest)) throw new Error("The APK would take over-the-air updates from openbot.run.");
   mkdirSync(outDirectory, { recursive: true });
   const host = new URL(server.accountUrl).hostname.split(".")[0];
   const target = join(outDirectory, `RoBots-${versionName}-${host}-${abis.join("+")}.apk`);
@@ -147,13 +155,15 @@ function buildMac(server: BuiltInServer): void {
       "--arm64",
       "--publish",
       "never",
+      `--config.productName=${BUILT_IN_SERVER_APP.productName}`,
+      `--config.appId=${BUILT_IN_SERVER_APP.appId}`,
       "--config.mac.identity=null",
       "--config.mac.notarize=false",
       "--config.publish=null",
     ],
     { env },
   );
-  const app = join(repositoryRoot, "dist/mac-arm64/RoBots.app");
+  const app = join(repositoryRoot, `dist/mac-arm64/${BUILT_IN_SERVER_APP.productName}.app`);
   const resources = join(app, "Contents/Resources");
   if (existsSync(join(resources, "app-update.yml"))) {
     throw new Error("The app has app-update.yml, so it would update itself from OpenBot releases.");

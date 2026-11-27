@@ -22,6 +22,7 @@ export interface DevRemoteCheckOptions {
   devRemoteArgs: string[];
   expectedAgents: string[];
   instanceId?: string;
+  keepProfile?: boolean;
   outputDirectory?: string;
   environment?: NodeJS.ProcessEnv;
 }
@@ -91,7 +92,7 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
   const outputDirectory = options.outputDirectory ?? resolve(projectRoot, `.openbot-build/${NAME}`);
   const environment = { ...(options.environment ?? process.env), OPENBOT_DEV_INSTANCE_ID: instanceId };
   mkdirSync(outputDirectory, { recursive: true });
-  freshProfile(instanceId, environment);
+  if (!options.keepProfile) freshProfile(instanceId, environment);
   const logPath = resolve(outputDirectory, "dev-remote.log");
   const output: Buffer[] = [];
   const checks: DevRemoteCheck[] = [];
@@ -169,6 +170,8 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
       screenshot = resolve(outputDirectory, "client-owner-agents.png");
       await page.screenshot({ path: screenshot });
     }
+  } catch (error) {
+    record("The client app runs the whole check", error instanceof Error ? error.message : String(error), "done");
   } finally {
     await session?.close().catch(() => undefined);
     stopPeer(devRemote, instance);

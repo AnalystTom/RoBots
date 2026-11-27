@@ -1,13 +1,15 @@
 import assert from "node:assert/strict";
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
 import { join, resolve } from "node:path";
 import { DEVELOPMENT_CODE_KEY_HEADER } from "@openbot/contracts/development-sign-in";
 import { TEAM_API_ROUTES } from "@openbot/contracts/team-api-routes";
 import { chromium } from "playwright-core";
 import { z } from "zod";
+import { devRuntimeDirectory } from "../src/main/development-runtime-directory";
+import { runDevRemoteCheck } from "./dev-remote-e2e";
 import {
   DEFAULT_ROBOTS_SERVER_CONFIG,
   DEVELOPMENT_CODE_KEY,
@@ -260,6 +262,61 @@ async function createAndDeleteAgent(connection: OwnerConnection) {
   });
 }
 
+const DEV_REMOTE_INSTANCE_ID = "47314";
+
+async function checkDevRemoteClient(input: {
+  work: string;
+  run: string;
+  local: { account: string; host: string };
+  signalPort: number;
+  owner: { email: string; password: string };
+  expectedAgent: string;
+}) {
+  const serverHost = `robots-server-e2e-${input.run}.invalid.ts.net`;
+  const passwordFile = join(input.work, "owner-password");
+  writeFileSync(passwordFile, input.owner.password, { mode: 0o600 });
+  const tokenCache = join(devRuntimeDirectory(), "remote-servers", `${serverHost}.account-token`);
+  const devRemoteArgs = [
+    `--server=${serverHost}`,
+    `--email=${input.owner.email}`,
+    `--password-file=${passwordFile}`,
+    `--account-url=${input.local.account}`,
+    `--host-url=${input.local.host}`,
+    `--signal-url=wss://127.0.0.1:${input.signalPort}/v1/signal`,
+  ];
+  const clientRun = async (label: string, keepProfile: boolean) => {
+    const result = await runDevRemoteCheck({
+      devRemoteArgs,
+      expectedAgents: [input.expectedAgent],
+      instanceId: DEV_REMOTE_INSTANCE_ID,
+      keepProfile,
+      outputDirectory: join(input.work, `dev-remote-${label}`),
+    });
+    for (const check of result.checks) {
+      await step(`dev:remote ${label}: ${check.name}`, async () =>
+        assert.ok(check.passed, `observed ${check.observed}`),
+      ).catch(() => undefined);
+    }
+    assert.ok(
+      result.checks.every((check) => check.passed),
+      `dev:remote ${label} failed. Client log: ${result.logPath}`,
+    );
+    return result;
+  };
+  try {
+    await clientRun("fresh profile", false);
+    await step("the stored client session is ended on the account service", async () => {
+      const token = readFileSync(tokenCache, "utf8").trim();
+      const reply = await postJson(`${input.local.account}/v1/auth/logout`, {}, { Authorization: `Bearer ${token}` });
+      assert.ok(reply.status >= 200 && reply.status < 300, `logout answered ${reply.status}`);
+    });
+    await clientRun("stale stored session", true);
+  } finally {
+    rmSync(tokenCache, { force: true });
+    rmSync(passwordFile, { force: true });
+  }
+}
+
 const children = new Map<string, ChildProcess>();
 const childOutput: string[] = [];
 
@@ -445,6 +502,14 @@ async function isolated(): Promise<void> {
     assert.ok((await listAgents(connection)).some((agent) => agent.id === kept.id));
   });
   await createAndDeleteAgent(connection);
+  await checkDevRemoteClient({
+    work,
+    run,
+    local,
+    signalPort: config.localPorts.signal,
+    owner,
+    expectedAgent: `Kept ${run}`,
+  });
   await step("the owner deletes the kept agent", () => deleteAgent(connection, kept.id));
   await step("no password appears in any service output", async () => {
     const output = childOutput.join("");
@@ -536,6 +601,7 @@ async function main(): Promise<void> {
   process.stdout.write(`\n${failures === 0 ? "All checks passed." : `${failures} checks failed.`}\n`);
 }
 
-main().catch(() => {
+main().catch((error: unknown) => {
+  process.stdout.write(`ERROR ${error instanceof Error ? error.message : String(error)}\n`);
   process.exitCode = 1;
 });

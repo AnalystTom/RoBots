@@ -319,35 +319,40 @@ try {
     }
   });
 
-  const brokenRepo = join(base, "empty-version");
-  mkdirSync(brokenRepo);
-  mkdirSync(join(brokenRepo, "scripts"));
-  writeFileSync(join(brokenRepo, "scripts", "desktop-draft-release.sh"), readFileSync(scriptPath, "utf8"));
-  writeFileSync(join(brokenRepo, "package.json"), '{"name":"check","version":""}\n');
-  writeFileSync(join(brokenRepo, "electron-builder.yml"), "productName: RoBots\n");
+  const brokenCases = [
+    { name: "empty version", packageJson: '{"name":"check","version":""}\n', builder: "productName: RoBots\n" },
+    { name: "empty productName", packageJson: '{"name":"check","version":"1.0.0"}\n', builder: "productName:\n" },
+  ];
   const identity = {
     GIT_AUTHOR_NAME: "check",
     GIT_AUTHOR_EMAIL: "check@example.invalid",
     GIT_COMMITTER_NAME: "check",
     GIT_COMMITTER_EMAIL: "check@example.invalid",
   };
-  const git = (args: string[]) => spawnSync("git", args, { cwd: brokenRepo, env: { ...process.env, ...identity } });
-  git(["init", "--quiet"]);
-  git(["add", "-A"]);
-  git(["commit", "--quiet", "-m", "check"]);
-  const brokenRoot = join(base, "empty-version-run");
-  mkdirSync(brokenRoot);
-  const brokenBin = makeBin(brokenRoot);
-  const brokenBuild = spawnSync("bash", [join(brokenRepo, scriptPath), "mac", "build"], {
-    cwd: brokenRepo,
-    env: scriptEnv(brokenRoot, brokenBin, {}),
-    encoding: "utf8",
+  brokenCases.forEach((brokenCase, index) => {
+    const brokenRepo = join(base, `broken-${index}`);
+    mkdirSync(join(brokenRepo, "scripts"), { recursive: true });
+    writeFileSync(join(brokenRepo, "scripts", "desktop-draft-release.sh"), readFileSync(scriptPath, "utf8"));
+    writeFileSync(join(brokenRepo, "package.json"), brokenCase.packageJson);
+    writeFileSync(join(brokenRepo, "electron-builder.yml"), brokenCase.builder);
+    const git = (args: string[]) => spawnSync("git", args, { cwd: brokenRepo, env: { ...process.env, ...identity } });
+    git(["init", "--quiet"]);
+    git(["add", "-A"]);
+    git(["commit", "--quiet", "-m", "check"]);
+    const brokenRoot = join(base, `broken-run-${index}`);
+    mkdirSync(brokenRoot);
+    const brokenBin = makeBin(brokenRoot);
+    const brokenBuild = spawnSync("bash", [join(brokenRepo, scriptPath), "mac", "build"], {
+      cwd: brokenRepo,
+      env: scriptEnv(brokenRoot, brokenBin, {}),
+      encoding: "utf8",
+    });
+    check(brokenBuild.status !== 0, `${brokenCase.name} must fail the build`);
+    check(
+      readLines(join(brokenRoot, "build.log")).length === 0,
+      `${brokenCase.name} must fail before any build command runs`,
+    );
   });
-  check(brokenBuild.status !== 0, "an empty version must fail the build");
-  check(
-    readLines(join(brokenRoot, "build.log")).length === 0,
-    "an empty version must fail before any build command runs",
-  );
 } finally {
   rmSync(base, { recursive: true, force: true });
   rmSync(buildDir, { recursive: true, force: true });

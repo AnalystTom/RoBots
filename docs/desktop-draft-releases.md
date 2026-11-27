@@ -1,6 +1,6 @@
 # Desktop draft releases
 
-The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/robots-openbot`. They never publish, never mark a release latest, and never upload to the upstream OpenBot release or update channels. The build reads one upstream asset: the pinned, sha-checked remote-desktop runtime listed in `native-runtime.lock.json`. It is a build input, not a RoBots release or update channel.
+The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/robots-openbot`. They never publish, never mark a release latest, and never upload to the upstream OpenBot release or update channels. The build downloads pinned, sha-checked build inputs from upstream sources (npm, GitHub and Hugging Face): the voice runtime and models, the cua-driver asset and the remote-desktop runtime listed in `native-runtime.lock.json`. None of them is a RoBots release or update channel.
 
 ## Rules
 
@@ -56,7 +56,7 @@ Do not add other labels. Press Enter for the default runner group.
 ./svc.sh status
 ```
 
-The service starts at login and restarts after a reboot.
+The service starts when the owner logs in.
 
 ### 5. Verify it shows Idle
 

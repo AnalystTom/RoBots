@@ -161,9 +161,9 @@ async function main(): Promise<void> {
 
   try {
     const socketUrl = await waitFor("main-process inspector", () => inspectorSocketUrl(inspectPort));
-    const probe = await waitFor("a RoBots window", async () => {
+    const probe = await waitFor("the main RoBots window", async () => {
       const current = await probeMain(socketUrl);
-      return current.windows.length > 0 ? current : undefined;
+      return current.windows.some((window) => window.title === "RoBots") ? current : undefined;
     });
 
     const hiddenBeforeShow = probe.windows.every((window) => !window.visible);

@@ -12,7 +12,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: desktop-draft-windows
+  group: desktop-draft-release
   cancel-in-progress: false
 
 jobs:
@@ -36,4 +36,4 @@ jobs:
       - name: Build and upload to the draft release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: scripts/desktop-draft-release.sh windows --ref HEAD --upload
+        run: scripts/desktop-draft-release.sh windows --upload

@@ -2,7 +2,7 @@
 set -euo pipefail
 
 usage() {
-  echo "usage: scripts/desktop-draft-release.sh <windows|mac> [--ref <git ref>] [--upload]" >&2
+  echo "usage: scripts/desktop-draft-release.sh <windows|mac> [--upload]" >&2
   exit 2
 }
 
@@ -11,39 +11,17 @@ platform=$1
 shift
 case "$platform" in windows | mac) ;; *) usage ;; esac
 
-ref=HEAD
 upload=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --ref) ref=${2:?}; shift 2 ;;
     --upload) upload=1; shift ;;
     *) usage ;;
   esac
 done
 
-install_writable_tar_shim() {
-  local shim_dir
-  shim_dir=$(mktemp -d)
-  cat > "$shim_dir/tar" <<'SHIM'
-#!/usr/bin/env bash
-/usr/bin/tar "$@" || exit $?
-while [ $# -gt 0 ]; do
-  if [ "$1" = -C ]; then chmod -R u+rwX "$2"; fi
-  shift
-done
-SHIM
-  chmod +x "$shim_dir/tar"
-  export PATH="$shim_dir:$PATH"
-}
-
-prepare_runtime() {
-  bun scripts/prepare-remote-desktop-runtime.ts "$1" "$2"
-}
-
-install_writable_tar_shim
-export GITHUB_TOKEN=${GITHUB_TOKEN:-$(gh auth token)}
+repo=AnalystTom/robots-openbot
 source_root=$(git rev-parse --show-toplevel)
-sha=$(git -C "$source_root" rev-parse --verify "$ref^{commit}")
+sha=$(git -C "$source_root" rev-parse --verify 'HEAD^{commit}')
 build_root="${DESKTOP_DRAFT_BUILD_ROOT:-$source_root/.openbot-build/desktop-draft}/$platform-${sha:0:12}"
 
 rm -rf "$build_root"
@@ -55,13 +33,14 @@ product=$(sed -n 's/^productName: *//p' "$build_root/electron-builder.yml")
 tag="desktop-v$version-unsigned"
 
 (
+  unset GH_TOKEN
   cd "$build_root"
   bun install --frozen-lockfile
   case "$platform" in
     windows)
       export CSC_IDENTITY_AUTO_DISCOVERY=false
       bun run voice:prepare-runtime
-      prepare_runtime win32 x64
+      bun scripts/prepare-remote-desktop-runtime.ts win32 x64
       bun run verify:remote-desktop-runtime --windows
       bun scripts/install-cua-driver.ts win32 x64
       bun run build
@@ -77,7 +56,7 @@ tag="desktop-v$version-unsigned"
       bun run voice:prepare-runtime
       bun run build
       for arch in arm64 x64; do
-        prepare_runtime darwin "$arch"
+        bun scripts/prepare-remote-desktop-runtime.ts darwin "$arch"
         bun run verify:remote-desktop-runtime
         bun scripts/install-cua-driver.ts darwin "$arch"
         bunx electron-builder --mac dmg zip "--$arch" --publish never \
@@ -103,12 +82,11 @@ sha256sum "${artifacts[@]}" 2>/dev/null || shasum -a 256 "${artifacts[@]}"
 
 [ "$upload" = 1 ] || exit 0
 
-repo=${DESKTOP_DRAFT_REPO:-AnalystTom/robots-openbot}
-[ "$repo" = AnalystTom/robots-openbot ] || { echo "refusing to upload to $repo" >&2; exit 1; }
 notes="Unsigned $product $version installers. Built from commit $sha. Draft: not published."
-if gh release view "$tag" -R "$repo" >/dev/null 2>&1; then
-  [ "$(gh release view "$tag" -R "$repo" --json isDraft -q .isDraft)" = true ] || { echo "release $tag is not a draft" >&2; exit 1; }
-  gh release edit "$tag" -R "$repo" --draft --latest=false --notes "$notes"
+if existing=$(gh release view "$tag" -R "$repo" --json isDraft,targetCommitish -q '"\(.isDraft) \(.targetCommitish)"' 2>/dev/null); then
+  read -r is_draft target <<<"$existing"
+  [ "$is_draft" = true ] || { echo "release $tag is not a draft" >&2; exit 1; }
+  [ "$target" = "$sha" ] || { echo "draft $tag was built from $target, not $sha; refusing to mix commits" >&2; exit 1; }
 else
   gh release create "$tag" -R "$repo" --draft --latest=false --target "$sha" --title "$product $version (unsigned, draft)" --notes "$notes"
 fi

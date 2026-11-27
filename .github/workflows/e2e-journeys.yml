@@ -20,10 +20,17 @@ jobs:
       - uses: AnalystTom/ci/actions/check@v1
         with:
           scripts: build test:e2e:replay
-      - if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: e2e-journeys
-          path: |
-            .openbot-build/e2e-journeys/web/report.json
-            .openbot-build/e2e-journeys/desktop.json
+      - name: Write journey reports to the job summary
+        if: always()
+        run: |
+          {
+            echo "## First-run journeys"
+            for report in .openbot-build/e2e-journeys/web/report.json .openbot-build/e2e-journeys/desktop.json; do
+              if [ -f "$report" ]; then
+                echo "### $report"
+                echo '```json'
+                cat "$report"
+                echo '```'
+              fi
+            done
+          } >> "$GITHUB_STEP_SUMMARY"

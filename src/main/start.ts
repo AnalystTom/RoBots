@@ -1,5 +1,6 @@
 import { resolveLocale, translateFor } from "@openbot/i18n";
 import { app, dialog, shell } from "electron";
+import { applyBuiltInServer, builtInServerUserData } from "./built-in-server";
 import { DOWNLOAD_URL } from "./download-url";
 
 function isDamagedInstallation(error: unknown): boolean {
@@ -36,6 +37,10 @@ if (__OPENBOT_PERF_PROBES__ && !app.isPackaged && process.env.OPENBOT_PERF_PROBE
   const { installPerfProbes } = await import("./perf-probes-install");
   installPerfProbes();
 }
+
+applyBuiltInServer(process.env, __ROBOTS_BUILT_IN_SERVER__);
+if (__ROBOTS_BUILT_IN_SERVER__ && app.isPackaged)
+  app.setPath("userData", builtInServerUserData(app.getPath("appData")));
 
 try {
   await import("./index");

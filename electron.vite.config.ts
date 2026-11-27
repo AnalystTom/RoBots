@@ -6,6 +6,7 @@ import { defineConfig, externalizeDepsPlugin } from "electron-vite";
 import type { Plugin } from "vite";
 import { lazyLanguageCatalogs } from "./packages/i18n/src/vite-plugin";
 import { devWorktree } from "./scripts/dev-worktree-vite-plugin";
+import { readBuiltInServer } from "./src/main/built-in-server";
 
 const rendererPort = readRendererPort(process.env.OPENBOT_DEV_RENDERER_PORT);
 
@@ -13,6 +14,10 @@ const devWatch = { exclude: ["**/node_modules/**"] };
 
 const benchBuild = process.env.OPENBOT_BENCH_BUILD === "1";
 const perfProbesDefine = { __OPENBOT_PERF_PROBES__: JSON.stringify(benchBuild) };
+const mainDefine = {
+  ...perfProbesDefine,
+  __ROBOTS_BUILT_IN_SERVER__: JSON.stringify(readBuiltInServer(process.env)),
+};
 
 const SIGNALS_CHUNK = "signals";
 
@@ -24,7 +29,7 @@ const benchRendererOutput = {
 
 export default defineConfig({
   main: {
-    define: perfProbesDefine,
+    define: mainDefine,
     plugins: [
       benchBuildMarker(),
       externalizeDepsPlugin({

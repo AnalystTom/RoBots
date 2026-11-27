@@ -5,6 +5,7 @@ import {
   parseMobileReleaseNotes,
 } from "@openbot/contracts/mobile-features";
 import { useQuery } from "@tanstack/react-query";
+import Constants from "expo-constants";
 import * as SecureStore from "expo-secure-store";
 import * as Updates from "expo-updates";
 import { useEffect } from "react";
@@ -20,7 +21,7 @@ export type AppUpdate = { kind: "ready"; id: string } | { kind: "store"; id: str
 
 const IOS_STORE_URL = "itms-apps://apps.apple.com/app/id6807024266";
 const IOS_STORE_WEB_URL = "https://apps.apple.com/app/id6807024266";
-const ANDROID_STORE_URL = "market://details?id=run.openbot.mobile";
+const ANDROID_STORE_URL = `market://details?id=${Constants.expoConfig?.android?.package ?? "run.openbot.mobile"}`;
 const ANDROID_STORE_WEB_URL = "https://openbot.run/download/android";
 
 export const MOBILE_CHANGELOG_URL = "https://openbot.run/changelog?platform=mobile";

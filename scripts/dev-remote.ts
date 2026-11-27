@@ -116,6 +116,7 @@ async function main(): Promise<void> {
         OPENBOT_AUTH_API_URL: invocation.accountUrl,
         OPENBOT_REMOTE_SIGNAL_URL: invocation.signalUrl,
         OPENBOT_DEV_PEER_CONNECTION: JSON.stringify(connection),
+        OPENBOT_DEV_ACCOUNT_TOKEN: accountToken,
       },
     },
   );

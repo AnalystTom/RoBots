@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { type ChildProcess, spawn } from "node:child_process";
-import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, symlink, writeFile } from "node:fs/promises";
 import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -8,6 +8,8 @@ import { setTimeout as delay } from "node:timers/promises";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Schema } from "effect";
 import { chromium } from "playwright-core";
+import { writeFakeCodex } from "./dev-automation/bench-fake-codex";
+import { startLocalAuthApi } from "./e2e-local-auth-api";
 import { ROOT, UPSTREAM_NAME } from "./robots-brand-overlay";
 
 const logger = createOpenBotLogger("robots-brand-live-e2e");
@@ -162,10 +164,27 @@ async function stopProcessGroup(child: ChildProcess): Promise<void> {
 
 async function main(): Promise<void> {
   await mkdir(ARTIFACT_DIR, { recursive: true });
-  const home = await mkdtemp(join(tmpdir(), "robots-live-home-"));
+  const profile = await mkdtemp(join(tmpdir(), "robots-live-"));
+  const home = join(profile, "home");
+  const bin = join(profile, "bin");
+  await mkdir(home);
+  await mkdir(bin);
+  const node = Bun.which("node");
+  if (!node) throw new Error("Node is required for the local auth API.");
+  await symlink(node, join(bin, "node"));
+  await symlink(process.execPath, join(bin, "bun"));
+  const env = {
+    HOME: home,
+    PATH: bin,
+    LANG: "en_US.UTF-8",
+    TZ: "UTC",
+    CI: "1",
+    E2E_TELEMETRY_DISABLED: "1",
+  };
+  const fake = await writeFakeCodex(join(profile, "fake-codex"), { deltaMs: 5, deltas: 8, corpus: "markdown" });
+  const api = await startLocalAuthApi(ROOT, profile, env, "ignore");
   const cdpPort = await freePort();
   const inspectPort = await freePort();
-  const unreachableAuthUrl = `http://127.0.0.1:${await freePort()}`;
   const child: ChildProcess = spawn(
     ELECTRON,
     [
@@ -181,9 +200,10 @@ async function main(): Promise<void> {
       detached: true,
       env: {
         ...process.env,
-        HOME: home,
-        OPENBOT_AUTH_API_URL: unreachableAuthUrl,
-        OPENBOT_MOBILE_AUTH_API_URL: unreachableAuthUrl,
+        ...env,
+        ...fake.environment,
+        OPENBOT_AUTH_API_URL: api.origin,
+        OPENBOT_MOBILE_AUTH_API_URL: api.origin,
         XDG_CONFIG_HOME: join(home, ".config"),
         XDG_DATA_HOME: join(home, ".local/share"),
         XDG_CACHE_HOME: join(home, ".cache"),
@@ -261,7 +281,9 @@ async function main(): Promise<void> {
     logger.info(JSON.stringify(report, null, 2));
   } finally {
     await stopProcessGroup(child);
-    await rm(home, { recursive: true, force: true });
+    api.stop();
+    await api.exit;
+    await rm(profile, { recursive: true, force: true });
   }
 }
 

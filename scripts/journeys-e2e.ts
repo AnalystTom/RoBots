@@ -1,74 +1,19 @@
-import { type SpawnOptions, spawn } from "node:child_process";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
-import { setTimeout as delay } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { chromium } from "playwright-core";
 import { writeFakeCodex } from "./dev-automation/bench-fake-codex";
 import { devBrowserPages, verifyBrowserOwnership } from "./dev-automation/cdp-client";
-import { createDevelopmentDefaults } from "./development-secrets";
 import { createRoutine, firstChat } from "./e2e-desktop-journeys";
-import { resolvePackageBin } from "./package-bin";
+import { availablePort, ready, start, startLocalAuthApi } from "./e2e-local-auth-api";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const suite = join(root, "scripts/e2e");
 const record = process.argv.includes("--record");
 const webOnly = record || process.argv.includes("--web-only");
 const output = resolve(process.env.OPENBOT_E2E_OUTPUT ?? join(root, ".openbot-build/e2e-journeys"));
-
-function start(command: string, args: string[], options: SpawnOptions) {
-  const child = spawn(command, args, { stdio: "inherit", ...options });
-  const exit = new Promise<number>((resolveExit, reject) => {
-    child.once("error", reject);
-    child.once("close", (code) => resolveExit(code ?? 1));
-  });
-  return { child, exit };
-}
-
-async function ready(
-  url: string,
-  processExit: Promise<number>,
-  validate = async (response: Response) => {
-    await response.arrayBuffer();
-    return true;
-  },
-) {
-  const stopPolling = new AbortController();
-  const deadline = AbortSignal.timeout(180_000);
-  const signal = AbortSignal.any([stopPolling.signal, deadline]);
-  const poll = async () => {
-    while (!signal.aborted) {
-      const response = await fetch(url, { signal }).catch(() => null);
-      if (response?.ok && (await validate(response))) return;
-      if (response && !response.bodyUsed) await response.body?.cancel();
-      await delay(250, undefined, { signal }).catch(() => undefined);
-    }
-    throw new Error(`Timed out waiting for ${url}.`);
-  };
-  try {
-    await Promise.race([
-      poll(),
-      processExit.then((code) => {
-        throw new Error(`The local service exited with status ${code} before ${url} was ready.`);
-      }),
-    ]);
-  } finally {
-    stopPolling.abort();
-  }
-}
-
-function availablePort(): number {
-  const listener = Bun.listen({
-    hostname: "127.0.0.1",
-    port: 0,
-    socket: { data() {} },
-  });
-  const port = listener.port;
-  listener.stop();
-  return port;
-}
 
 function isMainWindow(url: string): boolean {
   return url.startsWith("openbot-app://app/index.html");
@@ -153,9 +98,6 @@ async function main() {
     await symlink(process.execPath, join(bin, "bun"));
     await mkdir(output, { recursive: true });
 
-    const port = availablePort();
-    const origin = `http://127.0.0.1:${port}`;
-    const webUrl = `${origin}/app`;
     const env = {
       HOME: home,
       PATH: bin,
@@ -176,36 +118,13 @@ async function main() {
       ).exit;
       if (installation !== 0) throw new Error("Could not install the Chromium headless shell.");
     }
-    const apiDirectory = join(root, "apps/auth-api");
-    const apiState = join(profile, "api");
-    const migration = await start(
-      resolvePackageBin(root, "wrangler"),
-      ["d1", "migrations", "apply", "openbot-auth", "--local", "--persist-to", apiState],
-      { cwd: apiDirectory, env: { ...env, WRANGLER_SEND_METRICS: "false" }, stdio: ["ignore", "ignore", "inherit"] },
-    ).exit;
-    if (migration !== 0) throw new Error("Could not initialize the isolated account database.");
-    process.stdout.write("Applied migrations to the local test database.\n");
-
-    const api = start(resolvePackageBin(root, "vite"), ["dev"], {
-      cwd: apiDirectory,
-      env: {
-        ...env,
-        ...createDevelopmentDefaults(),
-        OPENBOT_API_PORT: String(port),
-        OPENBOT_AUTH_API_URL: origin,
-        OPENBOT_DEV_API_STATE_PATH: apiState,
-        REMOTE_SIGNAL_URL: "ws://127.0.0.1:9/v1/signal",
-        REMOTE_SIGNAL_HOMES: "",
-        REMOTE_SIGNAL_HOME_LOCATIONS: "",
-        REMOTE_SIGNAL_HOME_COUNTRIES: "",
-        VITE_CONFIG_NATIVE_IGNORE_WARNING: "true",
-      },
-    });
-    const stopApi = () => api.child.kill("SIGTERM");
+    const api = await startLocalAuthApi(root, profile, env);
+    const origin = api.origin;
+    const webUrl = `${origin}/app`;
+    const stopApi = api.stop;
     process.once("SIGINT", stopApi);
     process.once("SIGTERM", stopApi);
     try {
-      await ready(`${origin}/health/live`, api.exit);
       await ready(webUrl, api.exit);
       const webArtifacts = join(suite, ".e2e/results", basename(profile));
       const result = start(

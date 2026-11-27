@@ -66,17 +66,28 @@ export const BRAND_EXCLUSIONS: readonly BrandExclusion[] = [
       "The Nix package installs upstream OpenBot release builds. No RoBots release is published to point it at; retarget it when a published release exists.",
     files: /^nix\//,
   },
+  {
+    id: "legal-pages-upstream",
+    reason:
+      "The legal pages (terms, privacy policy, DPA, CLA, commercial license) describe the upstream operator. The owner replaces them with RoBots pages, as for PRIVACY.md.",
+    files:
+      /^apps\/auth-api\/src\/(content\/(cla|commercial-license|dpa|privacy-policy|terms)\.tsx|components\/legal\/|routes\/(cla|commercial-license|commerciallicense|dpa|privacy-policy|privacy|terms)\.tsx)/,
+  },
+  {
+    id: "slack-launch-checklist",
+    reason:
+      "The upstream launch checklist of the Slack app: app ids, review answers and launch steps. It is outside the shipped UI.",
+    files: /^apps\/slack-app\/LAUNCH\.md$/,
+  },
+  {
+    id: "published-marketplace-catalog",
+    reason:
+      "Team catalog data published to the marketplace. Rewording needs `bun run marketplace:build` and a publish, which is a deploy.",
+    files: /^marketplace\/production-catalog\//,
+  },
 ];
 
 export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
-  {
-    id: "legal-text",
-    reason:
-      "The legal agreements (terms, privacy policy, DPA, CLA, commercial license) name the licensor of the upstream code. A lawyer must rewrite them for RoBots.",
-    files:
-      /^apps\/auth-api\/src\/(content\/(cla|commercial-license|dpa|privacy-policy|terms)\.tsx|components\/legal\/|routes\/(cla|commercial-license|commerciallicense|dpa|privacy-policy|privacy|terms)\.tsx)/,
-    text: /OpenBot/,
-  },
   {
     id: "wire-headers",
     reason:
@@ -95,14 +106,14 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "Folders on disk: the user data folder of the packaged app (pinned to RoBots so existing profiles carry over), ~/OpenBot/Agents, ~/OpenBot/Shared, /opt/OpenBot, the macOS host manager folder, the Windows install folders. A rename would hide the data of an existing install, and migrations are irreversible.",
     files: /./,
-    text: /OpenBot\/(Shared|Agents|Bots|Sites|Servers|HostManager|hosted|staged)|"OpenBot", "(automation|provider-runtimes|openbot-dev-instances|dev|Servers)"|join\(homedir\(\), "OpenBot"|join\(homePath, "OpenBot"\)|\/opt\/OpenBot|Application Support\/OpenBot|\$(PROFILE|APPDATA)\\OpenBot|"~\/OpenBot|segment === "OpenBot"|~\/OpenBot|\.config\/OpenBot|\}\/OpenBot|USER_DATA_DIRECTORY_NAME = "OpenBot"|OpenBot\\\/Shared/,
+    text: /OpenBot\/(?:Shared|Agents|Bots|Sites|Servers|HostManager|hosted|staged)|"OpenBot", "(?:automation|provider-runtimes|openbot-dev-instances|dev|Servers)"|join\(homedir\(\), "OpenBot"\)|join\(homePath, "OpenBot"\)|(?<![\w.:/-])\/opt\/OpenBot\b|Application Support\/OpenBot|\$(?:PROFILE|APPDATA)\\OpenBot\b|"~\/OpenBot|segment === "OpenBot"|~\/OpenBot|\.config\/OpenBot|\}\/OpenBot|USER_DATA_DIRECTORY_NAME = "OpenBot"|OpenBot\\\/Shared/,
   },
   {
     id: "native-module-names",
     reason:
       "Class, pod and package names of the native iOS and Android modules. They are internal ids; a rename makes a new native runtime version and breaks upstream syncs.",
     files: /^apps\/mobile\/(modules|plugins)\//,
-    text: /OpenBot[A-Za-z]+|s\.(?:author|summary)\s*=\s*'[^']*OpenBot/,
+    text: /OpenBot(?:AppGroup|AppIcon|AppLock|AppShortcuts|BackgroundRefresh|ComposerPaste|Intent|MessagingService|QuickActions|RemoteViewerProxy|ShareExtension|ShareFiles|ShareKeychainGroup|Shortcuts|Speech|ThemeSnapshot)\b|s\.(?:author|summary)\s*=\s*'[^']*OpenBot/,
   },
   {
     id: "slack-and-discord-handle",
@@ -120,25 +131,11 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     text: /"(?:name|display_name)": "OpenBot(?: \(dev\))?"|Your OpenBot agents in Slack\. Mention @OpenBot or send it a direct message\./,
   },
   {
-    id: "slack-launch-checklist",
-    reason:
-      "The operator checklist for the upstream Slack app: app ids, Slack review answers and launch steps. Rewording it waits for the RoBots Slack app.",
-    files: /^apps\/slack-app\/LAUNCH\.md$/,
-    text: /OpenBot/,
-  },
-  {
     id: "social-handles",
     reason:
       "Names of the upstream social accounts. The prompts that point users to them are removed from the app (REMOVED_SURFACES in scripts/robots-brand.ts).",
     files: /^packages\/ui\/src\/features\/social-follow\//,
     text: /handle: "(?:@|r\/)?OpenBot_?"/,
-  },
-  {
-    id: "published-marketplace-text",
-    reason:
-      "Text of the team catalog that is published to the marketplace. Rewording needs `bun run marketplace:build` and a publish, which is a deploy, so it stays until the next publish.",
-    files: /^marketplace\/production-catalog\//,
-    text: /OpenBot/,
   },
   {
     id: "dev-profile-names",
@@ -151,7 +148,7 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "The Windows installer and the macOS and Linux host files look for the folders and file names of earlier installs. The macOS host manager and the AppArmor profile use the upstream install folder.",
     files: /^build\/(installer\.nsh|macos\/host-updates\/|linux\/openbot\.apparmor)/,
-    text: /\$(?:PROFILE|APPDATA)\\OpenBot\b|Application Support\/OpenBot\b|opt\/OpenBot\b/,
+    text: /\$(?:PROFILE|APPDATA)\\OpenBot\b|(?<![\w.:/-])\/Library\/Application Support\/OpenBot\b|(?<![\w.:/-])opt\/OpenBot\b/,
   },
   {
     id: "internal-identifiers",
@@ -165,7 +162,7 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "Names that the installed app and its files keep. The release artifacts are RoBots-*. This allowance covers the app bundle (OpenBot.app), the host installer named OpenBot-Host-*, the data folders under the user, system and Windows roots, the user-agent token, the development profiles named in backticks, the wire headers and the OpenPanel analytics project. The host manager and the install scripts find them by these names until RoBots changes them.",
     files: /^(README\.md|CONTRIBUTING\.md|docs\/.*\.md)$/,
-    text: /OpenBot\.app\b|OpenBot-Host-|OpenBot\/(?=[`<])|(?<![\w.:/-])(?:~\/(?:Library\/(?:Application Support|Caches)\/|\.config\/)?|\/(?:opt|data|Library\/(?:Application Support|Caches))\/(?:\.config\/)?|appData\/|\.config\/)OpenBot\b|Contents\/MacOS\/OpenBot\b|(?:%[A-Z]+%|\$env:[A-Z]+|[A-Z]:)\\+(?:Programs\\+)?OpenBot(?:\\+OpenBot)?\b|`OpenBot Dev[^`]*`|Openbot OpenPanel\b|X-OpenBot-/,
+    text: /OpenBot\.app\b|OpenBot-Host-|OpenBot\/(?=[`<])|(?<![\w.:/-])\/(?:opt|data)\/(?:\.config\/)?OpenBot\b|~\/OpenBot\b|\.config\/OpenBot\b|appData\/OpenBot\b|Application Support\/OpenBot\b|Caches\/OpenBot\b|Contents\/MacOS\/OpenBot\b|(?:%[A-Z]+%|\$env:[A-Z]+|[A-Z]:)\\+(?:Programs\\+)?OpenBot(?:\\+OpenBot)?\b|`OpenBot Dev[^`]*`|`X-OpenBot-\*`|Openbot OpenPanel\b/,
   },
   {
     id: "messaging-handles",

@@ -117,6 +117,22 @@ assert.ok(
   "A URL path /data/OpenBot must fail the check.",
 );
 
+const optUrl = await scanVisibleBrand({
+  "src/main/Probe.ts": 'const url = "https://example.com/opt/OpenBot";\n',
+});
+assert.ok(
+  brandProblems(optUrl).some((problem) => problem.includes("src/main/Probe.ts:1")),
+  "A URL path /opt/OpenBot must fail the check.",
+);
+
+const nativeUnlisted = await scanVisibleBrand({
+  "apps/mobile/modules/Probe.swift": 'let title = "OpenBot Settings"\n',
+});
+assert.ok(
+  brandProblems(nativeUnlisted).some((problem) => problem.includes("apps/mobile/modules/Probe.swift:1")),
+  "A visible OpenBot word in a native module must fail the check.",
+);
+
 const docsPath = await scanVisibleBrand({
   "docs/Probe.md": "The agents live in ~/OpenBot/Agents on Linux and %APPDATA%\\OpenBot on Windows.\n",
 });

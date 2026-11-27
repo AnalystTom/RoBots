@@ -152,7 +152,7 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "Names that the installed app and its files keep. The release artifacts are RoBots-*. This allowance covers the shared host app folder (/Applications/OpenBot.app), the host installer that the build script names OpenBot-Host-*, the folders under %APPDATA% and /data, the Slack and Discord handles, the wire headers, the user-agent, the development profile and the OpenPanel analytics project. The host manager and the install scripts find them by these names until RoBots changes them.",
     files: /^(README\.md|CONTRIBUTING\.md|docs\/.*\.md)$/,
-    text: /OpenBot\.app\b|OpenBot-Host-|%[A-Z]+%\\+OpenBot|\/OpenBot\b|\\+OpenBot\b|appData\/OpenBot|OpenBot\/|X-OpenBot|@OpenBot|OpenBot Dev|Openbot OpenPanel/,
+    text: /OpenBot\.app\b|OpenBot-Host-|OpenBot\/(?=[`<])|(?:~|\/[\w.]+|appData|Application Support|Caches)\/OpenBot\b|(?:%[A-Z]+%|\$env:[A-Z]+|[A-Z]:)\\+(?:Programs\\+)?OpenBot\b|@OpenBot\b|OpenBot Dev\b|Openbot OpenPanel\b|X-OpenBot-/,
   },
   {
     id: "firewall-chain",

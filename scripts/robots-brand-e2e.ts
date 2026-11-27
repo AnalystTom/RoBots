@@ -69,6 +69,23 @@ assert.ok(
   "A link to the upstream download page must fail the check.",
 );
 
+const docsProse = await scanVisibleBrand({
+  "docs/Probe.md": "Install the OpenBot/RoBots app for the team.\n",
+});
+assert.ok(
+  brandProblems(docsProse).some((problem) => problem.includes("docs/Probe.md:1")),
+  "A prose OpenBot/ in the docs must fail the check.",
+);
+
+const docsPath = await scanVisibleBrand({
+  "docs/Probe.md": "The agents live in ~/OpenBot/Agents on Linux and %APPDATA%\\OpenBot on Windows.\n",
+});
+assert.equal(
+  brandProblems(docsPath).filter((problem) => problem.includes("docs/Probe.md")).length,
+  0,
+  "A real on-disk OpenBot path in the docs must pass.",
+);
+
 await mkdir(join(ROOT, ".openbot-build/robots-brand"), { recursive: true });
 await writeFile(
   REPORT,

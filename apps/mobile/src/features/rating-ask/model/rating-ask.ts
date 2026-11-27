@@ -88,7 +88,7 @@ export function finishRatingAsk(): void {
 }
 
 export function openStoreReview(): Promise<void> {
-  return openStorePage({ review: true });
+  return openStorePage();
 }
 
 export async function openXPost(): Promise<void> {

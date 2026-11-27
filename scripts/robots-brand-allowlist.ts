@@ -81,13 +81,13 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "HTTP header names of the Team API, the account service and the browser client. Hosts and clients in the 60 day support window read them, so a rename breaks the wire protocol.",
     files: /./,
-    text: /\b(X-)?OpenBot-(Logo-Version|Host-Token|Host-Id|Host|Hosting-Developer-Key|Protocol-Version|App-Version|Capabilities|Absent-Capabilities|Timestamp|Signature|Delivery-Id|Browser|Picture-Source|WebRTC-Session|Remote)\b/,
+    text: /(?:X-|")OpenBot-(Logo-Version|Host-Token|Host-Id|Host|Hosting-Developer-Key|Protocol-Version|App-Version|Capabilities|Absent-Capabilities|Timestamp|Signature|Delivery-Id|Browser|Picture-Source|WebRTC-Session|Remote)\b/,
   },
   {
     id: "user-agent",
     reason: "User-Agent strings that third-party services receive. No user reads them.",
     files: /./,
-    text: /User-Agent|HEADERS = \{ "User-Agent"/,
+    text: /"User-Agent"/,
   },
   {
     id: "data-paths",

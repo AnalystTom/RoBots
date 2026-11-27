@@ -19,6 +19,11 @@ interface UpdateChannelPattern {
 
 const UPDATE_CHANNEL_PATTERNS: readonly UpdateChannelPattern[] = [
   { id: "upstream-repository", files: /./, text: UPSTREAM_REPOSITORY },
+  {
+    id: "upstream-app-channel",
+    files: /./,
+    text: /id6807024266|details\?id=run\.openbot\.mobile|openbot\.run\/(download|changelog)\b/,
+  },
   { id: "upstream-mobile-ota", files: /^apps\/mobile\/app\.json$/, text: /updates\.openbot\.run/ },
   { id: "builder-publish-feed", files: /^electron-builder\.yml$/, text: /^\s*owner:\s*nightly-labs\b/ },
 ];

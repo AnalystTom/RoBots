@@ -9,7 +9,7 @@ export const messages = defineMessages("error.update", {
   "error.update.notInstalled": "The last restart did not install the update. Restart to try again.",
   "error.update.downloadFailed": "Could not download the update. Try again.",
   "error.update.signatureNotConfirmed":
-    "RoBots could not verify the update. Try again. If this error continues, download RoBots from openbot.run/download.",
+    "RoBots could not verify the update. Try again. If this error continues, download RoBots from github.com/AnalystTom/robots-openbot/releases.",
   "error.update.checkFailed": "Could not check for updates. Try again.",
   "error.update.checkStalled": "The update check stopped responding. Try again.",
   "error.update.checkOffline": "Could not reach the update service. Check your internet connection, then try again.",

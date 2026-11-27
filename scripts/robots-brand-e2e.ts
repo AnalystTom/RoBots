@@ -53,6 +53,22 @@ const allowed = await scanVisibleBrand({
 });
 assert.deepEqual(brandProblems(allowed), [], "An allowed wire header must pass.");
 
+const visibleRemote = await scanVisibleBrand({
+  "src/renderer/src/Probe.tsx": "export const Probe = () => <p>OpenBot-Remote is offline</p>;\n",
+});
+assert.ok(
+  brandProblems(visibleRemote).some((problem) => problem.includes("Probe.tsx:1")),
+  "A visible OpenBot-Remote text must not pass as a wire header.",
+);
+
+const upstreamDownload = await scanVisibleBrand({
+  "src/main/Probe.ts": 'const url = "https://openbot.run/download";\n',
+});
+assert.ok(
+  upstreamDownload.updateChannels.some((match) => match.file === "src/main/Probe.ts"),
+  "A link to the upstream download page must fail the check.",
+);
+
 await mkdir(join(ROOT, ".openbot-build/robots-brand"), { recursive: true });
 await writeFile(
   REPORT,

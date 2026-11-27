@@ -12,7 +12,7 @@ export const messages = {
     "Ostatnie ponowne uruchomienie nie zainstalowało aktualizacji. Uruchom ponownie, aby spróbować jeszcze raz.",
   "error.update.downloadFailed": "Nie udało się pobrać aktualizacji. Spróbuj ponownie.",
   "error.update.signatureNotConfirmed":
-    "RoBots nie mógł zweryfikować aktualizacji. Spróbuj ponownie. Jeśli błąd się powtarza, pobierz RoBots ze strony openbot.run/download.",
+    "RoBots nie mógł zweryfikować aktualizacji. Spróbuj ponownie. Jeśli błąd się powtarza, pobierz RoBots ze strony github.com/AnalystTom/robots-openbot/releases.",
   "error.update.checkFailed": "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie.",
   "error.update.checkStalled": "Sprawdzanie aktualizacji przestało odpowiadać. Spróbuj ponownie.",
   "error.update.checkOffline":

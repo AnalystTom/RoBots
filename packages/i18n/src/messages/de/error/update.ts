@@ -12,7 +12,7 @@ export const messages = {
     "Beim letzten Neustart wurde die Aktualisierung nicht installiert. Starte neu, um es noch einmal zu versuchen.",
   "error.update.downloadFailed": "Die Aktualisierung konnte nicht heruntergeladen werden. Versuche es erneut.",
   "error.update.signatureNotConfirmed":
-    "RoBots konnte die Aktualisierung nicht prüfen. Versuche es erneut. Wenn der Fehler bleibt, lade RoBots von openbot.run/download herunter.",
+    "RoBots konnte die Aktualisierung nicht prüfen. Versuche es erneut. Wenn der Fehler bleibt, lade RoBots von github.com/AnalystTom/robots-openbot/releases herunter.",
   "error.update.checkFailed": "Es konnte nicht nach Aktualisierungen gesucht werden. Versuche es erneut.",
   "error.update.checkStalled": "Die Suche nach Aktualisierungen reagiert nicht mehr. Versuche es erneut.",
   "error.update.checkOffline":

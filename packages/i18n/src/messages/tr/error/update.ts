@@ -10,7 +10,7 @@ export const messages = {
   "error.update.notInstalled": "Son yeniden başlatma güncellemeyi yüklemedi. Tekrar denemek için yeniden başlatın.",
   "error.update.downloadFailed": "Güncelleme indirilemedi. Tekrar deneyin.",
   "error.update.signatureNotConfirmed":
-    "RoBots güncellemeyi doğrulayamadı. Tekrar deneyin. Bu hata sürerse RoBots'u openbot.run/download adresinden indirin.",
+    "RoBots güncellemeyi doğrulayamadı. Tekrar deneyin. Bu hata sürerse RoBots'u github.com/AnalystTom/robots-openbot/releases adresinden indirin.",
   "error.update.checkFailed": "Güncellemeler denetlenemedi. Tekrar deneyin.",
   "error.update.checkStalled": "Güncelleme denetimi yanıt vermeyi durdurdu. Tekrar deneyin.",
   "error.update.checkOffline":

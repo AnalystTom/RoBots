@@ -202,7 +202,7 @@ export function AppUpdateBlock({
   const install = () => {
     void haptics.impact("light");
     setMood("happy");
-    installAppUpdate(update, colors.dark ? colors.dimBody : colors.body).catch((error: unknown) => {
+    installAppUpdate(colors.dark ? colors.dimBody : colors.body).catch((error: unknown) => {
       const { t: text } = currentText();
       showFailureAlert(
         error,

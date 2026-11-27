@@ -11,7 +11,7 @@ export const messages = {
   "error.update.notInstalled": "Le dernier redémarrage n’a pas installé la mise à jour. Redémarrez pour réessayer.",
   "error.update.downloadFailed": "Impossible de télécharger la mise à jour. Réessayez.",
   "error.update.signatureNotConfirmed":
-    "RoBots n'a pas pu vérifier la mise à jour. Réessayez. Si l'erreur persiste, téléchargez RoBots sur openbot.run/download.",
+    "RoBots n'a pas pu vérifier la mise à jour. Réessayez. Si l'erreur persiste, téléchargez RoBots sur github.com/AnalystTom/robots-openbot/releases.",
   "error.update.checkFailed": "Impossible de rechercher des mises à jour. Réessayez.",
   "error.update.checkStalled": "La recherche de mise à jour ne répond plus. Réessayez.",
   "error.update.checkOffline":

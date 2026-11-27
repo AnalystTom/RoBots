@@ -236,7 +236,7 @@ it writes anything. Your data is intact.
 
 Do not follow the reset steps below, and do not move the folder. When in-app updates and automatic
 downloads are on, RoBots installs the latest version and opens again. Otherwise, or when the
-update fails, install the latest version from [openbot.run/download](https://openbot.run/download).
+update fails, install the latest version from [github.com/AnalystTom/robots-openbot/releases](https://github.com/AnalystTom/robots-openbot/releases).
 
 When the latest version is the one that did not open several times in a row, RoBots does not install
 it again. It says that the latest RoBots did not open, and it keeps your data as it is. Install a

@@ -12,7 +12,7 @@ export const messages = {
     "Bij de laatste herstart is de update niet geïnstalleerd. Start opnieuw om het nog eens te proberen.",
   "error.update.downloadFailed": "Kan de update niet downloaden. Probeer het opnieuw.",
   "error.update.signatureNotConfirmed":
-    "RoBots kan de update niet verifiëren. Probeer het opnieuw. Blijft deze fout terugkomen, download RoBots dan via openbot.run/download.",
+    "RoBots kan de update niet verifiëren. Probeer het opnieuw. Blijft deze fout terugkomen, download RoBots dan via github.com/AnalystTom/robots-openbot/releases.",
   "error.update.checkFailed": "Kan niet controleren op updates. Probeer het opnieuw.",
   "error.update.checkStalled": "De controle op updates reageert niet meer. Probeer het opnieuw.",
   "error.update.checkOffline":

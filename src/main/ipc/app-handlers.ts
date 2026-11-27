@@ -75,7 +75,7 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   feedback: "https://x.com/intent/post?text=Feedback%20for%20RoBots%20%40norbertbodziony%3A%20",
   "report-problem": () => bugReportFormUrl(feedbackFacts()),
   message: "https://x.com/norbertbodziony",
-  changelog: "https://openbot.run/changelog",
+  changelog: "https://github.com/AnalystTom/robots-openbot/releases",
   guides: "https://openbot.run/guides",
   discord: "https://discord.openbot.run",
   github: "https://github.com/AnalystTom/robots-openbot",

@@ -1946,6 +1946,21 @@ export class CentralAuthManager extends EventEmitter<CentralAuthEvents> {
     (operation) => this.#owned(operation),
   ).bind(this);
 
+  readonly adoptSession = Effect.fn("CentralAuth.adoptSession")(
+    function* (
+      this: CentralAuthManager,
+      sessionToken: string,
+    ): Effect.fn.Return<CentralAuthUser, CentralAuthOperationError, CentralAuthTransport> {
+      const user = yield* this.#requestEffect(
+        "/v1/me",
+        { method: "GET", headers: { Authorization: `Bearer ${sessionToken}` } },
+        decodeCentralAuthUser,
+      );
+      return yield* this.#applyClaimedSession({ sessionToken, user });
+    },
+    (operation) => this.#owned(operation),
+  ).bind(this);
+
   openCompanySignIn(): Effect.Effect<CentralAuthState> {
     return Effect.sync(() =>
       this.#state.status === "company_sign_in" ? this.#startCompanySignIn(this.#state.email) : this.getState(),

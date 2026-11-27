@@ -31,18 +31,31 @@ export function readDevelopmentConnectionAccount(value: string | undefined): Dev
 export interface DevelopmentPeer {
   email: string;
   sharedServerId: string | null;
+  accountToken: string | null;
 }
 
-export function readDevelopmentPeer(peerConnection: string | undefined): DevelopmentPeer {
+export function readDevelopmentPeer(
+  peerConnection: string | undefined,
+  peerAccountToken: string | undefined = undefined,
+): DevelopmentPeer {
   const parsed = peerConnection
     ? Result.try(() => developmentRemoteServerConnectionSchema.parse(JSON.parse(peerConnection)))
     : null;
-  if (!parsed || Result.isFailure(parsed)) return { email: DEVELOPMENT_CLIENT_EMAIL, sharedServerId: null };
+  if (!parsed || Result.isFailure(parsed))
+    return { email: DEVELOPMENT_CLIENT_EMAIL, sharedServerId: null, accountToken: null };
   const connection = parsed.success;
+  const isOwner = connection.role === "owner";
   return {
-    email: connection.role === "owner" ? connection.username : DEVELOPMENT_CLIENT_EMAIL,
+    email: isOwner ? connection.username : DEVELOPMENT_CLIENT_EMAIL,
     sharedServerId: connection.serverId,
+    accountToken: isOwner ? peerAccountToken?.trim() || null : null,
   };
+}
+
+export function takeDevelopmentPeerAccountToken(environment: NodeJS.ProcessEnv): string | undefined {
+  const token = environment.OPENBOT_DEV_ACCOUNT_TOKEN;
+  delete environment.OPENBOT_DEV_ACCOUNT_TOKEN;
+  return token;
 }
 
 export function readDevelopmentAccountCodeKey(value: string | undefined): string | null {
@@ -75,6 +88,7 @@ export interface DevelopmentRemoteAccountOptions {
   clientTransport: DevelopmentClientTransport;
   hostEmail: string;
   peerEmail: string;
+  peerAccountToken: string | null;
   centralAuth: CentralAuthManager;
   teamStore: TeamStore;
   setupFile: string;
@@ -88,6 +102,7 @@ export const applyDevelopmentRemoteAccount = Effect.fn("DevelopmentRemote.applyA
   clientTransport,
   hostEmail,
   peerEmail,
+  peerAccountToken,
   centralAuth,
   teamStore,
   setupFile,
@@ -99,7 +114,10 @@ export const applyDevelopmentRemoteAccount = Effect.fn("DevelopmentRemote.applyA
       : clientTransport === "webrtc"
         ? DEVELOPMENT_HOST_EMAIL
         : peerEmail;
-  const user = yield* ensureDevelopmentAccount(centralAuth, email);
+  const user =
+    role === "client" && clientTransport === "http" && peerAccountToken
+      ? yield* adoptDevelopmentAccount(centralAuth, peerAccountToken)
+      : yield* ensureDevelopmentAccount(centralAuth, email);
   yield* teamStore.activateAccount(user);
   if (role === "host" && !teamStore.configured) {
     yield* teamStore.configureWithAccount("RoBots Dev Host", user);
@@ -144,6 +162,14 @@ export const startDevelopmentRemoteRole = Effect.fn("DevelopmentRemote.startRole
   }
   if (clientTransport === "webrtc") return;
   yield* connectDevelopmentRemoteServer(remoteServers);
+});
+
+const adoptDevelopmentAccount = Effect.fn("DevelopmentRemote.adoptAccount")(function* (
+  manager: Pick<CentralAuthManager, "initialize" | "adoptSession">,
+  accountToken: string,
+) {
+  yield* manager.initialize().pipe(toRemoteWorkflowError);
+  return yield* manager.adoptSession(accountToken).pipe(toRemoteWorkflowError);
 });
 
 const ensureDevelopmentAccount = Effect.fn("DevelopmentRemote.ensureAccount")(function* (

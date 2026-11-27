@@ -254,6 +254,7 @@ import {
   readDevelopmentHostEmail,
   readDevelopmentPeer,
   startDevelopmentRemoteRole,
+  takeDevelopmentPeerAccountToken,
 } from "./development-remote-bootstrap";
 import { performDynamicIslandCriticalAction } from "./dynamic-island-actions";
 import { DynamicIslandFailed, DynamicIslandWindowController, toDynamicIslandFailed } from "./dynamic-island-window";
@@ -1088,8 +1089,10 @@ export async function createApplicationServices({
   let criticalActionTargets: { agents: AgentService; host: HostService; remoteServers: RemoteServerManager } | null =
     null;
   const windowKind = aboveAppsWindowKind(Boolean(hostedServer || serverModeEnvironment || localServerChild));
+  const developmentPeerAccountToken = takeDevelopmentPeerAccountToken(process.env);
   const developmentPeer = readDevelopmentPeer(
     developmentRemoteRole === "client" ? process.env.OPENBOT_DEV_PEER_CONNECTION : undefined,
+    developmentRemoteRole === "client" ? developmentPeerAccountToken : undefined,
   );
   const language = new LanguageService({
     path: join(app.getPath("userData"), LANGUAGE_PREFERENCE_FILE),
@@ -2918,6 +2921,7 @@ export async function createApplicationServices({
         clientTransport: readDevelopmentClientTransport(process.env.OPENBOT_DEV_CLIENT_TRANSPORT),
         hostEmail: readDevelopmentHostEmail(process.env.OPENBOT_DEV_HOST_EMAIL, developmentAccountCodeKey),
         peerEmail: developmentPeer.email,
+        peerAccountToken: developmentPeer.accountToken,
         centralAuth,
         teamStore,
         setupFile,

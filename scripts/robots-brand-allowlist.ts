@@ -22,6 +22,8 @@ export const USER_VISIBLE_ROOTS: readonly string[] = [
   "scripts/install-server.sh",
   "electron-builder.yml",
   "package.json",
+  "docker",
+  ".github/ISSUE_TEMPLATE",
 ];
 
 export const BRAND_EXCLUSIONS: readonly BrandExclusion[] = [
@@ -120,6 +122,6 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "Identifiers that no user reads: the Dynamic Island font family, the client hint for the account service, the Antigravity WSL distro name, the upstream repository constant of the comparison page.",
     files: /./,
-    text: /OpenBot Greeting Emoji|LINK_CLIENT_HINT = "OpenBot"|WSL_DISTRO_NAME: "OpenBot"|\bOPENBOT\b = "https:\/\/github\.com|\$\{OPENBOT\}|url: OPENBOT/,
+    text: /OpenBot Greeting Emoji|OPENBOT-EGRESS|LINK_CLIENT_HINT = "OpenBot"|WSL_DISTRO_NAME: "OpenBot"|\bOPENBOT\b = "https:\/\/github\.com|\$\{OPENBOT\}|url: OPENBOT/,
   },
 ];

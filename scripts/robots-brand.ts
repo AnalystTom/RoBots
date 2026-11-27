@@ -141,6 +141,12 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("apps/auth-api/src/components/marketplace/marketplace-prototype-fixtures.ts", `creatorName: "OpenBot",`),
   renamed("apps/auth-api/src/lib/android-apk.ts", "`OpenBot-"),
   replaced("scripts/install-server.sh", "OpenBot.AppImage", "RoBots.AppImage"),
+  replaced("docker/Dockerfile", "OpenBot.AppImage", "RoBots.AppImage"),
+  replaced(
+    "electron-builder.yml",
+    "publish:\n  provider: github\n  owner: nightly-labs\n  repo: openbot\n",
+    "publish:\n  provider: github\n  owner: AnalystTom\n  repo: robots-openbot\n  releaseType: draft\n",
+  ),
   replaced(
     "scripts/install-server.sh",
     `"OpenBot-$version-$architecture.AppImage"`,
@@ -198,6 +204,8 @@ const TEXT_SCOPES: readonly TextScope[] = [
   { root: "resources/agent-import", files: /\.md$/, style: "prose" },
   { root: "scripts/install-server.sh", files: /\.sh$/, style: "code" },
   { root: "package.json", files: /^package\.json$/, style: "code" },
+  { root: "docker", files: /./, style: "code" },
+  { root: ".github/ISSUE_TEMPLATE", files: /\.ya?ml$/, style: "prose" },
   { root: "build/macos/host-updates", files: /(postinstall|preinstall)$/, style: "code" },
   {
     root: "scripts",

@@ -110,7 +110,6 @@ export interface ProviderRuntimeManagerOptions {
   platform?: NodeJS.Platform;
   architecture?: string;
   fetchImpl?: Fetch;
-  blockedVersions?: BlockedVersions;
   lock?: AgentRuntimeLock;
   availableDiskBytes?: () => Promise<number>;
   heldStageWaitMs?: number;
@@ -160,7 +159,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
     signal: AbortSignal,
     onWait: () => void,
   ) => Effect.Effect<void, ProviderRuntimeFailure>;
-  #blocked: BlockedVersions;
+  readonly #blocked: BlockedVersions = BUNDLED_BLOCKED_VERSIONS;
   #check: Deferred.Deferred<void, ProviderRuntimeFailure> | null = null;
   readonly #scope = Scope.makeUnsafe();
   #checkTimer: NodeJS.Timeout | null = null;
@@ -180,7 +179,6 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
     this.#updateRuntime = options.updateRuntime ?? ((_runtime, install) => install().pipe(Effect.asVoid));
     this.#target = runtimeTarget(options.platform ?? process.platform, options.architecture ?? process.arch);
     this.#fetch = options.fetchImpl ?? fetch;
-    this.#blocked = options.blockedVersions ?? BUNDLED_BLOCKED_VERSIONS;
     this.#lock = options.lock ?? parseAgentRuntimeLock(lockValue);
     this.#availableDiskBytes =
       options.availableDiskBytes ??

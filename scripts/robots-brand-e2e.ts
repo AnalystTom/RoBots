@@ -38,6 +38,16 @@ assert.ok(
   "A raw link to the upstream main branch must fail the check.",
 );
 
+const upstreamFeeds = await scanVisibleBrand({
+  "electron-builder.yml": "publish:\n  provider: github\n  owner: nightly-labs\n  repo: openbot\n",
+  "docker/compose.yaml": "    image: ghcr.io/nightly-labs/openbot:latest\n",
+});
+assert.ok(
+  upstreamFeeds.updateChannels.some((match) => match.file === "electron-builder.yml") &&
+    upstreamFeeds.updateChannels.some((match) => match.file === "docker/compose.yaml"),
+  "An upstream publish owner and an upstream container image must fail the check.",
+);
+
 const allowed = await scanVisibleBrand({
   "src/main/Probe.ts": 'const header = { "OpenBot-Protocol-Version": "1" };\n',
 });

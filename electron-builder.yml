@@ -18,6 +18,11 @@ electronFuses:
   onlyLoadAppFromAsar: true
   loadBrowserProcessSpecificV8Snapshot: false
   grantFileProtocolExtraPrivileges: false
+publish:
+  provider: github
+  owner: AnalystTom
+  repo: robots-openbot
+  releaseType: draft
 files:
   - out/**/*
   - package.json

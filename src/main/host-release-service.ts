@@ -43,7 +43,6 @@ interface HostReleaseOptions {
   updateStatus: () => Pick<UpdateStatus, "phase" | "managedByHost">;
   installationMode: string | null;
   fetch?: typeof fetch;
-  feedBaseUrl?: string | null;
 }
 
 export const readInstallationMode = Effect.fn("HostRelease.readInstallationMode")(function* () {
@@ -59,18 +58,14 @@ export const readInstallationMode = Effect.fn("HostRelease.readInstallationMode"
 export class HostReleaseService {
   readonly #options: HostReleaseOptions;
   readonly #target: ReleaseTarget | null;
-  readonly #feedBaseUrl: string | null;
   #phase: HostReleaseStatus["phase"] = "idle";
   #latestVersion: string | null = null;
   #pending: Deferred.Deferred<HostReleaseStatus> | null = null;
 
   constructor(options: HostReleaseOptions) {
     this.#options = options;
-    this.#feedBaseUrl = options.feedBaseUrl === undefined ? RELEASE_FEED_BASE_URL : options.feedBaseUrl;
     this.#target =
-      this.#feedBaseUrl !== null && options.packaged && isValidSemver(options.currentVersion)
-        ? releaseTarget(options.platform, options.arch)
-        : null;
+      options.packaged && isValidSemver(options.currentVersion) ? releaseTarget(options.platform, options.arch) : null;
   }
 
   snapshot(): HostReleaseStatus {
@@ -102,10 +97,9 @@ export class HostReleaseService {
     this.#phase = "checking";
     this.#latestVersion = null;
     const target = this.#target;
-    const feedBaseUrl = this.#feedBaseUrl;
     return yield* Effect.gen({ self: this }, function* () {
       const version = yield* Effect.tryPromise({
-        try: (signal) => fetchLatestRelease(target, feedBaseUrl ?? "", this.#options.fetch ?? fetch, signal),
+        try: (signal) => fetchLatestRelease(target, this.#options.fetch ?? fetch, signal),
         catch: () => new ReleaseCheckFailed(),
       });
       this.#latestVersion = version;
@@ -113,12 +107,12 @@ export class HostReleaseService {
     }).pipe(
       Effect.catch(() =>
         Effect.sync(() => {
-          this.#phase = "error";
+          this.#phase = "idle";
         }),
       ),
       Effect.onExit(() =>
         Effect.gen({ self: this }, function* () {
-          if (this.#phase === "checking") this.#phase = "error";
+          if (this.#phase === "checking") this.#phase = "idle";
           yield* Deferred.done(pending, Exit.succeed(this.snapshot()));
           this.#pending = null;
         }),
@@ -128,13 +122,8 @@ export class HostReleaseService {
   }).bind(this);
 }
 
-async function fetchLatestRelease(
-  target: ReleaseTarget,
-  feedBaseUrl: string,
-  request: typeof fetch,
-  signal: AbortSignal,
-): Promise<string> {
-  const response = await request(`${feedBaseUrl}/${target.feed}`, {
+async function fetchLatestRelease(target: ReleaseTarget, request: typeof fetch, signal: AbortSignal): Promise<string> {
+  const response = await request(`${RELEASE_FEED_BASE_URL}/${target.feed}`, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
   });
   if (!response.ok || !response.body) {
@@ -165,6 +154,5 @@ async function fetchLatestRelease(
 export function fetchLatestLinuxRelease(arch: string, request: typeof fetch, signal: AbortSignal): Promise<string> {
   const target = releaseTarget("linux", arch);
   if (!target) return Promise.reject(new Error("No release for this machine"));
-  if (RELEASE_FEED_BASE_URL === null) return Promise.reject(new Error("No release feed is configured"));
-  return fetchLatestRelease(target, RELEASE_FEED_BASE_URL, request, signal);
+  return fetchLatestRelease(target, request, signal);
 }

@@ -5,11 +5,15 @@ import { ROBOTS_COLORS, type RobotsIconOptions, robotsIconSvg } from "@openbot/b
 export const ROOT = resolve(import.meta.dirname, "..");
 export const UPSTREAM_NAME = "OpenBot";
 export const BRAND_NAME = "RoBots";
-export const UPSTREAM_REPOSITORY = /(?<!ghcr\.io\/)nightly-labs\/openbot(?![\w-])/;
+export const UPSTREAM_REPOSITORY = /nightly-labs\/openbot(?![\w-])/;
+const UPSTREAM_IMAGE = /ghcr\.io\/nightly-labs\/openbot(?![\w-])/g;
 export const ROBOTS_REPOSITORY = "AnalystTom/robots-openbot";
+export const ROBOTS_IMAGE = "ghcr.io/analysttom/robots-openbot";
 
 export function robotsRepositoryUrls(text: string): string {
-  return text.replace(new RegExp(UPSTREAM_REPOSITORY.source, "g"), ROBOTS_REPOSITORY);
+  return text
+    .replace(UPSTREAM_IMAGE, ROBOTS_IMAGE)
+    .replace(new RegExp(UPSTREAM_REPOSITORY.source, "g"), ROBOTS_REPOSITORY);
 }
 const KEPT_PHRASES = [" Dev"] as const;
 const HEBREW_LETTER = /[֐-׿]/;

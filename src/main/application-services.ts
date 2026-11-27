@@ -248,6 +248,7 @@ import { readDevelopmentTeamApiPort, shouldAutoStartHost } from "./development-p
 import {
   applyDevelopmentRemoteAccount,
   type DevelopmentRemoteRole,
+  readDevelopmentAccountCodeKey,
   readDevelopmentClientTransport,
   readDevelopmentConnectionAccount,
   readDevelopmentHostEmail,
@@ -1237,9 +1238,12 @@ export async function createApplicationServices({
       }),
   });
   teardown.push(TEARDOWN_ORDER.agentDock, "the agent dock", () => agentDock.destroy());
+  const developmentAccountCodeKey =
+    developmentRemoteRole === "host" ? readDevelopmentAccountCodeKey(process.env.OPENBOT_DEV_ACCOUNT_CODE_KEY) : null;
   const centralAuth = createCentralAuthManager({
     companySignInBrowser: { open: (url) => shell.openExternal(url), language: () => language },
     confirmSessionAtStart: hostedServer !== null && hostedServer !== undefined,
+    developmentCodeKey: developmentAccountCodeKey,
   });
   teardown.push(TEARDOWN_ORDER.centralAuth, "the account runtime", () => Effect.runPromise(centralAuth.dispose()));
   centralAuth.on("changed", forwardCentralAuth);
@@ -2912,7 +2916,7 @@ export async function createApplicationServices({
         testClientEnabled: developmentTestClientEnabled,
         connectionAccount: readDevelopmentConnectionAccount(process.env.OPENBOT_DEV_CONNECTION_ACCOUNT),
         clientTransport: readDevelopmentClientTransport(process.env.OPENBOT_DEV_CLIENT_TRANSPORT),
-        hostEmail: readDevelopmentHostEmail(process.env.OPENBOT_DEV_HOST_EMAIL),
+        hostEmail: readDevelopmentHostEmail(process.env.OPENBOT_DEV_HOST_EMAIL, developmentAccountCodeKey),
         peerEmail: developmentPeer.email,
         centralAuth,
         teamStore,
@@ -3576,7 +3580,7 @@ export async function createApplicationServices({
         .pipe(toRemoteWorkflowError),
     preferredSignalHome: () => hostSignalHome.preferred(),
     signalHomeAnswers: (home) => hostSignalHome.answers(home),
-    ...(serverModeEnvironment && !hostedServer
+    ...((serverModeEnvironment || developmentRemoteRole === "host") && !hostedServer
       ? {
           requestTransferredOwnerSession: (hostId: string) =>
             centralAuth.requestTransferredOwnerSession(hostId).pipe(toRemoteWorkflowError),

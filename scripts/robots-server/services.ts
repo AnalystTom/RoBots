@@ -2,7 +2,14 @@ import { createRequire } from "node:module";
 import { join } from "node:path";
 import { withoutElectronRuntimeFlags } from "../electron-spawn-env";
 import { resolvePackageBin } from "../package-bin";
-import { type RobotsServerConfig, type RobotsServerService, robotsServerDataPaths, robotsServerUrls } from "./config";
+import {
+  DEVELOPMENT_CODE_KEY,
+  type RobotsServerConfig,
+  type RobotsServerService,
+  robotsAccountAllowedEmails,
+  robotsServerDataPaths,
+  robotsServerUrls,
+} from "./config";
 
 export interface RobotsServerLaunch {
   command: string;
@@ -34,6 +41,12 @@ export const ROBOTS_SERVER_BUILD_DIRECTORY = "out-robots-server";
 
 function pick(identity: Record<string, string>, keys: readonly string[]): Record<string, string> {
   return Object.fromEntries(keys.flatMap((key) => (identity[key] === undefined ? [] : [[key, identity[key]]])));
+}
+
+function requiredIdentity(identity: Record<string, string>, key: string): string {
+  const value = identity[key];
+  if (!value) throw new Error(`The server identity has no ${key}. Run \`bun run server:install\` again.`);
+  return value;
 }
 
 function baseEnvironment(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
@@ -79,6 +92,7 @@ export function robotsServerLaunch(
         ...base,
         ...pick(identity, ACCOUNT_IDENTITY_KEYS),
         AUTH_EXPOSE_DEVELOPMENT_CODE: "true",
+        AUTH_DEVELOPMENT_CODE_KEY: requiredIdentity(identity, DEVELOPMENT_CODE_KEY),
         OPENBOT_API_HOST: "127.0.0.1",
         OPENBOT_API_PORT: String(config.localPorts.account),
         OPENBOT_API_ALLOWED_HOSTS: config.tailnetHost,
@@ -89,6 +103,7 @@ export function robotsServerLaunch(
         REMOTE_AUTH_WEBHOOK_URLS: "",
         HOSTED_SERVERS_ENABLED: "false",
         ROBOTS_ACCOUNT_URL: config.robotsAccountUrl,
+        ROBOTS_ACCOUNT_ALLOWED_EMAILS: robotsAccountAllowedEmails(config),
         WRANGLER_SEND_METRICS: "false",
       },
     };
@@ -128,12 +143,14 @@ export function robotsServerLaunch(
       OPENBOT_DEV_TEST_CLIENT_ENABLED: "0",
       OPENBOT_DEV_CONNECTION_ACCOUNT: "owner",
       OPENBOT_DEV_HOST_EMAIL: config.ownerEmail,
+      OPENBOT_DEV_ACCOUNT_CODE_KEY: requiredIdentity(identity, DEVELOPMENT_CODE_KEY),
+      OPENBOT_DEV_REGISTRY_DIR: paths.hostRegistry,
       OPENBOT_DEV_WINDOW_FOCUS: "background",
       OPENBOT_DEV_TEAM_API_PORT: String(config.localPorts.teamApi),
       OPENBOT_DEV_REMOTE_DEBUGGING_PORT: String(config.localPorts.hostDebug),
       OPENBOT_AUTH_API_URL: urls.localAccount,
       OPENBOT_MOBILE_AUTH_API_URL: urls.account,
-      OPENBOT_REMOTE_SIGNAL_URL: urls.signal,
+      ...(config.publish === "tailnet" ? { OPENBOT_REMOTE_SIGNAL_URL: urls.signal } : {}),
     },
   };
 }

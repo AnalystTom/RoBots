@@ -24,6 +24,14 @@ export function robotsAccountFromUrl(value: string | undefined, fetcher: Account
   return origin ? new RobotsAccountClient(origin, fetcher) : null;
 }
 
+export function robotsAccountAllowedEmails(value: string | undefined): ReadonlySet<string> | null {
+  const emails = (value ?? "")
+    .split(/[\s,]+/u)
+    .map((email) => email.trim().toLowerCase())
+    .filter((email) => email.length > 0);
+  return emails.length > 0 ? new Set(emails) : null;
+}
+
 export function robotsAccountConfigured(value: string | undefined): boolean {
   return robotsAccountOrigin(value) !== null;
 }

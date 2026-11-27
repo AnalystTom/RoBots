@@ -60,8 +60,11 @@ const runtimeRoot = join(buildRoot, "runtime");
 const modelRoot = join(buildRoot, "model");
 const runtimeMarker = join(buildRoot, "runtime-package.txt");
 const runtimeOnly = process.argv.includes("--runtime-only");
-const requestedArch = process.argv.find((arg) => arg.startsWith("--arch="))?.slice("--arch=".length);
-const target = `${process.platform}-${requestedArch ?? process.arch}`;
+const targetArgument = (name: string) =>
+  process.argv.find((arg) => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+const targetPlatform = targetArgument("platform") ?? process.platform;
+const targetArch = targetArgument("arch") ?? process.arch;
+const target = `${targetPlatform}-${targetArch}`;
 const runtimePackage = RUNTIME_PACKAGES[target];
 
 if (!runtimePackage) {
@@ -105,7 +108,7 @@ async function prepareRuntime(runtime: RuntimePackage): Promise<void> {
     await mkdir(runtimeRoot, { recursive: true });
     for (const file of runtime.files) {
       copyFileSync(join(extractRoot, "package", file), join(runtimeRoot, file));
-      if (process.platform === "linux") pinSearchPathToOrigin(join(runtimeRoot, file));
+      if (targetPlatform === "linux") pinSearchPathToOrigin(join(runtimeRoot, file));
     }
     await writeFile(runtimeMarker, `${marker}\n`);
   } finally {

@@ -6,6 +6,9 @@ on:
     paths:
       - scripts/desktop-draft-release.sh
       - scripts/desktop-draft-check.ts
+      - scripts/prepare-voice.ts
+      - scripts/verify-remote-desktop-runtime.ts
+      - package.json
       - .github/workflows/desktop-draft-*.yml
 
 permissions:

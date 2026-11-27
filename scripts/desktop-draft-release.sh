@@ -50,7 +50,7 @@ build_installers() (
   )
   case "$platform" in
     windows)
-      bun run voice:prepare-runtime
+      bun run voice:prepare-runtime --platform=win32 --arch=x64
       bun scripts/prepare-remote-desktop-runtime.ts win32 x64
       bun run verify:remote-desktop-runtime --windows
       bun scripts/install-cua-driver.ts win32 x64
@@ -63,7 +63,7 @@ build_installers() (
       bun run build
       for arch in arm64 x64; do
         rm -rf build/remote-desktop-runtime/darwin .openbot-build/voice/runtime
-        bun run voice:prepare-runtime --arch="$arch"
+        bun run voice:prepare-runtime --platform=darwin --arch="$arch"
         bun scripts/prepare-remote-desktop-runtime.ts darwin "$arch"
         bun run verify:remote-desktop-runtime --arch="$arch"
         bun scripts/install-cua-driver.ts darwin "$arch"

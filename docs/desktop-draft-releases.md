@@ -15,7 +15,8 @@ The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned
 - To sign-and-edit the Windows `.exe` with Wine, put `wine` on `PATH`. Without Wine the script builds with `--config.win.signAndEditExecutable=false`.
 - The script fails before any build command if `package.json` has no version or `electron-builder.yml` has no `productName`.
 - The upload fails unless the build produced the full set: one `.exe` on Windows; one `arm64` and one `x64` `.dmg` and `.zip` on macOS.
-- Each macOS arch is built from its own runtime. Before each arch the script clears `build/remote-desktop-runtime/darwin` and `.openbot-build/voice/runtime`, prepares that arch's voice runtime (`voice:prepare-runtime --arch=<arch>`) and remote-desktop runtime, and verifies the remote-desktop runtime with `--arch=<arch>`. Each `.dmg` and `.zip` therefore carries only its own runtimes.
+- Each macOS arch is built from its own runtime. Before each arch the script clears `build/remote-desktop-runtime/darwin` and `.openbot-build/voice/runtime`, prepares that arch's voice runtime (`voice:prepare-runtime --platform=darwin --arch=<arch>`) and remote-desktop runtime, and verifies the remote-desktop runtime with `--arch=<arch>`. Each `.dmg` and `.zip` therefore carries only its own runtimes.
+- The Windows build prepares the win32 x64 voice runtime (`--platform=win32 --arch=x64`), so the `.exe` carries the Windows DLLs. The Linux build host's `.so` files are never packed into it.
 
 ## Mac runner: registration
 

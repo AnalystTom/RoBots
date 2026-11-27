@@ -81,26 +81,36 @@ esac
 
 const fakeBun = `#!/usr/bin/env bash
 darwin_tree=$(ls build/remote-desktop-runtime/darwin 2>/dev/null | paste -sd, -)
-voice_tree=$(ls .openbot-build/voice/runtime 2>/dev/null | paste -sd, -)
+voice_tree=$(LC_ALL=C ls .openbot-build/voice/runtime 2>/dev/null | paste -sd, -)
 printf 'bun %s darwin=[%s] voice=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "$voice_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
 case "$1" in
   scripts/prepare-remote-desktop-runtime.ts) mkdir -p "build/remote-desktop-runtime/$2/$3" ;;
   run)
     if [ "$2" = voice:prepare-runtime ]; then
+      platform=host
       arch=host
       for arg in "$@"; do
-        case "$arg" in --arch=*) arch=\${arg#--arch=} ;; esac
+        case "$arg" in
+          --platform=*) platform=\${arg#--platform=} ;;
+          --arch=*) arch=\${arg#--arch=} ;;
+        esac
       done
-      rm -rf .openbot-build/voice/runtime
-      mkdir -p .openbot-build/voice/runtime
-      : > ".openbot-build/voice/runtime/voice-$arch"
+      dir=.openbot-build/voice/runtime
+      rm -rf "$dir"
+      mkdir -p "$dir"
+      : > "$dir/$platform-$arch"
+      case "$platform" in
+        win32) : > "$dir/sherpa-onnx-c-api.dll"; : > "$dir/onnxruntime.dll" ;;
+        darwin) : > "$dir/libsherpa-onnx-c-api.dylib"; : > "$dir/libonnxruntime.dylib" ;;
+        linux) : > "$dir/libsherpa-onnx-c-api.so"; : > "$dir/libonnxruntime.so" ;;
+      esac
     fi ;;
 esac
 `;
 
 const fakeBunx = `#!/usr/bin/env bash
 darwin_tree=$(ls build/remote-desktop-runtime/darwin 2>/dev/null | paste -sd, -)
-voice_tree=$(ls .openbot-build/voice/runtime 2>/dev/null | paste -sd, -)
+voice_tree=$(LC_ALL=C ls .openbot-build/voice/runtime 2>/dev/null | paste -sd, -)
 printf 'bunx %s darwin=[%s] voice=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "$voice_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
 mkdir -p dist
 case " $* " in
@@ -307,6 +317,17 @@ try {
         buildLines.every((line) => line.endsWith("GH_TOKEN=unset")),
         `${label}: build commands must not see GH_TOKEN`,
       );
+      if (scenario.platform === "windows") {
+        const windowsBuilder = bunxLines.find((line) => line.includes(" --win "));
+        check(
+          windowsBuilder?.includes("voice=[onnxruntime.dll,sherpa-onnx-c-api.dll,win32-x64] ") === true,
+          `${label}: the .exe must carry the win32 voice runtime and no Linux libraries`,
+        );
+        check(
+          buildLines.some((line) => line.includes("run voice:prepare-runtime --platform=win32 --arch=x64 ")),
+          `${label}: the Windows voice runtime must target win32 x64`,
+        );
+      }
       if (scenario.platform === "mac") {
         const arm64Builder = bunxLines.find((line) => line.includes(" --arm64 "));
         const x64Builder = bunxLines.find((line) => line.includes(" --x64 "));
@@ -319,14 +340,16 @@ try {
           `${label}: x64 .dmg/.zip must carry only the x64 runtime`,
         );
         check(
-          arm64Builder?.includes("voice=[voice-arm64] ") === true,
+          arm64Builder?.includes("voice=[darwin-arm64,libonnxruntime.dylib,libsherpa-onnx-c-api.dylib] ") === true,
           `${label}: arm64 .dmg/.zip must carry only the arm64 voice runtime`,
         );
         check(
-          x64Builder?.includes("voice=[voice-x64] ") === true,
+          x64Builder?.includes("voice=[darwin-x64,libonnxruntime.dylib,libsherpa-onnx-c-api.dylib] ") === true,
           `${label}: x64 .dmg/.zip must carry only the x64 voice runtime`,
         );
-        const x64VoicePrepare = buildLines.find((line) => line.includes("run voice:prepare-runtime --arch=x64 "));
+        const x64VoicePrepare = buildLines.find((line) =>
+          line.includes("run voice:prepare-runtime --platform=darwin --arch=x64 "),
+        );
         check(
           x64VoicePrepare?.includes("voice=[] ") === true,
           `${label}: x64 voice runtime must be prepared on a cleared runtime tree`,

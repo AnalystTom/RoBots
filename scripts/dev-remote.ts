@@ -2,6 +2,7 @@ import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
+import { BUILD_COMMIT_VARIABLE } from "../src/main/build-commit";
 import { devRuntimeDirectory } from "../src/main/development-runtime-directory";
 import { DEFAULT_ROBOTS_SERVER_CONFIG, isTailnetHost, readEmailList } from "./robots-server/config";
 import {
@@ -11,7 +12,7 @@ import {
   signInWithPassword,
 } from "./robots-server/owner-connection";
 import { readPassword } from "./robots-server/password-prompt";
-import { readServerCommit, shortCommit, syncToServerCommit } from "./robots-server/server-version";
+import { headCommit, readServerCommit, shortCommit, syncToServerCommit } from "./robots-server/server-version";
 
 const projectRoot = resolve(import.meta.dirname, "..");
 const logger = createOpenBotLogger("dev-remote");
@@ -158,6 +159,7 @@ async function main(): Promise<void> {
         OPENBOT_REMOTE_SIGNAL_URL: invocation.signalUrl,
         OPENBOT_DEV_PEER_CONNECTION: JSON.stringify(connection),
         OPENBOT_DEV_ACCOUNT_TOKEN: accountToken,
+        [BUILD_COMMIT_VARIABLE]: process.env[BUILD_COMMIT_VARIABLE] || headCommit(projectRoot),
       },
     },
   );

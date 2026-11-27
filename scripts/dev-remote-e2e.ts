@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
 import type { Page } from "playwright-core";
+import { BUILD_COMMIT_VARIABLE } from "../src/main/build-commit";
 import { developmentUserDataName } from "../src/main/development-profile";
 import { type AutomationSession, connectToDevApp } from "./dev-automation/cdp-client";
 import { type DevInstanceRecord, readDevInstanceRecords } from "./dev-automation/instance-registry";
@@ -25,6 +26,7 @@ export interface DevRemoteCheckOptions {
   keepProfile?: boolean;
   outputDirectory?: string;
   environment?: NodeJS.ProcessEnv;
+  clientCommit?: string;
 }
 
 export interface DevRemoteCheck {
@@ -93,6 +95,7 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
   const environment = {
     ...(options.environment ?? process.env),
     OPENBOT_DEV_INSTANCE_ID: instanceId,
+    ...(options.clientCommit ? { [BUILD_COMMIT_VARIABLE]: options.clientCommit } : {}),
   };
   mkdirSync(outputDirectory, { recursive: true });
   if (!options.keepProfile) freshProfile(instanceId, environment);
@@ -215,7 +218,29 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
           );
         record(`The client opens the chat with "${chatAgent}"`, chatOpen, true);
       }
-      await page.locator(".sidebar-server-name").first().click();
+      const versions = await page.evaluate(async (serverId) => {
+        const row = (await window.openbot.servers.list()).find((candidate) => candidate.id === serverId);
+        return { client: row?.compatibility?.localAppVersion ?? "", host: row?.compatibility?.hostAppVersion ?? "" };
+      }, server.id);
+      const versionWarning = page.getByText(VERSION_WARNING).first();
+      if (options.clientCommit) {
+        record(
+          "The client reports the commit it was given",
+          versions.client.endsWith(`+${options.clientCommit}`),
+          true,
+        );
+        const warned = await versionWarning.waitFor({ state: "visible", timeout: UI_WAIT_MS }).then(
+          () => true,
+          () => false,
+        );
+        record("The client warns that the host runs a different version", warned, true);
+        await page.getByRole("button", { name: "Update host", exact: true }).first().click();
+      } else {
+        record("The client reports the host's version", versions.client, versions.host);
+        record("The client shows no version warning", await versionWarning.isVisible(), false);
+        await page.locator(".sidebar-server-name:visible, .window-rail-server:visible").first().click();
+        await page.getByRole("menuitem", { name: "Server settings" }).first().click();
+      }
       const settingsHeading = page.locator("h2.settings-page-heading");
       const settingsOpen = await settingsHeading
         .first()
@@ -225,7 +250,7 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
           () => false,
         );
       record("The client opens Server settings", settingsOpen, true);
-      await page.getByRole("button", { name: "Members", exact: true }).first().click();
+      await page.getByRole("tab", { name: "Members", exact: true }).first().click();
       const switched = await page
         .waitForFunction(
           () => document.querySelector("h2.settings-page-heading")?.textContent?.trim() === "Members",
@@ -255,6 +280,8 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
     }
   } catch (error) {
     record("The client app runs the whole check", error instanceof Error ? error.message : String(error), "done");
+    screenshot = resolve(outputDirectory, "client-failure.png");
+    await session?.page.screenshot({ path: screenshot }).catch(() => undefined);
   } finally {
     await session?.close().catch(() => undefined);
     stopPeer(devRemote, instance);
@@ -268,6 +295,8 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
   return { checks, screenshot, logPath };
 }
 
+const MISMATCHED_CLIENT_COMMIT = "0000000";
+const VERSION_WARNING = /^Different RoBots versions on /u;
 const REACTIVITY_CRASH = /REACTIVITY_HALTED|PRIMITIVE_IN_EFFECT_CALLBACK/u;
 
 function readList(args: readonly string[], name: string): string[] {
@@ -281,16 +310,26 @@ function readList(args: readonly string[], name: string): string[] {
 if (import.meta.main) {
   const args = process.argv.slice(2);
   const ownArgs = new Set(["expect-agents", "instance-id"]);
-  const result = await runDevRemoteCheck({
-    devRemoteArgs: args.filter((argument) => !ownArgs.has(argument.replace(/^--/u, "").replace(/=.*$/u, ""))),
-    expectedAgents: readList(args, "expect-agents"),
-    instanceId: readList(args, "instance-id")[0],
-  });
-  for (const check of result.checks)
-    logger.info(`${check.passed ? "PASS" : "FAIL"} ${check.name} (observed: ${check.observed})`);
-  logger.info(`Screenshot: ${result.screenshot ?? "none"}. Log: ${result.logPath}`);
+  const devRemoteArgs = args.filter((argument) => !ownArgs.has(argument.replace(/^--/u, "").replace(/=.*$/u, "")));
+  const checks: DevRemoteCheck[] = [];
+  for (const scenario of [
+    { name: "same version", clientCommit: undefined },
+    { name: "different version", clientCommit: MISMATCHED_CLIENT_COMMIT },
+  ]) {
+    const result = await runDevRemoteCheck({
+      devRemoteArgs: [...devRemoteArgs, ...(scenario.clientCommit ? ["--no-sync"] : [])],
+      expectedAgents: readList(args, "expect-agents"),
+      instanceId: readList(args, "instance-id")[0],
+      outputDirectory: resolve(projectRoot, `.openbot-build/${NAME}/${scenario.name.replaceAll(" ", "-")}`),
+      clientCommit: scenario.clientCommit,
+    });
+    for (const check of result.checks)
+      logger.info(`${check.passed ? "PASS" : "FAIL"} [${scenario.name}] ${check.name} (observed: ${check.observed})`);
+    logger.info(`[${scenario.name}] Screenshot: ${result.screenshot ?? "none"}. Log: ${result.logPath}`);
+    checks.push(...result.checks);
+  }
   assert.ok(
-    result.checks.every((check) => check.passed),
-    `${result.checks.filter((check) => !check.passed).length} of ${result.checks.length} checks failed.`,
+    checks.every((check) => check.passed),
+    `${checks.filter((check) => !check.passed).length} of ${checks.length} checks failed.`,
   );
 }

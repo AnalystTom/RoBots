@@ -14,6 +14,7 @@ import { refreshEndedPlansOnFocus } from "./ServerPlanReminder";
 import {
   olderAppSide,
   remoteUpdateServer,
+  sameAppVersion,
   serverRoleCanAdminister,
   serverSupportsCapability,
 } from "./server-capabilities";
@@ -142,7 +143,7 @@ const Servers = createSimpleContext({
           server.kind === "remote" &&
           sequence > previousSequence &&
           compatibility?.hostAppVersion &&
-          compatibility.hostAppVersion !== compatibility.localAppVersion
+          !sameAppVersion(compatibility.localAppVersion, compatibility.hostAppVersion)
         ) {
           const { t } = currentText();
           const opener = openHostUpdate;

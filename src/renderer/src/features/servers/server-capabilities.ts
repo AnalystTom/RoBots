@@ -294,6 +294,13 @@ export function serverHasAgentDefaults(server: ServerSummary): boolean {
   return serverCanAdminister(server, "agent-defaults-v1") && (server.kind === "local" || server.state === "online");
 }
 
+export function sameAppVersion(clientVersion: string, hostVersion: string): boolean {
+  const [clientRelease, clientBuild] = clientVersion.split("+", 2);
+  const [hostRelease, hostBuild] = hostVersion.split("+", 2);
+  if (clientRelease !== hostRelease) return false;
+  return !clientBuild || !hostBuild || clientBuild === hostBuild;
+}
+
 export function olderAppSide(clientVersion: string, hostVersion: string): "client" | "host" | null {
   const parse = (version: string) => /^v?(\d+)\.(\d+)\.(\d+)/u.exec(version)?.slice(1).map(Number) ?? null;
   const [client, host] = [parse(clientVersion), parse(hostVersion)];

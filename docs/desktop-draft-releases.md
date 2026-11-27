@@ -15,7 +15,7 @@ The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned
 - To sign-and-edit the Windows `.exe` with Wine, put `wine` on `PATH`. Without Wine the script builds with `--config.win.signAndEditExecutable=false`.
 - The script fails before any build command if `package.json` has no version or `electron-builder.yml` has no `productName`.
 - The upload fails unless the build produced the full set: one `.exe` on Windows; one `arm64` and one `x64` `.dmg` and `.zip` on macOS.
-- Each macOS arch is built from its own runtime. Before each arch the script clears `build/remote-desktop-runtime/darwin`, prepares that arch, and verifies it with `--arch=<arch>`. Each `.dmg` and `.zip` therefore carries only its own runtime.
+- Each macOS arch is built from its own runtime. Before each arch the script clears `build/remote-desktop-runtime/darwin` and `.openbot-build/voice/runtime`, prepares that arch's voice runtime (`voice:prepare-runtime --arch=<arch>`) and remote-desktop runtime, and verifies the remote-desktop runtime with `--arch=<arch>`. Each `.dmg` and `.zip` therefore carries only its own runtimes.
 
 ## Mac runner: registration
 
@@ -90,4 +90,4 @@ scripts/desktop-draft-release.sh mac upload   # attach the built installers to t
 
 Replace `mac` with `windows` for the `.exe`. The `upload` mode needs `gh` authenticated for `AnalystTom/robots-openbot`.
 
-`scripts/desktop-draft-check.ts` (`bun run check:desktop-draft`) parses both workflows and checks the runners, the concurrency groups and that only the upload step has a token. It then runs the script against fake `gh`, `bun` and `bunx` binaries. It asserts the `gh` calls, the publish overrides, that upload never builds, the race between two creates, and that an empty version stops the build. It cleans up its own `.openbot-build/desktop-draft` directory.
+`scripts/desktop-draft-check.ts` (`bun run check:desktop-draft`) parses both workflows and checks the runners, the concurrency groups and that only the upload step has a token. It then runs the script against fake `gh`, `bun` and `bunx` binaries. It asserts the `gh` calls, the publish overrides, that upload never builds, the race between two creates, and that an empty version stops the build. It runs the release script in a throwaway clone under `.openbot-build/`, which it removes afterwards, so a real build in `.openbot-build/desktop-draft` is never touched.

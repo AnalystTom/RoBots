@@ -1,5 +1,14 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
@@ -46,7 +55,6 @@ const publishOverrides = [
   "--config.publish.releaseType=draft",
 ];
 const scriptPath = "scripts/desktop-draft-release.sh";
-const buildDir = join(process.cwd(), ".openbot-build", "desktop-draft");
 
 const fakeGh = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$FAKE_GH_LOG"
@@ -63,22 +71,37 @@ case "$1 $2" in
       if [ "$1" = --target ]; then target=$2; fi
       shift
     done
-    printf 'true %s\\n' "\${FAKE_GH_WINNER_SHA:-$target}" > "$FAKE_GH_RELEASES/$tag"
-    [ -z "\${FAKE_GH_LOSE_RACE:-}" ] || exit 1 ;;
+    if [ "$tag" = "\${FAKE_GH_LOSE_RACE:-}" ]; then
+      printf 'true %s\\n' "\${FAKE_GH_WINNER_SHA}" > "$FAKE_GH_RELEASES/$tag"
+      exit 1
+    fi
+    printf 'true %s\\n' "$target" > "$FAKE_GH_RELEASES/$tag" ;;
 esac
 `;
 
 const fakeBun = `#!/usr/bin/env bash
 darwin_tree=$(ls build/remote-desktop-runtime/darwin 2>/dev/null | paste -sd, -)
-printf 'bun %s darwin=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
+voice_tree=$(ls .openbot-build/voice/runtime 2>/dev/null | paste -sd, -)
+printf 'bun %s darwin=[%s] voice=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "$voice_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
 case "$1" in
   scripts/prepare-remote-desktop-runtime.ts) mkdir -p "build/remote-desktop-runtime/$2/$3" ;;
+  run)
+    if [ "$2" = voice:prepare-runtime ]; then
+      arch=host
+      for arg in "$@"; do
+        case "$arg" in --arch=*) arch=\${arg#--arch=} ;; esac
+      done
+      rm -rf .openbot-build/voice/runtime
+      mkdir -p .openbot-build/voice/runtime
+      : > ".openbot-build/voice/runtime/voice-$arch"
+    fi ;;
 esac
 `;
 
 const fakeBunx = `#!/usr/bin/env bash
 darwin_tree=$(ls build/remote-desktop-runtime/darwin 2>/dev/null | paste -sd, -)
-printf 'bunx %s darwin=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
+voice_tree=$(ls .openbot-build/voice/runtime 2>/dev/null | paste -sd, -)
+printf 'bunx %s darwin=[%s] voice=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "$voice_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
 mkdir -p dist
 case " $* " in
   *" --win "*) : > dist/setup-x64.exe ;;
@@ -155,8 +178,18 @@ const workflowProblems = (platform: Platform) => {
 const groups = platforms.map(workflowProblems);
 check(groups[0] !== groups[1], "windows and mac draft workflows must use separate concurrency groups");
 
-const packageJson: { version: string } = JSON.parse(readFileSync("package.json", "utf8"));
-const sha = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
+const workParent = join(process.cwd(), ".openbot-build");
+mkdirSync(workParent, { recursive: true });
+const workRoot = mkdtempSync(join(workParent, "desktop-draft-check-"));
+const checkRepo = join(workRoot, "repo");
+const cloned = spawnSync("git", ["clone", "--quiet", "--shared", process.cwd(), checkRepo], { encoding: "utf8" });
+if (cloned.status !== 0) throw new Error(`git clone failed: ${cloned.stderr}`);
+copyFileSync(scriptPath, join(checkRepo, scriptPath));
+const checkScript = join(checkRepo, scriptPath);
+const buildDir = join(checkRepo, ".openbot-build", "desktop-draft");
+
+const packageJson: { version: string } = JSON.parse(readFileSync(join(checkRepo, "package.json"), "utf8"));
+const sha = spawnSync("git", ["rev-parse", "HEAD"], { cwd: checkRepo, encoding: "utf8" }).stdout.trim();
 const versionTag = `desktop-v${packageJson.version}-unsigned`;
 const commitTag = `desktop-v${packageJson.version}-${sha.slice(0, 7)}-unsigned`;
 const tagOf = (scenario: Scenario) => (scenario.tag === "version" ? versionTag : commitTag);
@@ -206,17 +239,27 @@ const scenarios: Scenario[] = [
     platform: "windows",
     tag: "version",
     loseRace: true,
+    winnerSha: sha,
     expectOk: true,
     expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
   },
   {
     name: "create lost to a run of another commit",
     platform: "mac",
-    tag: "version",
+    tag: "commit",
     loseRace: true,
     winnerSha: otherSha,
-    expectOk: false,
-    expectedGh: ["release view", "release create", "release view"],
+    expectOk: true,
+    expectedGh: [
+      "release view",
+      "release create",
+      "release view",
+      "release view",
+      "release create",
+      "release view",
+      "release upload",
+      "release view",
+    ],
   },
   {
     name: "upload without a build",
@@ -237,7 +280,6 @@ const scenarios: Scenario[] = [
 ];
 
 const base = mkdtempSync(join(tmpdir(), "desktop-draft-check-"));
-rmSync(buildDir, { recursive: true, force: true });
 try {
   scenarios.forEach((scenario, index) => {
     rmSync(buildDir, { recursive: true, force: true });
@@ -248,18 +290,19 @@ try {
     if (scenario.existing !== undefined) writeFileSync(join(root, "releases", versionTag), `${scenario.existing}\n`);
 
     if (!scenario.skipBuild) {
-      const build = spawnSync("bash", [scriptPath, scenario.platform, "build"], {
+      const build = spawnSync("bash", [checkScript, scenario.platform, "build"], {
+        cwd: checkRepo,
         env: scriptEnv(root, bin, {}),
         encoding: "utf8",
       });
-      const bunxLines = readLines(join(root, "build.log")).filter((line) => line.startsWith("bunx "));
+      const buildLines = readLines(join(root, "build.log"));
+      const bunxLines = buildLines.filter((line) => line.startsWith("bunx "));
       check(build.status === 0, `${label}: build must succeed`);
       check(!existsSync(join(root, "gh.log")), `${label}: build must not call gh`);
       check(
         bunxLines.length > 0 && bunxLines.every((line) => publishOverrides.every((flag) => line.includes(flag))),
         `${label}: every electron-builder call must override publish to the draft repo`,
       );
-      const buildLines = readLines(join(root, "build.log"));
       check(
         buildLines.every((line) => line.endsWith("GH_TOKEN=unset")),
         `${label}: build commands must not see GH_TOKEN`,
@@ -268,10 +311,26 @@ try {
         const arm64Builder = bunxLines.find((line) => line.includes(" --arm64 "));
         const x64Builder = bunxLines.find((line) => line.includes(" --x64 "));
         check(
-          arm64Builder?.includes("darwin=[arm64]") === true,
+          arm64Builder?.includes("darwin=[arm64] ") === true,
           `${label}: arm64 .dmg/.zip must carry only the arm64 runtime`,
         );
-        check(x64Builder?.includes("darwin=[x64]") === true, `${label}: x64 .dmg/.zip must carry only the x64 runtime`);
+        check(
+          x64Builder?.includes("darwin=[x64] ") === true,
+          `${label}: x64 .dmg/.zip must carry only the x64 runtime`,
+        );
+        check(
+          arm64Builder?.includes("voice=[voice-arm64] ") === true,
+          `${label}: arm64 .dmg/.zip must carry only the arm64 voice runtime`,
+        );
+        check(
+          x64Builder?.includes("voice=[voice-x64] ") === true,
+          `${label}: x64 .dmg/.zip must carry only the x64 voice runtime`,
+        );
+        const x64VoicePrepare = buildLines.find((line) => line.includes("run voice:prepare-runtime --arch=x64 "));
+        check(
+          x64VoicePrepare?.includes("voice=[] ") === true,
+          `${label}: x64 voice runtime must be prepared on a cleared runtime tree`,
+        );
         const x64Prepare = buildLines.find((line) => line.includes("prepare-remote-desktop-runtime.ts darwin x64"));
         check(
           x64Prepare?.includes("darwin=[] ") === true,
@@ -292,11 +351,12 @@ try {
       rmSync(join(buildDir, `${scenario.platform}-${sha.slice(0, 12)}`, "dist", scenario.missingArtifact));
     }
 
-    const upload = spawnSync("bash", [scriptPath, scenario.platform, "upload"], {
+    const upload = spawnSync("bash", [checkScript, scenario.platform, "upload"], {
+      cwd: checkRepo,
       env: scriptEnv(root, bin, {
         GH_TOKEN: "test-token",
         FAKE_BUILD_LOG: join(root, "upload-build.log"),
-        ...(scenario.loseRace ? { FAKE_GH_LOSE_RACE: "1" } : {}),
+        ...(scenario.loseRace ? { FAKE_GH_LOSE_RACE: versionTag } : {}),
         ...(scenario.winnerSha !== undefined ? { FAKE_GH_WINNER_SHA: scenario.winnerSha } : {}),
       }),
       encoding: "utf8",
@@ -315,7 +375,7 @@ try {
       `${label}: must never publish or mark latest`,
     );
     check(!existsSync(join(root, "upload-build.log")), `${label}: upload must not run the build`);
-    const create = gh.find((line) => line.startsWith("release create"));
+    const create = gh.findLast((line) => line.startsWith("release create"));
     if (create !== undefined) {
       check(
         create.startsWith(`release create ${tagOf(scenario)} `) &&
@@ -388,7 +448,7 @@ try {
   });
 } finally {
   rmSync(base, { recursive: true, force: true });
-  rmSync(buildDir, { recursive: true, force: true });
+  rmSync(workRoot, { recursive: true, force: true });
 }
 
 process.stdout.write(

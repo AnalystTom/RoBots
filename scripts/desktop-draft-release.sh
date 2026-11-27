@@ -60,10 +60,10 @@ build_installers() (
       bunx electron-builder --win nsis --x64 "${publish_flags[@]}" ${edit_flag[@]+"${edit_flag[@]}"}
       ;;
     mac)
-      bun run voice:prepare-runtime
       bun run build
       for arch in arm64 x64; do
-        rm -rf build/remote-desktop-runtime/darwin
+        rm -rf build/remote-desktop-runtime/darwin .openbot-build/voice/runtime
+        bun run voice:prepare-runtime --arch="$arch"
         bun scripts/prepare-remote-desktop-runtime.ts darwin "$arch"
         bun run verify:remote-desktop-runtime --arch="$arch"
         bun scripts/install-cua-driver.ts darwin "$arch"
@@ -100,20 +100,23 @@ draft_of_sha() {
   [ "$is_draft" = true ] && [ "$target" = "$sha" ]
 }
 
-ensure_draft() {
+ensure_tag_for_sha() {
   local notes="Unsigned $product $version installers. Built from commit $sha. Draft: not published."
   local state
-  tag=$version_tag
-  state=$(draft_state "$tag" || true)
-  if [ -n "$state" ] && ! draft_of_sha "$state"; then
-    tag=$commit_tag
-    state=$(draft_state "$tag" || true)
-  fi
+  state=$(draft_state "$1" || true)
   if [ -z "$state" ]; then
-    gh release create "$tag" -R "$repo" --draft --latest=false --target "$sha" --title "$product $version (${sha:0:7}, unsigned, draft)" --notes "$notes" || true
-    state=$(draft_state "$tag" || true)
+    gh release create "$1" -R "$repo" --draft --latest=false --target "$sha" --title "$product $version (${sha:0:7}, unsigned, draft)" --notes "$notes" || true
+    state=$(draft_state "$1" || true)
   fi
-  draft_of_sha "$state" || fail "release $tag is not a draft of $sha; rerun the upload"
+  draft_of_sha "$state"
+}
+
+ensure_draft() {
+  tag=$version_tag
+  if ! ensure_tag_for_sha "$tag"; then
+    tag=$commit_tag
+    ensure_tag_for_sha "$tag" || fail "release $tag is not a draft of $sha; rerun the upload"
+  fi
 }
 
 upload_draft() {

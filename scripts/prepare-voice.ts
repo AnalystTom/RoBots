@@ -60,7 +60,8 @@ const runtimeRoot = join(buildRoot, "runtime");
 const modelRoot = join(buildRoot, "model");
 const runtimeMarker = join(buildRoot, "runtime-package.txt");
 const runtimeOnly = process.argv.includes("--runtime-only");
-const target = `${process.platform}-${process.arch}`;
+const requestedArch = process.argv.find((arg) => arg.startsWith("--arch="))?.slice("--arch=".length);
+const target = `${process.platform}-${requestedArch ?? process.arch}`;
 const runtimePackage = RUNTIME_PACKAGES[target];
 
 if (!runtimePackage) {

@@ -328,7 +328,6 @@ app.setName("RoBots");
 app.setAboutPanelOptions({
   applicationName: "RoBots",
   applicationVersion: app.getVersion(),
-  copyright: "Copyright © 2026 Synthetify Labs spółka z ograniczoną odpowiedzialnością",
 });
 const systemTimezone =
   serverMode || hostedServer || localServerChild

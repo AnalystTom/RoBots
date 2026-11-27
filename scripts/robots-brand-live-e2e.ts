@@ -176,11 +176,15 @@ async function main(): Promise<void> {
       chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`),
     );
     const page = await waitFor("a rendered page", async () => {
-      const pages = browser.contexts().flatMap((context) => context.pages());
-      const candidate = pages.find((item) => !item.url().startsWith("devtools://"));
-      if (!candidate) return undefined;
-      const text = await candidate.evaluate(() => document.body?.innerText ?? "");
-      return /robots/i.test(text) ? candidate : undefined;
+      const pages = browser
+        .contexts()
+        .flatMap((context) => context.pages())
+        .filter((item) => !item.url().startsWith("devtools://"));
+      for (const candidate of pages) {
+        const text = await candidate.evaluate(() => document.body?.innerText ?? "").catch(() => "");
+        if (/robots/i.test(text)) return candidate;
+      }
+      return undefined;
     });
     await delay(2000);
     const visibleText = await page.evaluate(() => document.body.innerText);

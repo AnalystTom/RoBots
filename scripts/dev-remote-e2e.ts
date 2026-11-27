@@ -90,14 +90,21 @@ async function exitOf(child: ChildProcess): Promise<number | null> {
 export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise<DevRemoteCheckResult> {
   const instanceId = options.instanceId ?? DEFAULT_INSTANCE_ID;
   const outputDirectory = options.outputDirectory ?? resolve(projectRoot, `.openbot-build/${NAME}`);
-  const environment = { ...(options.environment ?? process.env), OPENBOT_DEV_INSTANCE_ID: instanceId };
+  const environment = {
+    ...(options.environment ?? process.env),
+    OPENBOT_DEV_INSTANCE_ID: instanceId,
+  };
   mkdirSync(outputDirectory, { recursive: true });
   if (!options.keepProfile) freshProfile(instanceId, environment);
   const logPath = resolve(outputDirectory, "dev-remote.log");
   const output: Buffer[] = [];
   const checks: DevRemoteCheck[] = [];
   const record = (name: string, observed: unknown, expected: unknown) =>
-    checks.push({ name, passed: observed === expected, observed: String(observed) });
+    checks.push({
+      name,
+      passed: observed === expected,
+      observed: String(observed),
+    });
   const devRemote = spawn(process.execPath, [resolve(projectRoot, "scripts/dev-remote.ts"), ...options.devRemoteArgs], {
     cwd: projectRoot,
     env: environment,
@@ -128,6 +135,13 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
       START_MS,
     );
     const page: Page = session.page;
+    const haltedRenderer: string[] = [];
+    page.on("console", (message) => {
+      if (REACTIVITY_CRASH.test(message.text())) haltedRenderer.push(message.text().slice(0, 200));
+    });
+    page.on("pageerror", (error) => {
+      if (REACTIVITY_CRASH.test(error.message)) haltedRenderer.push(error.message.slice(0, 200));
+    });
     await page.waitForFunction(() => window.openbot?.servers !== undefined, undefined, { timeout: UI_WAIT_MS });
     const auth = await poll(
       "the client account session",
@@ -201,6 +215,34 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
           );
         record(`The client opens the chat with "${chatAgent}"`, chatOpen, true);
       }
+      await page.locator(".sidebar-server-name").first().click();
+      const settingsHeading = page.locator("h2.settings-page-heading");
+      const settingsOpen = await settingsHeading
+        .first()
+        .waitFor({ state: "visible", timeout: UI_WAIT_MS })
+        .then(
+          () => true,
+          () => false,
+        );
+      record("The client opens Server settings", settingsOpen, true);
+      await page.getByRole("button", { name: "Members", exact: true }).first().click();
+      const switched = await page
+        .waitForFunction(
+          () => document.querySelector("h2.settings-page-heading")?.textContent?.trim() === "Members",
+          undefined,
+          { timeout: UI_WAIT_MS },
+        )
+        .then(
+          () => true,
+          () => false,
+        );
+      record("Server settings switch to Members", switched, true);
+      record(
+        "The window keeps responding after Server settings open",
+        haltedRenderer.join(" | ") || "responding",
+        "responding",
+      );
+      await page.keyboard.press("Escape");
       const issue = await page.evaluate(async (serverId) => {
         const row = (await window.openbot.servers.list()).find((candidate) => candidate.id === serverId);
         return row?.issue?.code ?? "no issue";
@@ -225,6 +267,8 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
   }
   return { checks, screenshot, logPath };
 }
+
+const REACTIVITY_CRASH = /REACTIVITY_HALTED|PRIMITIVE_IN_EFFECT_CALLBACK/u;
 
 function readList(args: readonly string[], name: string): string[] {
   const value = args.find((argument) => argument.startsWith(`--${name}=`))?.slice(`--${name}=`.length) ?? "";

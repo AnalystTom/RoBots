@@ -71,12 +71,10 @@ interface LineJudgment {
 }
 
 function judgeLine(file: string, text: string): LineJudgment {
-  const wholeLine = BRAND_ALLOWLIST.find((allowance) => !allowance.text && allowance.files.test(file));
-  if (wholeLine) return { leftover: false, matched: [wholeLine] };
   let residue = text;
   const matched: BrandAllowance[] = [];
   for (const allowance of BRAND_ALLOWLIST) {
-    if (!allowance.text || !allowance.files.test(file)) continue;
+    if (!allowance.files.test(file)) continue;
     const span = new RegExp(allowance.text.source, `${allowance.text.flags}g`);
     const stripped = residue.replace(span, " ");
     if (stripped === residue) continue;

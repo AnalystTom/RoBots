@@ -101,6 +101,22 @@ assert.ok(
   "A URL path segment named OpenBot must fail the check.",
 );
 
+const installerProse = await scanVisibleBrand({
+  "build/installer.nsh": "Install OpenBot\n",
+});
+assert.ok(
+  brandProblems(installerProse).some((problem) => problem.includes("build/installer.nsh:1")),
+  "Prose OpenBot in the installer must fail the check.",
+);
+
+const dataUrl = await scanVisibleBrand({
+  "README.md": "See https://example.com/data/OpenBot for the source.\n",
+});
+assert.ok(
+  brandProblems(dataUrl).some((problem) => problem.includes("README.md:1")),
+  "A URL path /data/OpenBot must fail the check.",
+);
+
 const docsPath = await scanVisibleBrand({
   "docs/Probe.md": "The agents live in ~/OpenBot/Agents on Linux and %APPDATA%\\OpenBot on Windows.\n",
 });

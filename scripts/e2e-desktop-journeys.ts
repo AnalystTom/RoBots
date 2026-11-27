@@ -24,11 +24,11 @@ export async function firstChat(page: Page): Promise<void> {
   const composer = page.getByRole("textbox", { name: `Message ${agent}` });
   const conversation = page.getByRole("main", { name: "Conversation", exact: true });
   const reply = conversation.getByRole("heading", { name: "Request flow", exact: true });
-  await reply.first().waitFor();
+  const repliesBeforeSend = await reply.count();
   await composer.fill(message);
   await composer.press("Enter");
   await conversation.getByText(message, { exact: true }).waitFor();
-  await reply.nth(1).waitFor();
+  await reply.nth(repliesBeforeSend).waitFor();
 }
 
 export async function createRoutine(page: Page): Promise<void> {

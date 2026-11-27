@@ -16,7 +16,6 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const suite = join(root, "scripts/e2e");
 const record = process.argv.includes("--record");
 const webOnly = record || process.argv.includes("--web-only");
-const desktopOnly = process.argv.includes("--desktop-only");
 const output = resolve(process.env.OPENBOT_E2E_OUTPUT ?? join(root, ".openbot-build/e2e-journeys"));
 
 function start(command: string, args: string[], options: SpawnOptions) {
@@ -207,10 +206,6 @@ async function main() {
     process.once("SIGTERM", stopApi);
     try {
       await ready(`${origin}/health/live`, api.exit);
-      if (desktopOnly) {
-        await runDesktop(profile, origin, env);
-        return;
-      }
       await ready(webUrl, api.exit);
       const webArtifacts = join(suite, ".e2e/results", basename(profile));
       const result = start(

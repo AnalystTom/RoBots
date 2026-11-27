@@ -165,6 +165,47 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
           );
         record(`The client lists the agent "${agent}"`, visible, true);
       }
+      const reads = await page.evaluate(async (serverId) => {
+        const agents = await window.openbot.agent.listAgents(serverId);
+        const failures: string[] = [];
+        for (const agent of agents) {
+          const calls = {
+            "agent:list-queue": () => window.openbot.agent.listQueue(agent.id, serverId),
+            "agent:list-waits": () => window.openbot.agent.listWaits(agent.id, serverId),
+            "agent:tasks:list": () => window.openbot.agent.listTasks(agent.id, serverId),
+          };
+          for (const [channel, call] of Object.entries(calls)) {
+            await call().catch((error: unknown) =>
+              failures.push(`${agent.name} ${channel}: ${error instanceof Error ? error.message : String(error)}`),
+            );
+          }
+        }
+        return { agents: agents.length, failures };
+      }, server.id);
+      record("The client reads the agents of the host", reads.agents >= options.expectedAgents.length, true);
+      record(
+        "The client reads the queue, waits and tasks of every agent",
+        reads.failures.join("; ") || "no failures",
+        "no failures",
+      );
+      const chatAgent = options.expectedAgents[0];
+      if (chatAgent) {
+        await page.getByText(chatAgent, { exact: true }).first().click();
+        const chatOpen = await page
+          .getByPlaceholder(`Message ${chatAgent}`)
+          .first()
+          .waitFor({ state: "visible", timeout: UI_WAIT_MS })
+          .then(
+            () => true,
+            () => false,
+          );
+        record(`The client opens the chat with "${chatAgent}"`, chatOpen, true);
+      }
+      const issue = await page.evaluate(async (serverId) => {
+        const row = (await window.openbot.servers.list()).find((candidate) => candidate.id === serverId);
+        return row?.issue?.code ?? "no issue";
+      }, server.id);
+      record("The host connection has no protocol_error", issue, "no issue");
       const finalAuth = await page.evaluate(async () => (await window.openbot.auth.getState()).status);
       record("The client stays signed in after the host connects", finalAuth, "signed_in");
       screenshot = resolve(outputDirectory, "client-owner-agents.png");

@@ -173,6 +173,7 @@ import { AnalyticsPreferenceService } from "./analytics-preference-service";
 import { readAnalyticsPreference, saveAnalyticsDefault } from "./analytics-preference-store";
 import { providerAuthKind } from "./analytics-provider-auth";
 import { AppBehaviorService } from "./app-behavior-service";
+import { reportedAppVersion } from "./app-version";
 import { AppearanceService } from "./appearance-service";
 import { ApprovalAutomation, readApprovalAutomation } from "./approval-automation-store";
 import { AttachmentPreviews } from "./attachment-previews";
@@ -3351,7 +3352,7 @@ export async function createApplicationServices({
   });
   const host = new HostService({
     onMemberUse: (memberId) => accountActivity.memberUsed(memberId),
-    appVersion: app.getVersion(),
+    appVersion: reportedAppVersion(),
     store: teamStore,
     agents: service,
     signInWaits: service.signInWaits,

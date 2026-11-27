@@ -86,7 +86,9 @@ describe("robots server", () => {
       signalUrl: `wss://${TAILNET_HOST}:10011/v1/signal`,
       ownerEmail: null,
       passwordFile: null,
+      syncToServer: true,
     });
+    expect(parseDevRemoteInvocation([TAILNET_HOST, "--no-sync"]).syncToServer).toBe(false);
     expect(parseDevRemoteInvocation([TAILNET_HOST, "--email=Me@Example.com"]).ownerEmail).toBe("me@example.com");
     expect(() => parseDevRemoteInvocation(["russki@bigmachine1"])).toThrow(/Usage/u);
   });

@@ -14,7 +14,7 @@ import { sourceText } from "@openbot/i18n/source";
 import { startRemoteRequest } from "@openbot/team-client/sync-profile";
 import { Effect, Result, Schema } from "effect";
 import type { ResponseDecoder } from "./remote-host-decoding";
-import { RemoteProtocolError, RemoteRequestError } from "./remote-server-errors";
+import { RemoteRequestError, refusedHostAnswer } from "./remote-server-errors";
 
 const REMOTE_REQUEST_TIMEOUT_MS = 15_000;
 
@@ -94,8 +94,8 @@ export const requestJson = Effect.fn("RemoteHttp.requestJson")(function* <T>(
       Effect.tryPromise({
         try: () => response.json(),
         catch: (cause) =>
-          isJsonContentType(response.headers.get("content-type"))
-            ? new RemoteProtocolError("protocol_error", sourceText("error.remote.invalidData"), null, { cause })
+          cause instanceof SyntaxError && isJsonContentType(response.headers.get("content-type"))
+            ? refusedHostAnswer(method, path, sourceText("error.remote.invalidData"), cause)
             : new RemoteTransportError({ cause: new TypeError("The reply did not come from the host.", { cause }) }),
       }),
     );
@@ -123,8 +123,7 @@ export const requestJson = Effect.fn("RemoteHttp.requestJson")(function* <T>(
               storageWorkflowFiles: true,
             })
           : codec.decodeResponse(method, path, response.status, input),
-      catch: (cause) =>
-        new RemoteProtocolError("protocol_error", sourceText("error.remote.unsafeData"), null, { cause }),
+      catch: (cause) => refusedHostAnswer(method, path, sourceText("error.remote.unsafeData"), cause),
     });
     if (options.capabilities?.includes(SKILL_LEARNING_CAPABILITY)) addSkillSuggestionNames(decodedValue, input);
     if (options.capabilities?.includes(TEAM_PROMPT_DETAIL_CAPABILITY)) addPromptQuestionDetails(decodedValue, input);
@@ -140,7 +139,7 @@ export const requestJson = Effect.fn("RemoteHttp.requestJson")(function* <T>(
   }
   return yield* Effect.try({
     try: () => decoder(value),
-    catch: (cause) => new RemoteProtocolError("protocol_error", sourceText("error.remote.unsafeData"), null, { cause }),
+    catch: (cause) => refusedHostAnswer(method, path, sourceText("error.remote.unsafeData"), cause),
   });
 }, Effect.scoped);
 
@@ -175,8 +174,8 @@ export const throwRemoteResponseError = Effect.fn("RemoteHttp.responseError")(fu
   const body = yield* Effect.tryPromise({
     try: () => response.clone().json(),
     catch: (cause) =>
-      response.headers.get("content-type")?.toLowerCase().includes("json")
-        ? new RemoteProtocolError("protocol_error", sourceText("error.remote.unsafeData"), null, { cause })
+      cause instanceof SyntaxError && response.headers.get("content-type")?.toLowerCase().includes("json")
+        ? refusedHostAnswer(method, path, sourceText("error.remote.unsafeData"), cause)
         : new RemoteRequestError(
             response.status,
             sourceText("error.remote.requestFailedStatus", { status: response.status }),
@@ -184,13 +183,11 @@ export const throwRemoteResponseError = Effect.fn("RemoteHttp.responseError")(fu
   });
   const value = yield* Effect.try({
     try: () => decodeTeamProtocolV1CurrentHttpResponse(method, path, response.status, body),
-    catch: (cause) => new RemoteProtocolError("protocol_error", sourceText("error.remote.unsafeData"), null, { cause }),
+    catch: (cause) => refusedHostAnswer(method, path, sourceText("error.remote.unsafeData"), cause),
   });
   if (!isDynamicRecord(value) || !isString(value.error)) {
     return yield* Effect.fail(
-      new RemoteProtocolError("protocol_error", sourceText("error.remote.unsafeData"), null, {
-        cause: new Error("Invalid error envelope."),
-      }),
+      refusedHostAnswer(method, path, sourceText("error.remote.unsafeData"), new Error("Invalid error envelope.")),
     );
   }
   return yield* Effect.fail(

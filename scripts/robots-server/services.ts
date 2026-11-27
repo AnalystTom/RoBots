@@ -1,5 +1,6 @@
 import { createRequire } from "node:module";
 import { join } from "node:path";
+import { BUILD_COMMIT_VARIABLE } from "../../src/main/build-commit";
 import { withoutElectronRuntimeFlags } from "../electron-spawn-env";
 import { resolvePackageBin } from "../package-bin";
 import {
@@ -10,6 +11,7 @@ import {
   robotsServerDataPaths,
   robotsServerUrls,
 } from "./config";
+import { readBuiltCommit } from "./server-version";
 
 export interface RobotsServerLaunch {
   command: string;
@@ -139,6 +141,7 @@ export function robotsServerLaunch(
     env: {
       ...base,
       OPENBOT_APP_VARIANT: "dev",
+      [BUILD_COMMIT_VARIABLE]: readBuiltCommit(join(config.repoRoot, ROBOTS_SERVER_BUILD_DIRECTORY)) ?? "",
       OPENBOT_DEV_REMOTE_ROLE: "host",
       OPENBOT_DEV_TEST_CLIENT_ENABLED: "0",
       OPENBOT_DEV_CONNECTION_ACCOUNT: "owner",

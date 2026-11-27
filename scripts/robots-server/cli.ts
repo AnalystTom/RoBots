@@ -22,6 +22,7 @@ import {
 } from "./config";
 import { adoptHostProfile } from "./host-profile";
 import { moveServerOwnership, ownerSignInOnServer, retryUntil, waitForOwnerConnection } from "./owner-migration";
+import { hasLocalChanges, headCommit, LIVE_BRANCH, recordBuiltCommit, shortCommit } from "./server-version";
 import {
   accountMigrationLaunch,
   ROBOTS_SERVER_BUILD_DIRECTORY,
@@ -113,12 +114,20 @@ async function install(args: readonly string[]): Promise<void> {
   for (const path of [paths.accountState, paths.hostProfile, paths.hostRegistry]) {
     mkdirSync(path, { recursive: true, mode: 0o700 });
   }
-  write(`Building the host into ${ROBOTS_SERVER_BUILD_DIRECTORY}/.`);
+  const commit = headCommit(config.repoRoot);
+  if (hasLocalChanges(config.repoRoot)) {
+    throw new Error(
+      `${config.repoRoot} has local changes. Commit them first, so that clients can run the same version.`,
+    );
+  }
+  write(`Building ${shortCommit(commit)} into ${ROBOTS_SERVER_BUILD_DIRECTORY}/.`);
   runSync(
     join(config.repoRoot, "node_modules", ".bin", "electron-vite"),
     ["build", "--outDir", ROBOTS_SERVER_BUILD_DIRECTORY],
     { cwd: config.repoRoot },
   );
+  recordBuiltCommit(config.repoRoot, join(config.repoRoot, ROBOTS_SERVER_BUILD_DIRECTORY), commit);
+  write(`Published ${shortCommit(commit)} as origin/${LIVE_BRANCH}.`);
   const unitDirectory = join(process.env.XDG_CONFIG_HOME?.trim() || join(homedir(), ".config"), "systemd", "user");
   mkdirSync(unitDirectory, { recursive: true });
   for (const service of ROBOTS_SERVER_SERVICES) {

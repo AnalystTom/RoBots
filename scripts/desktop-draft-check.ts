@@ -5,7 +5,22 @@ import { join } from "node:path";
 import { parse } from "yaml";
 
 type Platform = "windows" | "mac";
-type WorkflowFile = { concurrency: { group: string }; jobs: Record<string, { "runs-on": unknown }> };
+type Step = { run?: string; env?: Record<string, string> };
+type Workflow = {
+  concurrency: { group: string };
+  env?: Record<string, string>;
+  jobs: Record<string, { "runs-on": unknown; env?: Record<string, string>; steps: Step[] }>;
+};
+type Scenario = {
+  name: string;
+  platform: Platform;
+  existing?: string;
+  loseRace?: boolean;
+  winnerSha?: string;
+  skipBuild?: boolean;
+  expectOk: boolean;
+  expectedGh: string[];
+};
 
 const repo = "AnalystTom/robots-openbot";
 const platforms: Platform[] = ["windows", "mac"];
@@ -21,12 +36,32 @@ const installers: Record<Platform, string[]> = {
   windows: ["setup-x64.exe"],
   mac: ["app-arm64.dmg", "app-arm64.zip", "app-x64.dmg", "app-x64.zip"],
 };
+const publishOverrides = [
+  "--publish never",
+  "--config.publish.provider=github",
+  "--config.publish.owner=AnalystTom",
+  "--config.publish.repo=robots-openbot",
+  "--config.publish.releaseType=draft",
+];
+const scriptPath = "scripts/desktop-draft-release.sh";
+const buildDir = join(process.cwd(), ".openbot-build", "desktop-draft");
 
 const fakeGh = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$FAKE_GH_LOG"
-case "$*" in
-  "release view "*targetCommitish*) [ -n "\${FAKE_GH_EXISTING:-}" ] || exit 1; printf '%s\\n' "$FAKE_GH_EXISTING" ;;
-  "release view "*) printf '{}\\n' ;;
+case "$1 $2" in
+  "release view")
+    case "$*" in
+      *targetCommitish*) cat "$FAKE_GH_RELEASE" 2>/dev/null || exit 1 ;;
+      *) printf '{}\\n' ;;
+    esac ;;
+  "release create")
+    target=
+    while [ $# -gt 0 ]; do
+      if [ "$1" = --target ]; then target=$2; fi
+      shift
+    done
+    printf 'true %s\\n' "\${FAKE_GH_WINNER_SHA:-$target}" > "$FAKE_GH_RELEASE"
+    [ -z "\${FAKE_GH_LOSE_RACE:-}" ] || exit 1 ;;
 esac
 `;
 
@@ -44,6 +79,11 @@ case " $* " in
 esac
 `;
 
+const problems: string[] = [];
+const check = (condition: boolean, problem: string) => {
+  if (!condition) problems.push(problem);
+};
+
 const readLines = (file: string) =>
   existsSync(file) ? readFileSync(file, "utf8").trimEnd().split("\n").filter(Boolean) : [];
 
@@ -53,137 +93,227 @@ const writeExecutable = (dir: string, name: string, body: string) => {
   chmodSync(file, 0o755);
 };
 
-const runRelease = (root: string, platform: Platform, existing: string | undefined) => {
+const makeBin = (root: string) => {
   const bin = join(root, "bin");
   mkdirSync(bin);
   writeExecutable(bin, "gh", fakeGh);
   writeExecutable(bin, "bun", fakeBun);
   writeExecutable(bin, "bunx", fakeBunx);
+  return bin;
+};
+
+const scriptEnv = (root: string, bin: string, extra: Record<string, string>): NodeJS.ProcessEnv => {
   const env: NodeJS.ProcessEnv = {
     ...process.env,
     PATH: `${bin}:${process.env.PATH ?? ""}`,
-    DESKTOP_DRAFT_BUILD_ROOT: join(root, "build"),
     FAKE_GH_LOG: join(root, "gh.log"),
+    FAKE_GH_RELEASE: join(root, "release.state"),
     FAKE_BUILD_LOG: join(root, "build.log"),
-    GH_TOKEN: "test-token",
   };
-  delete env.FAKE_GH_EXISTING;
-  if (existing !== undefined) env.FAKE_GH_EXISTING = existing;
-  const result = spawnSync("bash", ["scripts/desktop-draft-release.sh", platform, "--upload"], {
-    env,
-    encoding: "utf8",
-  });
-  return {
-    status: result.status,
-    gh: readLines(join(root, "gh.log")),
-    build: readLines(join(root, "build.log")),
-  };
+  delete env.GH_TOKEN;
+  delete env.FAKE_GH_LOSE_RACE;
+  delete env.FAKE_GH_WINNER_SHA;
+  return { ...env, ...extra };
 };
 
-const problems: string[] = [];
-const check = (condition: boolean, problem: string) => {
-  if (!condition) problems.push(problem);
-};
-
-const groups: string[] = [];
-for (const platform of platforms) {
-  const workflow: WorkflowFile = parse(readFileSync(workflowFiles[platform], "utf8"));
-  groups.push(workflow.concurrency.group);
+const workflowProblems = (platform: Platform) => {
+  const workflow: Workflow = parse(readFileSync(workflowFiles[platform], "utf8"));
+  check(workflow.env?.GH_TOKEN === undefined, `${platform} workflow must not set GH_TOKEN for every job`);
   for (const job of Object.values(workflow.jobs)) {
     check(
       JSON.stringify(job["runs-on"]) === JSON.stringify(runnerLabels[platform]),
       `${platform} workflow must run only on ${runnerLabels[platform].join(", ")}`,
     );
+    check(job.env?.GH_TOKEN === undefined, `${platform} job must not set GH_TOKEN for every step`);
+    const releaseSteps = job.steps
+      .filter((step) => step.run?.trim().startsWith(scriptPath) === true)
+      .map((step) => {
+        const [, scriptPlatform, mode] = (step.run ?? "").trim().split(/\s+/);
+        return { scriptPlatform, mode, hasToken: step.env?.GH_TOKEN !== undefined };
+      });
+    check(
+      JSON.stringify(releaseSteps) ===
+        JSON.stringify([
+          { scriptPlatform: platform, mode: "build", hasToken: false },
+          { scriptPlatform: platform, mode: "upload", hasToken: true },
+        ]),
+      `${platform} workflow must build without a token, then upload with one`,
+    );
   }
-}
-check(groups[0] === groups[1], "windows and mac draft workflows must share one concurrency group");
+  return workflow.concurrency.group;
+};
+
+const groups = platforms.map(workflowProblems);
+check(groups[0] !== groups[1], "windows and mac draft workflows must use separate concurrency groups");
 
 const packageJson: { version: string } = JSON.parse(readFileSync("package.json", "utf8"));
 const tag = `desktop-v${packageJson.version}-unsigned`;
 const sha = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
 const otherSha = "0".repeat(40);
 
-const scenarios: { name: string; platform: Platform; existing?: string; expectedGh: string[]; expectOk: boolean }[] = [
+const scenarios: Scenario[] = [
   {
     name: "new mac draft",
     platform: "mac",
-    expectedGh: ["release view", "release create", "release upload", "release view"],
     expectOk: true,
+    expectedGh: ["release view", "release create", "release upload", "release view"],
   },
   {
     name: "new windows draft",
     platform: "windows",
-    expectedGh: ["release view", "release create", "release upload", "release view"],
     expectOk: true,
+    expectedGh: ["release view", "release create", "release upload", "release view"],
   },
   {
     name: "existing draft from same commit",
     platform: "mac",
     existing: `true ${sha}`,
-    expectedGh: ["release view", "release upload", "release view"],
     expectOk: true,
+    expectedGh: ["release view", "release upload", "release view"],
   },
   {
     name: "existing draft from other commit",
     platform: "windows",
     existing: `true ${otherSha}`,
-    expectedGh: ["release view"],
     expectOk: false,
+    expectedGh: ["release view"],
   },
   {
     name: "existing release that is not a draft",
     platform: "mac",
     existing: `false ${sha}`,
-    expectedGh: ["release view"],
     expectOk: false,
+    expectedGh: ["release view"],
+  },
+  {
+    name: "create lost to a run of the same commit",
+    platform: "windows",
+    loseRace: true,
+    expectOk: true,
+    expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
+  },
+  {
+    name: "create lost to a run of another commit",
+    platform: "mac",
+    loseRace: true,
+    winnerSha: otherSha,
+    expectOk: false,
+    expectedGh: ["release view", "release create", "release view"],
+  },
+  {
+    name: "upload without a build",
+    platform: "mac",
+    skipBuild: true,
+    expectOk: false,
+    expectedGh: [],
   },
 ];
 
 const base = mkdtempSync(join(tmpdir(), "desktop-draft-check-"));
+rmSync(buildDir, { recursive: true, force: true });
 try {
-  const results = scenarios.map((scenario, index) => {
+  scenarios.forEach((scenario, index) => {
+    rmSync(buildDir, { recursive: true, force: true });
     const root = join(base, `${index}`);
     mkdirSync(root);
-    const run = runRelease(root, scenario.platform, scenario.existing);
-    const calls = run.gh.map((line) => line.split(" ").slice(0, 2).join(" "));
+    const bin = makeBin(root);
     const label = scenario.name;
+    const releaseState = join(root, "release.state");
+    if (scenario.existing !== undefined) writeFileSync(releaseState, `${scenario.existing}\n`);
 
-    check((run.status === 0) === scenario.expectOk, `${label}: exit status ${run.status}`);
+    if (!scenario.skipBuild) {
+      const build = spawnSync("bash", [scriptPath, scenario.platform, "build"], {
+        env: scriptEnv(root, bin, {}),
+        encoding: "utf8",
+      });
+      const bunxLines = readLines(join(root, "build.log")).filter((line) => line.startsWith("bunx "));
+      check(build.status === 0, `${label}: build must succeed`);
+      check(!existsSync(join(root, "gh.log")), `${label}: build must not call gh`);
+      check(
+        bunxLines.length > 0 && bunxLines.every((line) => publishOverrides.every((flag) => line.includes(flag))),
+        `${label}: every electron-builder call must override publish to the draft repo`,
+      );
+      check(
+        readLines(join(root, "build.log")).every((line) => line.endsWith("GH_TOKEN=unset")),
+        `${label}: build commands must not see GH_TOKEN`,
+      );
+    }
+
+    const upload = spawnSync("bash", [scriptPath, scenario.platform, "upload"], {
+      env: scriptEnv(root, bin, {
+        GH_TOKEN: "test-token",
+        FAKE_BUILD_LOG: join(root, "upload-build.log"),
+        ...(scenario.loseRace ? { FAKE_GH_LOSE_RACE: "1" } : {}),
+        ...(scenario.winnerSha !== undefined ? { FAKE_GH_WINNER_SHA: scenario.winnerSha } : {}),
+      }),
+      encoding: "utf8",
+    });
+    const gh = readLines(join(root, "gh.log"));
+    const calls = gh.map((line) => line.split(" ").slice(0, 2).join(" "));
+
+    check((upload.status === 0) === scenario.expectOk, `${label}: upload exit status ${upload.status}`);
     check(JSON.stringify(calls) === JSON.stringify(scenario.expectedGh), `${label}: gh calls ${JSON.stringify(calls)}`);
     check(
-      run.gh.every((line) => line.includes(`-R ${repo}`)),
+      gh.every((line) => line.includes(`-R ${repo}`)),
       `${label}: every gh call must target ${repo}`,
     );
     check(
-      run.gh.every((line) => !line.includes("--draft=false") && !/--latest(?!=false)/.test(line)),
+      gh.every((line) => !line.includes("--draft=false") && !/--latest(?!=false)/.test(line)),
       `${label}: must never publish or mark latest`,
     );
-    check(
-      run.build.length > 0 && run.build.every((line) => line.endsWith("GH_TOKEN=unset")),
-      `${label}: build commands must not see GH_TOKEN`,
-    );
-
-    const create = run.gh.find((line) => line.startsWith("release create"));
+    check(!existsSync(join(root, "upload-build.log")), `${label}: upload must not run the build`);
+    const create = gh.find((line) => line.startsWith("release create"));
     if (create !== undefined) {
       check(
-        create.includes(`${tag} `) && create.includes(`--target ${sha}`) && create.includes("--draft"),
+        create.startsWith(`release create ${tag} `) && create.includes(`--target ${sha}`) && create.includes("--draft"),
         `${label}: draft create must name ${tag} at ${sha}`,
       );
     }
-    const upload = run.gh.find((line) => line.startsWith("release upload"));
+    const uploadLine = gh.find((line) => line.startsWith("release upload"));
     if (scenario.expectOk) {
       for (const name of installers[scenario.platform]) {
-        check(upload?.includes(name) === true, `${label}: upload must include ${name}`);
+        check(uploadLine?.includes(name) === true, `${label}: upload must include ${name}`);
       }
     } else {
-      check(upload === undefined, `${label}: must not upload to an existing release`);
+      check(uploadLine === undefined, `${label}: must not upload to a refused draft`);
     }
-    return { scenario: label, status: run.status, gh: calls };
   });
 
-  process.stdout.write(`${JSON.stringify({ checked: platforms, results, problems }, null, 2)}\n`);
+  const brokenRepo = join(base, "empty-version");
+  mkdirSync(brokenRepo);
+  mkdirSync(join(brokenRepo, "scripts"));
+  writeFileSync(join(brokenRepo, "scripts", "desktop-draft-release.sh"), readFileSync(scriptPath, "utf8"));
+  writeFileSync(join(brokenRepo, "package.json"), '{"version":"1.0.0"}\n');
+  writeFileSync(join(brokenRepo, "electron-builder.yml"), "productName: RoBots\n");
+  const identity = {
+    GIT_AUTHOR_NAME: "check",
+    GIT_AUTHOR_EMAIL: "check@example.invalid",
+    GIT_COMMITTER_NAME: "check",
+    GIT_COMMITTER_EMAIL: "check@example.invalid",
+  };
+  const git = (args: string[]) => spawnSync("git", args, { cwd: brokenRepo, env: { ...process.env, ...identity } });
+  git(["init", "--quiet"]);
+  git(["add", "-A"]);
+  git(["commit", "--quiet", "-m", "check"]);
+  const brokenRoot = join(base, "empty-version-run");
+  mkdirSync(brokenRoot);
+  const brokenBin = makeBin(brokenRoot);
+  const brokenBuild = spawnSync("bash", [join(brokenRepo, scriptPath), "mac", "build"], {
+    cwd: brokenRepo,
+    env: scriptEnv(brokenRoot, brokenBin, {}),
+    encoding: "utf8",
+  });
+  check(brokenBuild.status !== 0, "a package.json without the exact version form must fail the build");
+  check(
+    readLines(join(brokenRoot, "build.log")).length === 0,
+    "an empty version must fail before any build command runs",
+  );
 } finally {
   rmSync(base, { recursive: true, force: true });
+  rmSync(buildDir, { recursive: true, force: true });
 }
 
+process.stdout.write(
+  `${JSON.stringify({ checked: platforms, scenarios: scenarios.map((s) => s.name), problems }, null, 2)}\n`,
+);
 if (problems.length > 0) process.exit(1);

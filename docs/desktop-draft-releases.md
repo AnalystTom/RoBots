@@ -6,12 +6,14 @@ The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned
 
 - Windows: NSIS `.exe` x64, built on `bigmachine1` (`[self-hosted, ci-linux]`).
 - macOS: arm64 and x64 `.dmg` and `.zip`, unsigned, no notarisation, no signing keys. Built only on the self-hosted Mac (`[self-hosted, macOS, ARM64, ci-macos]`). No GitHub-hosted runners.
-- Both workflows use one concurrency group, `desktop-draft-release`, so they never write the same draft at once.
-- The build always uses the commit that is checked out (`HEAD`). The workflow `ref` input selects that checkout.
-- The GitHub token is removed before any build command runs. Only the upload uses it.
-- One draft exists per version (`desktop-v<version>-unsigned`). A later run for the same commit adds its installers to that draft. A run for another commit fails and does not change the draft.
+- Each job has two steps. `build` runs with no token in its environment. `upload` is the only step with `GH_TOKEN`, and it only runs `gh release` on the files the build made.
+- Each platform has its own concurrency group (`desktop-draft-mac`, `desktop-draft-windows`). A queued Mac run never blocks Windows.
+- The build always uses the commit that is checked out (`HEAD`).
+- One draft exists per version (`desktop-v<version>-unsigned`). Create is idempotent: if the draft exists from the same commit, the upload reuses it. If it exists from another commit, the run fails and does not change the draft. This also covers two runs that race to create the draft.
+- Draft builds override the publish block of `electron-builder.yml` on the command line (provider `github`, owner `AnalystTom`, repo `robots-openbot`, release type `draft`), so the installers never point at the upstream update feed. `electron-builder.yml` is unchanged.
 - The product name comes from `electron-builder.yml` (`productName`). It is `OpenBot` until the RoBots rebrand (`robots/brand`) merges. Installers built from `main` carry RoBots names only after that merge.
-- `DESKTOP_DRAFT_WINE_DIR` (optional) puts a Wine install first on `PATH` and sets `WINEPREFIX` (default `~/.cache/desktop-draft-wine`). Set it on a Linux runner to sign-and-edit the `.exe` with Wine. Without Wine the script builds with `--config.win.signAndEditExecutable=false`.
+- `DESKTOP_DRAFT_WINE_DIR` (optional, Windows build only) puts a Wine install first on `PATH` and sets `WINEPREFIX` (default `${CI_CACHE_DIR:-$HOME/.cache}/desktop-draft-wine`). Set it on a Linux runner to sign-and-edit the `.exe` with Wine. Without Wine the script builds with `--config.win.signAndEditExecutable=false`.
+- The script fails before any build command if `package.json` has no version or `electron-builder.yml` has no `productName`.
 
 ## Mac runner: registration
 
@@ -79,10 +81,10 @@ After step 5, run the workflow: Actions > "Desktop draft (mac)" > Run workflow. 
 ## Run the release script locally
 
 ```bash
-scripts/desktop-draft-release.sh mac            # build only, prints artifacts and SHA-256
-scripts/desktop-draft-release.sh mac --upload   # build, then create or update the draft
+scripts/desktop-draft-release.sh mac build    # build into .openbot-build/desktop-draft, prints artifacts and SHA-256
+scripts/desktop-draft-release.sh mac upload   # attach the built installers to the draft (needs a prior build)
 ```
 
-Replace `mac` with `windows` for the `.exe`. The `--upload` path needs `gh` authenticated for `AnalystTom/robots-openbot`.
+Replace `mac` with `windows` for the `.exe`. The `upload` mode needs `gh` authenticated for `AnalystTom/robots-openbot`.
 
-`scripts/desktop-draft-check.ts` (`bun run check:desktop-draft`) checks the workflow runners and concurrency group, and runs the release script against fake `gh`, `bun` and `bunx` binaries. It asserts the `gh` calls, that the build never sees `GH_TOKEN`, and that a draft from another commit is refused.
+`scripts/desktop-draft-check.ts` (`bun run check:desktop-draft`) parses both workflows and checks the runners, the concurrency groups and that only the upload step has a token. It then runs the script against fake `gh`, `bun` and `bunx` binaries. It asserts the `gh` calls, the publish overrides, that upload never builds, the race between two creates, and that an empty version stops the build. It cleans up its own `.openbot-build/desktop-draft` directory.

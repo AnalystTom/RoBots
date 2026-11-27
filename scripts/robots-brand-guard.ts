@@ -2,7 +2,7 @@ import { spawnSync } from "node:child_process";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import { BRAND_ALLOWLIST, BRAND_EXCLUSIONS, type BrandAllowance, USER_VISIBLE_ROOTS } from "./robots-brand-allowlist";
-import { ROOT } from "./robots-brand-overlay";
+import { ROOT, UPSTREAM_REPOSITORY } from "./robots-brand-overlay";
 
 const UPSTREAM_MENTION = /\bOpenBot\b|\bOPENBOT\b|\bOpenbot\b/;
 const BINARY_FILE = /\.(png|jpe?g|gif|ico|icns|webp|mp4|mov|woff2?|ttf|otf|pdf|lock|wasm|zip|gz|bin|node|a|so|dylib)$/;
@@ -18,12 +18,7 @@ interface UpdateChannelPattern {
 }
 
 const UPDATE_CHANNEL_PATTERNS: readonly UpdateChannelPattern[] = [
-  {
-    id: "upstream-release-feed",
-    files: /^(src|packages|apps\/auth-api\/src\/lib)\//,
-    text: /nightly-labs\/openbot\/releases/,
-  },
-  { id: "upstream-install-feed", files: /^scripts\/install-server\.sh$/, text: /nightly-labs\/openbot\/releases/ },
+  { id: "upstream-repository", files: /./, text: UPSTREAM_REPOSITORY },
   { id: "upstream-mobile-ota", files: /^apps\/mobile\/app\.json$/, text: /updates\.openbot\.run/ },
   { id: "builder-publish-feed", files: /^electron-builder\.yml$/, text: /^\s*provider:\s*github\b/ },
 ];

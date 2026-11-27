@@ -38,7 +38,8 @@ export const BRAND_EXCLUSIONS: readonly BrandExclusion[] = [
   {
     id: "developer-docs",
     reason: "Developer documentation, agent instructions and release-note history of the upstream-synced repository.",
-    files: /(^|\/)(AGENTS|CLAUDE|README|CONTRIBUTING|DESIGN|CHANGELOG)\.md$|(^|\/)changelog\.d\//,
+    files:
+      /(^|\/)(AGENTS|CLAUDE|README|CONTRIBUTING|DESIGN|CHANGELOG)\.md$|(^|\/)changelog\.d\/|^apps\/mobile\/CAMERA-PERFORMANCE\.md$/,
   },
 ];
 

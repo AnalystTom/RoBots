@@ -25,8 +25,10 @@ import {
   renamed,
   renderSvg,
   replaced,
+  robotsRepositoryUrls,
   type TextScope,
   UPSTREAM_NAME,
+  UPSTREAM_REPOSITORY,
 } from "./robots-brand-overlay";
 import { planSiteAssets, SITE_EXPLICIT_EDITS, SITE_TEXT_SCOPES } from "./robots-brand-site";
 
@@ -34,8 +36,6 @@ const CATALOG_DIRECTORY = "packages/i18n/src/messages";
 const logger = createOpenBotLogger("robots-brand");
 
 const DEV_HOST_NAME = "RoBots Dev Host";
-const UPSTREAM_RELEASES = "github.com/nightly-labs/openbot/releases";
-const ROBOTS_RELEASES = "github.com/AnalystTom/robots-openbot/releases";
 const APP_ICON_PREVIEW_MARK = "apps/mobile/assets/icons/app-icon-preview-mark.png";
 
 const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
@@ -197,6 +197,7 @@ const TEXT_SCOPES: readonly TextScope[] = [
   { root: "resources/managed-skills", files: /\.md$/, style: "prose" },
   { root: "resources/agent-import", files: /\.md$/, style: "prose" },
   { root: "scripts/install-server.sh", files: /\.sh$/, style: "code" },
+  { root: "package.json", files: /^package\.json$/, style: "code" },
   { root: "build/macos/host-updates", files: /(postinstall|preinstall)$/, style: "code" },
   {
     root: "scripts",
@@ -296,11 +297,8 @@ async function planText(problems: string[]): Promise<PlannedFile[]> {
   for (const scope of TEXT_SCOPES) {
     for (const path of scopeFiles(scope)) {
       const text = await read(path);
-      if (text.includes(UPSTREAM_NAME) || text.includes(UPSTREAM_RELEASES))
-        contents.set(
-          path,
-          rebrandProse(text, scope.style, isEnglishText(path)).replaceAll(UPSTREAM_RELEASES, ROBOTS_RELEASES),
-        );
+      if (text.includes(UPSTREAM_NAME) || UPSTREAM_REPOSITORY.test(text))
+        contents.set(path, robotsRepositoryUrls(rebrandProse(text, scope.style, isEnglishText(path))));
     }
   }
   return [...contents].map(([path, text]) => ({ path, content: Buffer.from(text) }));

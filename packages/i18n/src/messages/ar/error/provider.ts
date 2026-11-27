@@ -102,7 +102,6 @@ export const messages = {
   "error.provider.codexReleaseNoDownload": "لا يحتوي إصدار Codex على تنزيل قابل للتحقق لهذا الحاسوب.",
   "error.provider.claudeReleaseShape": "إصدار Claude بتنسيق غير متوقع.",
   "error.provider.grokReleaseVersion": "إصدار Grok برقم إصدار غير متوقع.",
-  "error.provider.blockedListShape": "قائمة الإصدارات المحظورة بتنسيق غير متوقع.",
   "error.provider.releaseNoDownload": "لا يحتوي إصدار {name} على تنزيل قابل للتحقق.",
   "error.provider.releaseSizeUnknown": "حجم تنزيل الإصدار غير معروف.",
   "error.provider.releaseMetadataNotObject": "بيانات تعريف الإصدار ليست كائن JSON.",

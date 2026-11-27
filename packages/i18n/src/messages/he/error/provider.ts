@@ -106,7 +106,6 @@ export const messages = {
   "error.provider.codexReleaseNoDownload": "לגרסה של Codex אין הורדה שניתן לאמת עבור המחשב הזה.",
   "error.provider.claudeReleaseShape": "לגרסה של Claude יש מבנה לא צפוי.",
   "error.provider.grokReleaseVersion": "לגרסה של Grok יש מספר גרסה לא צפוי.",
-  "error.provider.blockedListShape": "לרשימת הגרסאות החסומות יש מבנה לא צפוי.",
   "error.provider.releaseNoDownload": "לגרסה של {name} אין הורדה שניתן לאמת.",
   "error.provider.releaseSizeUnknown": "גודל ההורדה של הגרסה אינו ידוע.",
   "error.provider.releaseMetadataNotObject": "המטא-נתונים של הגרסה אינם אובייקט JSON.",

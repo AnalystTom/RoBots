@@ -29,6 +29,15 @@ assert.ok(
   "A link to the upstream release feed must fail the check.",
 );
 
+const rawMain = await scanVisibleBrand({
+  "packages/contracts/src/Probe.ts":
+    'const script = "https://raw.githubusercontent.com/nightly-labs/openbot/main/scripts/install-server.sh";\n',
+});
+assert.ok(
+  rawMain.updateChannels.some((match) => match.file === "packages/contracts/src/Probe.ts"),
+  "A raw link to the upstream main branch must fail the check.",
+);
+
 const allowed = await scanVisibleBrand({
   "src/main/Probe.ts": 'const header = { "OpenBot-Protocol-Version": "1" };\n',
 });

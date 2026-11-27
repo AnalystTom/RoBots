@@ -192,7 +192,7 @@ export function assertSupportedBunVersion(version: string): void {
   if (version === supportedBunVersion) return;
 
   throw new Error(
-    `Unsupported Bun ${version}. RoBots development requires stable Bun ${supportedBunVersion}. Install the exact version with the command in https://github.com/nightly-labs/openbot#development, then retry.`,
+    `Unsupported Bun ${version}. RoBots development requires stable Bun ${supportedBunVersion}. Install the exact version with the command in https://github.com/AnalystTom/robots-openbot#development, then retry.`,
   );
 }
 

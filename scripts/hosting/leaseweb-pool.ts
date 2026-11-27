@@ -1129,14 +1129,14 @@ command -v age >/dev/null || DEBIAN_FRONTEND=noninteractive apt-get install -y -
     let body: unknown;
     try {
       body = JSON.parse(
-        execFileSync("gh", ["api", "repos/nightly-labs/openbot/releases/latest"], {
+        execFileSync("gh", ["api", "repos/AnalystTom/robots-openbot/releases/latest"], {
           encoding: "utf8",
           maxBuffer: 16 * 1024 * 1024,
           stdio: ["ignore", "pipe", "ignore"],
         }),
       );
     } catch {
-      const response = await fetch("https://api.github.com/repos/nightly-labs/openbot/releases/latest", {
+      const response = await fetch("https://api.github.com/repos/AnalystTom/robots-openbot/releases/latest", {
         headers: { accept: "application/vnd.github+json" },
         signal: AbortSignal.timeout(30_000),
       });

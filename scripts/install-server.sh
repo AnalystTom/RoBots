@@ -23,7 +23,7 @@ usage() {
   cat <<'EOF'
 Installs RoBots as a self-hosted server on a Linux computer with no screen:
 
-  curl -fsSL https://raw.githubusercontent.com/nightly-labs/openbot/main/scripts/install-server.sh | sudo bash
+  curl -fsSL https://raw.githubusercontent.com/AnalystTom/robots-openbot/main/scripts/install-server.sh | sudo bash
 
 Options (after `sudo bash -s --`):
   --user <name>             The user that runs RoBots and its agents. Default: the user of the

@@ -77,6 +77,30 @@ assert.ok(
   "A prose OpenBot/ in the docs must fail the check.",
 );
 
+const devAppProse = await scanVisibleBrand({
+  "docs/Probe.md": "Open the OpenBot Dev app to test.\n",
+});
+assert.ok(
+  brandProblems(devAppProse).some((problem) => problem.includes("docs/Probe.md:1")),
+  "Prose OpenBot Dev (not a backticked profile name) must fail the check.",
+);
+
+const secondMention = await scanVisibleBrand({
+  "docs/Probe.md": "Agents live in ~/OpenBot/Agents, but OpenBot is shown in the app.\n",
+});
+assert.ok(
+  brandProblems(secondMention).some((problem) => problem.includes("docs/Probe.md:1")),
+  "A second unrelated OpenBot on a line with an allowed path must fail the check.",
+);
+
+const sourceUrl = await scanVisibleBrand({
+  "README.md": "See https://github.com/OpenBot/robots for the source.\n",
+});
+assert.ok(
+  brandProblems(sourceUrl).some((problem) => problem.includes("README.md:1")),
+  "A URL path segment named OpenBot must fail the check.",
+);
+
 const docsPath = await scanVisibleBrand({
   "docs/Probe.md": "The agents live in ~/OpenBot/Agents on Linux and %APPDATA%\\OpenBot on Windows.\n",
 });

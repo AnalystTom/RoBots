@@ -65,8 +65,25 @@ function isCommentLine(file: string, text: string): boolean {
   return COMMENT_LINE.test(text) || (HASH_COMMENT_FILE.test(file) && HASH_COMMENT_LINE.test(text));
 }
 
-function allowanceFor(file: string, text: string): BrandAllowance | undefined {
-  return BRAND_ALLOWLIST.find((allowance) => allowance.files.test(file) && (allowance.text?.test(text) ?? true));
+interface LineJudgment {
+  leftover: boolean;
+  matched: BrandAllowance[];
+}
+
+function judgeLine(file: string, text: string): LineJudgment {
+  const wholeLine = BRAND_ALLOWLIST.find((allowance) => !allowance.text && allowance.files.test(file));
+  if (wholeLine) return { leftover: false, matched: [wholeLine] };
+  let residue = text;
+  const matched: BrandAllowance[] = [];
+  for (const allowance of BRAND_ALLOWLIST) {
+    if (!allowance.text || !allowance.files.test(file)) continue;
+    const span = new RegExp(allowance.text.source, `${allowance.text.flags}g`);
+    const stripped = residue.replace(span, " ");
+    if (stripped === residue) continue;
+    matched.push(allowance);
+    residue = stripped;
+  }
+  return { leftover: UPSTREAM_MENTION.test(residue), matched };
 }
 
 function channelMatches(file: string, content: string): BrandLeftover[] {
@@ -92,14 +109,15 @@ export async function scanVisibleBrand(probes: Readonly<Record<string, string>> 
     content.split("\n").forEach((text, index) => {
       if (!UPSTREAM_MENTION.test(text) || isCommentLine(file, text)) return;
       mentions += 1;
-      const allowance = allowanceFor(file, text);
-      if (allowance) {
-        used.add(allowance);
-        allowed += 1;
-        allowedByReason[allowance.id] = (allowedByReason[allowance.id] ?? 0) + 1;
+      const judgment = judgeLine(file, text);
+      for (const allowance of judgment.matched) used.add(allowance);
+      const reason = judgment.matched[0];
+      if (judgment.leftover || !reason) {
+        leftovers.push({ file, line: index + 1, text: text.trim().slice(0, 160) });
         return;
       }
-      leftovers.push({ file, line: index + 1, text: text.trim().slice(0, 160) });
+      allowed += 1;
+      allowedByReason[reason.id] = (allowedByReason[reason.id] ?? 0) + 1;
     });
   };
   for (const file of files) {

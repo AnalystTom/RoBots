@@ -10,9 +10,9 @@ import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect } from "effect";
 import { app } from "electron";
-import { version as developmentVersion } from "../../package.json";
 import type { AgentFeedback, FeedbackSendResult, FeedbackWithdrawResult } from "../backend/agent/openbot-tool-router";
 import { type ToolOperationFailed, toToolOperationFailed } from "../backend/agent/tool-operation";
+import { reportedAppVersion } from "./app-version";
 import type { CentralAuthOperationError } from "./central-auth-effects";
 import { authApiErrorCode, authApiRateLimit } from "./central-auth-manager";
 
@@ -22,7 +22,7 @@ export function feedbackFacts(host?: FeedbackHost): FeedbackFacts {
   const platform = bugReportPlatform(process.platform);
   return {
     platform,
-    version: app.isPackaged ? app.getVersion() : developmentVersion,
+    version: reportedAppVersion(),
     os: `${platform} ${process.getSystemVersion()} (${process.arch})`,
     builtFromSource: !app.isPackaged,
     ...(host ? { host } : {}),

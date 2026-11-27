@@ -1,5 +1,8 @@
 import type { TeamProtocolSupportV1 } from "@openbot/contracts/team-protocol/v1";
+import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Schema } from "effect";
+
+const logger = createOpenBotLogger("remote-server");
 
 export class RemoteRequestError extends Schema.TaggedError<RemoteRequestError>()("RemoteRequestError", {
   status: Schema.Number,
@@ -27,4 +30,13 @@ export class RemoteProtocolError extends Schema.TaggedError<RemoteProtocolError>
     super({ code, message, cause: options?.cause });
     this.support = support;
   }
+}
+
+export function logRefusedHostAnswer(method: string, path: string, cause: unknown): void {
+  logger.warn(`The host answer to ${method} ${path.split("?", 1)[0]} was refused:`, toLogValue(cause));
+}
+
+export function refusedHostAnswer(method: string, path: string, message: string, cause: unknown): RemoteProtocolError {
+  logRefusedHostAnswer(method, path, cause);
+  return new RemoteProtocolError("protocol_error", message, null, { cause });
 }

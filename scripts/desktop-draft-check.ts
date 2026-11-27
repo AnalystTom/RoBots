@@ -1,6 +1,8 @@
 import { spawnSync } from "node:child_process";
 import {
+  accessSync,
   chmodSync,
+  constants,
   copyFileSync,
   existsSync,
   mkdirSync,
@@ -13,6 +15,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { resolveBuildArchitecture, resolveBuildPlatform } from "./build-target";
+import { extractRuntimeArchive } from "./install-remote-desktop-runtime";
 
 type Platform = "windows" | "mac";
 type Step = { run?: string; env?: Record<string, string> };
@@ -359,6 +362,38 @@ check(
   resolvePreparedTarget(["--platform=win32", "--arch=arm64"]).status !== 0,
   "a voice target without a runtime package must fail",
 );
+
+const isUserWritable = (path: string) => {
+  try {
+    accessSync(path, constants.W_OK);
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const runtimeArchiveRoot = mkdtempSync(join(tmpdir(), "desktop-draft-runtime-"));
+try {
+  const archiveSource = join(runtimeArchiveRoot, "source");
+  const runtimeDir = join(archiveSource, "remote-desktop-runtime", "darwin");
+  mkdirSync(runtimeDir, { recursive: true });
+  writeFileSync(join(runtimeDir, "runtime.bin"), "runtime\n");
+  chmodSync(join(runtimeDir, "runtime.bin"), 0o444);
+  chmodSync(runtimeDir, 0o555);
+  const archive = join(runtimeArchiveRoot, "runtime.tar.gz");
+  const packed = spawnSync("tar", ["-czf", archive, "-C", archiveSource, "remote-desktop-runtime"], {
+    encoding: "utf8",
+  });
+  check(packed.status === 0, `the read-only runtime fixture must pack, got ${packed.stderr}`);
+  const extracted = join(runtimeArchiveRoot, "extracted");
+  await extractRuntimeArchive(archive, extracted);
+  const extractedDir = join(extracted, "remote-desktop-runtime", "darwin");
+  check(isUserWritable(extractedDir), "the extracted runtime directory must be user-writable");
+  check(isUserWritable(join(extractedDir, "runtime.bin")), "the extracted runtime file must be user-writable");
+} finally {
+  spawnSync("chmod", ["-R", "u+rwX", runtimeArchiveRoot]);
+  rmSync(runtimeArchiveRoot, { recursive: true, force: true });
+}
 
 const base = mkdtempSync(join(tmpdir(), "desktop-draft-check-"));
 try {

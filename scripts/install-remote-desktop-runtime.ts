@@ -84,9 +84,7 @@ export async function installRemoteDesktopRuntime(
     const extracted = join(temporaryRoot, "extracted");
     await writeFile(archive, archiveBytes);
     listArchiveEntries(archive);
-    await mkdir(extracted, { recursive: true });
-    execFileSync("tar", ["-xzf", archive, "-C", extracted, "--no-same-owner"], { stdio: "inherit" });
-    await makeTreeUserWritable(extracted);
+    await extractRuntimeArchive(archive, extracted);
     const extractedRuntime = join(extracted, "remote-desktop-runtime");
     await rejectNonRegularFiles(extractedRuntime);
     await verifyRuntimeTree(extractedRuntime, target, lock);
@@ -97,6 +95,12 @@ export async function installRemoteDesktopRuntime(
   }
   logger.info(`Installed the pinned ${target} remote desktop runtime.`);
   return "installed";
+}
+
+export async function extractRuntimeArchive(archive: string, destination: string): Promise<void> {
+  await mkdir(destination, { recursive: true });
+  execFileSync("tar", ["-xzf", archive, "-C", destination, "--no-same-owner"], { stdio: "inherit" });
+  await makeTreeUserWritable(destination);
 }
 
 export function validateGitHubRelease(release: GitHubRelease, expectedTag: string): void {

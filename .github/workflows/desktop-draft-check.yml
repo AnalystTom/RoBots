@@ -9,6 +9,7 @@ on:
       - scripts/build-target.ts
       - scripts/prepare-voice.ts
       - scripts/verify-remote-desktop-runtime.ts
+      - scripts/install-remote-desktop-runtime.ts
       - electron-builder.yml
       - package.json
       - .github/workflows/desktop-draft-*.yml

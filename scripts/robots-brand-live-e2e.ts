@@ -128,6 +128,7 @@ async function main(): Promise<void> {
   const home = await mkdtemp(join(tmpdir(), "robots-live-home-"));
   const cdpPort = await freePort();
   const inspectPort = await freePort();
+  const unreachableAuthUrl = `http://127.0.0.1:${await freePort()}`;
   const child: ChildProcess = spawn(
     ELECTRON,
     [
@@ -144,6 +145,8 @@ async function main(): Promise<void> {
       env: {
         ...process.env,
         HOME: home,
+        OPENBOT_AUTH_API_URL: unreachableAuthUrl,
+        OPENBOT_MOBILE_AUTH_API_URL: unreachableAuthUrl,
         XDG_CONFIG_HOME: join(home, ".config"),
         XDG_DATA_HOME: join(home, ".local/share"),
         XDG_CACHE_HOME: join(home, ".cache"),
@@ -177,7 +180,7 @@ async function main(): Promise<void> {
       const candidate = pages.find((item) => !item.url().startsWith("devtools://"));
       if (!candidate) return undefined;
       const text = await candidate.evaluate(() => document.body?.innerText ?? "");
-      return text.trim().length > 0 ? candidate : undefined;
+      return /robots/i.test(text) ? candidate : undefined;
     });
     await delay(2000);
     const visibleText = await page.evaluate(() => document.body.innerText);
@@ -192,6 +195,7 @@ async function main(): Promise<void> {
       appName: probe.appName,
       menuLabels: probe.menuLabels,
       documentTitle,
+      visibleTextSample: visibleText.slice(0, 1500),
       visibleUpstreamMatches: visibleText.split("\n").filter((line) => upstreamName.test(line)),
       visibleRoBotsMatches: visibleText.split("\n").filter((line) => /robots/i.test(line)).length,
       screenshot: screenshotPath,

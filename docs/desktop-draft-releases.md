@@ -1,6 +1,6 @@
 # Desktop draft releases
 
-The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/robots-openbot`. They never publish, never mark a release latest, and never touch the upstream OpenBot release or update channels.
+The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/robots-openbot`. They never publish, never mark a release latest, and never upload to the upstream OpenBot release or update channels. The build reads one upstream asset: the pinned, sha-checked remote-desktop runtime listed in `native-runtime.lock.json`. It is a build input, not a RoBots release or update channel.
 
 ## Rules
 
@@ -14,18 +14,21 @@ The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned
 - The product name comes from `electron-builder.yml` (`productName`). It is `OpenBot` until the RoBots rebrand (`robots/brand`) merges. Installers built from `main` carry RoBots names only after that merge.
 - `DESKTOP_DRAFT_WINE_DIR` (optional, Windows build only) puts a Wine install first on `PATH` and sets `WINEPREFIX` (default `${CI_CACHE_DIR:-$HOME/.cache}/desktop-draft-wine`). Set it on a Linux runner to sign-and-edit the `.exe` with Wine. Without Wine the script builds with `--config.win.signAndEditExecutable=false`.
 - The script fails before any build command if `package.json` has no version or `electron-builder.yml` has no `productName`.
+- The upload fails unless the build produced the full set: one `.exe` on Windows; one `arm64` and one `x64` `.dmg` and `.zip` on macOS.
+- Each macOS arch is built from its own runtime. Before each arch the script clears `build/remote-desktop-runtime/darwin`, prepares that arch, and verifies it with `--arch=<arch>`. Each `.dmg` and `.zip` therefore carries only its own runtime.
 
 ## Mac runner: registration
 
 The owner does these steps. The Mac download stays held until the runner shows Idle.
 
-Labels: `self-hosted`, `macOS`, `ARM64` (GitHub adds these three) and `ci-macos` (you add it). `ci-macos` is the Mac match of `ci-linux`. The `ci` repo has no macOS label set today. The change to add it is routed separately to `AnalystTom/ci`; this repo does not edit `ci`.
+Labels: `self-hosted`, `macOS`, `ARM64` (GitHub adds these three) and `ci-macos` (you add it). `ci-macos` is the Mac match of `ci-linux`. The proposal for the macOS label set is [AnalystTom/ci PR #1](https://github.com/AnalystTom/ci/pull/1), which adds it to the README "Runner label" section. This repo does not edit `ci`.
 
 ### 1. Prepare the Mac
 
 1. Install Xcode command line tools: `xcode-select --install`.
 2. Install Bun 1.4.2 and Node. The workflow runs `setup-bun`, which installs both if they are missing.
 3. Keep at least 30 GB free. The build is heavy.
+4. Install `gh`. The upload step passes the workflow token to it.
 
 ### 2. Download the runner
 

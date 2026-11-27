@@ -18,6 +18,7 @@ type Scenario = {
   loseRace?: boolean;
   winnerSha?: string;
   skipBuild?: boolean;
+  missingArtifact?: string;
   expectOk: boolean;
   expectedGh: string[];
 };
@@ -66,11 +67,16 @@ esac
 `;
 
 const fakeBun = `#!/usr/bin/env bash
-printf 'bun %s GH_TOKEN=%s\\n' "$*" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
+darwin_tree=$(ls build/remote-desktop-runtime/darwin 2>/dev/null | paste -sd, -)
+printf 'bun %s darwin=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
+case "$1" in
+  scripts/prepare-remote-desktop-runtime.ts) mkdir -p "build/remote-desktop-runtime/$2/$3" ;;
+esac
 `;
 
 const fakeBunx = `#!/usr/bin/env bash
-printf 'bunx %s GH_TOKEN=%s\\n' "$*" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
+darwin_tree=$(ls build/remote-desktop-runtime/darwin 2>/dev/null | paste -sd, -)
+printf 'bunx %s darwin=[%s] GH_TOKEN=%s\\n' "$*" "$darwin_tree" "\${GH_TOKEN:-unset}" >> "$FAKE_BUILD_LOG"
 mkdir -p dist
 case " $* " in
   *" --win "*) : > dist/setup-x64.exe ;;
@@ -207,6 +213,13 @@ const scenarios: Scenario[] = [
     expectOk: false,
     expectedGh: [],
   },
+  {
+    name: "upload with one macOS installer missing",
+    platform: "mac",
+    missingArtifact: "app-x64.zip",
+    expectOk: false,
+    expectedGh: [],
+  },
 ];
 
 const base = mkdtempSync(join(tmpdir(), "desktop-draft-check-"));
@@ -233,10 +246,37 @@ try {
         bunxLines.length > 0 && bunxLines.every((line) => publishOverrides.every((flag) => line.includes(flag))),
         `${label}: every electron-builder call must override publish to the draft repo`,
       );
+      const buildLines = readLines(join(root, "build.log"));
       check(
-        readLines(join(root, "build.log")).every((line) => line.endsWith("GH_TOKEN=unset")),
+        buildLines.every((line) => line.endsWith("GH_TOKEN=unset")),
         `${label}: build commands must not see GH_TOKEN`,
       );
+      if (scenario.platform === "mac") {
+        const arm64Builder = bunxLines.find((line) => line.includes(" --arm64 "));
+        const x64Builder = bunxLines.find((line) => line.includes(" --x64 "));
+        check(
+          arm64Builder?.includes("darwin=[arm64]") === true,
+          `${label}: arm64 .dmg/.zip must carry only the arm64 runtime`,
+        );
+        check(x64Builder?.includes("darwin=[x64]") === true, `${label}: x64 .dmg/.zip must carry only the x64 runtime`);
+        const x64Prepare = buildLines.find((line) => line.includes("prepare-remote-desktop-runtime.ts darwin x64"));
+        check(
+          x64Prepare?.includes("darwin=[] ") === true,
+          `${label}: x64 runtime must be prepared on a cleared darwin tree`,
+        );
+        check(
+          buildLines.some((line) => line.includes("run verify:remote-desktop-runtime --arch=x64 ")),
+          `${label}: x64 runtime must be verified as x64`,
+        );
+        check(
+          buildLines.some((line) => line.includes("run verify:remote-desktop-runtime --arch=arm64 ")),
+          `${label}: arm64 runtime must be verified as arm64`,
+        );
+      }
+    }
+
+    if (scenario.missingArtifact !== undefined) {
+      rmSync(join(buildDir, `${scenario.platform}-${sha.slice(0, 12)}`, "dist", scenario.missingArtifact));
     }
 
     const upload = spawnSync("bash", [scriptPath, scenario.platform, "upload"], {
@@ -283,7 +323,7 @@ try {
   mkdirSync(brokenRepo);
   mkdirSync(join(brokenRepo, "scripts"));
   writeFileSync(join(brokenRepo, "scripts", "desktop-draft-release.sh"), readFileSync(scriptPath, "utf8"));
-  writeFileSync(join(brokenRepo, "package.json"), '{"version":"1.0.0"}\n');
+  writeFileSync(join(brokenRepo, "package.json"), '{"name":"check","version":""}\n');
   writeFileSync(join(brokenRepo, "electron-builder.yml"), "productName: RoBots\n");
   const identity = {
     GIT_AUTHOR_NAME: "check",
@@ -303,7 +343,7 @@ try {
     env: scriptEnv(brokenRoot, brokenBin, {}),
     encoding: "utf8",
   });
-  check(brokenBuild.status !== 0, "a package.json without the exact version form must fail the build");
+  check(brokenBuild.status !== 0, "an empty version must fail the build");
   check(
     readLines(join(brokenRoot, "build.log")).length === 0,
     "an empty version must fail before any build command runs",

@@ -29,7 +29,7 @@ clone_source() {
 }
 
 read_metadata() {
-  version=$(sed -n 's/^  "version": "\(.*\)",/\1/p' "$build_root/package.json" | head -1)
+  version=$(PKG="$build_root/package.json" node -p 'JSON.parse(require("fs").readFileSync(process.env.PKG, "utf8")).version ?? ""')
   product=$(sed -n 's/^productName: *//p' "$build_root/electron-builder.yml")
   [ -n "$version" ] || fail "no version in $build_root/package.json"
   [ -n "$product" ] || fail "no productName in $build_root/electron-builder.yml"
@@ -65,8 +65,9 @@ build_installers() (
       bun run voice:prepare-runtime
       bun run build
       for arch in arm64 x64; do
+        rm -rf build/remote-desktop-runtime/darwin
         bun scripts/prepare-remote-desktop-runtime.ts darwin "$arch"
-        bun run verify:remote-desktop-runtime
+        bun run verify:remote-desktop-runtime --arch="$arch"
         bun scripts/install-cua-driver.ts darwin "$arch"
         bunx electron-builder --mac dmg zip "--$arch" "${publish_flags[@]}" \
           --config.mac.identity=null --config.mac.notarize=false
@@ -77,14 +78,18 @@ build_installers() (
 
 collect_artifacts() {
   case "$platform" in
-    windows) pattern='*.exe' ;;
-    mac) pattern='*.dmg *.zip' ;;
+    windows) patterns=('*.exe') ;;
+    mac) patterns=('*-arm64.dmg' '*-arm64.zip' '*-x64.dmg' '*-x64.zip') ;;
   esac
   artifacts=()
-  for glob in $pattern; do
-    while IFS= read -r file; do artifacts+=("$file"); done < <(find "$build_root/dist" -maxdepth 1 -type f -name "$glob" ! -name '*.blockmap' | sort)
+  local pattern file
+  local -a matches
+  for pattern in "${patterns[@]}"; do
+    matches=()
+    while IFS= read -r file; do matches+=("$file"); done < <(find "$build_root/dist" -maxdepth 1 -type f -name "$pattern")
+    [ ${#matches[@]} -eq 1 ] || fail "expected one $pattern in $build_root/dist, found ${#matches[@]}"
+    artifacts+=("${matches[0]}")
   done
-  [ ${#artifacts[@]} -gt 0 ] || fail "no $platform installer in $build_root/dist"
 }
 
 draft_state() {

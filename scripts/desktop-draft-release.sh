@@ -33,7 +33,8 @@ read_metadata() {
   product=$(sed -n 's/^productName: *//p' "$build_root/electron-builder.yml")
   [ -n "$version" ] || fail "no version in $build_root/package.json"
   [ -n "$product" ] || fail "no productName in $build_root/electron-builder.yml"
-  tag="desktop-v$version-unsigned"
+  version_tag="desktop-v$version-unsigned"
+  commit_tag="desktop-v$version-${sha:0:7}-unsigned"
 }
 
 build_installers() (
@@ -55,9 +56,6 @@ build_installers() (
       bun scripts/install-cua-driver.ts win32 x64
       bun run build
       edit_flag=()
-      if [ -n "${DESKTOP_DRAFT_WINE_DIR:-}" ]; then
-        export PATH="$DESKTOP_DRAFT_WINE_DIR/bin:$PATH" WINEPREFIX="${WINEPREFIX:-${CI_CACHE_DIR:-$HOME/.cache}/desktop-draft-wine}" WINEDEBUG=-all
-      fi
       command -v wine >/dev/null || edit_flag=(--config.win.signAndEditExecutable=false)
       bunx electron-builder --win nsis --x64 "${publish_flags[@]}" ${edit_flag[@]+"${edit_flag[@]}"}
       ;;
@@ -93,24 +91,29 @@ collect_artifacts() {
 }
 
 draft_state() {
-  gh release view "$tag" -R "$repo" --json isDraft,targetCommitish -q '"\(.isDraft) \(.targetCommitish)"' 2>/dev/null
+  gh release view "$1" -R "$repo" --json isDraft,targetCommitish -q '"\(.isDraft) \(.targetCommitish)"' 2>/dev/null
 }
 
-require_same_draft() {
+draft_of_sha() {
   local is_draft target
   read -r is_draft target <<<"$1"
-  [ "$is_draft" = true ] || fail "release $tag is not a draft"
-  [ "$target" = "$sha" ] || fail "draft $tag was built from $target, not $sha; refusing to mix commits"
+  [ "$is_draft" = true ] && [ "$target" = "$sha" ]
 }
 
 ensure_draft() {
   local notes="Unsigned $product $version installers. Built from commit $sha. Draft: not published."
-  local existing
-  if existing=$(draft_state); then
-    require_same_draft "$existing"
-  elif ! gh release create "$tag" -R "$repo" --draft --latest=false --target "$sha" --title "$product $version (unsigned, draft)" --notes "$notes"; then
-    require_same_draft "$(draft_state)"
+  local state
+  tag=$version_tag
+  state=$(draft_state "$tag" || true)
+  if [ -n "$state" ] && ! draft_of_sha "$state"; then
+    tag=$commit_tag
+    state=$(draft_state "$tag" || true)
   fi
+  if [ -z "$state" ]; then
+    gh release create "$tag" -R "$repo" --draft --latest=false --target "$sha" --title "$product $version (${sha:0:7}, unsigned, draft)" --notes "$notes" || true
+    state=$(draft_state "$tag" || true)
+  fi
+  draft_of_sha "$state" || fail "release $tag is not a draft of $sha; rerun the upload"
 }
 
 upload_draft() {

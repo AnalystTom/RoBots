@@ -14,6 +14,7 @@ type Workflow = {
 type Scenario = {
   name: string;
   platform: Platform;
+  tag: "version" | "commit";
   existing?: string;
   loseRace?: boolean;
   winnerSha?: string;
@@ -49,10 +50,11 @@ const buildDir = join(process.cwd(), ".openbot-build", "desktop-draft");
 
 const fakeGh = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$FAKE_GH_LOG"
+tag=$3
 case "$1 $2" in
   "release view")
     case "$*" in
-      *targetCommitish*) cat "$FAKE_GH_RELEASE" 2>/dev/null || exit 1 ;;
+      *targetCommitish*) cat "$FAKE_GH_RELEASES/$tag" 2>/dev/null || exit 1 ;;
       *) printf '{}\\n' ;;
     esac ;;
   "release create")
@@ -61,7 +63,7 @@ case "$1 $2" in
       if [ "$1" = --target ]; then target=$2; fi
       shift
     done
-    printf 'true %s\\n' "\${FAKE_GH_WINNER_SHA:-$target}" > "$FAKE_GH_RELEASE"
+    printf 'true %s\\n' "\${FAKE_GH_WINNER_SHA:-$target}" > "$FAKE_GH_RELEASES/$tag"
     [ -z "\${FAKE_GH_LOSE_RACE:-}" ] || exit 1 ;;
 esac
 `;
@@ -102,6 +104,7 @@ const writeExecutable = (dir: string, name: string, body: string) => {
 const makeBin = (root: string) => {
   const bin = join(root, "bin");
   mkdirSync(bin);
+  mkdirSync(join(root, "releases"));
   writeExecutable(bin, "gh", fakeGh);
   writeExecutable(bin, "bun", fakeBun);
   writeExecutable(bin, "bunx", fakeBunx);
@@ -113,7 +116,7 @@ const scriptEnv = (root: string, bin: string, extra: Record<string, string>): No
     ...process.env,
     PATH: `${bin}:${process.env.PATH ?? ""}`,
     FAKE_GH_LOG: join(root, "gh.log"),
-    FAKE_GH_RELEASE: join(root, "release.state"),
+    FAKE_GH_RELEASES: join(root, "releases"),
     FAKE_BUILD_LOG: join(root, "build.log"),
   };
   delete env.GH_TOKEN;
@@ -153,26 +156,31 @@ const groups = platforms.map(workflowProblems);
 check(groups[0] !== groups[1], "windows and mac draft workflows must use separate concurrency groups");
 
 const packageJson: { version: string } = JSON.parse(readFileSync("package.json", "utf8"));
-const tag = `desktop-v${packageJson.version}-unsigned`;
 const sha = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
+const versionTag = `desktop-v${packageJson.version}-unsigned`;
+const commitTag = `desktop-v${packageJson.version}-${sha.slice(0, 7)}-unsigned`;
+const tagOf = (scenario: Scenario) => (scenario.tag === "version" ? versionTag : commitTag);
 const otherSha = "0".repeat(40);
 
 const scenarios: Scenario[] = [
   {
     name: "new mac draft",
     platform: "mac",
+    tag: "version",
     expectOk: true,
-    expectedGh: ["release view", "release create", "release upload", "release view"],
+    expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
   },
   {
     name: "new windows draft",
     platform: "windows",
+    tag: "version",
     expectOk: true,
-    expectedGh: ["release view", "release create", "release upload", "release view"],
+    expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
   },
   {
     name: "existing draft from same commit",
     platform: "mac",
+    tag: "version",
     existing: `true ${sha}`,
     expectOk: true,
     expectedGh: ["release view", "release upload", "release view"],
@@ -180,20 +188,23 @@ const scenarios: Scenario[] = [
   {
     name: "existing draft from other commit",
     platform: "windows",
+    tag: "commit",
     existing: `true ${otherSha}`,
-    expectOk: false,
-    expectedGh: ["release view"],
+    expectOk: true,
+    expectedGh: ["release view", "release view", "release create", "release view", "release upload", "release view"],
   },
   {
     name: "existing release that is not a draft",
     platform: "mac",
+    tag: "commit",
     existing: `false ${sha}`,
-    expectOk: false,
-    expectedGh: ["release view"],
+    expectOk: true,
+    expectedGh: ["release view", "release view", "release create", "release view", "release upload", "release view"],
   },
   {
     name: "create lost to a run of the same commit",
     platform: "windows",
+    tag: "version",
     loseRace: true,
     expectOk: true,
     expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
@@ -201,6 +212,7 @@ const scenarios: Scenario[] = [
   {
     name: "create lost to a run of another commit",
     platform: "mac",
+    tag: "version",
     loseRace: true,
     winnerSha: otherSha,
     expectOk: false,
@@ -209,6 +221,7 @@ const scenarios: Scenario[] = [
   {
     name: "upload without a build",
     platform: "mac",
+    tag: "version",
     skipBuild: true,
     expectOk: false,
     expectedGh: [],
@@ -216,6 +229,7 @@ const scenarios: Scenario[] = [
   {
     name: "upload with one macOS installer missing",
     platform: "mac",
+    tag: "version",
     missingArtifact: "app-x64.zip",
     expectOk: false,
     expectedGh: [],
@@ -231,8 +245,7 @@ try {
     mkdirSync(root);
     const bin = makeBin(root);
     const label = scenario.name;
-    const releaseState = join(root, "release.state");
-    if (scenario.existing !== undefined) writeFileSync(releaseState, `${scenario.existing}\n`);
+    if (scenario.existing !== undefined) writeFileSync(join(root, "releases", versionTag), `${scenario.existing}\n`);
 
     if (!scenario.skipBuild) {
       const build = spawnSync("bash", [scriptPath, scenario.platform, "build"], {
@@ -305,12 +318,18 @@ try {
     const create = gh.find((line) => line.startsWith("release create"));
     if (create !== undefined) {
       check(
-        create.startsWith(`release create ${tag} `) && create.includes(`--target ${sha}`) && create.includes("--draft"),
-        `${label}: draft create must name ${tag} at ${sha}`,
+        create.startsWith(`release create ${tagOf(scenario)} `) &&
+          create.includes(`--target ${sha}`) &&
+          create.includes("--draft"),
+        `${label}: draft create must name ${tagOf(scenario)} at ${sha}`,
       );
     }
     const uploadLine = gh.find((line) => line.startsWith("release upload"));
     if (scenario.expectOk) {
+      check(
+        uploadLine?.startsWith(`release upload ${tagOf(scenario)} `) === true,
+        `${label}: upload must target ${tagOf(scenario)}`,
+      );
       for (const name of installers[scenario.platform]) {
         check(uploadLine?.includes(name) === true, `${label}: upload must include ${name}`);
       }
@@ -320,8 +339,18 @@ try {
   });
 
   const brokenCases = [
-    { name: "empty version", packageJson: '{"name":"check","version":""}\n', builder: "productName: RoBots\n" },
-    { name: "empty productName", packageJson: '{"name":"check","version":"1.0.0"}\n', builder: "productName:\n" },
+    {
+      name: "empty version",
+      packageJson: '{"name":"check","version":""}\n',
+      builder: "productName: RoBots\n",
+      expectedError: "no version",
+    },
+    {
+      name: "empty productName",
+      packageJson: '{"name":"check","version":"1.0.0"}\n',
+      builder: "productName:\n",
+      expectedError: "no productName",
+    },
   ];
   const identity = {
     GIT_AUTHOR_NAME: "check",
@@ -348,6 +377,10 @@ try {
       encoding: "utf8",
     });
     check(brokenBuild.status !== 0, `${brokenCase.name} must fail the build`);
+    check(
+      brokenBuild.stderr.includes(brokenCase.expectedError),
+      `${brokenCase.name} must report ${brokenCase.expectedError}`,
+    );
     check(
       readLines(join(brokenRoot, "build.log")).length === 0,
       `${brokenCase.name} must fail before any build command runs`,

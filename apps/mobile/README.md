@@ -693,8 +693,7 @@ A release that is public keeps its file. To replace it with another build of the
 A build with `upload` cleared has no APK until Google Play has its bundle. If Google Play has more
 than one signing key for the app, Fastlane stops and lists them; the lane does not select one.
 
-A phone with the APK gets over-the-air updates as a phone with the store app does. For a new store
-version, Update in the app opens the `market://` link of the app. When no app on the phone opens
+For a new store version, Update in the app opens the `market://` link of the app. When no app on the phone opens
 that link, it opens `/download/android`. Another store app can take the link and show no result
 (not tested on a device); the user then downloads the APK from the site. Notifications use Firebase Cloud Messaging, so a phone with no Google Play services gets none.
 See [Fastlane universal APK download](https://docs.fastlane.tools/actions/download_universal_apk_from_google_play/).
@@ -759,10 +758,13 @@ One-time setup:
 
 ## Over-the-air updates
 
-An over-the-air (OTA) update sends a new JavaScript bundle to the phones that have a store binary.
-It needs no store review. The phones get it from OpenBot's own update server,
-[`apps/mobile-updates`](../mobile-updates/README.md) at `https://updates.openbot.run`, not from EAS
-Update. `expo-updates` is the client in the app.
+Over-the-air updates are off in this app. `apps/mobile/app.json` sets `updates.enabled` to `false`,
+so a build from this repository asks no update server and loads no bundle from one.
+
+The rest of this section describes the update path that the repository keeps: a new JavaScript bundle
+sent to the phones that have a store binary, with no store review. Its server is
+[`apps/mobile-updates`](../mobile-updates/README.md). `expo-updates` is the client in the app. The
+publish commands below reach no phone of this build while updates stay off.
 
 Version 1.4.8 and earlier binaries ask Expo's server and get no update. A binary cannot change its
 update server, so only a newer store version can get one.

@@ -783,18 +783,9 @@ the Team connection. The server masks secrets and these values again and sends t
 report, as described under [Other network connections](#other-network-connections). It becomes part
 of the public GitHub issue. No report about the phone app is sent without this data.
 
-The mobile app asks an update server for a newer JavaScript bundle each time it starts, and when
-you come back to it, at most one time in 15 minutes. App versions after 1.4.8 ask OpenBot's server
-`updates.openbot.run`, a Cloudflare Worker; version 1.4.8 and earlier versions ask Expo's server
-`u.expo.dev`. The request has the platform, the runtime version of the build, the build channel, the
-ID of the bundle that runs, a random ID that the update client made for this install, the IDs of
-updates that failed on the phone a short time ago and, after a crash at start, the first 1,024
-characters of the error text. It does not have your account, your servers or your content. OpenBot's
-server uses the random ID only to decide if the install is in a part rollout. It does not store or
-log the request, and Cloudflare sees it in transit as for each request to a Worker. The phone then
-downloads the bundle and its files from the same server. Each update is signed, and the app refuses
-a bundle that the certificate in the app does not accept. A development build and Expo Go ask no
-update server.
+The mobile app asks no update server for a new JavaScript bundle. Over-the-air updates are off in its
+build, so the app sends no update request to `updates.openbot.run` or to `u.expo.dev`. A new version
+reaches the phone through the app store.
 
 Mobile chat, like desktop and web chat, shows the icon of the linked site beside a web link. To get
 it, the phone requests `/favicon.ico` from the site of the link when it shows the message. The request

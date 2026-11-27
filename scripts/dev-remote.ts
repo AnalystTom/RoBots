@@ -4,7 +4,12 @@ import { join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
 import { devRuntimeDirectory } from "../src/main/development-runtime-directory";
 import { DEFAULT_ROBOTS_SERVER_CONFIG, isTailnetHost, readEmailList } from "./robots-server/config";
-import { createOwnerConnection, listAccountHosts, signInWithPassword } from "./robots-server/owner-connection";
+import {
+  createOwnerConnection,
+  listAccountHosts,
+  readServerIdentity,
+  signInWithPassword,
+} from "./robots-server/owner-connection";
 import { readPassword } from "./robots-server/password-prompt";
 
 const projectRoot = resolve(import.meta.dirname, "..");
@@ -53,14 +58,14 @@ async function ownerAccountToken(invocation: DevRemoteInvocation): Promise<strin
       return "";
     }
   })();
-  if (
+  const { serverId } = await readServerIdentity(invocation.hostUrl);
+  const cachedOwnsServer =
     cached &&
     (await listAccountHosts(invocation.accountUrl, cached).then(
-      () => true,
+      (hosts) => hosts.some((host) => host.hostId === serverId && host.role === "owner"),
       () => false,
-    ))
-  )
-    return cached;
+    ));
+  if (cachedOwnsServer) return cached;
   if (!invocation.ownerEmail) {
     throw new Error(
       "Sign in once with your RoBots account: bun run dev:remote --server=<server> --email=<RoBots email>",

@@ -48,6 +48,12 @@ export const BRAND_EXCLUSIONS: readonly BrandExclusion[] = [
       /(^|\/)(AGENTS|CLAUDE|DESIGN|CHANGELOG)\.md$|^(?:[^/]+\/)+(?:README|CONTRIBUTING)\.md$|(^|\/)changelog\.d\/|^apps\/mobile\/CAMERA-PERFORMANCE\.md$/,
   },
   {
+    id: "privacy-policy-upstream",
+    reason:
+      "The upstream OpenBot privacy policy: a legal document about the upstream operator. Renaming it would misstate who runs the service. RoBots needs its own policy, written by the owner.",
+    files: /^PRIVACY\.md$/,
+  },
+  {
     id: "build-input-pins",
     reason:
       "Build-time native dependency pins: the remote desktop runtime lock and its installer. They pin upstream release assets and are build inputs like a package pin, not a user update channel. No RoBots-hosted copy exists yet; retarget them when RoBots publishes the runtime release.",
@@ -143,9 +149,9 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
   {
     id: "docs-install-names",
     reason:
-      "Names that the installed app and its releases keep: the macOS bundle and Windows executable, the folders under %APPDATA% and /data, the artifact file names, the Slack and Discord handles, the wire headers, the user-agent, the development profile and the OpenPanel analytics project. Users and the host manager find them by these names until RoBots changes them.",
+      "Names that the installed app and its files keep. The release artifacts are RoBots-*. This allowance covers the shared host app folder (/Applications/OpenBot.app), the host installer that the build script names OpenBot-Host-*, the folders under %APPDATA% and /data, the Slack and Discord handles, the wire headers, the user-agent, the development profile and the OpenPanel analytics project. The host manager and the install scripts find them by these names until RoBots changes them.",
     files: /^(README\.md|CONTRIBUTING\.md|docs\/.*\.md)$/,
-    text: /OpenBot\.(app|exe)\b|OpenBot-(<|\$|\*|\d|[\w.-]*\.(dmg|zip|AppImage))|OpenBot\.AppImage|%[A-Z]+%\\+OpenBot|\/OpenBot\b|\\+OpenBot\b|appData\/OpenBot|OpenBot\/|X-OpenBot|@OpenBot|OpenBot Dev|Openbot OpenPanel/,
+    text: /OpenBot\.app\b|OpenBot-Host-|%[A-Z]+%\\+OpenBot|\/OpenBot\b|\\+OpenBot\b|appData\/OpenBot|OpenBot\/|X-OpenBot|@OpenBot|OpenBot Dev|Openbot OpenPanel/,
   },
   {
     id: "firewall-chain",

@@ -90,7 +90,7 @@ The host download does not use or change a tenant's `autoDownload` preference.
 
 ## Production installation
 
-Normal desktop users need only `OpenBot-<VERSION>-arm64.dmg`. Managed multi-tenant hosts also
+Normal desktop users need only `RoBots-<VERSION>-arm64.dmg`. Managed multi-tenant hosts also
 need `RoBots-Host-<VERSION>-arm64.pkg` from the same GitHub Release. The Host package contains
 standalone ARM64 executables, the global Aqua LaunchAgent, the root LaunchDaemon, and the
 `/usr/local/bin/openbot-host` administrator command. The target Mac needs no Git checkout, Bun,

@@ -144,7 +144,7 @@ Do these steps on each computer that hosts or connects.
    ```sh
    OPENBOT_AUTH_API_URL=https://api.example.com \
    OPENBOT_REMOTE_SIGNAL_URL=wss://signal.example.com/v1/signal \
-   ./OpenBot-<version>-x86_64.AppImage
+   ./RoBots-<version>-x86_64.AppImage
    ```
 
    Windows (PowerShell):
@@ -152,7 +152,7 @@ Do these steps on each computer that hosts or connects.
    ```powershell
    $env:OPENBOT_AUTH_API_URL = "https://api.example.com"
    $env:OPENBOT_REMOTE_SIGNAL_URL = "wss://signal.example.com/v1/signal"
-   & "$env:LOCALAPPDATA\Programs\OpenBot\OpenBot.exe"
+   & "$env:LOCALAPPDATA\Programs\OpenBot\RoBots.exe"
    ```
 
    This is the default install folder. If you chose a different folder in the installer, use it.

@@ -140,7 +140,7 @@ A tag build signs the Windows release with Azure Artifact Signing. It needs no s
 - The `windows` job logs in with `azure/login`, caches a token for the signing service, and runs
   `bun run dist:win --config electron-builder.windows-signing.yml`, then runs `az account clear`, so
   the steps after the build have no Azure session. That overlay adds
-  `win.azureSignOptions` and `forceCodeSigning`. electron-builder signs `OpenBot.exe`, every `.exe` from
+  `win.azureSignOptions` and `forceCodeSigning`. electron-builder signs `RoBots.exe`, every `.exe` from
   `extraResources` (the remote desktop runtime and the Computer Use driver), the NSIS
   installer, and its uninstaller. It does not sign the `.node` and `.dll` files of the voice runtime,
   because the overlay sets no `win.signExts`. The provider CLIs are not packaged on Windows, so their
@@ -1038,19 +1038,19 @@ or checksum generation fails; it never publishes a release with the Host package
 Expected macOS assets:
 
 ```text
-OpenBot-<VERSION>-arm64.dmg
-OpenBot-<VERSION>-arm64.zip
+RoBots-<VERSION>-arm64.dmg
+RoBots-<VERSION>-arm64.zip
 RoBots-Host-<VERSION>-arm64.pkg
 latest-mac.yml
 SHA256SUMS-macos.txt
-OpenBot-<VERSION>-macos.spdx.json
+RoBots-<VERSION>-macos.spdx.json
 RoBots-Host-<VERSION>-macos.spdx.json
-OpenBot-<VERSION>-macos.sigstore.json
-OpenBot-<VERSION>-x64.dmg
-OpenBot-<VERSION>-x64.zip
+RoBots-<VERSION>-macos.sigstore.json
+RoBots-<VERSION>-x64.dmg
+RoBots-<VERSION>-x64.zip
 SHA256SUMS-macos-x64.txt
-OpenBot-<VERSION>-macos-x64.spdx.json
-OpenBot-<VERSION>-macos-x64.sigstore.json
+RoBots-<VERSION>-macos-x64.spdx.json
+RoBots-<VERSION>-macos-x64.sigstore.json
 ```
 
 The macOS checksum file covers the DMG, ZIP, and Host PKG. The existing provenance step consumes

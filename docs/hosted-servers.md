@@ -520,7 +520,7 @@ snapshots automatically. For a separate test template, build one from a release:
 
 ```sh
 BOAT_TEMPLATE_API_KEY=... bun run hosting:template --version=0.9.0 \
-  --appimage-url=https://.../OpenBot-0.9.0-x86_64.AppImage --appimage-sha256=<hex> \
+  --appimage-url=https://.../RoBots-0.9.0-x86_64.AppImage --appimage-sha256=<hex> \
   --auth-api-url=https://<test Worker origin>
 ```
 

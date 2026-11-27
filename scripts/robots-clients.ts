@@ -105,6 +105,7 @@ function buildAndroid(server: BuiltInServer, abis: string[], outDirectory: strin
     NODE_ENV: "production",
     EXPO_PUBLIC_APP_ENV: "preview",
     EXPO_PUBLIC_OPENBOT_API_URL: server.accountUrl,
+    ROBOTS_ANDROID_APPLICATION_ID: BUILT_IN_SERVER_APP.androidApplicationId,
   };
   const expo = join(repositoryRoot, "node_modules/expo/bin/cli");
   run("node", [expo, "prebuild", "--platform", "android", "--clean", "--no-install"], { cwd: mobileRoot, env });
@@ -117,13 +118,17 @@ function buildAndroid(server: BuiltInServer, abis: string[], outDirectory: strin
   const label = /^application-label:'([^']*)'/mu.exec(badging)?.[1];
   const versionName = /versionName='([^']*)'/u.exec(badging)?.[1];
   if (label !== "RoBots") throw new Error(`The APK is named ${label ?? "nothing"}, not RoBots.`);
+  const applicationId = /^package: name='([^']*)'/mu.exec(badging)?.[1];
+  if (applicationId !== BUILT_IN_SERVER_APP.androidApplicationId) {
+    throw new Error(`The APK is ${applicationId ?? "nothing"}, not ${BUILT_IN_SERVER_APP.androidApplicationId}.`);
+  }
   const bundle = output("unzip", ["-p", built, "assets/index.android.bundle"]);
   if (!bundle.includes(server.accountUrl)) throw new Error(`The embedded bundle does not name ${server.accountUrl}.`);
   const manifest = output(newestBuildTool(sdk, "aapt2"), ["dump", "xmltree", "--file", "AndroidManifest.xml", built]);
   if (!updatesDisabled(manifest)) throw new Error("The APK would take over-the-air updates from openbot.run.");
   mkdirSync(outDirectory, { recursive: true });
   const host = new URL(server.accountUrl).hostname.split(".")[0];
-  const target = join(outDirectory, `RoBots-${versionName}-${host}-${abis.join("+")}.apk`);
+  const target = join(outDirectory, `RoBots-${applicationId}-${versionName}-${host}-${abis.join("+")}.apk`);
   copyFileSync(built, target);
   logger.info(`APK: ${target} (${megabytes(target)}, sha256 ${sha256(target)})`);
   logger.info(`Account service: ${server.accountUrl}. Install with \`adb install -r ${target}\`.`);

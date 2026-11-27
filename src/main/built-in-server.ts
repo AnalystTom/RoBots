@@ -1,6 +1,10 @@
 import { join } from "node:path";
 
-export const BUILT_IN_SERVER_APP = { productName: "RoBots Team", appId: "app.openbot.desktop.team" } as const;
+export const BUILT_IN_SERVER_APP = {
+  productName: "RoBots Team",
+  appId: "app.openbot.desktop.team",
+  androidApplicationId: "app.tryrobots.team",
+} as const;
 
 export interface BuiltInServer {
   accountUrl: string;

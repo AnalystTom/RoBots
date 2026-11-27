@@ -6,8 +6,10 @@ on:
     paths:
       - scripts/desktop-draft-release.sh
       - scripts/desktop-draft-check.ts
+      - scripts/build-target.ts
       - scripts/prepare-voice.ts
       - scripts/verify-remote-desktop-runtime.ts
+      - electron-builder.yml
       - package.json
       - .github/workflows/desktop-draft-*.yml
 

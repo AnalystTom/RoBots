@@ -341,6 +341,25 @@ const scenarios: Scenario[] = [
   },
 ];
 
+const resolvePreparedTarget = (args: string[]) =>
+  spawnSync(process.execPath, ["scripts/prepare-voice.ts", "--runtime-only", "--dry-run", ...args], {
+    encoding: "utf8",
+  });
+const windowsTarget = resolvePreparedTarget(["--platform=win32", "--arch=x64"]);
+check(
+  windowsTarget.status === 0 && windowsTarget.stdout === "win32-x64\n",
+  `the Windows voice target must resolve to win32-x64, got ${JSON.stringify(windowsTarget.stdout)}`,
+);
+const darwinTarget = resolvePreparedTarget(["--platform=darwin", "--arch=x64"]);
+check(
+  darwinTarget.status === 0 && darwinTarget.stdout === "darwin-x64\n",
+  `the macOS x64 voice target must resolve to darwin-x64, got ${JSON.stringify(darwinTarget.stdout)}`,
+);
+check(
+  resolvePreparedTarget(["--platform=win32", "--arch=arm64"]).status !== 0,
+  "a voice target without a runtime package must fail",
+);
+
 const base = mkdtempSync(join(tmpdir(), "desktop-draft-check-"));
 try {
   scenarios.forEach((scenario, index) => {

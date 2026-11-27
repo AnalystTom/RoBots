@@ -72,6 +72,10 @@ if (!runtimePackage) {
   );
 }
 
+if (process.argv.includes("--dry-run")) {
+  process.stdout.write(`${target}\n`);
+  process.exit(0);
+}
 requireCommand("tar", ["--version"]);
 await prepareRuntime(runtimePackage);
 await writeSessionConfigs();

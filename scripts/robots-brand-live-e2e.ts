@@ -6,7 +6,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { chromium } from "playwright-core";
-import { ROOT } from "./robots-brand-overlay";
+import { ROOT, UPSTREAM_NAME } from "./robots-brand-overlay";
+
+const upstreamName = new RegExp(UPSTREAM_NAME, "i");
 
 const ARTIFACT_DIR = join(ROOT, ".openbot-build/robots-brand/live");
 const ELECTRON = join(ROOT, "node_modules/electron/dist/electron");
@@ -190,7 +192,7 @@ async function main(): Promise<void> {
       appName: probe.appName,
       menuLabels: probe.menuLabels,
       documentTitle,
-      visibleOpenBotMatches: visibleText.split("\n").filter((line) => /openbot/i.test(line)),
+      visibleUpstreamMatches: visibleText.split("\n").filter((line) => upstreamName.test(line)),
       visibleRoBotsMatches: visibleText.split("\n").filter((line) => /robots/i.test(line)).length,
       screenshot: screenshotPath,
       stderrTail: stderr.slice(-2000),
@@ -200,11 +202,11 @@ async function main(): Promise<void> {
     assert.ok(probe.windows.length > 0, "The app must open a window.");
     for (const window of probe.windows) {
       assert.match(window.title, /RoBots/, "Every window title must say RoBots.");
-      assert.doesNotMatch(window.title, /OpenBot/i, "No window title may say OpenBot.");
+      assert.doesNotMatch(window.title, upstreamName, `No window title may say ${UPSTREAM_NAME}.`);
     }
     assert.equal(probe.appName, "RoBots", "The app name must be RoBots.");
-    assert.deepEqual(probe.menuLabels.filter((label) => /openbot/i.test(label)), [], "No menu label may say OpenBot.");
-    assert.deepEqual(report.visibleOpenBotMatches, [], "No visible line may say OpenBot.");
+    assert.deepEqual(probe.menuLabels.filter((label) => upstreamName.test(label)), [], `No menu label may say ${UPSTREAM_NAME}.`);
+    assert.deepEqual(report.visibleUpstreamMatches, [], `No visible line may say ${UPSTREAM_NAME}.`);
     assert.ok(report.visibleRoBotsMatches > 0, "The rendered page must say RoBots.");
 
     await browser.close();

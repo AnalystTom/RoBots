@@ -43,6 +43,7 @@ import { perfTime } from "../backend/perf-probe-hooks";
 import { OWNER_NOTIFICATION_KEY } from "./agent-notification-level-store";
 import { watchAppArchive } from "./app-archive-watch";
 import { readAppVariant, resolveAppIconPath, resolveLogoColorIconPath, resolveMenuBarIconPath } from "./app-icon";
+import { appVersion } from "./app-version";
 import { readSavedTransparentWindow } from "./appearance-service";
 import {
   APPEARANCE_PREFERENCE_FILE,
@@ -363,7 +364,7 @@ if (
     shipItInstallInProgress({
       userDataPath: app.getPath("userData"),
       shipItDirectory: macShipItDirectory(),
-      currentVersion: app.getVersion(),
+      currentVersion: appVersion(),
       now: Date.now(),
     }),
   )
@@ -377,7 +378,7 @@ if (hasSingleInstanceLock) {
     ({ marker: runMarker, previous: previousUncleanExit } = RunMarker.start({
       userDataPath: app.getPath("userData"),
       crashDumpsPath: app.getPath("crashDumps"),
-      appVersion: app.getVersion(),
+      appVersion: appVersion(),
       server: hostedServer !== null || serverMode !== null,
       now: Date.now(),
       bootedAt: Date.now() - uptime() * 1_000,
@@ -390,7 +391,7 @@ if (hasSingleInstanceLock) {
     startAttempts = StartAttempts.begin({
       userDataPath: app.getPath("userData"),
       crashDumpsPath: app.getPath("crashDumps"),
-      appVersion: app.getVersion(),
+      appVersion: appVersion(),
       schemaVersion: LATEST_SCHEMA_VERSION,
       now: Date.now(),
       bootedAt: Date.now() - uptime() * 1_000,
@@ -1141,11 +1142,11 @@ function requestDesktopNotificationPermission(
 }
 
 function haltServerStart(reason: StartHaltReason): Omit<StartHaltRecord, "version"> {
-  const appVersion = app.getVersion();
+  const version = appVersion();
   logger.error(
-    `RoBots ${appVersion} stopped its start loop (${reason}). It starts again after an update or a restart of the server or of the service.`,
+    `RoBots ${version} stopped its start loop (${reason}). It starts again after an update or a restart of the server or of the service.`,
   );
-  const record = { reason, appVersion, haltedAt: Date.now() };
+  const record = { reason, appVersion: version, haltedAt: Date.now() };
   writeStartHalt(app.getPath("userData"), record);
   startHaltExitCode = START_LOOP_EXIT_CODE;
   recordExit("start_loop");

@@ -173,7 +173,7 @@ import { AnalyticsPreferenceService } from "./analytics-preference-service";
 import { readAnalyticsPreference, saveAnalyticsDefault } from "./analytics-preference-store";
 import { providerAuthKind } from "./analytics-provider-auth";
 import { AppBehaviorService } from "./app-behavior-service";
-import { reportedAppVersion } from "./app-version";
+import { appVersion } from "./app-version";
 import { AppearanceService } from "./appearance-service";
 import { ApprovalAutomation, readApprovalAutomation } from "./approval-automation-store";
 import { AttachmentPreviews } from "./attachment-previews";
@@ -1934,7 +1934,7 @@ export async function createApplicationServices({
   const onePasswordConnector = new OnePasswordConnectorService({
     store: new OnePasswordConnectorStore(join(app.getPath("userData"), ONEPASSWORD_CONNECTOR_FILE), secretCipher),
     hostName: hostname(),
-    appVersion: app.getVersion(),
+    appVersion: appVersion(),
     cliInstall: onePasswordCliTarget
       ? { directory: join(app.getPath("userData"), "provider-state", "1password-cli"), target: onePasswordCliTarget }
       : null,
@@ -2326,7 +2326,7 @@ export async function createApplicationServices({
       mcpOAuth,
       mcpOAuthProxySettings,
       systemProxyFetch: (url, init) => net.fetch(url, { ...init, credentials: "omit", cache: "no-store" }),
-      appVersion: app.getVersion(),
+      appVersion: appVersion(),
       providerStateDirectory: join(app.getPath("userData"), "provider-state"),
       ...(process.platform === "win32" ? { providerTempDirectory } : {}),
       ...(processLauncher ? { launchProcess: processLauncher.launch } : {}),
@@ -2576,7 +2576,7 @@ export async function createApplicationServices({
       service.channels.store.ids().includes(channelId) ? service.channels.store.get(channelId).name : null,
     attachment: (fileId) => mailbox.resolveAttachment(fileId).pipe(Effect.orElseSucceed(() => null)),
     timezone: () => serverTimezone.effective(),
-    appVersion: app.getVersion(),
+    appVersion: appVersion(),
   });
   workflowTriggers = new WorkflowTriggers({
     store: workflowStore,
@@ -3043,7 +3043,7 @@ export async function createApplicationServices({
   const installationMode =
     app.isPackaged && process.platform === "linux" ? await runCauseEffect(readInstallationMode()) : null;
   const hostRelease = new HostReleaseService({
-    currentVersion: app.getVersion(),
+    currentVersion: appVersion(),
     packaged: app.isPackaged,
     platform: process.platform,
     arch: process.arch,
@@ -3218,7 +3218,7 @@ export async function createApplicationServices({
         set: (limits) => hostTurnLimits.set(limits),
       },
     },
-    appVersion: app.getVersion(),
+    appVersion: appVersion(),
     uploadDirectory: join(app.getPath("userData"), "instance-transfer-uploads"),
     timezone: () => serverTimezone.effective(),
     settings: {
@@ -3352,7 +3352,7 @@ export async function createApplicationServices({
   });
   const host = new HostService({
     onMemberUse: (memberId) => accountActivity.memberUsed(memberId),
-    appVersion: reportedAppVersion(),
+    appVersion: appVersion(),
     store: teamStore,
     agents: service,
     signInWaits: service.signInWaits,
@@ -3734,7 +3734,7 @@ export async function createApplicationServices({
         }),
         {
           surface: "desktop_host",
-          app_version: app.getVersion(),
+          app_version: appVersion(),
           platform: analyticsPlatform,
           event_schema_version: ANALYTICS_GENERATIONS.desktop_host,
         },
@@ -3762,7 +3762,7 @@ export async function createApplicationServices({
     ...(analyticsCaptureUrl ? { apiUrl: analyticsCaptureUrl } : {}),
     trackingEnabled: analyticsPreference.enabled,
     installId: analyticsInstallId,
-    appVersion: app.getVersion(),
+    appVersion: appVersion(),
     platform: analyticsPlatform,
     resolveOwner: resolveHostOwner,
     resolveAgent: (agentId) => service.listAgents().find((agent) => agent.id === agentId) ?? null,
@@ -3835,7 +3835,7 @@ export async function createApplicationServices({
     ? null
     : new StartupTiming({
         userDataPath: app.getPath("userData"),
-        appVersion: app.getVersion(),
+        appVersion: appVersion(),
         server: hostedServer !== null || serverModeEnvironment !== null,
         send: (properties) => analytics.handleStartup(properties),
       });
@@ -3868,7 +3868,7 @@ export async function createApplicationServices({
     {
       allowLocalDevelopmentInvites: developmentRemoteRole !== null,
       selfHostedApiOrigin: selfHostedApiOrigin(centralAuthApiUrl()),
-      appVersion: app.getVersion(),
+      appVersion: appVersion(),
       connectTrace,
       localNotificationLevels: {
         snapshot: () => agentNotificationLevels.snapshot(OWNER_NOTIFICATION_KEY),
@@ -4191,7 +4191,7 @@ export async function createApplicationServices({
   await runCauseEffect(voiceServerKeys.load());
   const voiceServer = new VoiceServerService({ preferences: voiceServerPreferences, apiKeys: voiceServerKeys });
   voiceServer.on("settings", forwardVoiceServerSettings);
-  const currentVersion = app.getVersion();
+  const currentVersion = appVersion();
   const updateMetadataAvailable = app.isPackaged && existsSync(join(process.resourcesPath, "app-update.yml"));
   const containerInstaller =
     app.isPackaged &&
@@ -4268,7 +4268,7 @@ export async function createApplicationServices({
           handoverPath: join(app.getPath("userData"), UPDATE_HANDOVER_FILE),
           installRecordPath: join(app.getPath("userData"), UPDATE_INSTALL_RECORD_FILE),
           notInstalledVersion: Effect.runSync(
-            readNotInstalledUpdate(join(app.getPath("userData"), UPDATE_INSTALL_RECORD_FILE), app.getVersion()),
+            readNotInstalledUpdate(join(app.getPath("userData"), UPDATE_INSTALL_RECORD_FILE), appVersion()),
           ),
           appBundlePath: join(app.getPath("exe"), "..", "..", ".."),
           restartFromInstalledCopy: (bundlePath: string) => restartFromInstalledCopy(app, bundlePath, currentVersion),
@@ -4443,7 +4443,7 @@ export async function createApplicationServices({
   const serverMode = serverModeEnvironment
     ? new ServerMode({
         environment: serverModeEnvironment,
-        version: app.getVersion(),
+        version: appVersion(),
         centralAuth,
         host,
         memory: hostMemory && {

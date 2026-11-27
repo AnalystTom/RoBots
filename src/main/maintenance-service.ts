@@ -11,6 +11,7 @@ import { app, type BrowserWindow, dialog } from "electron";
 import type { AgentService } from "../backend/agent-service";
 import type { BrowserHost } from "../backend/browser-host";
 import type { MailboxStore } from "../backend/mailbox-store";
+import { appVersion } from "./app-version";
 import { type ArchiveOperationError, archiveCall, archiveFailure, archiveSync } from "./archive-effects";
 import type { ResourceMonitor } from "./resource-monitor";
 import type { StartAttemptsSummary } from "./start-attempts";
@@ -67,7 +68,7 @@ export const exportOpenBotData = Effect.fn("Archive.exportOpenBotData")(function
         const manifest = {
           schemaVersion: 4,
           exportedAt: new Date().toISOString(),
-          application: { name: "OpenBot", version: app.getVersion() },
+          application: { name: "OpenBot", version: appVersion() },
           scope: {
             includes: ["agent profiles", "agent memories", "conversation snapshots", "queues", "attachments"],
             excludes: [
@@ -235,7 +236,7 @@ export const exportStartDiagnostics = Effect.fn("Archive.exportStartDiagnostics"
 
 function applicationDiagnostics() {
   return {
-    version: app.getVersion(),
+    version: appVersion(),
     packaged: app.isPackaged,
     platform: process.platform,
     architecture: arch(),

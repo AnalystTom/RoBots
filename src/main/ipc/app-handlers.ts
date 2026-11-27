@@ -23,7 +23,7 @@ import type { AgentDefaultsPreferenceStore } from "../agent-defaults-preference-
 import type { AgentMemoryLimitSetting } from "../agent-memory-limit-preference-store";
 import type { AnalyticsPreferenceService } from "../analytics-preference-service";
 import type { AppBehaviorService } from "../app-behavior-service";
-import { reportedAppVersion } from "../app-version";
+import { appVersion } from "../app-version";
 import type { AppearanceService } from "../appearance-service";
 import type { ApprovalAutomation } from "../approval-automation-store";
 import type { BusyMessageModePreferenceStore } from "../busy-message-mode-preference-store";
@@ -188,7 +188,7 @@ export function appIpcHandlers({
         if (platform !== "darwin" && platform !== "win32" && platform !== "linux") {
           throw new Error(`Unsupported desktop platform: ${platform}`);
         }
-        const version = reportedAppVersion();
+        const version = appVersion();
         const softwareRendering = !app.getGPUFeatureStatus().gpu_compositing.startsWith("enabled");
         const hourCycle = systemHourCycle();
         const aboveAppsSupport = aboveAppsScreenSupport();

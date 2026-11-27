@@ -1,0 +1,9 @@
+language js(typescript)
+
+`app.getVersion()` as $call where {
+  register_diagnostic(
+    span=$call,
+    message="Use appVersion() from src/main/app-version.ts. app.getVersion() reports Electron's own version in development builds, so the client and host disagree about the RoBots version.",
+    severity="error"
+  )
+}

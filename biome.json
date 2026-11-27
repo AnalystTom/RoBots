@@ -344,6 +344,10 @@
           }
         }
       }
+    },
+    {
+      "includes": ["src/main/**/*.ts", "!src/main/app-version.ts"],
+      "plugins": ["./tools/biome/anti-slop/rules/no-app-get-version.grit"]
     }
   ],
   "javascript": {

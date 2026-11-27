@@ -146,6 +146,15 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
       if (REACTIVITY_CRASH.test(error.message)) haltedRenderer.push(error.message.slice(0, 200));
     });
     await page.waitForFunction(() => window.openbot?.servers !== undefined, undefined, { timeout: UI_WAIT_MS });
+    await page.evaluate((source) => {
+      const pattern = new RegExp(source, "u");
+      const observer = new MutationObserver(() => {
+        if (!pattern.test(document.body.innerText)) return;
+        document.documentElement.dataset.versionWarningSeen = "true";
+        observer.disconnect();
+      });
+      observer.observe(document.body, { subtree: true, childList: true, characterData: true });
+    }, VERSION_WARNING_TEXT);
     const auth = await poll(
       "the client account session",
       () =>
@@ -237,7 +246,11 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
         await page.getByRole("button", { name: "Update host", exact: true }).first().click();
       } else {
         record("The client reports the host's version", versions.client, versions.host);
-        record("The client shows no version warning", await versionWarning.isVisible(), false);
+        record(
+          "The client never shows a version warning",
+          await page.evaluate(() => document.documentElement.dataset.versionWarningSeen === "true"),
+          false,
+        );
         await page.locator(".sidebar-server-name:visible, .window-rail-server:visible").first().click();
         await page.getByRole("menuitem", { name: "Server settings" }).first().click();
       }
@@ -296,7 +309,8 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
 }
 
 const MISMATCHED_CLIENT_COMMIT = "0000000";
-const VERSION_WARNING = /^Different RoBots versions on /u;
+const VERSION_WARNING_TEXT = "Different RoBots versions on ";
+const VERSION_WARNING = new RegExp(`^${VERSION_WARNING_TEXT}`, "u");
 const REACTIVITY_CRASH = /REACTIVITY_HALTED|PRIMITIVE_IN_EFFECT_CALLBACK/u;
 
 function readList(args: readonly string[], name: string): string[] {

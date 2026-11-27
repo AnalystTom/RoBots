@@ -7,6 +7,7 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, shell } from "electron";
 import { runCauseEffect } from "../backend/effect-boundary";
+import { appVersion } from "./app-version";
 import { DOWNLOAD_URL, RELEASES_URL } from "./download-url";
 import { UPDATE_HANDOVER_FILE } from "./update-install-guard";
 import { readUpdatePreference, UPDATE_PREFERENCE_FILE } from "./update-preference-store";
@@ -34,7 +35,7 @@ interface NewerDatabaseRecoveryOptions {
 
 export async function recoverFromNewerDatabase(options: NewerDatabaseRecoveryOptions): Promise<void> {
   const loopVersion =
-    options.loopVersion && isNewerRelease(options.loopVersion, app.getVersion()) ? options.loopVersion : null;
+    options.loopVersion && isNewerRelease(options.loopVersion, appVersion()) ? options.loopVersion : null;
   const updater = await createRecoveryUpdater(options.beforeInstall);
   if (updater) {
     const progress = new AbortController();
@@ -57,7 +58,7 @@ export async function recoverFromNewerDatabase(options: NewerDatabaseRecoveryOpt
 async function createRecoveryUpdater(
   beforeInstall: NewerDatabaseRecoveryOptions["beforeInstall"],
 ): Promise<UpdateService | null> {
-  const currentVersion = app.getVersion();
+  const currentVersion = appVersion();
   if (
     !app.isPackaged ||
     isNixStoreInstall() ||
@@ -170,7 +171,7 @@ async function showUpdateRequired(translate: AppTranslate): Promise<void> {
   const { response } = await dialog.showMessageBox({
     type: "warning",
     message: translate("startup.newerDataTitle"),
-    detail: translate("startup.newerDataBody", { version: app.getVersion() }),
+    detail: translate("startup.newerDataBody", { version: appVersion() }),
     buttons: [
       translate("startup.newerDataDownload"),
       translate("startup.newerDataGuide"),
@@ -187,7 +188,7 @@ async function showLatestDidNotStart(translate: AppTranslate, loopVersion: strin
   const { response } = await dialog.showMessageBox({
     type: "warning",
     message: translate("startup.newerDataLoopTitle"),
-    detail: translate("startup.newerDataLoopBody", { version: app.getVersion(), loopVersion }),
+    detail: translate("startup.newerDataLoopBody", { version: appVersion(), loopVersion }),
     buttons: [
       translate("startup.newerDataReleases"),
       translate("startup.newerDataGuide"),

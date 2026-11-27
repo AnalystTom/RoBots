@@ -1,0 +1,29 @@
+name: First-run journeys
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: e2e-journeys-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  replay:
+    runs-on: [self-hosted, ci-linux]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: AnalystTom/ci/actions/check@v1
+        with:
+          scripts: build test:e2e:replay
+      - if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: e2e-journeys
+          path: |
+            .openbot-build/e2e-journeys/web/report.json
+            .openbot-build/e2e-journeys/desktop.json

@@ -142,6 +142,7 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("apps/auth-api/src/lib/android-apk.ts", "`OpenBot-"),
   replaced("scripts/install-server.sh", "OpenBot.AppImage", "RoBots.AppImage"),
   replaced("docker/Dockerfile", "OpenBot.AppImage", "RoBots.AppImage"),
+  replaced("README.md", "OpenBot-*", "RoBots-*"),
   replaced(
     "electron-builder.yml",
     "publish:\n  provider: github\n  owner: nightly-labs\n  repo: openbot\n",
@@ -206,6 +207,10 @@ const TEXT_SCOPES: readonly TextScope[] = [
   { root: "package.json", files: /^package\.json$/, style: "code" },
   { root: "docker", files: /./, style: "code" },
   { root: ".github/ISSUE_TEMPLATE", files: /\.ya?ml$/, style: "prose" },
+  { root: ".github/PULL_REQUEST_TEMPLATE.md", files: /^\.github\/PULL_REQUEST_TEMPLATE\.md$/, style: "prose" },
+  { root: "README.md", files: /^README\.md$/, style: "prose" },
+  { root: "CONTRIBUTING.md", files: /^CONTRIBUTING\.md$/, style: "prose" },
+  { root: "docs", files: /\.md$/, style: "prose" },
   { root: "build/macos/host-updates", files: /(postinstall|preinstall)$/, style: "code" },
   {
     root: "scripts",
@@ -217,6 +222,7 @@ const TEXT_SCOPES: readonly TextScope[] = [
       "scripts/robots-brand-overlay.test.ts",
       "scripts/robots-brand-site.ts",
       "scripts/robots-brand-e2e.ts",
+      "scripts/robots-brand-allowlist.ts",
       "scripts/build-production-catalog.ts",
       "scripts/build-remote-desktop-runtime.ts",
       "scripts/cla.ts",

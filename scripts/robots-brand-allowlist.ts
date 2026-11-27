@@ -24,6 +24,10 @@ export const USER_VISIBLE_ROOTS: readonly string[] = [
   "package.json",
   "docker",
   ".github/ISSUE_TEMPLATE",
+  ".github/PULL_REQUEST_TEMPLATE.md",
+  "README.md",
+  "CONTRIBUTING.md",
+  "docs",
 ];
 
 export const BRAND_EXCLUSIONS: readonly BrandExclusion[] = [
@@ -41,7 +45,7 @@ export const BRAND_EXCLUSIONS: readonly BrandExclusion[] = [
     id: "developer-docs",
     reason: "Developer documentation, agent instructions and release-note history of the upstream-synced repository.",
     files:
-      /(^|\/)(AGENTS|CLAUDE|README|CONTRIBUTING|DESIGN|CHANGELOG)\.md$|(^|\/)changelog\.d\/|^apps\/mobile\/CAMERA-PERFORMANCE\.md$/,
+      /(^|\/)(AGENTS|CLAUDE|DESIGN|CHANGELOG)\.md$|^(?:[^/]+\/)+(?:README|CONTRIBUTING)\.md$|(^|\/)changelog\.d\/|^apps\/mobile\/CAMERA-PERFORMANCE\.md$/,
   },
 ];
 
@@ -122,6 +126,19 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "Identifiers that no user reads: the Dynamic Island font family, the client hint for the account service, the Antigravity WSL distro name, the upstream repository constant of the comparison page.",
     files: /./,
-    text: /OpenBot Greeting Emoji|OPENBOT-EGRESS|LINK_CLIENT_HINT = "OpenBot"|WSL_DISTRO_NAME: "OpenBot"|\bOPENBOT\b = "https:\/\/github\.com|\$\{OPENBOT\}|url: OPENBOT/,
+    text: /OpenBot Greeting Emoji|LINK_CLIENT_HINT = "OpenBot"|WSL_DISTRO_NAME: "OpenBot"|\bOPENBOT\b = "https:\/\/github\.com|\$\{OPENBOT\}|url: OPENBOT/,
+  },
+  {
+    id: "docs-install-names",
+    reason:
+      "Names that the installed app and its releases keep: the macOS bundle and Windows executable, the folders under %APPDATA% and /data, the artifact file names, the Slack and Discord handles, the wire headers, the user-agent, the development profile and the OpenPanel analytics project. Users and the host manager find them by these names until RoBots changes them.",
+    files: /^(README\.md|CONTRIBUTING\.md|docs\/.*\.md)$/,
+    text: /OpenBot\.(app|exe)\b|OpenBot-(<|\$|\*|\d|[\w.-]*\.(dmg|zip|AppImage))|OpenBot\.AppImage|%[A-Z]+%\\+OpenBot|\/OpenBot\b|\\+OpenBot\b|appData\/OpenBot|OpenBot\/|X-OpenBot|@OpenBot|OpenBot Dev|Openbot OpenPanel/,
+  },
+  {
+    id: "firewall-chain",
+    reason: "The iptables chain of the Docker instances firewall. It exists on installed hosts, and no user reads it.",
+    files: /^(docker\/instances\/openbot-firewall|docs\/docker\.md)$/,
+    text: /OPENBOT-EGRESS/,
   },
 ];

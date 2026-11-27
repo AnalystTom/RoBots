@@ -90,7 +90,7 @@ fi
 case $(uname -m) in
   x86_64) architecture=x86_64 manifest=latest-linux.yml ;;
   aarch64) architecture=arm64 manifest=latest-linux-arm64.yml ;;
-  *) fail "OpenBot has no release for this machine." ;;
+  *) fail "RoBots has no release for this machine." ;;
 esac
 
 refuse_signed_in() {

@@ -211,6 +211,8 @@ const TEXT_SCOPES: readonly TextScope[] = [
   { root: "README.md", files: /^README\.md$/, style: "prose" },
   { root: "CONTRIBUTING.md", files: /^CONTRIBUTING\.md$/, style: "prose" },
   { root: "docs", files: /\.md$/, style: "prose" },
+  { root: "resources/plugin-catalog", files: /\.json$/, style: "prose" },
+  { root: "marketplace/plugin-catalog/plugins", files: /plugin\.json$/, style: "prose" },
   { root: "build/macos/host-updates", files: /(postinstall|preinstall)$/, style: "code" },
   {
     root: "scripts",

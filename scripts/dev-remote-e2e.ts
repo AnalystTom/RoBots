@@ -192,7 +192,7 @@ export async function runDevRemoteCheck(options: DevRemoteCheckOptions): Promise
       if (chatAgent) {
         await page.getByText(chatAgent, { exact: true }).first().click();
         const chatOpen = await page
-          .getByPlaceholder(`Message ${chatAgent}`)
+          .getByLabel(`Message ${chatAgent}`, { exact: true })
           .first()
           .waitFor({ state: "visible", timeout: UI_WAIT_MS })
           .then(

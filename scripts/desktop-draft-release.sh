@@ -91,7 +91,9 @@ collect_artifacts() {
 }
 
 draft_state() {
-  gh release view "$1" -R "$repo" --json isDraft,targetCommitish -q '"\(.isDraft) \(.targetCommitish)"' 2>/dev/null
+  local filter
+  filter=".[] | select(.tag_name == \"$1\") | \"\(.draft) \(.target_commitish)\""
+  gh api --paginate "repos/$repo/releases" -q "$filter"
 }
 
 draft_of_sha() {
@@ -103,10 +105,11 @@ draft_of_sha() {
 ensure_tag_for_sha() {
   local notes="Unsigned $product $version installers. Built from commit $sha. Draft: not published."
   local state
-  state=$(draft_state "$1" || true)
+  state=$(draft_state "$1") || fail "cannot read the releases of $repo"
   if [ -z "$state" ]; then
     gh release create "$1" -R "$repo" --draft --latest=false --target "$sha" --title "$product $version (${sha:0:7}, unsigned, draft)" --notes "$notes" || true
-    state=$(draft_state "$1" || true)
+    state=$(draft_state "$1") || fail "cannot read the releases of $repo"
+    [ -n "$state" ] || fail "cannot create draft $1"
   fi
   draft_of_sha "$state"
 }

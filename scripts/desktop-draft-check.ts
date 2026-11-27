@@ -12,6 +12,7 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { parse } from "yaml";
+import { resolveBuildArchitecture, resolveBuildPlatform } from "./build-target";
 
 type Platform = "windows" | "mac";
 type Step = { run?: string; env?: Record<string, string> };
@@ -28,6 +29,7 @@ type Scenario = {
   loseRace?: boolean;
   winnerSha?: string;
   skipBuild?: boolean;
+  lookupFails?: boolean;
   missingArtifact?: string;
   expectOk: boolean;
   expectedGh: string[];
@@ -58,14 +60,15 @@ const scriptPath = "scripts/desktop-draft-release.sh";
 
 const fakeGh = `#!/usr/bin/env bash
 printf '%s\\n' "$*" >> "$FAKE_GH_LOG"
-tag=$3
 case "$1 $2" in
+  "api --paginate")
+    [ -z "\${FAKE_GH_API_FAIL:-}" ] || exit 1
+    tag=$(printf '%s\\n' "$5" | sed -n 's/.*tag_name == "\\([^"]*\\)".*/\\1/p')
+    cat "$FAKE_GH_RELEASES/$tag" 2>/dev/null || true ;;
   "release view")
-    case "$*" in
-      *targetCommitish*) cat "$FAKE_GH_RELEASES/$tag" 2>/dev/null || exit 1 ;;
-      *) printf '{}\\n' ;;
-    esac ;;
+    printf '{}\\n' ;;
   "release create")
+    tag=$3
     target=
     while [ $# -gt 0 ]; do
       if [ "$1" = --target ]; then target=$2; fi
@@ -205,20 +208,47 @@ const commitTag = `desktop-v${packageJson.version}-${sha.slice(0, 7)}-unsigned`;
 const tagOf = (scenario: Scenario) => (scenario.tag === "version" ? versionTag : commitTag);
 const otherSha = "0".repeat(40);
 
+const rejects = (resolve: () => string) => {
+  try {
+    resolve();
+    return false;
+  } catch {
+    return true;
+  }
+};
+check(
+  resolveBuildPlatform(["bun", "scripts/prepare-voice.ts", "--platform=win32"], "linux") === "win32",
+  "--platform must select win32 over the host",
+);
+check(resolveBuildArchitecture(["--arch=x64"], "arm64") === "x64", "--arch must select x64 over the host");
+check(
+  resolveBuildPlatform(["--platform=darwin", "--arch=x64"], "linux") === "darwin",
+  "darwin must be selectable on a Linux host",
+);
+check(resolveBuildPlatform([], "linux") === "linux", "without --platform the host platform must be used");
+check(
+  rejects(() => resolveBuildArchitecture(["--arch=ia32"], "x64")),
+  "an unknown --arch must be rejected",
+);
+check(
+  rejects(() => resolveBuildPlatform(["--platform=aix"], "linux")),
+  "an unknown --platform must be rejected",
+);
+
 const scenarios: Scenario[] = [
   {
     name: "new mac draft",
     platform: "mac",
     tag: "version",
     expectOk: true,
-    expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
+    expectedGh: ["api --paginate", "release create", "api --paginate", "release upload", "release view"],
   },
   {
     name: "new windows draft",
     platform: "windows",
     tag: "version",
     expectOk: true,
-    expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
+    expectedGh: ["api --paginate", "release create", "api --paginate", "release upload", "release view"],
   },
   {
     name: "existing draft from same commit",
@@ -226,7 +256,7 @@ const scenarios: Scenario[] = [
     tag: "version",
     existing: `true ${sha}`,
     expectOk: true,
-    expectedGh: ["release view", "release upload", "release view"],
+    expectedGh: ["api --paginate", "release upload", "release view"],
   },
   {
     name: "existing draft from other commit",
@@ -234,7 +264,14 @@ const scenarios: Scenario[] = [
     tag: "commit",
     existing: `true ${otherSha}`,
     expectOk: true,
-    expectedGh: ["release view", "release view", "release create", "release view", "release upload", "release view"],
+    expectedGh: [
+      "api --paginate",
+      "api --paginate",
+      "release create",
+      "api --paginate",
+      "release upload",
+      "release view",
+    ],
   },
   {
     name: "existing release that is not a draft",
@@ -242,7 +279,14 @@ const scenarios: Scenario[] = [
     tag: "commit",
     existing: `false ${sha}`,
     expectOk: true,
-    expectedGh: ["release view", "release view", "release create", "release view", "release upload", "release view"],
+    expectedGh: [
+      "api --paginate",
+      "api --paginate",
+      "release create",
+      "api --paginate",
+      "release upload",
+      "release view",
+    ],
   },
   {
     name: "create lost to a run of the same commit",
@@ -251,7 +295,7 @@ const scenarios: Scenario[] = [
     loseRace: true,
     winnerSha: sha,
     expectOk: true,
-    expectedGh: ["release view", "release create", "release view", "release upload", "release view"],
+    expectedGh: ["api --paginate", "release create", "api --paginate", "release upload", "release view"],
   },
   {
     name: "create lost to a run of another commit",
@@ -261,15 +305,23 @@ const scenarios: Scenario[] = [
     winnerSha: otherSha,
     expectOk: true,
     expectedGh: [
-      "release view",
+      "api --paginate",
       "release create",
-      "release view",
-      "release view",
+      "api --paginate",
+      "api --paginate",
       "release create",
-      "release view",
+      "api --paginate",
       "release upload",
       "release view",
     ],
+  },
+  {
+    name: "release lookup fails",
+    platform: "mac",
+    tag: "version",
+    lookupFails: true,
+    expectOk: false,
+    expectedGh: ["api --paginate"],
   },
   {
     name: "upload without a build",
@@ -380,6 +432,7 @@ try {
         GH_TOKEN: "test-token",
         FAKE_BUILD_LOG: join(root, "upload-build.log"),
         ...(scenario.loseRace ? { FAKE_GH_LOSE_RACE: versionTag } : {}),
+        ...(scenario.lookupFails ? { FAKE_GH_API_FAIL: "1" } : {}),
         ...(scenario.winnerSha !== undefined ? { FAKE_GH_WINNER_SHA: scenario.winnerSha } : {}),
       }),
       encoding: "utf8",
@@ -390,7 +443,7 @@ try {
     check((upload.status === 0) === scenario.expectOk, `${label}: upload exit status ${upload.status}`);
     check(JSON.stringify(calls) === JSON.stringify(scenario.expectedGh), `${label}: gh calls ${JSON.stringify(calls)}`);
     check(
-      gh.every((line) => line.includes(`-R ${repo}`)),
+      gh.every((line) => line.includes(repo)),
       `${label}: every gh call must target ${repo}`,
     );
     check(

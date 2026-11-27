@@ -5,9 +5,12 @@ import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
+import { createOpenBotLogger } from "@openbot/logging";
+import { Schema } from "effect";
 import { chromium } from "playwright-core";
 import { ROOT, UPSTREAM_NAME } from "./robots-brand-overlay";
 
+const logger = createOpenBotLogger("robots-brand-live-e2e");
 const upstreamName = new RegExp(UPSTREAM_NAME, "i");
 
 const ARTIFACT_DIR = join(ROOT, ".openbot-build/robots-brand/live");
@@ -15,11 +18,38 @@ const ELECTRON = join(ROOT, "node_modules/electron/dist/electron");
 const APP_ENTRY = join(ROOT, "out/main/start.js");
 const DEADLINE_MS = 180_000;
 
-type MainProbe = {
-  windows: { title: string; visible: boolean }[];
-  appName: string;
-  menuLabels: string[];
-};
+const MainProbeSchema = Schema.Struct({
+  windows: Schema.Array(Schema.Struct({ title: Schema.String, visible: Schema.Boolean })),
+  appName: Schema.String,
+  menuLabels: Schema.Array(Schema.String),
+});
+type MainProbe = typeof MainProbeSchema.Type;
+
+const InspectorTargetsSchema = Schema.Array(
+  Schema.Struct({
+    type: Schema.optional(Schema.String),
+    webSocketDebuggerUrl: Schema.optional(Schema.String),
+  }),
+);
+
+const CdpMessageSchema = Schema.Struct({
+  id: Schema.optional(Schema.Number),
+  result: Schema.optional(
+    Schema.Struct({
+      result: Schema.optional(Schema.Struct({ value: Schema.optional(Schema.String) })),
+      exceptionDetails: Schema.optional(
+        Schema.Struct({
+          text: Schema.optional(Schema.String),
+          exception: Schema.optional(Schema.Struct({ description: Schema.optional(Schema.String) })),
+        }),
+      ),
+    }),
+  ),
+});
+
+const decodeMainProbe = Schema.decodeUnknownSync(Schema.fromJsonString(MainProbeSchema));
+const decodeInspectorTargets = Schema.decodeUnknownSync(Schema.fromJsonString(InspectorTargetsSchema));
+const decodeCdpMessage = Schema.decodeUnknownSync(Schema.fromJsonString(CdpMessageSchema));
 
 async function freePort(): Promise<number> {
   return new Promise((resolve, reject) => {
@@ -51,24 +81,19 @@ async function waitFor<T>(label: string, read: () => Promise<T | undefined>): Pr
 }
 
 async function inspectorSocketUrl(port: number): Promise<string> {
-  const targets = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()) as {
-    type?: string;
-    webSocketDebuggerUrl?: string;
-  }[];
+  const response = await fetch(`http://127.0.0.1:${port}/json/list`);
+  const targets = decodeInspectorTargets(await response.text());
   const url = targets.find((target) => target.type === "node" && target.webSocketDebuggerUrl)?.webSocketDebuggerUrl;
   if (!url) throw new Error("no main-process inspector target yet");
   return url;
 }
 
-function evaluateInMain<T>(socketUrl: string, expression: string): Promise<T> {
-  return new Promise<T>((resolve, reject) => {
+function evaluateInMain(socketUrl: string, expression: string): Promise<string> {
+  return new Promise<string>((resolve, reject) => {
     const socket = new WebSocket(socketUrl);
     socket.addEventListener("open", () => socket.send(JSON.stringify({ id: 0, method: "Runtime.enable" })));
     socket.addEventListener("message", (event) => {
-      const message = JSON.parse(String(event.data)) as {
-        id?: number;
-        result?: { result?: { value?: T }; exceptionDetails?: { text?: string; exception?: { description?: string } } };
-      };
+      const message = decodeCdpMessage(String(event.data));
       if (message.id === 0) {
         socket.send(
           JSON.stringify({
@@ -81,17 +106,17 @@ function evaluateInMain<T>(socketUrl: string, expression: string): Promise<T> {
       }
       if (message.id !== 1) return;
       socket.close();
-      if (message.result?.exceptionDetails) {
-        reject(
-          new Error(
-            message.result.exceptionDetails.exception?.description ??
-              message.result.exceptionDetails.text ??
-              "main evaluation failed",
-          ),
-        );
+      const details = message.result?.exceptionDetails;
+      if (details) {
+        reject(new Error(details.exception?.description ?? details.text ?? "main evaluation failed"));
         return;
       }
-      resolve(message.result?.result?.value as T);
+      const value = message.result?.result?.value;
+      if (value === undefined) {
+        reject(new Error("main evaluation returned no value"));
+        return;
+      }
+      resolve(value);
     });
     socket.addEventListener("error", () => reject(new Error("inspector socket error")));
   });
@@ -119,7 +144,7 @@ const MAIN_PROBE = `(() => {
 })()`;
 
 async function probeMain(socketUrl: string): Promise<MainProbe> {
-  return JSON.parse(await evaluateInMain<string>(socketUrl, MAIN_PROBE)) as MainProbe;
+  return decodeMainProbe(await evaluateInMain(socketUrl, MAIN_PROBE));
 }
 
 async function stopProcessGroup(child: ChildProcess): Promise<void> {
@@ -175,7 +200,7 @@ async function main(): Promise<void> {
     });
 
     const hiddenBeforeShow = probe.windows.every((window) => !window.visible);
-    await evaluateInMain<string>(
+    await evaluateInMain(
       socketUrl,
       `(() => { process.mainModule.require("electron").BrowserWindow.getAllWindows().forEach((window) => window.show()); return "shown"; })()`,
     );
@@ -228,7 +253,7 @@ async function main(): Promise<void> {
     assert.ok(report.visibleRoBotsMatches > 0, "The rendered page must say RoBots.");
 
     await browser.close();
-    console.log(JSON.stringify(report, null, 2));
+    logger.info(JSON.stringify(report, null, 2));
   } finally {
     await stopProcessGroup(child);
     await rm(home, { recursive: true, force: true });

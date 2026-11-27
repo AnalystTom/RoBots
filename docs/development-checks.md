@@ -88,7 +88,7 @@ the codegen inputs and of the route file names differs from `.expo/codegen-input
 an output is missing. File times do not decide: a checkout changes them, and Uniwind does not write a
 file whose content is the same.
 
-In CI, `check:desktop:static` (the UI check, lint, desktop typecheck, build and preload check) takes
+In CI, `check:desktop:static` (the UI check, lint, desktop typecheck, build, preload check and RoBots brand check) takes
 about a minute, and each other typecheck takes a few seconds. When `openbot-database-schema.ts`, a file in `src/backend/migrations/`, the parity test or
 `openbot-database-schema-history.json` is staged, the hook also runs `src/backend/openbot-database-schema-parity.test.ts`.
 
@@ -120,6 +120,9 @@ Its main jobs are:
 | Surfaces | `ubuntu-latest` | Parallel groups described below, then `bun run remote:check:compose` |
 | API | `ubuntu-latest` | `bun run check:api`, then, for a pull request from this repository, upload `apps/auth-api/dist` |
 | Storybook build | `ubuntu-latest` | `bun run build-storybook` |
+
+The RoBots brand check is a separate workflow, [.github/workflows/robots-brand.yml](../.github/workflows/robots-brand.yml).
+It runs `check:robots-brand` and `test:robots-brand` through `AnalystTom/ci`, on each pull request and on each push to `main`.
 
 CI uses native GitHub Actions `parallel` groups. Each group waits for all its steps and fails
 if a step fails. The steps have separate logs. The groups run in this order:
@@ -207,7 +210,7 @@ Electron and checks that `window.openbot` has exactly one function for each endp
 second.
 
 `bun run check:desktop` still runs everything: it is `check:desktop:static`, which holds the UI
-check, the lint, the desktop typecheck, the build and `verify:preload`, followed by the browser
+check, the lint, the desktop typecheck, the build, `verify:preload` and `check:robots-brand`, followed by the browser
 smoke test. CI is
 the only caller that splits them. The smoke test starts the real Electron binary, so it runs under
 xvfb on Ubuntu rather than on a macOS runner, and reads nothing the build writes, so the order

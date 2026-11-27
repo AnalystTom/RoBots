@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
-import { spawn, type ChildProcess } from "node:child_process";
-import { createServer } from "node:net";
+import { type ChildProcess, spawn } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { createServer } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -27,7 +27,9 @@ async function freePort(): Promise<number> {
     server.once("error", reject);
     server.listen(0, "127.0.0.1", () => {
       const address = server.address();
-      server.close(() => (address && typeof address === "object" ? resolve(address.port) : reject(new Error("no port"))));
+      server.close(() =>
+        address && typeof address === "object" ? resolve(address.port) : reject(new Error("no port")),
+      );
     });
   });
 }
@@ -80,7 +82,13 @@ function evaluateInMain<T>(socketUrl: string, expression: string): Promise<T> {
       if (message.id !== 1) return;
       socket.close();
       if (message.result?.exceptionDetails) {
-        reject(new Error(message.result.exceptionDetails.exception?.description ?? message.result.exceptionDetails.text ?? "main evaluation failed"));
+        reject(
+          new Error(
+            message.result.exceptionDetails.exception?.description ??
+              message.result.exceptionDetails.text ??
+              "main evaluation failed",
+          ),
+        );
         return;
       }
       resolve(message.result?.result?.value as T);
@@ -172,9 +180,7 @@ async function main(): Promise<void> {
       `(() => { process.mainModule.require("electron").BrowserWindow.getAllWindows().forEach((window) => window.show()); return "shown"; })()`,
     );
 
-    const browser = await waitFor("renderer over CDP", () =>
-      chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`),
-    );
+    const browser = await waitFor("renderer over CDP", () => chromium.connectOverCDP(`http://127.0.0.1:${cdpPort}`));
     const page = await waitFor("a rendered page", async () => {
       const pages = browser
         .contexts()
@@ -213,7 +219,11 @@ async function main(): Promise<void> {
       assert.doesNotMatch(window.title, upstreamName, `No window title may say ${UPSTREAM_NAME}.`);
     }
     assert.equal(probe.appName, "RoBots", "The app name must be RoBots.");
-    assert.deepEqual(probe.menuLabels.filter((label) => upstreamName.test(label)), [], `No menu label may say ${UPSTREAM_NAME}.`);
+    assert.deepEqual(
+      probe.menuLabels.filter((label) => upstreamName.test(label)),
+      [],
+      `No menu label may say ${UPSTREAM_NAME}.`,
+    );
     assert.deepEqual(report.visibleUpstreamMatches, [], `No visible line may say ${UPSTREAM_NAME}.`);
     assert.ok(report.visibleRoBotsMatches > 0, "The rendered page must say RoBots.");
 

@@ -1,6 +1,7 @@
 .app-logo {
-  --app-logo-background: var(--openbot-logo-production);
-  --app-logo-eye: var(--openbot-logo-production-eye);
+  --app-logo-background: #f4f5f7;
+  --app-logo-eye: #7fb3ff;
+  --app-logo-antenna: #2f6fdc;
   position: relative;
   display: inline-block;
   overflow: hidden;
@@ -17,13 +18,15 @@
 }
 
 .app-logo[data-variant="dev"] {
-  --app-logo-background: var(--openbot-logo-dev);
-  --app-logo-eye: var(--openbot-logo-eye);
+  --app-logo-antenna: #ff9412;
 }
 
 .app-logo[data-variant="preview"] {
-  --app-logo-background: var(--openbot-logo-preview);
-  --app-logo-eye: var(--openbot-logo-eye);
+  --app-logo-antenna: #31cf76;
+}
+
+.app-logo-antenna {
+  fill: var(--app-logo-antenna);
 }
 
 .app-logo-background {
@@ -31,13 +34,10 @@
 }
 
 .app-logo-eye {
-  fill: none;
-  stroke: var(--app-logo-eye);
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 9.5px;
+  fill: var(--app-logo-eye);
   pointer-events: none;
-  transform-box: view-box;
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 .app-logo-eye-motion {
@@ -45,14 +45,6 @@
   transform: translate(var(--app-logo-eye-x, 0%), var(--app-logo-eye-y, 0%)) scaleY(var(--app-logo-eye-squint, 1));
   transform-origin: center;
   transition: transform var(--openbot-duration-normal) cubic-bezier(0.23, 1, 0.32, 1);
-}
-
-.app-logo-eye-left {
-  transform-origin: 28.7% 48.7%;
-}
-
-.app-logo-eye-right {
-  transform-origin: 71.2% 48.8%;
 }
 
 .app-logo[data-animation="blink"]:where([data-blink]) .app-logo-eye {

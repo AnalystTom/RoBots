@@ -155,8 +155,6 @@ export function CreditsHoldCard(props: { approval: AgentApproval; hold: CreditsH
         <AgentAvatar
           agent={props.controls.agent(props.approval.agentId)}
           mood={phase() === "thanks" ? "responded" : "working"}
-          workingFaces
-          transition="dissolve"
           motion="always"
           class="credits-hold-avatar"
         />

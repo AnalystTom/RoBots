@@ -56,14 +56,12 @@ import { type DeepLink, findDeepLink, parseDeepLink } from "./deep-link-router";
 import { requestNotificationPermission, showRetainedNotification } from "./desktop-notifications";
 import {
   developmentUserDataName,
-  developmentWorktreeColor,
   readAnalyticsCaptureUrl,
   readDevelopmentInstanceId,
   readDevelopmentProfile,
   readDevelopmentRemoteDebuggingPort,
   shouldAutoStartHost,
 } from "./development-profile";
-import { tintDevelopmentIcon } from "./development-worktree-icon";
 import { stopStuckExitAfterLimit } from "./exit-watchdog";
 import { filePreviewPages } from "./file-preview-pages";
 import { hostAllowsTenantLaunch } from "./host-update-coordinator";
@@ -211,6 +209,7 @@ let previousStartHalt: StartHaltRecord | null = null;
 let startHaltExitCode: number | null = null;
 let serverSafeMode: ServerSafeMode | null = null;
 let openStartRecovery: StartRecovery | null = null;
+const USER_DATA_DIRECTORY_NAME = "OpenBot";
 const SERVER_SAFE_MODE_LIFETIME_MS = 60 * 60 * 1_000;
 process.on("unhandledRejection", (reason) => reportMainProcessFailure("unhandledRejection", reason));
 process.on("uncaughtExceptionMonitor", (error, origin) => reportMainProcessFailure(origin, error));
@@ -322,8 +321,14 @@ if (commandLineUserDataDirectory) {
       ),
     ),
   );
+} else {
+  app.setPath("userData", join(app.getPath("appData"), USER_DATA_DIRECTORY_NAME));
 }
-app.setName("OpenBot");
+app.setName("RoBots");
+app.setAboutPanelOptions({
+  applicationName: "RoBots",
+  applicationVersion: app.getVersion(),
+});
 const systemTimezone =
   serverMode || hostedServer || localServerChild
     ? applyServerTimezone(join(app.getPath("userData"), SERVER_TIMEZONE_PREFERENCE_FILE), process.env)
@@ -402,12 +407,12 @@ if (hasSingleInstanceLock) {
       previousStartHalt = takeStartHalt(app.getPath("userData"));
       if (previousStartHalt)
         logger.warn(
-          `The previous run of OpenBot ${previousStartHalt.appVersion} stopped its start loop (${previousStartHalt.reason}). This start tries again.`,
+          `The previous run of RoBots ${previousStartHalt.appVersion} stopped its start loop (${previousStartHalt.reason}). This start tries again.`,
         );
     }
     if (attempts.consecutiveFailures > 0)
       logger.warn(
-        `OpenBot ${attempts.appVersion} did not finish its start ${attempts.consecutiveFailures} times in a row (previous start: ${attempts.previousOutcome}, last failure: ${attempts.lastFailure ?? "none"}).`,
+        `RoBots ${attempts.appVersion} did not finish its start ${attempts.consecutiveFailures} times in a row (previous start: ${attempts.previousOutcome}, last failure: ${attempts.lastFailure ?? "none"}).`,
       );
     if (process.platform === "darwin" && (attempts.consecutiveFailures > 0 || forcedStartFailure !== null))
       systemPreferences.registerDefaults({ ApplePersistenceIgnoreState: true });
@@ -415,11 +420,11 @@ if (hasSingleInstanceLock) {
   stopAppImageCrashpadHandlerAtExit();
   stopStuckExitAfterLimit(join(app.getPath("userData"), "logs"));
   if (startedOnXWayland === "monitor")
-    logger.warn("The Wayland session had no monitor, so OpenBot uses XWayland until the next start.");
+    logger.warn("The Wayland session had no monitor, so RoBots uses XWayland until the next start.");
   if (startedOnXWayland === "above-apps")
-    logger.info("The agent dock or the Dynamic Island shows above other apps, so OpenBot uses XWayland.");
+    logger.info("The agent dock or the Dynamic Island shows above other apps, so RoBots uses XWayland.");
   if (startedOnXWayland === "software-rendering")
-    logger.info("Software rendering is on, so OpenBot uses XWayland: on Wayland its window can stay empty.");
+    logger.info("Software rendering is on, so RoBots uses XWayland: on Wayland its window can stay empty.");
 }
 configureLinuxGpu({
   userDataPath: app.getPath("userData"),
@@ -623,11 +628,6 @@ const dockShowsBundleIcon = process.platform === "darwin" && app.isPackaged && a
 let backgroundTray: BackgroundTray | null = null;
 
 function applyAppIconColor(color: AppLogoColor, chosen: boolean): void {
-  const worktreeIcon = developmentWorktreeIcon();
-  if (worktreeIcon) {
-    showAppIcon(worktreeIcon);
-    return;
-  }
   if (appVariant !== "production") return;
   if (dockShowsBundleIcon && !chosen) return;
   const icon = nativeImage.createFromPath(
@@ -641,15 +641,6 @@ function applyAppIconColor(color: AppLogoColor, chosen: boolean): void {
   );
   if (icon.isEmpty()) return;
   showAppIcon(icon);
-}
-
-let developmentIcon: NativeImage | null | undefined;
-function developmentWorktreeIcon(): NativeImage | null {
-  if (developmentIcon !== undefined) return developmentIcon;
-  const icon = appVariant === "dev" && !app.isPackaged ? nativeImage.createFromPath(appIconPath) : null;
-  developmentIcon =
-    icon && !icon.isEmpty() ? tintDevelopmentIcon(icon, developmentWorktreeColor(resolve(__dirname, "../.."))) : null;
-  return developmentIcon;
 }
 
 function showAppIcon(icon: NativeImage): void {
@@ -1150,7 +1141,7 @@ function requestDesktopNotificationPermission(
       preference,
       showWelcome: () => {
         if (!Notification.isSupported()) return;
-        showRetainedNotification(new Notification({ title: "OpenBot", body: translate("notification.welcome") }));
+        showRetainedNotification(new Notification({ title: "RoBots", body: translate("notification.welcome") }));
       },
     }),
   );
@@ -1159,7 +1150,7 @@ function requestDesktopNotificationPermission(
 function haltServerStart(reason: StartHaltReason): Omit<StartHaltRecord, "version"> {
   const appVersion = app.getVersion();
   logger.error(
-    `OpenBot ${appVersion} stopped its start loop (${reason}). It starts again after an update or a restart of the server or of the service.`,
+    `RoBots ${appVersion} stopped its start loop (${reason}). It starts again after an update or a restart of the server or of the service.`,
   );
   const record = { reason, appVersion, haltedAt: Date.now() };
   writeStartHalt(app.getPath("userData"), record);
@@ -1177,7 +1168,7 @@ async function enterServerSafeMode(halt: Omit<StartHaltRecord, "version">): Prom
     );
     if (shutdownStarted) await Effect.runPromise(serverSafeMode.stop);
   } catch (error) {
-    logger.warn("The safe mode did not start. OpenBot quits.", toLogValue(error));
+    logger.warn("The safe mode did not start. RoBots quits.", toLogValue(error));
     app.quit();
     return;
   }
@@ -1191,12 +1182,12 @@ async function recoverFromStartLoop(): Promise<
   const summary = startAttempts.summary();
   if (serverStartGuard) {
     if (previousStartHalt) {
-      logger.warn(`OpenBot ${summary.appVersion} is in a start loop. It stopped the loop before, so it tries again.`);
+      logger.warn(`RoBots ${summary.appVersion} is in a start loop. It stopped the loop before, so it tries again.`);
       return null;
     }
     return { halt: haltServerStart("start_failed") };
   }
-  logger.warn(`OpenBot ${summary.appVersion} is in a start loop. Showing the recovery window.`);
+  logger.warn(`RoBots ${summary.appVersion} is in a start loop. Showing the recovery window.`);
   const databaseSchemaVersion = readDatabaseSchemaVersion(app.getPath("userData"));
   const previousRelease = compatiblePreviousRelease({
     summary,
@@ -1237,7 +1228,7 @@ async function presentApplication(): Promise<void> {
     ((process.platform === "darwin" || process.platform === "win32") && app.isPackaged)
   ) {
     if (!app.setAsDefaultProtocolClient("openbot")) {
-      logger.warn("Unable to register the openbot:// scheme. Invitation links will not open OpenBot.");
+      logger.warn("Unable to register the openbot:// scheme. Invitation links will not open RoBots.");
     }
   }
 }
@@ -1500,8 +1491,7 @@ if (!hasSingleInstanceLock) {
         runMarker?.osShutdown();
         startAttempts?.osShutdown();
       });
-      if (process.platform === "darwin" && !localServerChild && !dockShowsBundleIcon)
-        app.dock?.setIcon(developmentWorktreeIcon() ?? appIconPath);
+      if (process.platform === "darwin" && !localServerChild && !dockShowsBundleIcon) app.dock?.setIcon(appIconPath);
       if (!(await runCauseEffect(hostAllowsTenantLaunch()))) {
         app.quit();
         return;
@@ -1707,7 +1697,7 @@ if (!hasSingleInstanceLock) {
       updater.on("status", forwardUpdateStatus);
       updater.on("status", (status) => {
         if (!shutdownStarted || status.errorCode !== "install_failed") return;
-        logger.error("OpenBot update install failed after shutdown preparation and will exit now.");
+        logger.error("RoBots update install failed after shutdown preparation and will exit now.");
         exitAfterLogFlush();
       });
       built.requestedUpdate.on("preference", forwardUpdatePreference);
@@ -1749,7 +1739,7 @@ if (!hasSingleInstanceLock) {
           })
         ) {
           void runCauseEffect(built.centralAuthInitialization.pipe(Effect.flatMap(() => host.start(true)))).catch(
-            (error) => logger.error("Unable to republish this OpenBot:", toLogValue(error)),
+            (error) => logger.error("Unable to republish this RoBots:", toLogValue(error)),
           );
         }
       };
@@ -1947,7 +1937,7 @@ if (!hasSingleInstanceLock) {
         return;
       }
       const message = (error instanceof Error ? error.message : String(error)).replace(/[^\P{Cc}\n\t]/gu, "�");
-      logger.error("OpenBot failed to start:", toLogValue(error));
+      logger.error("RoBots failed to start:", toLogValue(error));
       if (!(error instanceof NewerDatabaseError)) startAttempts?.failed("error");
       if (serverStartGuard) {
         const reason = startHaltReason(error);
@@ -2037,7 +2027,7 @@ const SHUTDOWN_DEADLINE_MS = 30_000;
 
 function forceExitAfterShutdownDeadline(deadlineMs: number): void {
   setTimeout(() => {
-    logger.error(`OpenBot did not quit within ${deadlineMs} ms and will exit now.`);
+    logger.error(`RoBots did not quit within ${deadlineMs} ms and will exit now.`);
     runMarker?.quitTimedOut();
     exitAfterLogFlush();
   }, deadlineMs);

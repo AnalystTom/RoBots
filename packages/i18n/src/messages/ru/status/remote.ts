@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "Настройка разрешений доступна в macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Этот хост работает в сеансе Wayland. Удалённый рабочий стол в Linux захватывает только сеанс X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Не удалось запустить службу удалённого рабочего стола. Проверьте, что дисплей X11 из DISPLAY доступен.",
   "status.remote.setupInstallHost": "Установите компонент хоста удалённого рабочего стола и проверьте снова.",
   "status.remote.setupUpdateRuntime": "Обновите среду удалённого рабочего стола, чтобы проверить разрешения macOS.",
   "status.remote.setupCheckFailed":
@@ -19,7 +23,7 @@ export const messages = {
   "status.remote.stageAgents": "Загрузка агентов: {reason}",
   "status.remote.stageReads": "Загрузка статуса прочтения: {reason}",
   "status.remote.suspendedDetail":
-    "Обновите OpenBot Mobile или приложение для компьютера, прежде чем подключаться.\n{detail}",
+    "Обновите RoBots Mobile или приложение для компьютера, прежде чем подключаться.\n{detail}",
   "status.remote.cooldownDetail":
     "Подключение не удалось после {limit} попыток. Повтор через {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown": "Подключение не удалось после {limit} попыток. Повтор через {minutes}:{seconds}.",

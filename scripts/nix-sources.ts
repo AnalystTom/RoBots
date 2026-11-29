@@ -11,7 +11,7 @@ type NixSources = typeof NixSources.Type;
 const decodePackageJson = Schema.decodeUnknownSync(Schema.fromJsonString(Schema.Struct({ version: Schema.String })));
 const decodeSources = Schema.decodeUnknownSync(Schema.fromJsonString(NixSources));
 
-const repository = process.env.GITHUB_REPOSITORY ?? "nightly-labs/openbot";
+const repository = process.env.GITHUB_REPOSITORY ?? "AnalystTom/robots-openbot";
 const root = resolve(import.meta.dir, "..");
 const sourcesPath = resolve(root, "nix/sources.json");
 
@@ -56,4 +56,4 @@ for (const [system, assetName] of Object.entries(assetNames)) {
 
 const sources: NixSources = { version, assets };
 await writeFile(sourcesPath, `${JSON.stringify(sources, null, 2)}\n`);
-process.stdout.write(`nix/sources.json names OpenBot ${version}.\n`);
+process.stdout.write(`nix/sources.json names RoBots ${version}.\n`);

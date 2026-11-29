@@ -8,7 +8,7 @@ import X from "lucide-react-native/icons/x";
 import { type ReactNode, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from "react-native-reanimated";
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import { useAgentActivity } from "@/features/workspace/components/use-agent-activity";
 import { agentActivityMood } from "@/features/workspace/model/agent-activity";
 import type { VoicePalette } from "../model/voice-palette";
@@ -35,7 +35,7 @@ export function VoiceAgentAvatar({
 }) {
   const activity = useAgentActivity(agentId);
   return (
-    <BloubAvatarPreview
+    <RobotAvatarPreview
       agentId={agentId}
       serverId={serverId}
       seed={seed}
@@ -43,7 +43,6 @@ export function VoiceAgentAvatar({
       color={color}
       size={VOICE_BAR_AVATAR_SIZE}
       mood={agentActivityMood(activity)}
-      transition="pop"
     />
   );
 }

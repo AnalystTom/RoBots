@@ -68,7 +68,7 @@ export async function makeGitWorkspace(workspace: string): Promise<(...args: str
   await writeFile(join(workspace, "count.txt"), "42\n");
   const git = (...args: string[]) => execFileSync("git", args, { cwd: workspace, encoding: "utf8" });
   git("init", "-q", "-b", "main");
-  git("config", "user.name", "OpenBot Bench");
+  git("config", "user.name", "RoBots Bench");
   git("config", "user.email", "bench@example.invalid");
   git("config", "commit.gpgsign", "false");
   git("add", ".");

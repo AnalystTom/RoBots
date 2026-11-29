@@ -8,7 +8,7 @@ import { useState } from "react";
 import { View } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
-import { thumbnailColor } from "@/features/agents/components/bloub-avatar";
+import { thumbnailColor } from "@/features/agents/components/robot-avatar";
 import { useMobileSession, useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { loadServerLogo } from "@/features/servers/model/server-logo";
 import { useServerPlush } from "@/features/servers/model/server-plush";

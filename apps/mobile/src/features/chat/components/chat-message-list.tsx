@@ -52,7 +52,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useCSSVariable, useUniwind } from "uniwind";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { ChatActivityRow, type ChatActivitySpec } from "@/features/chat/components/chat-activity-row";
 import { ChatAppSuggestion, ChatMcpSignIn } from "@/features/chat/components/chat-app-suggestion";
 import { type ApprovalDecision, approvalTitle, ChatApprovalCard } from "@/features/chat/components/chat-approval-card";
@@ -830,7 +830,7 @@ const MessageRow = memo(function MessageRow({
         {message.speaker && message.author !== "user" ? (
           <View className="flex-row items-center gap-1 px-1">
             {message.speaker.kind === "agent" ? (
-              <BloubAvatarThumbnail
+              <RobotAvatarThumbnail
                 agentId={speaker?.id}
                 serverId={speaker?.serverId}
                 seed={speaker?.avatarSeed ?? message.speaker.id}

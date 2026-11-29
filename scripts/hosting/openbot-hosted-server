@@ -56,7 +56,7 @@ if [ "${1:-}" = --watchdog ]; then
       armed=0 misses=0
       continue
     fi
-    echo "OpenBot did not update its heartbeat for $((interval * limit)) seconds. The watchdog stops it, and systemd starts it again." >&2
+    echo "RoBots did not update its heartbeat for $((interval * limit)) seconds. The watchdog stops it, and systemd starts it again." >&2
     kill -KILL "$pid" 2>/dev/null || true
     exit 0
   done
@@ -157,7 +157,7 @@ if [ "$mode" = hosted ] && [ -e /etc/systemd/system/display-manager.service ]; t
     fi
     sleep 2
   done
-  echo "The boat desktop session did not start. OpenBot uses two virtual displays." >&2
+  echo "The boat desktop session did not start. RoBots uses two virtual displays." >&2
 fi
 
 exec xvfb-run -a -s "-screen 0 $(display_size "$requested_size")x24 -nolisten tcp -wr -noreset" \

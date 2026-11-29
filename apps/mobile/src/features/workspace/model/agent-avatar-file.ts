@@ -1,5 +1,5 @@
 import { type Directory, File } from "expo-file-system";
-import { nameHash, PLUSH_STYLE, renderPlushPicture } from "@/features/agents/model/plush/plush-picture";
+import { nameHash, ROBOT_PICTURE_STYLE, renderRobotPicture } from "@/features/agents/model/robot-picture";
 import { supportLog, supportLogValue } from "@/features/support/model/support-log";
 import { savedAgentAvatar } from "./agent-avatar-cache";
 import type { MobileAgent } from "./workspace-types";
@@ -27,16 +27,9 @@ export function agentAvatarFile(agent: AvatarFileAgent, pixels: number): AvatarF
     };
   }
   return {
-    name: `${nameHash(`${PLUSH_STYLE}|${agent.avatarSeed}|${agent.avatarHue}${agent.avatarColor ? `|${agent.avatarColor}` : ""}`)}.png`,
+    name: `${nameHash(`${ROBOT_PICTURE_STYLE}|${agent.avatarSeed}|${agent.avatarHue}${agent.avatarColor ? `|${agent.avatarColor}` : ""}`)}.png`,
     write: async (file, wanted) => {
-      const data = await renderPlushPicture({
-        seed: agent.avatarSeed,
-        hue: agent.avatarHue,
-        color: agent.avatarColor,
-        mood: "idle",
-        pixels,
-        saturation: 1,
-      });
+      const data = renderRobotPicture(agent.avatarSeed, agent.avatarHue, agent.avatarColor, pixels);
       if (wanted() && !file.exists) file.writeSync(data, { encoding: "base64" });
     },
   };

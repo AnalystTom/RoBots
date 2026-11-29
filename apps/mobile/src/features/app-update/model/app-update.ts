@@ -1,5 +1,4 @@
 import {
-  isNewerMobileVersion,
   MOBILE_CHANGELOG_PATH,
   type MobileReleaseNotes,
   parseMobileReleaseNotes,
@@ -13,17 +12,14 @@ import { create } from "zustand";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
 import { supportLog } from "@/features/support/model/support-log";
 import { devLatestAppVersion } from "@/shared/lib/dev-feature-overrides";
-import { currentAppVersion, useLatestAppVersion, useMobileFeaturesRefresh } from "@/shared/lib/mobile-features";
+import { currentAppVersion, useMobileFeaturesRefresh } from "@/shared/lib/mobile-features";
 import { isIOS } from "@/shared/lib/platform";
 
-export type AppUpdate = { kind: "ready"; id: string } | { kind: "store"; id: string; version: string };
+export type AppUpdate = { kind: "ready"; id: string };
 
-const IOS_STORE_URL = "itms-apps://apps.apple.com/app/id6807024266";
-const IOS_STORE_WEB_URL = "https://apps.apple.com/app/id6807024266";
-const ANDROID_STORE_URL = "market://details?id=run.openbot.mobile";
-const ANDROID_STORE_WEB_URL = "https://openbot.run/download/android";
+const RELEASES_URL = "https://github.com/AnalystTom/robots-openbot/releases";
 
-export const MOBILE_CHANGELOG_URL = "https://openbot.run/changelog?platform=mobile";
+export const MOBILE_CHANGELOG_URL = RELEASES_URL;
 const NOTES_TIMEOUT_MS = 10_000;
 const NOTES_STALE_MS = 10 * 60_000;
 
@@ -93,7 +89,6 @@ function downloadedUpdateId(update: Updates.UpdateInfo): string {
 export function useAppUpdate(): AppUpdate | null {
   const { session } = useMobileSession();
   const apiUrl = session?.apiUrl ?? null;
-  const latest = useLatestAppVersion(apiUrl ?? "");
   const { isUpdatePending, downloadedUpdate, availableUpdate } = Updates.useUpdates();
   const rollbackWaits = availableUpdate?.type === Updates.UpdateInfoType.ROLLBACK && !isUpdatePending;
   const dismissed = useDismissedAppUpdate((state) => (state.ready ? state.dismissed : undefined));
@@ -113,30 +108,19 @@ export function useAppUpdate(): AppUpdate | null {
   useMobileFeaturesRefresh(apiUrl, { onAppActive: true });
 
   if (dismissed === undefined) return null;
-  const current = currentAppVersion();
   const update: AppUpdate | null =
-    isUpdatePending && downloadedUpdate
-      ? { kind: "ready", id: downloadedUpdateId(downloadedUpdate) }
-      : latest && current && isNewerMobileVersion(latest, current)
-        ? { kind: "store", id: `store:${latest}`, version: latest }
-        : null;
+    isUpdatePending && downloadedUpdate ? { kind: "ready", id: downloadedUpdateId(downloadedUpdate) } : null;
   return update && update.id !== dismissed ? update : null;
 }
 
-export async function installAppUpdate(update: AppUpdate, reloadColor: string): Promise<void> {
-  if (update.kind === "ready") {
-    await Updates.reloadAsync({
-      reloadScreenOptions: { backgroundColor: reloadColor, fade: true, spinner: { enabled: false } },
-    });
-    return;
-  }
-  await openStorePage();
+export async function installAppUpdate(reloadColor: string): Promise<void> {
+  await Updates.reloadAsync({
+    reloadScreenOptions: { backgroundColor: reloadColor, fade: true, spinner: { enabled: false } },
+  });
 }
 
-export async function openStorePage({ review = false }: { review?: boolean } = {}): Promise<void> {
-  const query = review && isIOS ? "?action=write-review" : "";
-  const [url, webUrl] = isIOS ? [IOS_STORE_URL, IOS_STORE_WEB_URL] : [ANDROID_STORE_URL, ANDROID_STORE_WEB_URL];
-  await Linking.openURL(`${url}${query}`).catch(() => Linking.openURL(`${webUrl}${query}`));
+export async function openStorePage(): Promise<void> {
+  await Linking.openURL(RELEASES_URL);
 }
 
 async function fetchReleaseNotes(apiUrl: string, after: string | null, signal: AbortSignal) {

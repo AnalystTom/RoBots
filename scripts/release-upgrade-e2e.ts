@@ -34,7 +34,7 @@ declare global {
 }
 
 const logger = createOpenBotLogger("release-upgrade-e2e");
-const REPOSITORY = "nightly-labs/openbot";
+const REPOSITORY = "AnalystTom/robots-openbot";
 const OUT = resolve(import.meta.dirname, "../.openbot-build/release-upgrade-e2e");
 const LAUNCH_LIMIT_MS = 5 * 60_000;
 const TURN_LIMIT_MS = 2 * 60_000;
@@ -59,7 +59,7 @@ if (target === "linux-arm64" && process.arch !== "arm64")
   throw new Error("The linux-arm64 test needs an arm64 computer.");
 if (target === "windows" && process.arch !== "x64") throw new Error("The windows test needs an x64 computer.");
 if (target === "windows" && process.env.GITHUB_ACTIONS !== "true") {
-  throw new Error("The Windows test installs OpenBot for this user and runs only on a GitHub Actions runner.");
+  throw new Error("The Windows test installs RoBots for this user and runs only on a GitHub Actions runner.");
 }
 
 function option(name: string): string | undefined {
@@ -284,7 +284,7 @@ async function installPrevious(artifact: string): Promise<void> {
   }
   if (target === "windows") {
     check(process.env.LOCALAPPDATA, "LOCALAPPDATA is not set.");
-    check(!existsSync(executablePath()), `${windowsFolder} already has OpenBot. Use a computer with no OpenBot.`);
+    check(!existsSync(executablePath()), `${windowsFolder} already has RoBots. Use a computer with no RoBots.`);
     const exitCode = await runInstaller(artifact, "/S");
     check(exitCode === 0, `The installer of the previous release exited with code ${exitCode}.`);
     check(existsSync(executablePath()), "The installer of the previous release did not install OpenBot.exe.");
@@ -293,7 +293,7 @@ async function installPrevious(artifact: string): Promise<void> {
   await access("/opt/OpenBot", constants.W_OK).catch(() => {
     throw new Error("/opt/OpenBot must exist and be writable, with the AppArmor profile installed.");
   });
-  check(!existsSync(linuxAppImage), `${linuxAppImage} already exists. Use a computer with no OpenBot there.`);
+  check(!existsSync(linuxAppImage), `${linuxAppImage} already exists. Use a computer with no RoBots there.`);
   await copyFile(artifact, linuxAppImage);
   await chmod(linuxAppImage, 0o755);
 }
@@ -357,7 +357,7 @@ async function waitFor<T>(
   for (;;) {
     const value = await read();
     if (value !== null && value !== undefined) return value;
-    if (stopped) throw new Error(`OpenBot exited before ${description}.`);
+    if (stopped) throw new Error(`RoBots exited before ${description}.`);
     if (Date.now() > deadline) throw new Error(`Timed out waiting for ${description}.`);
     await sleep(POLL_MS);
   }
@@ -483,7 +483,7 @@ async function quit(app: RunningApp, byWindowClose = process.platform === "win32
     stopLeftovers(app);
     return { clean: true, exitCode: outcome, runMarker: await readRunMarkerState() };
   }
-  logger.warn("OpenBot did not quit in time; it is killed.");
+  logger.warn("RoBots did not quit in time; it is killed.");
   forceKill(app.child);
   const exitCode = await app.exited;
   stopLeftovers(app);
@@ -959,7 +959,7 @@ try {
   report.error = error instanceof Error ? error.message : String(error);
   logger.error(`Release upgrade check failed: ${report.error}`);
   const running = current.app ?? current.process;
-  if (running) logger.error(`OpenBot stderr (last lines):\n${running.stderr()}`);
+  if (running) logger.error(`RoBots stderr (last lines):\n${running.stderr()}`);
   await printLogs().catch(() => undefined);
   process.exitCode = 1;
 } finally {

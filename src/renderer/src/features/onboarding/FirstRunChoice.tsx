@@ -98,16 +98,7 @@ export function FirstRunTeam(props: { team: readonly OnboardingAvatarVariant[] }
   return (
     <div class="first-run-choice-team" aria-hidden="true">
       <For each={props.team}>
-        {(member) => (
-          <AgentAvatar
-            seed={member.seed}
-            hue={member.hue}
-            motion="idle"
-            animationOffset={member.animationOffset}
-            followPointer
-            class="first-run-choice-avatar"
-          />
-        )}
+        {(member) => <AgentAvatar seed={member.seed} hue={member.hue} motion="idle" class="first-run-choice-avatar" />}
       </For>
     </div>
   );

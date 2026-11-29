@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/conversation";
 
 export const messages = {
-  "conversation.globalSearch.title": "חיפוש ב-OpenBot",
+  "conversation.globalSearch.title": "חיפוש ב-RoBots",
   "conversation.globalSearch.filter": "סינון תוצאות",
   "conversation.globalSearch.tab.all": "הכול",
   "conversation.globalSearch.tab.messages": "הודעות",
@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "פתיחת הצ'אט הראשי",
   "conversation.header.resumeRemote": "חידוש השליטה מרחוק",
   "conversation.header.openRemote": "פתיחת השליטה מרחוק",
+  "conversation.header.call": "להתקשר אל {name}",
+  "conversation.header.endCall": "סיום השיחה",
   "conversation.header.publish": "פרסום הסוכן",
   "conversation.header.browserActing": "{name} שולט בדפדפן",
   "conversation.header.agentFallback": "סוכן",
@@ -115,7 +117,7 @@ export const messages = {
   "conversation.threads.error.start": "לא ניתן להתחיל את השרשור.",
   "conversation.threads.error.branch": "לא ניתן ליצור הסתעפות מהצ'אט.",
   "conversation.threads.error.send": "לא ניתן לשלוח את ההודעה לשרשור.",
-  "conversation.threads.error.files": "השרשור בשרת הזה לא מקבל קבצים. יש לעדכן את OpenBot בשרת.",
+  "conversation.threads.error.files": "השרשור בשרת הזה לא מקבל קבצים. יש לעדכן את RoBots בשרת.",
   "conversation.threads.error.stop": "לא ניתן לעצור את השרשור.",
   "conversation.threads.error.archive": "לא ניתן להעביר את השרשור לארכיון.",
   "conversation.threads.error.restore": "לא ניתן לשחזר את השרשור.",

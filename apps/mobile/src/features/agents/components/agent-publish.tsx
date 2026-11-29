@@ -4,7 +4,7 @@ import { Stack } from "expo-router";
 import { Button, Typography } from "heroui-native";
 import { useState } from "react";
 import { Alert, Share, View } from "react-native";
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import { showFailureAlert } from "@/features/analytics/failure-reports";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
 import { SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
@@ -112,7 +112,7 @@ export function AgentPublish({ agent, available }: { agent: MobileAgent; availab
     <View className="gap-7">
       <View className="items-center gap-1">
         <View className="mb-2">
-          <BloubAvatarPreview
+          <RobotAvatarPreview
             agentId={agent.id}
             serverId={agent.serverId}
             seed={agent.avatarSeed}

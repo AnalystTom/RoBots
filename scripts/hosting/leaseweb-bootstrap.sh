@@ -15,7 +15,7 @@ fail() {
 [ "$(id -u)" -eq 0 ] || fail "Run this as root."
 [ "$#" -le 1 ] || fail "usage: $0 [<operator keys in base64>]"
 [ -d /run/systemd/system ] || fail "This computer has no systemd."
-[ -r "$INSTALL/hosted/service-user" ] || fail "OpenBot is not installed. Run install-server.sh first."
+[ -r "$INSTALL/hosted/service-user" ] || fail "RoBots is not installed. Run install-server.sh first."
 command -v nft >/dev/null || fail "This computer has no nft command."
 
 changed=0
@@ -65,7 +65,7 @@ systemctl try-reload-or-restart ssh.service
 install -d -m 0755 /etc/openbot
 write_file 0755 "$HELPER" <<'EOF'
 #!/bin/bash
-# Loads the egress rules of an OpenBot server on a Leaseweb VPS. leaseweb-bootstrap.sh installs
+# Loads the egress rules of a RoBots server on a Leaseweb VPS. leaseweb-bootstrap.sh installs
 # this file and explains the rules.
 set -euo pipefail
 export LC_ALL=C
@@ -123,7 +123,7 @@ EOF
 changed=0
 write_file 0644 "$UNIT_DIRECTORY/openbot-egress-firewall.service" <<EOF
 [Unit]
-Description=OpenBot egress rules
+Description=RoBots egress rules
 DefaultDependencies=no
 Wants=network-pre.target
 Before=network-pre.target shutdown.target openbot.service

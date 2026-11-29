@@ -67,18 +67,18 @@ function draftPost(translate: AppTranslate): string {
 }
 
 const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: AppTranslate) => string)> = {
-  "agent-setup": "https://github.com/nightly-labs/openbot/blob/main/docs/TROUBLESHOOTING.md",
+  "agent-setup": "https://github.com/AnalystTom/robots-openbot/blob/main/docs/TROUBLESHOOTING.md",
   "opencode-install": "https://opencode.ai/docs/",
   "opencode-auth": "https://opencode.ai/auth",
   "claude-install": "https://code.claude.com/docs",
   "hermes-install": "https://hermes-agent.nousresearch.com/docs/getting-started/installation",
-  feedback: "https://x.com/intent/post?text=Feedback%20for%20OpenBot%20%40norbertbodziony%3A%20",
+  feedback: "https://x.com/intent/post?text=Feedback%20for%20RoBots%20%40norbertbodziony%3A%20",
   "report-problem": () => bugReportFormUrl(feedbackFacts()),
   message: "https://x.com/norbertbodziony",
-  changelog: "https://openbot.run/changelog",
+  changelog: "https://github.com/AnalystTom/robots-openbot/releases",
   guides: "https://openbot.run/guides",
   discord: "https://discord.openbot.run",
-  github: "https://github.com/nightly-labs/openbot",
+  github: "https://github.com/AnalystTom/robots-openbot",
   x: "https://x.com/OpenBot_",
   threads: "https://www.threads.com/@openbot.run",
   instagram: "https://www.instagram.com/openbot.run/",

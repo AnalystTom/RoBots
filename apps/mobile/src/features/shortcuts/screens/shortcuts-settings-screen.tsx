@@ -2,7 +2,7 @@ import { Typography } from "heroui-native";
 import Check from "lucide-react-native/icons/check";
 import { useEffect, useState } from "react";
 import { useCSSVariable } from "uniwind";
-import { BloubAvatarThumbnail } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarThumbnail } from "@/features/agents/components/robot-avatar";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
 import {
   SettingsContent,
@@ -86,7 +86,7 @@ export function ShortcutsSettingsScreen() {
                 disclosure={false}
                 disabled={!ready || saving}
                 leading={
-                  <BloubAvatarThumbnail
+                  <RobotAvatarThumbnail
                     agentId={agent.id}
                     serverId={agent.serverId}
                     hue={agent.avatarHue}

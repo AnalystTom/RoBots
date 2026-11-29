@@ -11,7 +11,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { type PropsWithChildren, useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useCSSVariable } from "uniwind";
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import { mobileAnalytics } from "@/features/analytics/mobile-analytics";
 import { useMobileSession } from "@/features/auth/context/mobile-session-context";
 import { ThinkingTextGradient } from "@/features/chat/components/thinking-text-gradient";
@@ -203,7 +203,7 @@ function TemplatePreview({ detail, apiUrl }: { detail: AgentTemplateDetail; apiU
       <Cascade step={0}>
         <View className="items-center gap-1">
           <View className="mb-2">
-            <BloubAvatarPreview seed={detail.avatarSeed} hue={detail.avatarHue} imageUrl={avatarUrl} size={72} />
+            <RobotAvatarPreview seed={detail.avatarSeed} hue={detail.avatarHue} imageUrl={avatarUrl} size={72} />
           </View>
           <Typography.Heading type="h3" align="center">
             {detail.name}

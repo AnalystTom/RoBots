@@ -1,4 +1,3 @@
-import type { ExpressionId } from "@norbert_bodziony/bloub";
 import {
   agentProviderDescriptor,
   agentProviderName,
@@ -64,26 +63,19 @@ import {
   ShieldCheck,
   Shuffle,
   SlidersHorizontal,
-  SlidingTabs,
   Switch,
   Text,
   toast,
 } from "@openbot/ui";
 import { normalizeAvatarFile } from "@openbot/ui/avatar-image";
 import {
-  AVATAR_COLOR_CHOICES,
-  AVATAR_EXPRESSIONS,
-  AVATAR_STYLES,
-  type AvatarColorChoice,
-  type AvatarStyle,
-  avatarDefaultSeed,
-  avatarHueForColor,
-  avatarSeedForFace,
-  avatarStyleForSeed,
-  bloubAvatarProfile,
-  isAvatarColorChoice,
-  SUPPORTED_AVATAR_SILHOUETTES,
-  type SupportedAvatarSilhouetteId,
+  isRobotColorChoice,
+  ROBOT_COLOR_CHOICES,
+  ROBOT_PRESET_IDS,
+  type RobotColorChoice,
+  type RobotPresetId,
+  robotPresetIdForSeed,
+  robotPresetSeed,
 } from "@openbot/ui/bloub-avatar";
 import { ProviderModelPicker } from "@openbot/ui/components/ProviderModelPicker";
 import { findModelOption } from "@openbot/ui/components/provider-accounts";
@@ -412,11 +404,9 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
 
   const agentForeignProvider = () => foreignProvider(props.agent.provider);
   const knownProvider = () => (agentForeignProvider() === undefined ? draft.runtime.provider : undefined);
-  const avatarFace = createMemo(() => bloubAvatarProfile(draft.avatar.seed, null));
-  const avatarStyle = createMemo(() => avatarStyleForSeed(draft.avatar.seed));
-  const avatarResetSeed = createMemo(() => avatarDefaultSeed(props.agent.id, avatarStyle()));
-  const avatarColorSelected = (choice: AvatarColorChoice) =>
-    isAvatarColorChoice(choice, draft.avatar.hue, draft.avatar.color);
+  const avatarPreset = createMemo(() => robotPresetIdForSeed(draft.avatar.seed));
+  const avatarColorSelected = (choice: RobotColorChoice) =>
+    isRobotColorChoice(choice, draft.avatar.seed, draft.avatar.hue, draft.avatar.color);
   const automaticColorSelected = () => draft.avatar.hue === null && draft.avatar.color === null;
   let avatarPickerRoot: HTMLDivElement | undefined;
   let avatarFileInput: HTMLInputElement | undefined;
@@ -713,39 +703,13 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     }
   }
 
-  async function selectGeneratedAvatar(seed: string, color: string): Promise<void> {
-    const seedColor = bloubAvatarProfile(seed, null).color;
-    let hue: AvatarHue | null | undefined;
-    if (automaticColorSelected() && seedColor !== color) hue = avatarHueForColor(color) ?? undefined;
-    else if (
-      seed === props.agent.id &&
-      draft.avatar.color === null &&
-      draft.avatar.hue === avatarHueForColor(seedColor)
-    ) {
-      hue = null;
-    }
+  async function selectRobotPreset(preset: RobotPresetId): Promise<void> {
+    const seed = robotPresetSeed(props.agent.id, preset);
     if (avatarUrl() && !(await setCustomAvatar(null))) return;
     setDraft((state) => {
       state.avatar.seed = seed;
-      if (hue !== undefined) state.avatar.hue = hue;
     });
-    await saveAgentPatch(hue === undefined ? { avatarSeed: seed } : { avatarSeed: seed, avatarHue: hue });
-  }
-
-  async function selectAvatarFace(change: {
-    shape?: SupportedAvatarSilhouetteId;
-    expression?: ExpressionId;
-    style?: AvatarStyle;
-  }): Promise<void> {
-    const current = avatarFace();
-    const face = { shape: change.shape ?? current.shape, expression: change.expression ?? current.expression };
-    const style = change.style ?? avatarStyle();
-    const own = bloubAvatarProfile(props.agent.id, null);
-    const seed =
-      style === "plush" && own.shape === face.shape && own.expression === face.expression
-        ? props.agent.id
-        : avatarSeedForFace(props.agent.id, face, style);
-    await selectGeneratedAvatar(seed, current.color);
+    await saveAgentPatch({ avatarSeed: seed });
   }
 
   async function selectModel(
@@ -1102,36 +1066,15 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                     </Button>
                     <div class="avatar-editor-divider" />
                     <div class="avatar-editor-heading">
-                      <span>{t("agentSettings.avatar.shape")}</span>
+                      <span>{t("agentSettings.avatar.style")}</span>
                       <div class="avatar-editor-heading-end">
-                        <SlidingTabs.Root
-                          value={avatarStyle()}
-                          onChange={(value) => {
-                            const style = AVATAR_STYLES.find((option) => option === value);
-                            if (style && style !== avatarStyle()) void selectAvatarFace({ style });
-                          }}
-                        >
-                          <SlidingTabs.List class="avatar-style-tabs" aria-label={t("agentSettings.avatar.style")}>
-                            <SlidingTabs.Trigger value="plush">
-                              {t("agentSettings.avatar.stylePlush")}
-                            </SlidingTabs.Trigger>
-                            <SlidingTabs.Trigger value="flat">
-                              {t("agentSettings.avatar.styleFlat")}
-                            </SlidingTabs.Trigger>
-                          </SlidingTabs.List>
-                        </SlidingTabs.Root>
                         <div class="avatar-editor-actions">
-                          <Show when={draft.avatar.seed !== avatarResetSeed()}>
+                          <Show when={draft.avatar.seed !== props.agent.id}>
                             <IconButton
                               variant="outline"
                               type="button"
                               label={t("agentSettings.avatar.resetToId")}
-                              onClick={() =>
-                                void selectGeneratedAvatar(
-                                  avatarResetSeed(),
-                                  bloubAvatarProfile(props.agent.id, null).color,
-                                )
-                              }
+                              onClick={() => void selectRobotPreset(robotPresetIdForSeed(props.agent.id))}
                             >
                               <RotateCcw aria-hidden="true" />
                             </IconButton>
@@ -1140,67 +1083,32 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                             variant="outline"
                             type="button"
                             label={t("agentSettings.avatar.shuffle")}
-                            onClick={() => void selectAvatarFace(randomAvatarFace(avatarFace()))}
+                            onClick={() => void selectRobotPreset(randomOther(ROBOT_PRESET_IDS, avatarPreset()))}
                           >
                             <Shuffle aria-hidden="true" />
                           </IconButton>
                         </div>
                       </div>
                     </div>
-                    <fieldset class="avatar-face-grid avatar-shape-grid" aria-label={t("agentSettings.avatar.shapes")}>
-                      <For each={SUPPORTED_AVATAR_SILHOUETTES}>
-                        {(shape, index) => (
+                    <fieldset class="avatar-face-grid avatar-robot-grid" aria-label={t("agentSettings.avatar.shapes")}>
+                      <For each={ROBOT_PRESET_IDS}>
+                        {(preset, index) => (
                           <Button
                             variant="ghost"
                             type="button"
                             class={[
                               "avatar-face-choice",
-                              { "avatar-choice-selected": !avatarUrl() && avatarFace().shape === shape },
+                              { "avatar-choice-selected": !avatarUrl() && avatarPreset() === preset },
                             ]}
                             aria-label={t("agentSettings.avatar.shapeOption", { number: index() + 1 })}
-                            aria-pressed={!avatarUrl() && avatarFace().shape === shape ? "true" : "false"}
+                            aria-pressed={!avatarUrl() && avatarPreset() === preset ? "true" : "false"}
                             data-cuelume-tap="select"
-                            onClick={() => void selectAvatarFace({ shape })}
+                            onClick={() => void selectRobotPreset(preset)}
                           >
                             <AgentAvatar
-                              seed={draft.avatar.seed}
+                              seed={robotPresetSeed(props.agent.id, preset)}
                               hue={draft.avatar.hue}
                               color={draft.avatar.color}
-                              shape={shape}
-                              transition="cut"
-                            />
-                          </Button>
-                        )}
-                      </For>
-                    </fieldset>
-                    <div class="avatar-editor-divider" />
-                    <div class="avatar-editor-heading">
-                      <span>{t("agentSettings.avatar.eyes")}</span>
-                    </div>
-                    <fieldset
-                      class="avatar-face-grid avatar-eyes-grid"
-                      aria-label={t("agentSettings.avatar.eyesLabel")}
-                    >
-                      <For each={AVATAR_EXPRESSIONS}>
-                        {(expression, index) => (
-                          <Button
-                            variant="ghost"
-                            type="button"
-                            class={[
-                              "avatar-face-choice",
-                              { "avatar-choice-selected": !avatarUrl() && avatarFace().expression === expression },
-                            ]}
-                            aria-label={t("agentSettings.avatar.eyesOption", { number: index() + 1 })}
-                            aria-pressed={!avatarUrl() && avatarFace().expression === expression ? "true" : "false"}
-                            data-cuelume-tap="select"
-                            onClick={() => void selectAvatarFace({ expression })}
-                          >
-                            <AgentAvatar
-                              seed={draft.avatar.seed}
-                              hue={draft.avatar.hue}
-                              color={draft.avatar.color}
-                              expression={expression}
-                              transition="cut"
                             />
                           </Button>
                         )}
@@ -1230,7 +1138,7 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                           {t("agentSettings.avatar.autoInitial")}
                         </span>
                       </Button>
-                      <For each={AVATAR_COLOR_CHOICES}>
+                      <For each={ROBOT_COLOR_CHOICES}>
                         {(option) => (
                           <Button
                             variant="ghost"
@@ -1801,16 +1709,6 @@ const ACCESS_LABEL = {
   ask: "agentSettings.access.ask",
   full: "agentSettings.access.full",
 } as const satisfies Record<AgentPermissionLevel, AppTextKey>;
-
-function randomAvatarFace(current: { shape: SupportedAvatarSilhouetteId; expression: ExpressionId }): {
-  shape: SupportedAvatarSilhouetteId;
-  expression: ExpressionId;
-} {
-  return {
-    shape: randomOther(SUPPORTED_AVATAR_SILHOUETTES, current.shape),
-    expression: randomOther(AVATAR_EXPRESSIONS, current.expression),
-  };
-}
 
 function randomOther<T>(items: readonly T[], current: T): T {
   const others = items.filter((item) => item !== current);

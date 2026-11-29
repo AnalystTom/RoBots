@@ -2,6 +2,10 @@ import { defineMessages } from "../../../message";
 
 export const messages = defineMessages("status.remote", {
   "status.remote.setupMacOnly": "Permission setup is available on macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "This host runs a Wayland session. Remote desktop on Linux captures an X11 session only.",
+  "status.remote.setupLinuxServiceFailed":
+    "The remote desktop service could not start. Check that the X11 display in DISPLAY is reachable.",
   "status.remote.setupInstallHost": "Install the remote desktop host component, then check again.",
   "status.remote.setupUpdateRuntime": "Update the remote desktop runtime to check macOS permissions.",
   "status.remote.setupCheckFailed":
@@ -17,7 +21,7 @@ export const messages = defineMessages("status.remote", {
   "status.remote.stageCompatibility": "Checking desktop compatibility: {reason}",
   "status.remote.stageAgents": "Loading agents: {reason}",
   "status.remote.stageReads": "Loading read status: {reason}",
-  "status.remote.suspendedDetail": "Update OpenBot Mobile or the desktop app before connecting.\n{detail}",
+  "status.remote.suspendedDetail": "Update RoBots Mobile or the desktop app before connecting.\n{detail}",
   "status.remote.cooldownDetail":
     "Connection failed after {limit} attempts. Retrying in {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown": "Connection failed after {limit} attempts. Retrying in {minutes}:{seconds}.",

@@ -1,5 +1,5 @@
 [Unit]
-Description=OpenBot hosted server
+Description=RoBots hosted server
 Wants=network-online.target openbot-update-apply.service
 After=network-online.target display-manager.service
 ConditionPathExists=!/run/openbot-pre-stop

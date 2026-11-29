@@ -33,7 +33,7 @@ export const MOBILE_APPS: Record<MobilePlatform, MobileAppDetails> = {
   },
 };
 
-export const MOBILE_APP_ORDER: readonly MobilePlatform[] = ["ios", "android"];
+export const MOBILE_APP_ORDER: readonly MobilePlatform[] = [];
 
 export function detectMobilePlatform(source: PlatformNavigator): MobilePlatform | undefined {
   const platform =

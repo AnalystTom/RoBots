@@ -5,9 +5,9 @@ import { FlatList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { AgentUnreadBadge } from "@/features/agents/components/agent-unread-badge";
 import { AgentWaitBadge, agentListStateLabel } from "@/features/agents/components/agent-wait-badge";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
 import { ChatLinkPressable } from "@/features/agents/components/chat-link-pressable";
 import { useChatRowBackground } from "@/features/agents/components/chat-list-pane-context";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { ChannelAvatar } from "@/features/channels/components/channel-avatar";
 import {
   agentListWaitReason,
@@ -74,7 +74,7 @@ const RailAgent = memo(function RailAgent({ agent }: { agent: MobileAgent }) {
         style={{ backgroundColor: background, borderCurve: "continuous" }}
       >
         <View>
-          <BloubAvatar
+          <RobotAvatar
             agentId={agent.id}
             serverId={agent.serverId}
             hue={agent.avatarHue}
@@ -82,7 +82,6 @@ const RailAgent = memo(function RailAgent({ agent }: { agent: MobileAgent }) {
             seed={agent.avatarSeed}
             avatarUrl={agent.avatarUrl}
             size={AVATAR_SIZE}
-            animateIdle={false}
             rings
             activityMood={agentActivityMood(activity)}
           />

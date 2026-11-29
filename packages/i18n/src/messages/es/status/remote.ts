@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "La configuración de permisos está disponible en macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Este host usa una sesión Wayland. El escritorio remoto en Linux solo captura una sesión X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "No se pudo iniciar el servicio de escritorio remoto. Comprueba que la pantalla X11 de DISPLAY esté disponible.",
   "status.remote.setupInstallHost": "Instala el componente de host del escritorio remoto y vuelve a comprobarlo.",
   "status.remote.setupUpdateRuntime":
     "Actualiza el entorno de ejecución del escritorio remoto para comprobar los permisos de macOS.",
@@ -20,7 +24,7 @@ export const messages = {
   "status.remote.stageAgents": "Cargando agentes: {reason}",
   "status.remote.stageReads": "Cargando el estado de lectura: {reason}",
   "status.remote.suspendedDetail":
-    "Actualiza OpenBot Mobile o la aplicación de escritorio antes de conectarte.\n{detail}",
+    "Actualiza RoBots Mobile o la aplicación de escritorio antes de conectarte.\n{detail}",
   "status.remote.cooldownDetail":
     "La conexión falló tras {limit} intentos. Nuevo intento en {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown": "La conexión falló tras {limit} intentos. Nuevo intento en {minutes}:{seconds}.",

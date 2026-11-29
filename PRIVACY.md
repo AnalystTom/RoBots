@@ -783,18 +783,9 @@ the Team connection. The server masks secrets and these values again and sends t
 report, as described under [Other network connections](#other-network-connections). It becomes part
 of the public GitHub issue. No report about the phone app is sent without this data.
 
-The mobile app asks an update server for a newer JavaScript bundle each time it starts, and when
-you come back to it, at most one time in 15 minutes. App versions after 1.4.8 ask OpenBot's server
-`updates.openbot.run`, a Cloudflare Worker; version 1.4.8 and earlier versions ask Expo's server
-`u.expo.dev`. The request has the platform, the runtime version of the build, the build channel, the
-ID of the bundle that runs, a random ID that the update client made for this install, the IDs of
-updates that failed on the phone a short time ago and, after a crash at start, the first 1,024
-characters of the error text. It does not have your account, your servers or your content. OpenBot's
-server uses the random ID only to decide if the install is in a part rollout. It does not store or
-log the request, and Cloudflare sees it in transit as for each request to a Worker. The phone then
-downloads the bundle and its files from the same server. Each update is signed, and the app refuses
-a bundle that the certificate in the app does not accept. A development build and Expo Go ask no
-update server.
+The mobile app asks no update server for a new JavaScript bundle. Over-the-air updates are off in its
+build, so the app sends no update request to `updates.openbot.run` or to `u.expo.dev`. A new version
+reaches the phone through the app store.
 
 Mobile chat, like desktop and web chat, shows the icon of the linked site beside a web link. To get
 it, the phone requests `/favicon.ico` from the site of the link when it shows the message. The request
@@ -1532,7 +1523,7 @@ Network traffic can also occur when:
   [bug reports about the phone app](#bug-reports-about-the-phone-app)); the service refuses such a
   report without them. The service opens it as a public
   issue, or a comment on the issue that the agent chose, in the
-  `nightly-labs/openbot` repository on GitHub, as the OpenBot GitHub App, so the issue does not show
+  `AnalystTom/robots-openbot` repository on GitHub, as the OpenBot GitHub App, so the issue does not show
   the account. The service does not store or log the text. It adds a hidden owner mark to the end of
   the text: a random value and a keyed hash of that value and the account ID. The mark does not name
   the account, and the service stores nothing for it. When the user removes the report (Fix or remove on the
@@ -1571,8 +1562,7 @@ Network traffic can also occur when:
   `Check for updates`. It asks `api.github.com` for Codex, Kimi, GitHub Copilot, Mistral and Gemini, `registry.npmjs.org` for Claude,
   OpenCode and Cline, `x.ai/cli` for Grok, `raw.githubusercontent.com/agentclientprotocol/registry` and
   `downloads.cursor.com` (for the download size) for Cursor, `static.devin.ai` (the manifest, and the
-  download size) for Devin, and it reads a list of blocked
-  versions from `raw.githubusercontent.com/nightly-labs/openbot`. These requests contain no account, agent,
+  download size) for Devin. The list of blocked versions ships with the app. These requests contain no account, agent,
   conversation or file data;
 - an agent shows a visual reply, an agent checks its page with `html_preview`, or a user opens an
   HTML attachment, shared file or workspace file in the file preview. The page is HTML that the

@@ -10,8 +10,6 @@ import {
   TileMode,
 } from "@shopify/react-native-skia";
 import { Image } from "react-native";
-import type { PlushArt } from "./plush-draw";
-import { NOTIFY_COLOR, tintRamp } from "./plush-felt";
 
 const BODIES: Readonly<Record<ShapeId, number>> = {
   cercle: require("@norbert_bodziony/bloub/assets/forme-cercle.webp"),
@@ -29,18 +27,12 @@ const BODIES: Readonly<Record<ShapeId, number>> = {
   meduse: require("@norbert_bodziony/bloub/assets/forme-meduse.webp"),
   poulpe: require("@norbert_bodziony/bloub/assets/forme-poulpe.webp"),
 };
-const PAD_X = require("@norbert_bodziony/bloub/assets/fred-oeil0-x.webp");
-const PAD_Y = require("@norbert_bodziony/bloub/assets/fred-oeil0-y.webp");
-const BALL = require("@norbert_bodziony/bloub/assets/boule.webp");
-
-const PAD_PIXELS = 512;
-const BALL_PART = 0.2;
 const PIXEL_STEP = 32;
 const MAX_SOURCES = 2;
 const REDUCED_PIXELS = 384;
 const MAX_ART = 32;
 
-const TINT = `
+const TINT_SHADER = `
 uniform shader image;
 uniform shader ramp;
 half4 main(float2 position) {
@@ -53,7 +45,7 @@ half4 main(float2 position) {
 
 let tintEffect: SkRuntimeEffect | null | undefined;
 function tint(): SkRuntimeEffect {
-  tintEffect ??= Skia.RuntimeEffect.Make(TINT);
+  tintEffect ??= Skia.RuntimeEffect.Make(TINT_SHADER);
   if (!tintEffect) throw new Error("The plush tint did not compile.");
   return tintEffect;
 }
@@ -81,10 +73,6 @@ function resized(image: SkImage, width: number, height: number): SkImage {
     );
   surface.flush();
   return surface.makeImageSnapshot();
-}
-
-function tinted(image: SkImage, hex: string, pixels: number): SkImage {
-  return tintedGrey(resized(image, pixels, pixels), hex);
 }
 
 function tintedGrey(grey: SkImage, hex: string): SkImage {
@@ -140,55 +128,11 @@ function body(shape: ShapeId, pixels: number): Promise<SkImage> {
   return loading;
 }
 
-let pads: Promise<{ x: SkImage; y: SkImage; ball: SkImage }> | null = null;
-function felt() {
-  if (pads) return pads;
-  const loading = Promise.all([decode(PAD_X), decode(PAD_Y), decode(BALL)]).then(([x, y, ball]) => {
-    const reduce = (image: SkImage) => {
-      const scale = Math.min(1, PAD_PIXELS / Math.max(image.width(), image.height()));
-      return resized(image, Math.round(image.width() * scale), Math.round(image.height() * scale));
-    };
-    return { x: reduce(x), y: reduce(y), ball };
-  });
-  loading.catch(() => {
-    pads = null;
-  });
-  pads = loading;
-  return loading;
-}
-
 export function plushPixels(size: number, scale: number): number {
   return Math.max(PIXEL_STEP, Math.ceil((size * scale) / PIXEL_STEP) * PIXEL_STEP);
 }
 
-const art = new Map<string, Promise<PlushArt>>();
-const ready = new Map<string, PlushArt>();
 const artKey = (shape: ShapeId, color: string, pixels: number) => `${shape}|${color}|${pixels}`;
-
-export function loadPlushArt(shape: ShapeId, color: string, pixels: number): Promise<PlushArt> {
-  const key = artKey(shape, color, pixels);
-  const cached = art.get(key);
-  if (cached) return remember(art, key, cached, MAX_ART);
-  const loading = Promise.all([body(shape, pixels), felt()]).then(([grey, felt]) => {
-    const ball = Math.max(16, Math.ceil(pixels * BALL_PART));
-    const loaded: PlushArt = {
-      body: tinted(grey, color, pixels),
-      padX: felt.x,
-      padY: felt.y,
-      dot: tinted(felt.ball, color, ball),
-      notif: tinted(felt.ball, NOTIFY_COLOR, ball),
-      ink: color,
-    };
-    remember(ready, key, loaded, MAX_ART);
-    return loaded;
-  });
-  loading.catch(() => art.delete(key));
-  return remember(art, key, loading, MAX_ART);
-}
-
-export function loadedPlushArt(shape: ShapeId, color: string, pixels: number): PlushArt | null {
-  return ready.get(artKey(shape, color, pixels)) ?? null;
-}
 
 const FUR_ALPHA = 16;
 const FUR_SOURCE_SCALE = 1.6;
@@ -265,4 +209,52 @@ export function loadFurBody(shape: ShapeId, color: string, pixels: number): Prom
   });
   loading.catch(() => furBodies.delete(key));
   return remember(furBodies, key, loading, MAX_ART);
+}
+
+const GREY = 0.55;
+const TINT = { gamma: 0.6, sheen: 0.08 };
+const toLinear = (value: number) => (value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+const toSrgb = (value: number) => (value <= 0.0031308 ? value * 12.92 : 1.055 * value ** (1 / 2.4) - 0.055);
+
+function tintRamp(hex: string): Uint8Array {
+  const value = Number.parseInt(hex.slice(1, 7), 16);
+  const ink = [(value >> 16) & 255, (value >> 8) & 255, value & 255].map((channel) => toLinear(channel / 255));
+  const median = toLinear(GREY);
+  const ramp = new Uint8Array(256 * 4);
+  for (let grey = 0; grey < 256; grey += 1) {
+    const light = (toLinear(grey / 255) / median) ** TINT.gamma;
+    const sheen = TINT.sheen * Math.max(0, (grey / 255 - GREY) / (1 - GREY)) ** 2;
+    for (let channel = 0; channel < 3; channel += 1) {
+      const tinted = Math.min(1, (ink[channel] ?? 0) * light);
+      ramp[grey * 4 + channel] = Math.round(toSrgb(tinted + (1 - tinted) * sheen) * 255);
+    }
+    ramp[grey * 4 + 3] = 255;
+  }
+  return ramp;
+}
+
+export function saturationMatrix(s: number): number[] {
+  "worklet";
+  return [
+    0.213 + 0.787 * s,
+    0.715 - 0.715 * s,
+    0.072 - 0.072 * s,
+    0,
+    0,
+    0.213 - 0.213 * s,
+    0.715 + 0.285 * s,
+    0.072 - 0.072 * s,
+    0,
+    0,
+    0.213 - 0.213 * s,
+    0.715 - 0.715 * s,
+    0.072 + 0.928 * s,
+    0,
+    0,
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
 }

@@ -3,8 +3,7 @@ import type { ServerAppearance, ServerAppearanceShape } from "@openbot/contracts
 import { ImageFormat, Skia } from "@shopify/react-native-skia";
 import { useEffect, useState } from "react";
 import { PixelRatio } from "react-native";
-import { loadFurBody, plushPixels } from "@/features/agents/model/plush/plush-assets";
-import { saturationMatrix } from "@/features/agents/model/plush/plush-draw";
+import { loadFurBody, plushPixels, saturationMatrix } from "./server-plush-art";
 
 const MAX_PICTURES = 32;
 

@@ -4,7 +4,7 @@ import { Typography } from "heroui-native";
 import { memo, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useCSSVariable, useUniwind } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { AgentTaskMark } from "@/features/servers/components/agent-task-mark";
 import { agentTaskStatus } from "@/features/servers/model/agent-task-text";
 import type { MobileAgent } from "@/features/workspace/model/workspace-types";
@@ -78,14 +78,13 @@ function TaskListRowContent({ task, agent, dimmed = false, onPress, menu, slotWi
     >
       {agent ? (
         <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <BloubAvatar
+          <RobotAvatar
             agentId={agent.id}
             serverId={agent.serverId}
             hue={agent.avatarHue}
             color={agent.avatarColor}
             seed={agent.avatarSeed}
             size={AVATAR_SIZE}
-            animateIdle={false}
           />
         </View>
       ) : null}

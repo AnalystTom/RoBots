@@ -487,7 +487,7 @@ try {
     return { listed: listed.places.length, firstThread: threadIds[0], note: listed.note };
   });
 
-  await step("a mention of OpenBot's own role reaches OpenBot; a mention of another role does not", async () => {
+  await step("a mention of RoBots's own role reaches RoBots; a mention of another role does not", async () => {
     const BOT_ROLE = "1300000000000000001";
     const OTHER_ROLE = "1300000000000000002";
     const state = new DiscordState(APP);
@@ -610,7 +610,7 @@ try {
         () => null,
         (error: unknown) => (error instanceof Error ? error.message : String(error)),
       );
-      assert.equal(failure, "OpenBot cannot list Discord roles yet. Try again later.");
+      assert.equal(failure, "RoBots cannot list Discord roles yet. Try again later.");
       return { failure };
     });
 
@@ -628,7 +628,7 @@ try {
       return { refused: true };
     });
 
-    await step("with a role list, only members with one of its roles reach OpenBot", async () => {
+    await step("with a role list, only members with one of its roles reach RoBots", async () => {
       const input = parseSetDiscordAccessInput({
         workspaceId: GUILD_ONE,
         allowedRoles: [{ id: MAINTAINERS, name: "Maintainers" }],
@@ -666,8 +666,8 @@ try {
         content: "do it",
       });
       await received(maintainer);
-      assert.equal(touched(outsider), false, "OpenBot reacted or replied to a member without a listed role.");
-      assert.equal(touched(unknownRoles), false, "OpenBot reacted or replied to a mention without roles.");
+      assert.equal(touched(outsider), false, "RoBots reacted or replied to a member without a listed role.");
+      assert.equal(touched(unknownRoles), false, "RoBots reacted or replied to a mention without roles.");
       const record = services.threads.store.connectionForWorkspace("discord", GUILD_ONE);
       assert.ok(record);
       assert.equal(
@@ -708,14 +708,14 @@ try {
           id: replied,
           authorId: KAMIL,
           authorName: "Kamil",
-          content: `Feature idea: webhooks for OpenBot. <@${BOB}> agrees.`,
+          content: `Feature idea: webhooks for RoBots. <@${BOB}> agrees.`,
         },
       });
       await received(id);
       const prompt = await promptOf(services, GUILD_ONE, id, CHANNEL_ONE);
       assert.match(
         prompt,
-        /--- the message this one replies to \(context\) ---\n\[2026-10-19T11:40:00\.000Z\] Kamil: Feature idea: webhooks for OpenBot\. @Bob agrees\.\n--- message ---\nmake an issue for this/u,
+        /--- the message this one replies to \(context\) ---\n\[2026-10-19T11:40:00\.000Z\] Kamil: Feature idea: webhooks for RoBots\. @Bob agrees\.\n--- message ---\nmake an issue for this/u,
       );
       assert.doesNotMatch(prompt, /earlier messages/u);
 
@@ -1073,7 +1073,7 @@ try {
               {
                 fields: [
                   { name: "What do you need?", value: "```Bug```", inline: false },
-                  { name: "OpenBot version", value: "```0.59.0```", inline: false },
+                  { name: "RoBots version", value: "```0.59.0```", inline: false },
                   { name: "\u200b", value: "\u200b" },
                 ],
               },
@@ -1096,7 +1096,7 @@ try {
           embeds: [
             {
               title: "Login fails after the update",
-              url: "https://github.com/nightly-labs/openbot/issues/1",
+              url: "https://github.com/AnalystTom/robots-openbot/issues/1",
               description: "The app closes at start.",
             },
           ],
@@ -1175,5 +1175,5 @@ try {
   writeFileSync(REPORT, `${JSON.stringify(report, null, 2)}\n`);
   await rm(root, { recursive: true, force: true });
 }
-assert.ok(!readFileSync(REPORT, "utf8").includes("webhooks for OpenBot"), "The report contains message text.");
+assert.ok(!readFileSync(REPORT, "utf8").includes("webhooks for RoBots"), "The report contains message text.");
 process.stdout.write(`Discord access check passed. Report: ${REPORT}\n`);

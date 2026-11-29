@@ -730,12 +730,12 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     };
     const researchRoute = await endpointOf(gateway, direct, "agent-research");
     assert.notEqual(researchRoute.url, directRoute.url);
-    assert.equal(await titleOf(researchRoute), "Research Bot (OpenBot)");
-    assert.equal(await titleOf(chiefRoute), "Ops Bot (OpenBot)");
+    assert.equal(await titleOf(researchRoute), "Research Bot (RoBots)");
+    assert.equal(await titleOf(chiefRoute), "Ops Bot (RoBots)");
     const research = agents[0];
     assert.ok(research);
     research.name = "Renamed Bot";
-    assert.equal(await titleOf(researchRoute), "Renamed Bot (OpenBot)");
+    assert.equal(await titleOf(researchRoute), "Renamed Bot (RoBots)");
     assert.equal(await titleOf(await endpointOf(gateway, direct, "removed-agent")), "OpenBot");
     const hitsBeforeCross = resource.hits.length;
     assert.equal(await rawPost(researchRoute.url, { authorization: `Bearer ${directRoute.bearer}` }), 403);
@@ -744,9 +744,9 @@ async function proxyCases(auth: Awaited<ReturnType<typeof startAuthorizationServ
     assert.equal(resource.hits.length, hitsBeforeCross, "A request with another route's bearer reached the server.");
     const clientIdentity = {
       withoutAgent: "OpenBot",
-      agent: "Research Bot (OpenBot)",
-      controlCharacters: "Ops Bot (OpenBot)",
-      renamed: "Renamed Bot (OpenBot)",
+      agent: "Research Bot (RoBots)",
+      controlCharacters: "Ops Bot (RoBots)",
+      renamed: "Renamed Bot (RoBots)",
       unknownAgent: "OpenBot",
       userAgentWithoutBot: true,
       crossAgentBearers: 403,

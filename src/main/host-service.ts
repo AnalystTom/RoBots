@@ -114,6 +114,7 @@ import { TeamWebRtcHostGateway } from "./team-webrtc-host-gateway";
 import { windowsSessionDisconnected } from "./windows-session-state";
 
 export const DEVELOPMENT_REMOTE_CLIENT_USERNAME = "openbot-dev-client";
+export type DevelopmentConnectionAccount = "owner" | "member";
 
 const logger = createOpenBotLogger("host-service");
 const REMOTE_CONTROL_QUESTION_MS = 30_000;
@@ -1002,7 +1003,7 @@ export class HostService extends EventEmitter<HostEvents> {
   readonly register = Effect.fn("HostService.register")(function* (this: HostService) {
     if (this.#boundAccountId !== this.#signedInAccountId()) return;
     if (!this.#options.store.configured) {
-      yield* this.configure({ serverName: "OpenBot" }, true);
+      yield* this.configure({ serverName: "RoBots" }, true);
       return;
     }
     const register = this.#options.registerRemoteHost;
@@ -1172,7 +1173,7 @@ export class HostService extends EventEmitter<HostEvents> {
     function* (this: HostService): Effect.fn.Return<HostStatus, RemoteWorkflowError, HostApiRuntime> {
       if (!this.#options.store.configured)
         return yield* new RemoteWorkflowError({
-          cause: new Error("Name this OpenBot before starting local development."),
+          cause: new Error("Name this RoBots before starting local development."),
         });
       if (this.#status.phase === "online") return this.getStatus();
       const apiPort = yield* HostApiRuntime.use((api) => api.start());
@@ -1237,7 +1238,10 @@ export class HostService extends EventEmitter<HostEvents> {
   }
 
   readonly createDevelopmentConnection = Effect.fn("HostService.createDevelopmentConnection")(
-    function* (this: HostService): Effect.fn.Return<
+    function* (
+      this: HostService,
+      account: DevelopmentConnectionAccount,
+    ): Effect.fn.Return<
       {
         serverId: string;
         serverName: string;
@@ -1255,18 +1259,10 @@ export class HostService extends EventEmitter<HostEvents> {
       const apiUrl = this.#localApiUrl();
       if (!identity || !apiUrl)
         return yield* new RemoteWorkflowError({ cause: new Error("The local development host is not ready.") });
-      const username = DEVELOPMENT_REMOTE_CLIENT_USERNAME;
-      const password = "openbot-local-development-client";
-      const authenticated = yield* this.#options.store.login(username, password).pipe(
-        Effect.catch(() =>
-          Effect.gen({ self: this }, function* () {
-            const existing = this.#options.store.listMembers().find((member) => member.username === username);
-            if (existing && existing.role !== "owner") yield* this.#options.store.removeMember(existing.id);
-            const invite = yield* this.#options.store.createInvite("member");
-            return yield* this.#options.store.acceptInvite(invite.token, username, password);
-          }),
-        ),
-      );
+      const authenticated =
+        account === "owner"
+          ? yield* this.#options.store.loginWithAccount(yield* remoteDecode(() => this.#options.getSignedInUser()))
+          : yield* this.#developmentMemberSession();
       this.#api.refreshPresence();
       return {
         serverId: identity.serverId,
@@ -1274,13 +1270,28 @@ export class HostService extends EventEmitter<HostEvents> {
         apiUrl,
         fingerprint: identity.fingerprint,
         publicKey: identity.publicKey,
-        username,
+        username: authenticated.member.username,
         sessionToken: authenticated.sessionToken,
         role: authenticated.member.role,
       };
     },
-    (operation) => this.#provide(operation),
+    (operation, _account: DevelopmentConnectionAccount) => this.#provide(operation),
   ).bind(this);
+
+  #developmentMemberSession() {
+    const username = DEVELOPMENT_REMOTE_CLIENT_USERNAME;
+    const password = "openbot-local-development-client";
+    return this.#options.store.login(username, password).pipe(
+      Effect.catch(() =>
+        Effect.gen({ self: this }, function* () {
+          const existing = this.#options.store.listMembers().find((member) => member.username === username);
+          if (existing && existing.role !== "owner") yield* this.#options.store.removeMember(existing.id);
+          const invite = yield* this.#options.store.createInvite("member");
+          return yield* this.#options.store.acceptInvite(invite.token, username, password);
+        }),
+      ),
+    );
+  }
 
   readonly stop = Effect.fn("HostService.stop")(
     function* (this: HostService, persistPreference = true): Effect.fn.Return<HostStatus, RemoteWorkflowError> {

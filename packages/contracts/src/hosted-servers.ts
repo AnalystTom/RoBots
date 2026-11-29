@@ -98,9 +98,9 @@ export function parseHostedServerName(value: string): string | null {
   return slugifyTeamServerName(name).length >= INPUT_LIMITS.serverNameMin ? name : null;
 }
 
-const HOSTED_SERVER_CONTACT_SUBJECT = "Custom OpenBot setup";
+const HOSTED_SERVER_CONTACT_SUBJECT = "Custom RoBots setup";
 const HOSTED_SERVER_CONTACT_BODY = [
-  "I’d like to discuss a custom OpenBot setup for my needs. Please get in touch so we can explore the available options.",
+  "I’d like to discuss a custom RoBots setup for my needs. Please get in touch so we can explore the available options.",
   "",
   "Here’s some additional context:",
   "",
@@ -488,7 +488,7 @@ export function parseServerClaim(value: unknown): ServerClaim | null {
 }
 
 export const INSTALL_SERVER_SCRIPT_URL =
-  "https://raw.githubusercontent.com/nightly-labs/openbot/main/scripts/install-server.sh";
+  "https://raw.githubusercontent.com/AnalystTom/robots-openbot/main/scripts/install-server.sh";
 
 function shellWord(value: string): string {
   return `'${value.replaceAll("'", "'\\''")}'`;

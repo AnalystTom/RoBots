@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/conversation";
 
 export const messages = {
-  "conversation.globalSearch.title": "Cerca in OpenBot",
+  "conversation.globalSearch.title": "Cerca in RoBots",
   "conversation.globalSearch.filter": "Filtra i risultati",
   "conversation.globalSearch.tab.all": "Tutto",
   "conversation.globalSearch.tab.messages": "Messaggi",
@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "Apri la chat principale",
   "conversation.header.resumeRemote": "Riprendi il controllo remoto",
   "conversation.header.openRemote": "Apri il controllo remoto",
+  "conversation.header.call": "Chiama {name}",
+  "conversation.header.endCall": "Termina chiamata",
   "conversation.header.publish": "Pubblica l'agente",
   "conversation.header.browserActing": "{name} sta controllando il browser",
   "conversation.header.agentFallback": "Agente",
@@ -114,7 +116,7 @@ export const messages = {
   "conversation.threads.error.start": "Impossibile avviare il thread.",
   "conversation.threads.error.branch": "Impossibile ramificare la chat.",
   "conversation.threads.error.send": "Impossibile inviare il messaggio al thread.",
-  "conversation.threads.error.files": "Questo server non accetta file nei thread. Aggiorna OpenBot su di esso.",
+  "conversation.threads.error.files": "Questo server non accetta file nei thread. Aggiorna RoBots su di esso.",
   "conversation.threads.error.stop": "Impossibile interrompere il thread.",
   "conversation.threads.error.archive": "Impossibile archiviare il thread.",
   "conversation.threads.error.restore": "Impossibile ripristinare il thread.",

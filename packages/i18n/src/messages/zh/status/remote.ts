@@ -3,6 +3,8 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "权限设置仅在 macOS 上可用。",
+  "status.remote.setupLinuxNeedsX11": "此主机运行的是 Wayland 会话。Linux 上的远程桌面只能捕获 X11 会话。",
+  "status.remote.setupLinuxServiceFailed": "远程桌面服务无法启动。请检查 DISPLAY 中的 X11 显示是否可访问。",
   "status.remote.setupInstallHost": "请先安装远程桌面主机组件，然后重新检查。",
   "status.remote.setupUpdateRuntime": "请更新远程桌面运行时以检查 macOS 权限。",
   "status.remote.setupCheckFailed": "Sunshine 未能完成权限检查，请检查主机会话后重试。",
@@ -16,7 +18,7 @@ export const messages = {
   "status.remote.stageCompatibility": "正在检查桌面兼容性：{reason}",
   "status.remote.stageAgents": "正在加载助手：{reason}",
   "status.remote.stageReads": "正在加载已读状态：{reason}",
-  "status.remote.suspendedDetail": "连接前请先更新 OpenBot 手机版或桌面应用。\n{detail}",
+  "status.remote.suspendedDetail": "连接前请先更新 RoBots 手机版或桌面应用。\n{detail}",
   "status.remote.cooldownDetail": "连续 {limit} 次连接失败，将在 {minutes}:{seconds} 后重试。\n{detail}",
   "status.remote.cooldown": "连续 {limit} 次连接失败，将在 {minutes}:{seconds} 后重试。",
   "status.remote.connectionLostDetail": {

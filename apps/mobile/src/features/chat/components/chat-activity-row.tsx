@@ -3,7 +3,7 @@ import ChevronRight from "lucide-react-native/icons/chevron-right";
 import { useState } from "react";
 import { type ColorValue, Pressable, View } from "react-native";
 import Animated, { cubicBezier, Easing, ReduceMotion, withTiming } from "react-native-reanimated";
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import type { MobileAgent } from "@/features/workspace/model/workspace-types";
 import { haptics } from "@/shared/lib/haptics";
 import { useReducedMotion } from "@/shared/lib/motion";
@@ -111,7 +111,7 @@ export function ChatActivityRow({
           }}
         >
           {spec.agent ? (
-            <BloubAvatarPreview
+            <RobotAvatarPreview
               agentId={spec.agent.id}
               serverId={spec.agent.serverId}
               hue={spec.agent.avatarHue}
@@ -120,7 +120,6 @@ export function ChatActivityRow({
               size={36}
               disconnected={!spec.online}
               mood={spec.mood}
-              animateIdle={spec.animateAvatar}
             />
           ) : null}
           <View className="min-w-0 flex-1">

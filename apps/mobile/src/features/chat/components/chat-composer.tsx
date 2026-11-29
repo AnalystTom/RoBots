@@ -47,7 +47,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 import { useCSSVariable } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import type { ChatBubbleMessage } from "@/features/chat/model/chat-messages";
 import type { MobileAgent } from "@/features/workspace/model/workspace-types";
 import { useColumnWidth } from "@/shared/components/adaptive-split";
@@ -739,7 +739,7 @@ export const ChatComposer = memo(function ChatComposer({
                   inputRef.current?.focus();
                 }}
               >
-                <BloubAvatar
+                <RobotAvatar
                   agentId={agent.id}
                   serverId={agent.serverId}
                   hue={agent.avatarHue}

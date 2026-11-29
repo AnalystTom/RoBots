@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/conversation";
 
 export const messages = {
-  "conversation.globalSearch.title": "البحث في OpenBot",
+  "conversation.globalSearch.title": "البحث في RoBots",
   "conversation.globalSearch.filter": "تصفية النتائج",
   "conversation.globalSearch.tab.all": "الكل",
   "conversation.globalSearch.tab.messages": "الرسائل",
@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "فتح الدردشة الرئيسية",
   "conversation.header.resumeRemote": "استئناف التحكم عن بُعد",
   "conversation.header.openRemote": "فتح التحكم عن بُعد",
+  "conversation.header.call": "الاتصال بـ {name}",
+  "conversation.header.endCall": "إنهاء المكالمة",
   "conversation.header.publish": "نشر الوكيل",
   "conversation.header.browserActing": "{name} يتحكم في المتصفح",
   "conversation.header.agentFallback": "وكيل",
@@ -118,7 +120,7 @@ export const messages = {
   "conversation.threads.error.start": "تعذّر بدء السلسلة.",
   "conversation.threads.error.branch": "تعذّر تفريع الدردشة.",
   "conversation.threads.error.send": "تعذّر إرسال الرسالة إلى السلسلة.",
-  "conversation.threads.error.files": "لا يقبل هذا الخادم الملفات في سلسلة. حدّث OpenBot عليه.",
+  "conversation.threads.error.files": "لا يقبل هذا الخادم الملفات في سلسلة. حدّث RoBots عليه.",
   "conversation.threads.error.stop": "تعذّر إيقاف السلسلة.",
   "conversation.threads.error.archive": "تعذّرت أرشفة السلسلة.",
   "conversation.threads.error.restore": "تعذّرت استعادة السلسلة.",

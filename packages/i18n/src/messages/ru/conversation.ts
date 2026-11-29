@@ -2,7 +2,7 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/conversation";
 
 export const messages = {
-  "conversation.globalSearch.title": "Поиск по OpenBot",
+  "conversation.globalSearch.title": "Поиск по RoBots",
   "conversation.globalSearch.filter": "Фильтр результатов",
   "conversation.globalSearch.tab.all": "Все",
   "conversation.globalSearch.tab.messages": "Сообщения",
@@ -45,6 +45,8 @@ export const messages = {
   "conversation.header.mainChat": "Открыть основной чат",
   "conversation.header.resumeRemote": "Возобновить удалённое управление",
   "conversation.header.openRemote": "Открыть удалённое управление",
+  "conversation.header.call": "Позвонить {name}",
+  "conversation.header.endCall": "Завершить звонок",
   "conversation.header.publish": "Опубликовать агента",
   "conversation.header.browserActing": "{name} управляет браузером",
   "conversation.header.agentFallback": "Агент",
@@ -116,7 +118,7 @@ export const messages = {
   "conversation.threads.error.start": "Не удалось начать ветку.",
   "conversation.threads.error.branch": "Не удалось создать ответвление чата.",
   "conversation.threads.error.send": "Не удалось отправить сообщение в ветку.",
-  "conversation.threads.error.files": "Этот сервер не принимает файлы в ветках. Обновите на нём OpenBot.",
+  "conversation.threads.error.files": "Этот сервер не принимает файлы в ветках. Обновите на нём RoBots.",
   "conversation.threads.error.stop": "Не удалось остановить ветку.",
   "conversation.threads.error.archive": "Не удалось архивировать ветку.",
   "conversation.threads.error.restore": "Не удалось восстановить ветку.",

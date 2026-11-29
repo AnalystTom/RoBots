@@ -49,6 +49,9 @@ export function ConversationHeader() {
     replyJump,
     moveThreadToPanel,
     startNewThread,
+    voiceConversationAvailable,
+    voiceConversationOpen,
+    toggleVoiceConversation,
   } = useConversationViewScope();
   const runningThreads = () => props.threads?.running ?? 0;
   const openMainChat = () => {
@@ -85,6 +88,10 @@ export function ConversationHeader() {
       },
     };
   };
+  const call = () =>
+    !channel && voiceConversationAvailable()
+      ? { active: voiceConversationOpen(), onToggle: toggleVoiceConversation }
+      : undefined;
   const working = () => agentActivity() === "Working";
   const providerName = (provider: AgentProviderRef) =>
     isKnownAgentProvider(provider) ? providerDisplayName(provider) : String(provider);
@@ -177,6 +184,7 @@ export function ConversationHeader() {
           {(threads) => <ThreadHeader {...threads().header} onNew={startNewThread} onMoveToSide={moveThreadToPanel} />}
         </Show>
       }
+      call={call()}
       pinnedMessages={pinnedMessages()}
     />
   );

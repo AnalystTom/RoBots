@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "A configuração de permissões está disponível no macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Este host executa uma sessão Wayland. A área de trabalho remota no Linux captura apenas uma sessão X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Não foi possível iniciar o serviço de área de trabalho remota. Verifique se a tela X11 em DISPLAY está acessível.",
   "status.remote.setupInstallHost":
     "Instale o componente de área de trabalho remota do computador anfitrião e verifique novamente.",
   "status.remote.setupUpdateRuntime":
@@ -21,7 +25,7 @@ export const messages = {
   "status.remote.stageAgents": "Carregando agentes: {reason}",
   "status.remote.stageReads": "Carregando o status de leitura: {reason}",
   "status.remote.suspendedDetail":
-    "Atualize o OpenBot Mobile ou o aplicativo para computador antes de conectar.\n{detail}",
+    "Atualize o RoBots Mobile ou o aplicativo para computador antes de conectar.\n{detail}",
   "status.remote.cooldownDetail":
     "A conexão falhou após {limit} tentativas. Nova tentativa em {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown": "A conexão falhou após {limit} tentativas. Nova tentativa em {minutes}:{seconds}.",

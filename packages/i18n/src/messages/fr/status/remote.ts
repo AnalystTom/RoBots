@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "La configuration des autorisations est disponible sous macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Cet hôte utilise une session Wayland. Le bureau à distance sous Linux capture uniquement une session X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Le service de bureau à distance n’a pas pu démarrer. Vérifiez que l’affichage X11 de DISPLAY est accessible.",
   "status.remote.setupInstallHost": "Installez le composant d’hôte du bureau à distance, puis vérifiez à nouveau.",
   "status.remote.setupUpdateRuntime":
     "Mettez à jour le runtime du bureau à distance pour vérifier les autorisations macOS.",
@@ -19,7 +23,7 @@ export const messages = {
   "status.remote.stageCompatibility": "Vérification de la compatibilité de l’ordinateur : {reason}",
   "status.remote.stageAgents": "Chargement des agents : {reason}",
   "status.remote.stageReads": "Chargement de l’état de lecture : {reason}",
-  "status.remote.suspendedDetail": "Mettez à jour OpenBot Mobile ou l’app de bureau avant de vous connecter.\n{detail}",
+  "status.remote.suspendedDetail": "Mettez à jour RoBots Mobile ou l’app de bureau avant de vous connecter.\n{detail}",
   "status.remote.cooldownDetail":
     "La connexion a échoué après {limit} tentatives. Nouvelle tentative dans {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown":

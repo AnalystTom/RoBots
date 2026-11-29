@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "権限の設定は macOS で利用できます。",
+  "status.remote.setupLinuxNeedsX11":
+    "このホストは Wayland セッションで動作しています。Linux のリモートデスクトップは X11 セッションのみをキャプチャします。",
+  "status.remote.setupLinuxServiceFailed":
+    "リモートデスクトップサービスを開始できませんでした。DISPLAY の X11 ディスプレイに接続できるか確認してください。",
   "status.remote.setupInstallHost":
     "リモートデスクトップのホストコンポーネントをインストールしてから、もう一度確認してください。",
   "status.remote.setupUpdateRuntime":
@@ -20,8 +24,7 @@ export const messages = {
   "status.remote.stageCompatibility": "デスクトップの互換性を確認しています: {reason}",
   "status.remote.stageAgents": "エージェントを読み込んでいます: {reason}",
   "status.remote.stageReads": "既読状態を読み込んでいます: {reason}",
-  "status.remote.suspendedDetail":
-    "接続する前に、OpenBot Mobile またはデスクトップアプリを更新してください。\n{detail}",
+  "status.remote.suspendedDetail": "接続する前に、RoBots Mobile またはデスクトップアプリを更新してください。\n{detail}",
   "status.remote.cooldownDetail":
     "{limit} 回の試行後に接続に失敗しました。{minutes}:{seconds} 後に再試行します。\n{detail}",
   "status.remote.cooldown": "{limit} 回の試行後に接続に失敗しました。{minutes}:{seconds} 後に再試行します。",

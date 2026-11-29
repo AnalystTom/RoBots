@@ -541,7 +541,7 @@ export class GitHubInstallationTokens {
         new GitHubInstallationTokensError(
           503,
           "github_app_unavailable",
-          "The OpenBot GitHub App key is not a PKCS #8 key.",
+          "The RoBots GitHub App key is not a PKCS #8 key.",
         ),
     });
     const key = this.#key;
@@ -558,7 +558,7 @@ export class GitHubInstallationTokens {
         new GitHubInstallationTokensError(
           503,
           "github_app_unavailable",
-          "The OpenBot GitHub App could not sign a request.",
+          "The RoBots GitHub App could not sign a request.",
         ),
     });
   });
@@ -628,11 +628,7 @@ export class GitHubInstallationTokens {
     if (response.status === 401) {
       return yield* credential.kind === "user"
         ? new GitHubInstallationTokensError(401, "github_unauthorized", "GitHub refused the GitHub sign-in.")
-        : new GitHubInstallationTokensError(
-            503,
-            "github_app_unavailable",
-            "GitHub refused the OpenBot GitHub App key.",
-          );
+        : new GitHubInstallationTokensError(503, "github_app_unavailable", "GitHub refused the RoBots GitHub App key.");
     }
     if (nullStatuses.includes(response.status)) {
       yield* Effect.tryPromise(() => response.body?.cancel() ?? Promise.resolve()).pipe(Effect.ignore);

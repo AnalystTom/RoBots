@@ -1,5 +1,9 @@
 import { createEffect, createSignal, flush, onCleanup } from "solid-js";
-import { APP_LOGO_CORNER, APP_LOGO_EYE_POINTS, APP_LOGO_SIZE } from "./app-logo-shape";
+import { ROBOTS_COLORS, ROBOTS_MARK, ROBOTS_MARK_SIZE } from "./robots-mark";
+
+const PANEL_CORNER = 13.3;
+const MARK_SCALE = 0.78;
+const MARK_OFFSET = (ROBOTS_MARK_SIZE * (1 - MARK_SCALE)) / 2;
 
 export type AppLogoAnimation = "none" | "blink" | "look-around" | "surprised";
 export type AppLogoVariant = "production" | "dev" | "preview";
@@ -159,9 +163,9 @@ export function AppLogo(props: AppLogoProps) {
       data-easter-egg={easterEgg() ? "party" : undefined}
       data-interactive={props.interactive ? "true" : undefined}
       data-variant={props.variant}
-      viewBox={`0 0 ${APP_LOGO_SIZE} ${APP_LOGO_SIZE}`}
+      viewBox={`0 0 ${ROBOTS_MARK_SIZE} ${ROBOTS_MARK_SIZE}`}
       aria-hidden={props.interactive ? undefined : "true"}
-      aria-label={props.interactive ? "Animate OpenBot logo" : undefined}
+      aria-label={props.interactive ? "Animate RoBots logo" : undefined}
       role={props.interactive ? "button" : undefined}
       tabindex={props.interactive ? 0 : undefined}
       onClick={handleClick}
@@ -171,16 +175,31 @@ export function AppLogo(props: AppLogoProps) {
     >
       <rect
         class="app-logo-background"
-        width={APP_LOGO_SIZE}
-        height={APP_LOGO_SIZE}
-        rx={APP_LOGO_CORNER}
-        ry={APP_LOGO_CORNER}
+        width={ROBOTS_MARK_SIZE}
+        height={ROBOTS_MARK_SIZE}
+        rx={PANEL_CORNER}
+        ry={PANEL_CORNER}
       />
-      <g class="app-logo-eye-motion">
-        <polyline class="app-logo-eye app-logo-eye-left" points={APP_LOGO_EYE_POINTS.left} />
-      </g>
-      <g class="app-logo-eye-motion">
-        <polyline class="app-logo-eye app-logo-eye-right" points={APP_LOGO_EYE_POINTS.right} />
+      <g transform={`translate(${MARK_OFFSET} ${MARK_OFFSET}) scale(${MARK_SCALE})`}>
+        <rect {...ROBOTS_MARK.antennaStem} fill={ROBOTS_COLORS.antennaStem} />
+        <circle class="app-logo-antenna" {...ROBOTS_MARK.antennaBall} />
+        <rect
+          x={ROBOTS_MARK.head.x}
+          y={ROBOTS_MARK.head.y}
+          width={ROBOTS_MARK.head.width}
+          height={ROBOTS_MARK.head.height}
+          rx={ROBOTS_MARK.head.rx}
+          fill={ROBOTS_COLORS.head}
+          stroke={ROBOTS_COLORS.headStroke}
+          stroke-width={ROBOTS_MARK.head.strokeWidth}
+        />
+        <rect {...ROBOTS_MARK.face} fill={ROBOTS_COLORS.face} />
+        <g class="app-logo-eye-motion">
+          <circle class="app-logo-eye app-logo-eye-left" {...ROBOTS_MARK.leftEye} />
+        </g>
+        <g class="app-logo-eye-motion">
+          <circle class="app-logo-eye app-logo-eye-right" {...ROBOTS_MARK.rightEye} />
+        </g>
       </g>
     </svg>
   );

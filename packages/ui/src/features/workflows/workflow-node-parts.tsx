@@ -758,7 +758,7 @@ function LiveProgress(props: { id: string; progress: WorkflowAgentProgress }) {
   const agent = () => board.catalogs().agents.find((entry) => entry.id === props.progress.agentId);
   return (
     <div class="wfn-result-live" role="status" aria-live="polite">
-      <AgentAvatar agent={agent()} mood="working" activity={props.progress.activity} class="wfn-result-live-avatar" />
+      <AgentAvatar agent={agent()} mood="working" class="wfn-result-live-avatar" />
       <div class="wfn-result-live-lines">
         <span class="wfn-result-live-text">{props.progress.detail}</span>
         <Show when={props.progress.previous}>

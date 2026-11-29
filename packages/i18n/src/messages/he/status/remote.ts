@@ -3,6 +3,9 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "הגדרת ההרשאות זמינה ב-macOS.",
+  "status.remote.setupLinuxNeedsX11": "המארח הזה פועל בהפעלת Wayland. שולחן עבודה מרוחק ב-Linux לוכד רק הפעלת X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "לא ניתן היה להפעיל את שירות שולחן העבודה המרוחק. ודא שתצוגת X11 שב-DISPLAY זמינה.",
   "status.remote.setupInstallHost": "יש להתקין את רכיב המארח של שולחן העבודה המרוחק ולבדוק שוב.",
   "status.remote.setupUpdateRuntime": "יש לעדכן את סביבת ההרצה של שולחן העבודה המרוחק כדי לבדוק הרשאות של macOS.",
   "status.remote.setupCheckFailed": "Sunshine לא הצליח להשלים את בדיקת ההרשאות. יש לבדוק את הסשן של המארח ולנסות שוב.",
@@ -17,7 +20,7 @@ export const messages = {
   "status.remote.stageCompatibility": "בודק תאימות של המחשב: {reason}",
   "status.remote.stageAgents": "טוען סוכנים: {reason}",
   "status.remote.stageReads": "טוען מצב קריאה: {reason}",
-  "status.remote.suspendedDetail": "יש לעדכן את OpenBot Mobile או את אפליקציית המחשב לפני ההתחברות.\n{detail}",
+  "status.remote.suspendedDetail": "יש לעדכן את RoBots Mobile או את אפליקציית המחשב לפני ההתחברות.\n{detail}",
   "status.remote.cooldownDetail":
     "ההתחברות נכשלה אחרי {limit} ניסיונות. ניסיון נוסף בעוד {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown": "ההתחברות נכשלה אחרי {limit} ניסיונות. ניסיון נוסף בעוד {minutes}:{seconds}.",

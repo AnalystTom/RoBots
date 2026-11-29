@@ -1,0 +1,13 @@
+name: RoBots brand
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  brand:
+    uses: AnalystTom/ci/.github/workflows/node-check.yml@v1
+    with:
+      scripts: check:robots-brand test:robots-brand
+      timeout-minutes: 15

@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "Konfiguracja uprawnień jest dostępna w macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Ten host działa w sesji Wayland. Pulpit zdalny w systemie Linux przechwytuje tylko sesję X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Nie udało się uruchomić usługi pulpitu zdalnego. Sprawdź, czy ekran X11 z DISPLAY jest dostępny.",
   "status.remote.setupInstallHost": "Zainstaluj komponent hosta zdalnego pulpitu, a potem sprawdź ponownie.",
   "status.remote.setupUpdateRuntime": "Zaktualizuj środowisko zdalnego pulpitu, aby sprawdzić uprawnienia macOS.",
   "status.remote.setupCheckFailed":
@@ -18,7 +22,7 @@ export const messages = {
   "status.remote.stageCompatibility": "Sprawdzanie zgodności z komputerem: {reason}",
   "status.remote.stageAgents": "Wczytywanie agentów: {reason}",
   "status.remote.stageReads": "Wczytywanie stanu przeczytania: {reason}",
-  "status.remote.suspendedDetail": "Zaktualizuj OpenBot Mobile lub aplikację desktopową przed połączeniem.\n{detail}",
+  "status.remote.suspendedDetail": "Zaktualizuj RoBots Mobile lub aplikację desktopową przed połączeniem.\n{detail}",
   "status.remote.cooldownDetail":
     "Połączenie nie powiodło się po {limit} próbach. Ponowna próba za {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown": "Połączenie nie powiodło się po {limit} próbach. Ponowna próba za {minutes}:{seconds}.",

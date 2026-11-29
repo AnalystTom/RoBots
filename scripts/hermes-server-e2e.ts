@@ -230,7 +230,7 @@ function startMockModel(requests: string[]) {
 }
 
 async function host(): Promise<void> {
-  const image = argument("--image") ?? "ghcr.io/nightly-labs/openbot:latest";
+  const image = argument("--image") ?? "ghcr.io/analysttom/robots-openbot:latest";
   const tag = randomBytes(4).toString("hex");
   const testImage = `openbot-hermes-server-e2e:${tag}`;
   const volume = `openbot-hermes-server-e2e-${tag}`;
@@ -290,7 +290,7 @@ async function host(): Promise<void> {
     );
     await must("docker", ["build", "--quiet", "--tag", testImage, build]);
     version = (await must("docker", ["run", "--rm", "--entrypoint", "openbot", testImage, "version"])).trim();
-    check("image", true, `${image}, OpenBot ${version}`);
+    check("image", true, `${image}, RoBots ${version}`);
 
     const installed = await asOpenBot(
       `curl -fsSL https://bun.sh/install | bash -s bun-v${BUN_VERSION} >/dev/null 2>&1

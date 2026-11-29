@@ -26,7 +26,7 @@ import {
 } from "expo-widgets";
 import ExpoWidgetsModule from "expo-widgets/build/ExpoWidgets";
 import type { ReactElement } from "react";
-import { PLUSH_STYLE, renderPlushPicture } from "@/features/agents/model/plush/plush-picture";
+import { ROBOT_PICTURE_STYLE, renderRobotPicture } from "@/features/agents/model/robot-picture";
 import type { AgentLiveActivityLoader, AgentLiveActivityNative } from "./agent-live-activity.types";
 import { openSealedLiveActivity } from "./model/live-activity-open";
 import type { LiveActivityInstance } from "./model/live-activity-sync";
@@ -341,11 +341,11 @@ function fittedAvatar(data: string, extension: string): { data: string; extensio
 function removeOldAvatars(directory: string): void {
   try {
     const style = new File(directory, STYLE_FILE);
-    if (style.exists && style.textSync() === PLUSH_STYLE) return;
+    if (style.exists && style.textSync() === ROBOT_PICTURE_STYLE) return;
     for (const entry of new Directory(directory).list()) {
       if (entry instanceof File && entry.name.startsWith(AVATAR_PREFIX)) entry.delete();
     }
-    style.writeSync(PLUSH_STYLE);
+    style.writeSync(ROBOT_PICTURE_STYLE);
   } catch {}
 }
 
@@ -473,8 +473,8 @@ export const agentLiveActivity: AgentLiveActivityLoader = () => {
       return fileName;
     },
     hasAvatar: (fileName) => Boolean(widgetsDirectory) && new File(widgetsDirectory, fileName).exists,
-    renderBloub: async (seed, hue, mood, color) =>
-      `data:image/png;base64,${await renderPlushPicture({ seed, hue, color, mood, pixels: AVATAR_PIXELS, saturation: 1 })}`,
+    renderAvatar: async (seed, hue, color) =>
+      `data:image/png;base64,${renderRobotPicture(seed, hue, color, AVATAR_PIXELS)}`,
     removeAvatars(keep) {
       if (!widgetsDirectory) return;
       for (const entry of new Directory(widgetsDirectory).list()) {

@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "La configurazione dei permessi è disponibile su macOS.",
+  "status.remote.setupLinuxNeedsX11":
+    "Questo host usa una sessione Wayland. Il desktop remoto su Linux acquisisce solo una sessione X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Impossibile avviare il servizio desktop remoto. Verifica che il display X11 in DISPLAY sia raggiungibile.",
   "status.remote.setupInstallHost": "Installa il componente host del desktop remoto, poi controlla di nuovo.",
   "status.remote.setupUpdateRuntime": "Aggiorna il runtime del desktop remoto per controllare i permessi di macOS.",
   "status.remote.setupCheckFailed":
@@ -18,7 +22,7 @@ export const messages = {
   "status.remote.stageCompatibility": "Controllo della compatibilità del desktop: {reason}",
   "status.remote.stageAgents": "Caricamento degli agenti: {reason}",
   "status.remote.stageReads": "Caricamento dello stato di lettura: {reason}",
-  "status.remote.suspendedDetail": "Aggiorna OpenBot Mobile o l'app desktop prima di connetterti.\n{detail}",
+  "status.remote.suspendedDetail": "Aggiorna RoBots Mobile o l'app desktop prima di connetterti.\n{detail}",
   "status.remote.cooldownDetail":
     "Connessione non riuscita dopo {limit} tentativi. Nuovo tentativo tra {minutes}:{seconds}.\n{detail}",
   "status.remote.cooldown": "Connessione non riuscita dopo {limit} tentativi. Nuovo tentativo tra {minutes}:{seconds}.",

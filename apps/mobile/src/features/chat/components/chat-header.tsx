@@ -9,7 +9,7 @@ import { memo, useMemo } from "react";
 import { Pressable, View, type ViewStyle } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUniwind } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { useBrowserFeature } from "@/features/browser/components/use-browser-feature";
 import { ChannelAvatar } from "@/features/channels/components/channel-avatar";
 import { ChatGlassIconButton } from "@/features/chat/components/chat-glass-icon-button";
@@ -128,7 +128,7 @@ export const ChatHeader = memo(function ChatHeader({
         disconnected={disconnected}
       />
     ) : (
-      <BloubAvatar
+      <RobotAvatar
         agentId={target.id}
         serverId={target.serverId}
         hue={target.avatarHue}

@@ -3,6 +3,10 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "권한 설정은 macOS에서만 사용할 수 있어요.",
+  "status.remote.setupLinuxNeedsX11":
+    "이 호스트는 Wayland 세션에서 실행 중입니다. Linux 원격 데스크톱은 X11 세션만 캡처합니다.",
+  "status.remote.setupLinuxServiceFailed":
+    "원격 데스크톱 서비스를 시작할 수 없습니다. DISPLAY의 X11 디스플레이에 연결할 수 있는지 확인하세요.",
   "status.remote.setupInstallHost": "원격 데스크톱 호스트 구성 요소를 설치한 후 다시 확인해 주세요.",
   "status.remote.setupUpdateRuntime": "macOS 권한을 확인하려면 원격 데스크톱 런타임을 업데이트해 주세요.",
   "status.remote.setupCheckFailed":
@@ -18,7 +22,7 @@ export const messages = {
   "status.remote.stageCompatibility": "데스크톱 호환성 확인 중: {reason}",
   "status.remote.stageAgents": "에이전트 불러오는 중: {reason}",
   "status.remote.stageReads": "읽음 상태 불러오는 중: {reason}",
-  "status.remote.suspendedDetail": "연결하기 전에 OpenBot Mobile 또는 데스크톱 앱을 업데이트해 주세요.\n{detail}",
+  "status.remote.suspendedDetail": "연결하기 전에 RoBots Mobile 또는 데스크톱 앱을 업데이트해 주세요.\n{detail}",
   "status.remote.cooldownDetail":
     "{limit}번 시도했지만 연결하지 못했어요. {minutes}:{seconds} 후 다시 시도해요.\n{detail}",
   "status.remote.cooldown": "{limit}번 시도했지만 연결하지 못했어요. {minutes}:{seconds} 후 다시 시도해요.",

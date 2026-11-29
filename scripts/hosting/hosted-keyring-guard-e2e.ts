@@ -320,9 +320,7 @@ async function startAndRead(start: () => void): Promise<{ run: Run; restored: bo
       return { run, restored: guardLog.some((line) => line.includes(RESTORED)), guardLog };
     }
     if (Date.now() > deadline) {
-      throw new Error(
-        `OpenBot did not start in ${DEADLINE_MS} ms. Journal:\n${journalLines().slice(lines).join("\n")}`,
-      );
+      throw new Error(`RoBots did not start in ${DEADLINE_MS} ms. Journal:\n${journalLines().slice(lines).join("\n")}`);
     }
     await delay(POLL_MS);
   }

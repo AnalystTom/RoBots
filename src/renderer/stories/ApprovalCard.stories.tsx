@@ -171,7 +171,7 @@ export const ReportPhoneProblem: Story = {
         area: "Phone app and pairing",
         description:
           "The phone app shows Reconnecting and never connects while my VPN is on. I expected it to connect.",
-        reproduction: "1. Turn on the VPN on the phone.\n2. Open the OpenBot app.",
+        reproduction: "1. Turn on the VPN on the phone.\n2. Open the RoBots app.",
       }),
       sourceText("status.agent.reportPhoneProblem"),
     ),

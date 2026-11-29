@@ -17,7 +17,7 @@ const appRoot = path.dirname(fileURLToPath(import.meta.url));
 export const CONTENT_ART_DIRECTORY = path.join(appRoot, "content-art");
 export const CONTENT_ART_MANIFEST = path.join(CONTENT_ART_DIRECTORY, "manifest.json");
 
-const GENERATOR_VERSION = 1;
+const GENERATOR_VERSION = 2;
 
 const OG_WIDTH = 1200;
 const OG_HEIGHT = 630;

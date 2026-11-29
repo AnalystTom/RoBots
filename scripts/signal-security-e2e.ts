@@ -668,7 +668,7 @@ try {
     return "the next socket got the kept link with linked=true, and the next update of the chat";
   });
 
-  await check("Only a Telegram update that can address OpenBot asks to start a hosted server", async () => {
+  await check("Only a Telegram update that can address RoBots asks to start a hosted server", async () => {
     const message = <Fields extends object>(fields: Fields) => ({ message_id: 1, from: { id: 5 }, ...fields });
     const cases: Array<{ chatId: string; wake: boolean; body: object }> = [
       { chatId: "-600", wake: false, body: { message: message({ chat: { id: -600, type: "group" }, text: "hi" }) } },

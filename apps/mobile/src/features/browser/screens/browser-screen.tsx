@@ -26,7 +26,7 @@ import { KeyboardAvoidingView } from "react-native-keyboard-controller";
 import Animated, { type CSSTransitionProperties, cubicBezier, FadeIn, FadeOut } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useUniwind } from "uniwind";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { ChatGlassButton, ChatGlassIconButton } from "@/features/chat/components/chat-glass-icon-button";
 import {
   useAgentBrowserTab,
@@ -506,7 +506,7 @@ function BrowserView({
             className="min-w-0 shrink flex-row items-center gap-2 pr-3.5 pl-2.5"
             style={{ height: TITLE_HEIGHT }}
           >
-            <BloubAvatar
+            <RobotAvatar
               agentId={agent.id}
               serverId={agent.serverId}
               hue={agent.avatarHue}
@@ -523,7 +523,7 @@ function BrowserView({
       </MenuView>
     ) : (
       <View className="min-w-0 shrink flex-row items-center gap-2" accessibilityRole="header">
-        <BloubAvatar
+        <RobotAvatar
           agentId={agent.id}
           serverId={agent.serverId}
           hue={agent.avatarHue}

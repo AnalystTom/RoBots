@@ -3,6 +3,7 @@ import type { HostReleaseStatus, UpdateStatus } from "@openbot/contracts/ipc";
 import { isNewerRelease, isValidSemver } from "@openbot/contracts/release-version";
 import { Deferred, Effect, Exit, Schema } from "effect";
 import { parse } from "yaml";
+import { RELEASE_FEED_BASE_URL } from "./download-url";
 
 class ReleaseCheckFailed extends Schema.TaggedError<ReleaseCheckFailed>()("ReleaseCheckFailed", {}) {}
 
@@ -18,17 +19,17 @@ function releaseTarget(platform: NodeJS.Platform, arch: string): ReleaseTarget |
   if (platform === "linux")
     return {
       feed: arch === "arm64" ? "latest-linux-arm64.yml" : "latest-linux.yml",
-      asset: (version) => `OpenBot-${version}-${arch === "x64" ? "x86_64" : "arm64"}.AppImage`,
+      asset: (version) => `RoBots-${version}-${arch === "x64" ? "x86_64" : "arm64"}.AppImage`,
     };
   if (platform === "darwin")
     return {
       feed: "latest-mac.yml",
-      asset: (version) => `OpenBot-${version}-${arch}.zip`,
+      asset: (version) => `RoBots-${version}-${arch}.zip`,
     };
   if (platform === "win32" && arch === "x64")
     return {
       feed: "latest.yml",
-      asset: (version) => `OpenBot-${version}-x64.exe`,
+      asset: (version) => `RoBots-${version}-x64.exe`,
     };
   return null;
 }
@@ -106,12 +107,12 @@ export class HostReleaseService {
     }).pipe(
       Effect.catch(() =>
         Effect.sync(() => {
-          this.#phase = "error";
+          this.#phase = "idle";
         }),
       ),
       Effect.onExit(() =>
         Effect.gen({ self: this }, function* () {
-          if (this.#phase === "checking") this.#phase = "error";
+          if (this.#phase === "checking") this.#phase = "idle";
           yield* Deferred.done(pending, Exit.succeed(this.snapshot()));
           this.#pending = null;
         }),
@@ -122,7 +123,7 @@ export class HostReleaseService {
 }
 
 async function fetchLatestRelease(target: ReleaseTarget, request: typeof fetch, signal: AbortSignal): Promise<string> {
-  const response = await request(`https://github.com/nightly-labs/openbot/releases/latest/download/${target.feed}`, {
+  const response = await request(`${RELEASE_FEED_BASE_URL}/${target.feed}`, {
     signal: AbortSignal.any([signal, AbortSignal.timeout(15_000)]),
   });
   if (!response.ok || !response.body) {

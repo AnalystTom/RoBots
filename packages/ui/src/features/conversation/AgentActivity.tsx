@@ -92,7 +92,6 @@ export function AgentActivityIndicator(props: {
   const mood = () => (props.waitingFor ? "connecting" : "working");
   const waiting = () => (props.waitingFor ? "true" : undefined);
   const plain = () => (props.plain ? "true" : undefined);
-  const avatarActivity = () => (props.plain && !props.waitingFor ? (props.activity ?? null) : undefined);
   const shownSteps = () => (props.plain && !props.stepsOpenByDefault ? undefined : props.steps);
   const elapsedMs = createElapsed(() => (props.phase === "exiting" ? undefined : props.since));
   const elapsed = createMemo(() => {
@@ -118,7 +117,7 @@ export function AgentActivityIndicator(props: {
         stepsOpenByDefault={props.stepsOpenByDefault}
         live={props.phase !== "exiting"}
       >
-        <AgentAvatar agent={props.agent} mood={mood()} activity={avatarActivity()} class="agent-activity-avatar" />
+        <AgentAvatar agent={props.agent} mood={mood()} class="agent-activity-avatar" />
         <Show
           when={plain()}
           fallback={

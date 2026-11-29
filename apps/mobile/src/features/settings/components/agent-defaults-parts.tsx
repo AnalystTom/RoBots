@@ -2,7 +2,7 @@ import type { AgentDefaultChoice, AgentDefaultSetting, AgentDefaultsOverview } f
 import type { MobileTranslate } from "@openbot/i18n/mobile";
 import { Typography } from "heroui-native";
 import { View } from "react-native";
-import { BloubAvatar } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatar } from "@/features/agents/components/robot-avatar";
 import { agentDefaultOn, type useAgentDefaults } from "@/features/settings/model/agent-defaults";
 import type { MobileAgent } from "@/features/workspace/context/mobile-workspace-context";
 import { useText } from "@/shared/lib/text";
@@ -53,14 +53,13 @@ export function AgentDefaultsError({ error }: { error: string | null }) {
 export function AgentDefaultsAvatar({ agent }: { agent: MobileAgent }) {
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <BloubAvatar
+      <RobotAvatar
         agentId={agent.id}
         serverId={agent.serverId}
         hue={agent.avatarHue}
         color={agent.avatarColor}
         seed={agent.avatarSeed}
         size={AVATAR_SIZE}
-        animateIdle={false}
       />
     </View>
   );

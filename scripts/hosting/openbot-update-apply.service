@@ -1,5 +1,5 @@
 [Unit]
-Description=Apply a staged OpenBot update
+Description=Apply a staged RoBots update
 Before=openbot.service
 
 [Service]

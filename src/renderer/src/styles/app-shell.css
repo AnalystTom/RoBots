@@ -2672,22 +2672,8 @@ textarea {
   pointer-events: none;
 }
 
-.bloub-avatar-svg > g:nth-of-type(2) > path:first-child {
-  stroke: var(--agent-avatar-outline, transparent);
-  stroke-width: calc(var(--agent-avatar-outline-width, 1.5px) * 2);
-  stroke-linejoin: round;
-  paint-order: stroke fill;
-  vector-effect: non-scaling-stroke;
-}
-
-.bloub-avatar-svg:has(image) {
-  --agent-avatar-ring-color: var(--agent-avatar-outline, transparent);
-  --agent-avatar-ring-width: var(--agent-avatar-outline-width, 1.5px);
-
-  filter: drop-shadow(var(--agent-avatar-ring-width) 0 0 var(--agent-avatar-ring-color))
-    drop-shadow(calc(-1 * var(--agent-avatar-ring-width)) 0 0 var(--agent-avatar-ring-color))
-    drop-shadow(0 var(--agent-avatar-ring-width) 0 var(--agent-avatar-ring-color))
-    drop-shadow(0 calc(-1 * var(--agent-avatar-ring-width)) 0 var(--agent-avatar-ring-color));
+.agent-avatar[data-avatar="robot"] {
+  box-shadow: 0 0 0 var(--agent-avatar-outline-width, 1.5px) var(--agent-avatar-outline, transparent);
 }
 
 .agent-avatar-custom {
@@ -2717,7 +2703,7 @@ textarea {
   }
 }
 
-.agent-avatar[data-avatar="image"][data-mood="asleep"] {
+.agent-avatar[data-mood="asleep"] {
   opacity: 0.6;
 }
 

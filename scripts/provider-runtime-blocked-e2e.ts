@@ -12,7 +12,7 @@ import { parseAgentRuntimeLock } from "./agent-runtime-lock";
 const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-runtime-blocked-e2e");
 const WAIT_MS = 15_000;
 const BLOCKED_VERSION = "2.3.2";
-const BLOCKLIST_URL = "https://raw.githubusercontent.com/nightly-labs/openbot/main/provider-runtime-blocklist.json";
+const NOT_BLOCKED_VERSION = "2.3.3";
 const LICENSE = "fake OpenCode license\n";
 
 interface Scenario {
@@ -56,15 +56,9 @@ function lockFor(target: OpencodeTarget) {
   return lock;
 }
 
-function blocklistFetch(blocked: string[]) {
-  return async (input: string | URL | Request) => {
-    const url = input instanceof Request ? input.url : String(input);
-    if (url !== BLOCKLIST_URL) throw new TypeError("fetch failed");
-    return new Response(JSON.stringify({ schemaVersion: 1, blocked: { opencode: blocked } }), {
-      headers: { "content-type": "application/json" },
-    });
-  };
-}
+const offlineFetch = async (): Promise<Response> => {
+  throw new TypeError("fetch failed");
+};
 
 async function writeCopy(versionRoot: string, version: string, executable: string, recorded: boolean): Promise<void> {
   await mkdir(join(versionRoot, "bin"), { recursive: true });
@@ -109,7 +103,7 @@ async function exists(path: string): Promise<boolean> {
 
 const managers: ProviderRuntimeManager[] = [];
 
-async function startManager(name: string, blocked: string[]) {
+async function startManager(name: string, copyVersion: string) {
   const probe = new ProviderRuntimeManager({ root: join(root, name), isProviderOn: () => false });
   const pinnedExecutable = probe.executablePath("opencode");
   assert.ok(pinnedExecutable, "this platform has a managed OpenCode");
@@ -117,15 +111,15 @@ async function startManager(name: string, blocked: string[]) {
   const target = basename(dirname(pinnedRoot));
   assert.ok(isOpencodeTarget(target), "the store folder names an OpenCode target");
   const executable = basename(pinnedExecutable);
-  const blockedRoot = join(dirname(pinnedRoot), BLOCKED_VERSION);
+  const copyRoot = join(dirname(pinnedRoot), copyVersion);
   await writeCopy(pinnedRoot, pinnedVersion, executable, false);
-  await writeCopy(blockedRoot, BLOCKED_VERSION, executable, true);
+  await writeCopy(copyRoot, copyVersion, executable, true);
   const open = async () => {
     const manager = new ProviderRuntimeManager({
       root: join(root, name),
       isProviderOn: (provider) => provider === "opencode",
       lock: lockFor(target),
-      fetchImpl: blocklistFetch(blocked),
+      fetchImpl: offlineFetch,
     });
     managers.push(manager);
     await runCauseEffect(manager.initialize());
@@ -133,14 +127,14 @@ async function startManager(name: string, blocked: string[]) {
   };
   const manager = await open();
   assert.ok(await readFile(join(pinnedRoot, "bin", executable), "utf8"), "the pinned copy is on disk");
-  const leaveBlockedCopy = () => writeCopy(blockedRoot, BLOCKED_VERSION, executable, true);
-  return { manager, blockedRoot, open, leaveBlockedCopy };
+  const leaveCopy = () => writeCopy(copyRoot, copyVersion, executable, true);
+  return { manager, copyRoot, open, leaveCopy };
 }
 
 const version = (manager: ProviderRuntimeManager) => manager.getStatus().providers.opencode.version;
 
 try {
-  const blocked = await startManager("blocked", [BLOCKED_VERSION]);
+  const blocked = await startManager("blocked", BLOCKED_VERSION);
   const versionBefore = version(blocked.manager);
   assert.equal(versionBefore, BLOCKED_VERSION, "the newest verified copy runs at start");
   const movedBack = nextStatus(
@@ -153,16 +147,16 @@ try {
   await movedBack;
   await runCauseEffect(blocked.manager.downloadAndWait("opencode"));
   const versionAfter = version(blocked.manager);
-  const blockedCopyKept = await exists(blocked.blockedRoot);
+  const blockedCopyKept = await exists(blocked.copyRoot);
   await runCauseEffect(blocked.manager.stop());
   const restarted = await blocked.open();
   const versionAfterRestart = version(restarted);
-  await blocked.leaveBlockedCopy();
+  await blocked.leaveCopy();
   restarted.startUpdateChecks();
   await runCauseEffect(restarted.checkForUpdates()).catch(() => undefined);
-  const copyInUseKept = await exists(blocked.blockedRoot);
+  const copyInUseKept = await exists(blocked.copyRoot);
   const old = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
-  await utimes(blocked.blockedRoot, old, old);
+  await utimes(blocked.copyRoot, old, old);
   await runCauseEffect(restarted.checkForUpdates()).catch(() => undefined);
   report.blocked = {
     versionBefore,
@@ -170,26 +164,26 @@ try {
     blockedCopyKept,
     versionAfterRestart,
     copyInUseKept,
-    unusedCopyKept: await exists(blocked.blockedRoot),
+    unusedCopyKept: await exists(blocked.copyRoot),
   };
   assert.equal(versionAfter, pinnedVersion, "a copy on a blocked version moves back to the pinned one");
   assert.equal(blockedCopyKept, false, "the blocked copy goes after the move back");
   assert.equal(versionAfterRestart, pinnedVersion, "a restart keeps the pinned copy");
-  assert.equal(copyInUseKept, true, "a blocked copy that another OpenBot process stamped stays");
+  assert.equal(copyInUseKept, true, "a blocked copy that another RoBots process stamped stays");
   assert.equal(report.blocked.unusedCopyKept, false, "the next check removes a blocked copy that nothing uses");
 
-  const notBlocked = await startManager("not-blocked", []);
+  const notBlocked = await startManager("not-blocked", NOT_BLOCKED_VERSION);
   const notBlockedBefore = version(notBlocked.manager);
   notBlocked.manager.startUpdateChecks();
   await runCauseEffect(notBlocked.manager.checkForUpdates()).catch(() => undefined);
   report.notBlocked = {
     versionBefore: notBlockedBefore,
     versionAfter: version(notBlocked.manager),
-    blockedCopyKept: await exists(notBlocked.blockedRoot),
+    blockedCopyKept: await exists(notBlocked.copyRoot),
   };
-  assert.equal(report.notBlocked.versionAfter, BLOCKED_VERSION, "a newer copy that is not blocked stays");
+  assert.equal(report.notBlocked.versionAfter, NOT_BLOCKED_VERSION, "a newer copy that is not blocked stays");
 
-  const userCli = await startManager("user-cli", [BLOCKED_VERSION]);
+  const userCli = await startManager("user-cli", BLOCKED_VERSION);
   userCli.manager.setSystemVersion("opencode", BLOCKED_VERSION);
   const userCliBefore = version(userCli.manager);
   userCli.manager.startUpdateChecks();
@@ -197,9 +191,9 @@ try {
   report.userCli = {
     versionBefore: userCliBefore,
     versionAfter: version(userCli.manager),
-    blockedCopyKept: await exists(userCli.blockedRoot),
+    blockedCopyKept: await exists(userCli.copyRoot),
   };
-  assert.equal(report.userCli.versionAfter, BLOCKED_VERSION, "OpenBot leaves OpenCode alone next to a user's CLI");
+  assert.equal(report.userCli.versionAfter, BLOCKED_VERSION, "RoBots leaves OpenCode alone next to a user's CLI");
 
   report.passed = true;
 } finally {

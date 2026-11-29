@@ -2,10 +2,10 @@
 ARG BASE=ubuntu:24.04@sha256:a853f94d226358a79c740cfc7bce0c289748f3fe3488d921d038ccd752c61b60
 
 FROM ${BASE} AS release
-COPY OpenBot.AppImage /tmp/OpenBot.AppImage
+COPY RoBots.AppImage /tmp/RoBots.AppImage
 WORKDIR /tmp
-RUN chmod 0700 OpenBot.AppImage \
-  && ./OpenBot.AppImage --appimage-extract >/dev/null \
+RUN chmod 0700 RoBots.AppImage \
+  && ./RoBots.AppImage --appimage-extract >/dev/null \
   && chmod -R u+rwX,go=rX squashfs-root \
   && test -x squashfs-root/resources/hosting/openbot-container
 
@@ -28,8 +28,8 @@ RUN install -d -m 0755 /opt/OpenBot/hosted \
 
 ARG VERSION=unknown
 ARG REVISION=unknown
-LABEL org.opencontainers.image.title=OpenBot \
-  org.opencontainers.image.source=https://github.com/nightly-labs/openbot \
+LABEL org.opencontainers.image.title=RoBots \
+  org.opencontainers.image.source=https://github.com/AnalystTom/robots-openbot \
   org.opencontainers.image.licenses=PolyForm-Noncommercial-1.0.0 \
   org.opencontainers.image.version=${VERSION} \
   org.opencontainers.image.revision=${REVISION}

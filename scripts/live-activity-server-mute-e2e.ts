@@ -61,7 +61,7 @@ const native = {
   setSealKeys: () => undefined,
   saveAvatar: (name: string) => name,
   hasAvatar: () => true,
-  renderBloub: () => null,
+  renderAvatar: () => null,
   removeAvatars: () => undefined,
 };
 

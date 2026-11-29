@@ -60,8 +60,8 @@ import { AgentRuntimeFields, useProviderAccounts } from "@/features/agents/compo
 import { AgentSessionSettingsSection } from "@/features/agents/components/agent-session-settings";
 import { AgentSharedTables } from "@/features/agents/components/agent-shared-tables";
 import { AgentTasksRow } from "@/features/agents/components/agent-tasks-row";
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
 import { InstructionsLimit, instructionsTooLong } from "@/features/agents/components/instructions-limit";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import { useAgentAccessLevel } from "@/features/servers/model/use-server-roles";
 import { SettingsGroupRow, SettingsRow, SettingsSection } from "@/features/settings/components/settings-content";
 import { RowIcon } from "@/features/settings/components/settings-row-icon";
@@ -352,7 +352,7 @@ function AgentForm({
                 });
               }}
             >
-              <BloubAvatarPreview
+              <RobotAvatarPreview
                 agentId={agent.id}
                 serverId={agent.serverId}
                 seed={avatarSeed}

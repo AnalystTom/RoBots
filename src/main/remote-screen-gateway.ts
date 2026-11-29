@@ -242,9 +242,16 @@ export class RemoteScreenGateway {
       activeSessions: this.#sessions.size,
       message: null,
     };
-    if (this.#options.platform !== "darwin" || !this.#options.runtimePaths) {
+    if (this.#options.platform === "linux") {
+      result.guiSession = this.#linuxWithoutX11 ? "blocked" : "allowed";
+      if (this.#linuxWithoutX11) {
+        result.message = sourceText("status.remote.setupLinuxNeedsX11");
+        return result;
+      }
+    }
+    if (this.#options.platform === "win32" || !this.#options.runtimePaths) {
       result.message =
-        this.#options.platform !== "darwin"
+        this.#options.platform === "win32"
           ? sourceText("status.remote.setupMacOnly")
           : sourceText("status.remote.setupInstallHost");
       return result;
@@ -256,6 +263,10 @@ export class RemoteScreenGateway {
           const attempt0 = yield* Effect.gen({ self: this }, function* () {
             yield* this.#ensureRuntime();
             result.service = "allowed";
+            if (this.#options.platform === "linux") {
+              result.displays = this.#runtimeState?.displays.length ? "allowed" : "unavailable";
+              return result;
+            }
             if (!this.#runtime?.checkSetup) {
               result.message = sourceText("status.remote.setupUpdateRuntime");
               return result;
@@ -289,7 +300,11 @@ export class RemoteScreenGateway {
           }).pipe(Effect.result);
           if (Result.isFailure(attempt0)) {
             result.service = "failed";
-            result.message = sourceText("status.remote.setupServiceFailed");
+            result.message = sourceText(
+              this.#options.platform === "linux"
+                ? "status.remote.setupLinuxServiceFailed"
+                : "status.remote.setupServiceFailed",
+            );
           } else if (attempt0.success !== undefined) return attempt0.success;
         }),
       () =>
@@ -771,7 +786,7 @@ export class RemoteScreenGateway {
               Effect.sync(() =>
                 this.#options.onDiagnostic?.(
                   "sunshine",
-                  `OpenBot: the encoder choice was not saved: ${describeCause(cause)}\n`,
+                  `RoBots: the encoder choice was not saved: ${describeCause(cause)}\n`,
                 ),
               ),
             ),
@@ -895,7 +910,7 @@ export class RemoteScreenGateway {
           if (message.includes("FatalDescription")) {
             this.#options.onDiagnostic?.(
               "moonlight",
-              `OpenBot: Moonlight rejected remote session ${session.snapshot.id}: ${message.slice(0, 500)}\n`,
+              `RoBots: Moonlight rejected remote session ${session.snapshot.id}: ${message.slice(0, 500)}\n`,
             );
             this.#audit(session, "error", "moonlight_stream_rejected");
           }
@@ -1138,7 +1153,7 @@ export class RemoteScreenGateway {
     const cause = error instanceof RemoteRuntimeStartError ? error.cause : error;
     this.#options.onDiagnostic?.(
       stage === "sunshine" ? "sunshine" : "moonlight",
-      `OpenBot: the remote desktop runtime did not start (${stage ?? "runtime"}): ${describeCause(cause)}\n`,
+      `RoBots: the remote desktop runtime did not start (${stage ?? "runtime"}): ${describeCause(cause)}\n`,
     );
     if (stage === "sunshine" && this.#runtime?.windowsCaptureDenied?.())
       return new RemoteScreenError(503, "host_unavailable", sourceText("error.remote.windowsCaptureDenied"));
@@ -1377,7 +1392,7 @@ function sendViewer(
   const sessionPath = TEAM_API_ROUTES.remoteScreen.session(sessionId);
   const hostId = runtime.hostIds[streamerSlot - 1] ?? runtime.hostId;
   const target = `${sessionPath}/moonlight/stream.html?hostId=${hostId}&appId=${runtime.desktopAppId}`;
-  const html = `<!doctype html><meta charset="utf-8"><title>OpenBot Moonlight Remote</title><meta name="color-scheme" content="dark"><style>html,body{margin:0;width:100%;height:100%;background:#090b0c;color:#fff;font:14px system-ui}main{display:grid;place-items:center;height:100%}</style><main>Connecting…</main><script type="module">const grant=new URL(location.href).hash.slice(1);history.replaceState(null,"",location.pathname);const response=await fetch(${JSON.stringify(`${sessionPath}/authorize`)},{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({grant})});if(!response.ok){document.querySelector("main").textContent="Remote access expired";const refused=()=>parent.postMessage(${JSON.stringify({ source: "openbot-moonlight", type: "viewer-state", sessionId, state: "error" })},"*");document.readyState==="complete"?refused():addEventListener("load",refused);throw new Error("grant rejected")}location.replace(${JSON.stringify(target)});</script>`;
+  const html = `<!doctype html><meta charset="utf-8"><title>RoBots Moonlight Remote</title><meta name="color-scheme" content="dark"><style>html,body{margin:0;width:100%;height:100%;background:#090b0c;color:#fff;font:14px system-ui}main{display:grid;place-items:center;height:100%}</style><main>Connecting…</main><script type="module">const grant=new URL(location.href).hash.slice(1);history.replaceState(null,"",location.pathname);const response=await fetch(${JSON.stringify(`${sessionPath}/authorize`)},{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({grant})});if(!response.ok){document.querySelector("main").textContent="Remote access expired";const refused=()=>parent.postMessage(${JSON.stringify({ source: "openbot-moonlight", type: "viewer-state", sessionId, state: "error" })},"*");document.readyState==="complete"?refused():addEventListener("load",refused);throw new Error("grant rejected")}location.replace(${JSON.stringify(target)});</script>`;
   response.writeHead(200, {
     "Content-Type": "text/html; charset=utf-8",
     "Content-Security-Policy":

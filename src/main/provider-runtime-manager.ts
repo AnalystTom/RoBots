@@ -72,7 +72,7 @@ import {
 import { ProviderRuntimeFailure, runtimeIO, runtimeSync } from "./provider-runtime-effects";
 import {
   type BlockedVersions,
-  fetchBlockedVersions,
+  BUNDLED_BLOCKED_VERSIONS,
   latestRelease,
   readLimitedBody,
 } from "./provider-runtime-releases";
@@ -159,7 +159,7 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
     signal: AbortSignal,
     onWait: () => void,
   ) => Effect.Effect<void, ProviderRuntimeFailure>;
-  #blocked: BlockedVersions = new Map();
+  readonly #blocked: BlockedVersions = BUNDLED_BLOCKED_VERSIONS;
   #check: Deferred.Deferred<void, ProviderRuntimeFailure> | null = null;
   readonly #scope = Scope.makeUnsafe();
   #checkTimer: NodeJS.Timeout | null = null;
@@ -404,27 +404,20 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
   }
   #runCheck(target: RuntimeTarget): Effect.Effect<void, ProviderRuntimeFailure> {
     return Effect.gen({ self: this }, function* (): Effect.fn.Return<void, ProviderRuntimeFailure> {
-      const [blocked, releases] = yield* Effect.all(
-        [
-          Effect.result(fetchBlockedVersions(this.#fetch)),
-          Effect.forEach(
-            PROVIDERS,
-            (provider) =>
-              Effect.result(
-                latestRelease(provider, { target, lock: this.#lock, fetch: this.#fetch }).pipe(
-                  Effect.tap((release) =>
-                    Effect.sync(() => {
-                      this.#latest.set(provider, release);
-                    }),
-                  ),
-                ),
+      const releases = yield* Effect.forEach(
+        PROVIDERS,
+        (provider) =>
+          Effect.result(
+            latestRelease(provider, { target, lock: this.#lock, fetch: this.#fetch }).pipe(
+              Effect.tap((release) =>
+                Effect.sync(() => {
+                  this.#latest.set(provider, release);
+                }),
               ),
-            { concurrency: "unbounded" },
+            ),
           ),
-        ],
         { concurrency: "unbounded" },
       );
-      if (Result.isSuccess(blocked)) this.#blocked = blocked.success;
       yield* this.#startAutomaticUpdates(target);
       yield* Effect.forEach(
         this.#stopping ? [] : PROVIDERS.filter((provider) => !this.#tasks.has(provider)),
@@ -702,19 +695,9 @@ export class ProviderRuntimeManager extends EventEmitter<ProviderRuntimeManagerE
     );
   }
   #findLatestRelease(provider: ManagedProviderId, target: RuntimeTarget): Effect.Effect<void> {
-    const lookups = [
-      fetchBlockedVersions(this.#fetch).pipe(
-        Effect.tap((blocked) =>
-          Effect.sync(() => {
-            this.#blocked = blocked;
-          }),
-        ),
-      ),
-      latestRelease(provider, { target, lock: this.#lock, fetch: this.#fetch }).pipe(
-        Effect.tap((release) => Effect.sync(() => this.#latest.set(provider, release))),
-      ),
-    ];
-    return Effect.forEach(lookups, (lookup) => Effect.ignore(lookup), { concurrency: "unbounded", discard: true }).pipe(
+    return latestRelease(provider, { target, lock: this.#lock, fetch: this.#fetch }).pipe(
+      Effect.tap((release) => Effect.sync(() => this.#latest.set(provider, release))),
+      Effect.ignore,
       Effect.timeoutOrElse({ duration: RELEASE_CHECK_WAIT_MS, orElse: () => Effect.void }),
     );
   }

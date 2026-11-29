@@ -17,7 +17,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { BloubAvatarPreview } from "@/features/agents/components/bloub-avatar";
+import { RobotAvatarPreview } from "@/features/agents/components/robot-avatar";
 import { HERO_LANDS_MS, HeroSlot } from "@/features/onboarding/components/onboarding-hero";
 import {
   arriveEntering,
@@ -327,12 +327,11 @@ export function AgentStep({
                   leaving={leaving}
                   onPress={() => moveTo(index)}
                 >
-                  <BloubAvatarPreview
+                  <RobotAvatarPreview
                     seed={item.avatarSeed}
                     hue={item.avatarHue}
                     size={AVATAR_SIZE}
                     mood={index === smiling ? "responded" : "idle"}
-                    animateIdle={live(index)}
                   />
                 </StageItem>
               ))}

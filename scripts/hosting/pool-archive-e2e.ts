@@ -263,14 +263,14 @@ async function rootPassword(machine: Vps) {
 
 async function newestRelease() {
   const body = JSON.parse(
-    execFileSync("gh", ["api", "repos/nightly-labs/openbot/releases/latest"], {
+    execFileSync("gh", ["api", "repos/AnalystTom/robots-openbot/releases/latest"], {
       encoding: "utf8",
       maxBuffer: 16 * 1024 * 1024,
     }),
   );
   const release = releaseSchema.parse(body);
   const version = release.tag_name.replace(/^v/u, "");
-  const asset = release.assets.find((item) => item.name === `OpenBot-${version}-x86_64.AppImage`);
+  const asset = release.assets.find((item) => item.name === `RoBots-${version}-x86_64.AppImage`);
   const sha256 = asset?.digest?.replace(/^sha256:/u, "") ?? "";
   if (!asset || !/^[0-9a-f]{64}$/u.test(sha256)) throw new Error(`Release ${version} has no AppImage with a SHA-256.`);
   return { version, url: asset.browser_download_url, sha256 };
@@ -363,9 +363,9 @@ async function main() {
     await step("run a server with customer files", () =>
       remote(machine, "bash -s", { input: SEED(randomUUID(), extraGb) }),
     );
-    const before = (await step("check that OpenBot runs", () => remote(machine, "bash -s", { input: RUNS }).trim()))
+    const before = (await step("check that RoBots runs", () => remote(machine, "bash -s", { input: RUNS }).trim()))
       .result;
-    checks.push({ name: "OpenBot runs before the archive", pass: before === "runs", detail: before });
+    checks.push({ name: "RoBots runs before the archive", pass: before === "runs", detail: before });
     serverBytes = Number(remote(machine, SERVER_BYTES).trim());
 
     uploadId = (await step("start the B2 upload", () => startUpload(b2, objectKey))).result;
@@ -453,7 +453,7 @@ async function main() {
 
     await step("start", () => remote(machine, `bash ${MACHINE_HOSTING}/move-from-boat.sh start`));
     const after = remote(machine, "bash -s", { input: RUNS }).trim();
-    checks.push({ name: "OpenBot runs after the import", pass: after === "runs", detail: after });
+    checks.push({ name: "RoBots runs after the import", pass: after === "runs", detail: after });
 
     await step("delete the archive in B2", async () => {
       const answer = await deleteArchive(b2, objectKey, versionId);

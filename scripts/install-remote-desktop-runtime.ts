@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cp, mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { cp, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createOpenBotLogger } from "@openbot/logging";
@@ -83,8 +83,7 @@ export async function installRemoteDesktopRuntime(
     const extracted = join(temporaryRoot, "extracted");
     await writeFile(archive, archiveBytes);
     listArchiveEntries(archive);
-    await mkdir(extracted, { recursive: true });
-    execFileSync("tar", ["-xzf", archive, "-C", extracted, "--no-same-owner"], { stdio: "inherit" });
+    await extractRuntimeArchive(archive, extracted);
     const extractedRuntime = join(extracted, "remote-desktop-runtime");
     await rejectNonRegularFiles(extractedRuntime);
     await verifyRuntimeTree(extractedRuntime, target, lock);
@@ -95,6 +94,12 @@ export async function installRemoteDesktopRuntime(
   }
   logger.info(`Installed the pinned ${target} remote desktop runtime.`);
   return "installed";
+}
+
+export async function extractRuntimeArchive(archive: string, destination: string): Promise<void> {
+  await mkdir(destination, { recursive: true });
+  execFileSync("tar", ["-xzf", archive, "-C", destination, "--no-same-owner"], { stdio: "inherit" });
+  await makeTreeUserWritable(destination);
 }
 
 export function validateGitHubRelease(release: GitHubRelease, expectedTag: string): void {
@@ -178,6 +183,25 @@ async function verifyChecksumFile(root: string, fileName: string): Promise<void>
     const path = join(root, ...name.split("/"));
     if (sha256(await readFile(path)) !== match[1]) throw new Error(`Invalid runtime checksum for ${name}.`);
   }
+}
+
+async function assertOwnerWritable(path: string): Promise<void> {
+  if (((await stat(path)).mode & 0o200) === 0) throw new Error(`Runtime path is not user-writable: ${path}`);
+}
+
+async function assertTreeUserWritable(root: string): Promise<void> {
+  await assertOwnerWritable(root);
+  for (const entry of await readdir(root, { withFileTypes: true })) {
+    const path = join(root, entry.name);
+    if (entry.isDirectory()) await assertTreeUserWritable(path);
+    else if (entry.isFile()) await assertOwnerWritable(path);
+  }
+}
+
+async function makeTreeUserWritable(root: string): Promise<void> {
+  if (process.platform === "win32") return;
+  execFileSync("chmod", ["-R", "u+rwX", root]);
+  await assertTreeUserWritable(root);
 }
 
 async function installRuntimeTree(source: string, destination: string, target: RemoteDesktopTarget): Promise<void> {

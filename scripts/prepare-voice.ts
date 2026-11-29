@@ -10,6 +10,7 @@ import {
   VOICE_SESSION_CONFIGS,
   VOICE_SPEECH_DETECTOR,
 } from "../src/main/voice-model-service";
+import { resolveBuildArchitecture, resolveBuildPlatform } from "./build-target";
 import { elfSearchPaths, ORIGIN_SEARCH_PATH } from "./elf-search-paths";
 
 const logger = createOpenBotLogger("prepare-voice");
@@ -60,7 +61,9 @@ const runtimeRoot = join(buildRoot, "runtime");
 const modelRoot = join(buildRoot, "model");
 const runtimeMarker = join(buildRoot, "runtime-package.txt");
 const runtimeOnly = process.argv.includes("--runtime-only");
-const target = `${process.platform}-${process.arch}`;
+const targetPlatform = resolveBuildPlatform(process.argv, process.platform);
+const targetArch = resolveBuildArchitecture(process.argv, process.arch);
+const target = `${targetPlatform}-${targetArch}`;
 const runtimePackage = RUNTIME_PACKAGES[target];
 
 if (!runtimePackage) {
@@ -69,6 +72,10 @@ if (!runtimePackage) {
   );
 }
 
+if (process.argv.includes("--dry-run")) {
+  process.stdout.write(`${target}\n`);
+  process.exit(0);
+}
 requireCommand("tar", ["--version"]);
 await prepareRuntime(runtimePackage);
 await writeSessionConfigs();
@@ -104,7 +111,7 @@ async function prepareRuntime(runtime: RuntimePackage): Promise<void> {
     await mkdir(runtimeRoot, { recursive: true });
     for (const file of runtime.files) {
       copyFileSync(join(extractRoot, "package", file), join(runtimeRoot, file));
-      if (process.platform === "linux") pinSearchPathToOrigin(join(runtimeRoot, file));
+      if (targetPlatform === "linux") pinSearchPathToOrigin(join(runtimeRoot, file));
     }
     await writeFile(runtimeMarker, `${marker}\n`);
   } finally {

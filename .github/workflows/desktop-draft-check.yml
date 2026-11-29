@@ -1,0 +1,24 @@
+name: Desktop draft check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - scripts/desktop-draft-release.sh
+      - scripts/desktop-draft-check.ts
+      - scripts/build-target.ts
+      - scripts/prepare-voice.ts
+      - scripts/verify-remote-desktop-runtime.ts
+      - scripts/install-remote-desktop-runtime.ts
+      - electron-builder.yml
+      - package.json
+      - .github/workflows/desktop-draft-*.yml
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    uses: AnalystTom/ci/.github/workflows/node-check.yml@v1
+    with:
+      scripts: check:desktop-draft

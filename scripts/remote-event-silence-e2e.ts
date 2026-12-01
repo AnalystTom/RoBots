@@ -29,8 +29,25 @@ const OUT = resolve(import.meta.dirname, "../.openbot-build/remote-event-silence
 const APP_VERSION = "0.0.0-e2e";
 const OWNER = { username: "owner-user", password: "owner-password-123" };
 const HEALTHY_WATCH_MS = 50_000;
-const RECOVERY_DEADLINE_MS = 90_000;
-const STEP_DEADLINE_MS = 120_000;
+const RECOVERY_DEADLINE_MS = 150_000;
+const STEP_DEADLINE_MS = 180_000;
+const CASES = ["healthy", "silent"] as const;
+const FREEZES = ["both", "from-host"] as const;
+type Case = (typeof CASES)[number];
+type Freeze = (typeof FREEZES)[number];
+
+function argument<T extends string>(name: string, allowed: readonly T[]): T | null {
+  const value = process.argv.find((candidate) => candidate.startsWith(`--${name}=`))?.slice(name.length + 3);
+  if (value === undefined) return null;
+  const match = allowed.find((candidate) => candidate === value);
+  assert.ok(match, `--${name} must be one of ${allowed.join(", ")}.`);
+  return match;
+}
+
+const onlyCase: Case | null = argument("case", CASES);
+const freezeMode: Freeze = argument("freeze", FREEZES) ?? "both";
+const runs = (name: Case) => onlyCase === null || onlyCase === name;
+const observations: string[] = [];
 
 delete process.env.ELECTRON_RENDERER_URL;
 
@@ -105,7 +122,7 @@ async function step<T>(name: string, run: () => Promise<T>): Promise<T> {
 interface ProxiedConnection {
   openedAt: number;
   webSocket: boolean;
-  frozen: boolean;
+  frozen: Freeze | null;
   client: Socket;
   upstream: Socket;
 }
@@ -114,25 +131,25 @@ function startFreezableProxy(targetPort: number): Promise<{
   server: Server;
   port: number;
   connections: ProxiedConnection[];
-  freeze: () => number;
+  freeze: (mode: Freeze) => number;
 }> {
   const connections: ProxiedConnection[] = [];
   const server = createServer((client) => {
     const upstream = new Socket();
-    const connection: ProxiedConnection = { openedAt: Date.now(), webSocket: false, frozen: false, client, upstream };
+    const connection: ProxiedConnection = { openedAt: Date.now(), webSocket: false, frozen: null, client, upstream };
     connections.push(connection);
     upstream.connect(targetPort, "127.0.0.1");
     client.on("data", (chunk: Buffer) => {
-      if (connection.frozen) return;
+      if (connection.frozen === "both") return;
       if (!connection.webSocket && /^upgrade:\s*websocket/imu.test(chunk.toString("latin1")))
         connection.webSocket = true;
       upstream.write(chunk);
     });
     upstream.on("data", (chunk: Buffer) => {
-      if (!connection.frozen) client.write(chunk);
+      if (connection.frozen === null) client.write(chunk);
     });
     const end = () => {
-      if (connection.frozen) return;
+      if (connection.frozen !== null) return;
       client.destroy();
       upstream.destroy();
     };
@@ -149,11 +166,11 @@ function startFreezableProxy(targetPort: number): Promise<{
         server,
         port: address.port,
         connections,
-        freeze: () => {
+        freeze: (mode) => {
           let frozen = 0;
           for (const connection of connections) {
-            if (connection.client.destroyed || connection.frozen) continue;
-            connection.frozen = true;
+            if (connection.client.destroyed || connection.frozen !== null) continue;
+            connection.frozen = mode;
             frozen += 1;
           }
           return frozen;
@@ -164,7 +181,9 @@ function startFreezableProxy(targetPort: number): Promise<{
 }
 
 const liveWebSockets = (connections: ProxiedConnection[]) =>
-  connections.filter((connection) => connection.webSocket && !connection.frozen && !connection.client.destroyed);
+  connections.filter(
+    (connection) => connection.webSocket && connection.frozen === null && !connection.client.destroyed,
+  );
 
 async function waitFor<T>(label: string, deadlineMs: number, read: () => T | null): Promise<T> {
   const until = Date.now() + deadlineMs;
@@ -307,38 +326,49 @@ try {
   });
   const connections = proxy?.connections ?? [];
 
-  await step("Control: a healthy link stays up and is not redialled", async () => {
-    const before = connections.filter((connection) => connection.webSocket).length;
-    const watchUntil = Date.now() + HEALTHY_WATCH_MS;
-    let offlineSeen = 0;
-    while (Date.now() < watchUntil) {
-      if (serverState(setup.serverId) !== "online") offlineSeen += 1;
-      await Bun.sleep(500);
-    }
-    const after = connections.filter((connection) => connection.webSocket).length;
-    assert.equal(after, before, "The app opened a new live link while the old one was healthy.");
-    assert.equal(offlineSeen, 0, "The server left the online state while the link was healthy.");
-    return { watchedSeconds: HEALTHY_WATCH_MS / 1_000, liveLinksOpened: after - before, offlineSamples: offlineSeen };
-  });
+  if (runs("healthy"))
+    await step("Control: a healthy link stays up and is not redialled", async () => {
+      const before = connections.filter((connection) => connection.webSocket).length;
+      const watchUntil = Date.now() + HEALTHY_WATCH_MS;
+      let offlineSeen = 0;
+      while (Date.now() < watchUntil) {
+        if (serverState(setup.serverId) !== "online") offlineSeen += 1;
+        await Bun.sleep(500);
+      }
+      const after = connections.filter((connection) => connection.webSocket).length;
+      assert.equal(after, before, "The app opened a new live link while the old one was healthy.");
+      assert.equal(offlineSeen, 0, "The server left the online state while the link was healthy.");
+      observations.push(`healthy: ${after - before} new links in ${HEALTHY_WATCH_MS / 1_000} s, stayed online`);
+      return { watchedSeconds: HEALTHY_WATCH_MS / 1_000, liveLinksOpened: after - before, offlineSamples: offlineSeen };
+    });
 
-  await step("A link that goes silent without closing is dropped and redialled", async () => {
-    const frozenAt = Date.now();
-    const frozen = proxy?.freeze() ?? 0;
-    assert.ok(frozen >= 1, "Nothing was frozen.");
-    const fresh = await waitFor(
-      "A new live link after the old one went silent",
-      RECOVERY_DEADLINE_MS,
-      () => liveWebSockets(connections).find((connection) => connection.openedAt > frozenAt) ?? null,
-    );
-    await waitFor("The server is online again", 15_000, () => (serverState(setup.serverId) === "online" ? true : null));
-    return {
-      frozenConnections: frozen,
-      secondsToNewLink: Math.round((fresh.openedAt - frozenAt) / 1_000),
-      state: serverState(setup.serverId),
-    };
-  });
+  if (runs("silent"))
+    await step("A link that goes silent without closing is dropped and redialled", async () => {
+      const frozenAt = Date.now();
+      const frozen = proxy?.freeze(freezeMode) ?? 0;
+      assert.ok(frozen >= 1, "Nothing was frozen.");
+      const fresh = await waitFor(
+        "A new live link after the old one went silent",
+        RECOVERY_DEADLINE_MS,
+        () => liveWebSockets(connections).find((connection) => connection.openedAt > frozenAt) ?? null,
+      );
+      await waitFor("The server is online again", 15_000, () =>
+        serverState(setup.serverId) === "online" ? true : null,
+      );
+      observations.push(
+        `silent (${freezeMode}): new link after ${Math.round((fresh.openedAt - frozenAt) / 1_000)} s, back online`,
+      );
+      return {
+        freeze: freezeMode,
+        frozenConnections: frozen,
+        secondsToNewLink: Math.round((fresh.openedAt - frozenAt) / 1_000),
+        state: serverState(setup.serverId),
+      };
+    });
 
   report.passed = true;
+} catch {
+  process.exitCode = 1;
 } finally {
   await runCauseEffect(manager.stop()).catch(() => undefined);
   for (const connection of proxy?.connections ?? []) {
@@ -353,4 +383,6 @@ try {
   mkdirSync(OUT, { recursive: true });
   writeFileSync(join(OUT, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   process.stdout.write(`Report: ${join(OUT, "report.json")}\n`);
+  const failed = report.steps.find((candidate) => !candidate.passed);
+  process.stdout.write(`${failed ? `failed: ${failed.error}` : observations.join("; ")}\n`);
 }

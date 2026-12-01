@@ -37,6 +37,7 @@ import { RemoteProtocolError, RemoteRequestError } from "./remote-server-errors"
 import { requestJson } from "./remote-server-http";
 import type { RemoteServerDirectory, StoredRemoteServerView } from "./remote-server-store";
 import { RemoteWorkflowError, remoteDecode } from "./remote-service-effects";
+import { onWebSocketSilence } from "./websocket-silence";
 
 const REMOTE_EVENT_RECONNECT_BASE_MS = 1_000;
 const REMOTE_EVENT_RECONNECT_MAX_MS = 60_000;
@@ -481,11 +482,18 @@ export class RemoteEventStream {
       yield* Effect.callback<void, RemoteWorkflowError>((resume) => {
         const resolve = () => resume(Effect.void);
         const reject = (cause: unknown) => resume(Effect.fail(new RemoteWorkflowError({ cause })));
+        let stopSilenceWatch = () => {};
         socket.addEventListener(
           "open",
           () => {
             opened = true;
             openedAt = Date.now();
+            stopSilenceWatch = onWebSocketSilence(socket, () => {
+              closed.code = 1006;
+              if (this.#sockets.get(serverId) === socket) this.#sockets.delete(serverId);
+              socket.close(1000, "The host stopped answering");
+              resolve();
+            });
             this.#sockets.set(serverId, socket);
             this.#sendEventScope(serverId, socket);
             this.#connections.markConnected(serverId);
@@ -601,6 +609,7 @@ export class RemoteEventStream {
         socket.addEventListener(
           "close",
           (event) => {
+            stopSilenceWatch();
             closed.code = event.code;
             if (this.#sockets.get(serverId) === socket) {
               this.#sockets.delete(serverId);
@@ -610,6 +619,7 @@ export class RemoteEventStream {
           { once: true },
         );
         return Effect.sync(() => {
+          stopSilenceWatch();
           controller.signal.removeEventListener("abort", abort);
           socket.close(1000, "Client stopped");
         });

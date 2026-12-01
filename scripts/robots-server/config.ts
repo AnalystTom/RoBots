@@ -17,6 +17,13 @@ export interface RobotsServerConfig {
   robotsAccountUrl: string;
   localPorts: { account: number; signal: number; signalHealth: number; teamApi: number; hostDebug: number };
   tailnetPorts: { account: number; signal: number; host: number };
+  publicHosts: RobotsServerPublicHosts | null;
+}
+
+export interface RobotsServerPublicHosts {
+  account: string;
+  signal: string;
+  host: string;
 }
 
 interface RobotsServerUrls {
@@ -31,6 +38,7 @@ export const DEFAULT_ROBOTS_SERVER_CONFIG = {
   robotsAccountUrl: "https://app.tryrobots.app",
   localPorts: { account: 3195, signal: 3196, signalHealth: 3197, teamApi: 3198, hostDebug: 3199 },
   tailnetPorts: { account: 10010, signal: 10011, host: 10012 },
+  publicHosts: null,
 } as const;
 
 export const ROBOTS_SERVER_RESERVED_TAILNET_PORTS = [10000, 10001, 10002, 10003] as const;
@@ -58,6 +66,14 @@ export function robotsServerUrls(config: RobotsServerConfig): RobotsServerUrls {
       localAccount,
     };
   }
+  if (config.publicHosts) {
+    return {
+      account: `https://${config.publicHosts.account}`,
+      signal: `wss://${config.publicHosts.signal}/v1/signal`,
+      host: `https://${config.publicHosts.host}`,
+      localAccount,
+    };
+  }
   const origin = (port: number, scheme: "https" | "wss") => `${scheme}://${config.tailnetHost}:${port}`;
   return {
     account: origin(config.tailnetPorts.account, "https"),
@@ -65,6 +81,10 @@ export function robotsServerUrls(config: RobotsServerConfig): RobotsServerUrls {
     host: origin(config.tailnetPorts.host, "https"),
     localAccount,
   };
+}
+
+export function robotsAccountAllowedHosts(config: RobotsServerConfig): string {
+  return [config.tailnetHost, ...(config.publicHosts ? [config.publicHosts.account] : [])].join(",");
 }
 
 export function robotsServerDataPaths(dataDir: string) {
@@ -111,6 +131,10 @@ export function robotsAccountAllowedEmails(config: RobotsServerConfig): string {
 }
 
 const port = z.number().int().min(1024).max(65535);
+const publicHost = z
+  .string()
+  .regex(/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+$/u)
+  .refine((host) => !host.endsWith(".ts.net"));
 const robotsServerConfigSchema: z.ZodType<RobotsServerConfig, unknown> = z.object({
   repoRoot: z.string().min(1),
   dataDir: z.string().min(1),
@@ -121,6 +145,7 @@ const robotsServerConfigSchema: z.ZodType<RobotsServerConfig, unknown> = z.objec
   robotsAccountUrl: z.string().url(),
   localPorts: z.object({ account: port, signal: port, signalHealth: port, teamApi: port, hostDebug: port }),
   tailnetPorts: z.object({ account: port, signal: port, host: port }),
+  publicHosts: z.object({ account: publicHost, signal: publicHost, host: publicHost }).nullable().default(null),
 });
 
 export function parseRobotsServerConfig(value: unknown): RobotsServerConfig {

@@ -5,6 +5,7 @@ import {
   parseRobotsServerConfig,
   readEmailList,
   robotsAccountAllowedEmails,
+  robotsAccountAllowedHosts,
   robotsServerUrls,
 } from "./config";
 import { rebindTeamOwner } from "./host-profile";
@@ -28,6 +29,24 @@ describe("robots server", () => {
       host: `https://${TAILNET_HOST}:10012`,
       localAccount: "http://127.0.0.1:3195",
     });
+  });
+
+  it("publishes the account service, signal and host on their public hostnames when they are set", () => {
+    const published = parseRobotsServerConfig({
+      ...config,
+      publicHosts: { account: "account.example.com", signal: "signal.example.com", host: "host.example.com" },
+    });
+    expect(robotsServerUrls(published)).toEqual({
+      account: "https://account.example.com",
+      signal: "wss://signal.example.com/v1/signal",
+      host: "https://host.example.com",
+      localAccount: "http://127.0.0.1:3195",
+    });
+    expect(robotsAccountAllowedHosts(published)).toBe(`${TAILNET_HOST},account.example.com`);
+    expect(robotsAccountAllowedHosts(config)).toBe(TAILNET_HOST);
+    expect(() =>
+      parseRobotsServerConfig({ ...config, publicHosts: { ...published.publicHosts, host: "x.tail1.ts.net" } }),
+    ).toThrow(/invalid/u);
   });
 
   it("refuses a config with a host outside the tailnet", () => {

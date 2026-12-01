@@ -8,6 +8,7 @@ import {
   type RobotsServerConfig,
   type RobotsServerService,
   robotsAccountAllowedEmails,
+  robotsAccountAllowedHosts,
   robotsServerDataPaths,
   robotsServerUrls,
 } from "./config";
@@ -97,7 +98,7 @@ export function robotsServerLaunch(
         AUTH_DEVELOPMENT_CODE_KEY: requiredIdentity(identity, DEVELOPMENT_CODE_KEY),
         OPENBOT_API_HOST: "127.0.0.1",
         OPENBOT_API_PORT: String(config.localPorts.account),
-        OPENBOT_API_ALLOWED_HOSTS: config.tailnetHost,
+        OPENBOT_API_ALLOWED_HOSTS: robotsAccountAllowedHosts(config),
         OPENBOT_API_STATE_DIR: paths.accountState,
         REMOTE_SIGNAL_URL: urls.signal,
         REMOTE_SIGNAL_HOMES: "",

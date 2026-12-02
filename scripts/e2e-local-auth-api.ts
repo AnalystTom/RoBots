@@ -46,15 +46,37 @@ export async function ready(
   }
 }
 
-export function availablePort(): number {
-  const listener = Bun.listen({
+function reserveLoopbackPort() {
+  return Bun.listen({
     hostname: "127.0.0.1",
     port: 0,
     socket: { data() {} },
   });
+}
+
+export function availablePort(): number {
+  const listener = reserveLoopbackPort();
   const port = listener.port;
   listener.stop();
   return port;
+}
+
+function allocateLocalPorts(withSignal: boolean) {
+  const reservations: ReturnType<typeof reserveLoopbackPort>[] = [];
+  const reserve = () => {
+    const listener = reserveLoopbackPort();
+    reservations.push(listener);
+    return listener.port;
+  };
+  try {
+    return {
+      port: reserve(),
+      signalPort: withSignal ? reserve() : 9,
+      signalHealthPort: withSignal ? reserve() : null,
+    };
+  } finally {
+    for (const listener of reservations) listener.stop();
+  }
 }
 
 export type LocalAuthApi = {
@@ -80,11 +102,9 @@ export async function startLocalAuthApi(
   if (migration !== 0) throw new Error("Could not initialize the isolated account database.");
   process.stdout.write("Applied migrations to the local test database.\n");
 
-  const port = availablePort();
+  const { port, signalPort, signalHealthPort } = allocateLocalPorts(withSignal);
   const origin = `http://127.0.0.1:${port}`;
   const defaults = createDevelopmentDefaults();
-  const signalPort = withSignal ? availablePort() : 9;
-  const signalHealthPort = withSignal ? availablePort() : null;
   const signal =
     signalHealthPort === null
       ? null

@@ -357,7 +357,9 @@ async function recoverRejectedSend(host: Page, page: Page) {
   await chat.getByRole("button", { name: "Edit", exact: true }).click();
   await attachment.waitFor();
   await attachment.press("Delete");
-  await attachment.waitFor({ state: "hidden" });
+  const remove = page.getByRole("button", { name: `Remove ${name}`, exact: true });
+  await remove.press("Enter");
+  await remove.waitFor({ state: "hidden" });
   const draft = (await box.textContent())?.trim();
   assert.equal(draft, WRITING_EDIT, "Editing a rejected send restores the edited sample.");
   const afterEdit = await verifyUnsent(host, "Writing Partner", baseline);

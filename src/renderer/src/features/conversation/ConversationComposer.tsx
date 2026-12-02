@@ -232,8 +232,8 @@ export function ConversationComposer() {
         !message.actionMarker &&
         (!message.senderMember || props.isOwnSender(message.senderMember.id)),
     );
-    if (hasOwnMessage || presentedQueueDeliveries().some((delivery) => delivery.sender.kind === "user")) return;
-    return t(firstAgentSamplePromptKey(agent.description, t));
+    if (hasOwnMessage || controller.pendingSends.list(currentConversationTarget(props)).length > 0) return;
+    return t(firstAgentSamplePromptKey(agent.description));
   });
   function insertSamplePrompt() {
     const text = samplePrompt();

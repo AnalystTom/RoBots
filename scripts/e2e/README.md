@@ -12,7 +12,9 @@ The replay command installs the locked e2e package and Chromium headless shell. 
 
 The sign-in test uses e2e recordings and locator assertions. The existing desktop tests use Playwright over CDP for Electron's `openbot-app://` renderer. The sample prompt journeys use the pinned e2e library with Playwright for standalone Electron, a joined Electron peer, desktop Chromium, and touch Chromium. The browser uses the local Signal service and desktop host. Every journey uses disposable accounts and development codes from the local service.
 
-To run only the sample prompt journeys, run `bun scripts/journeys-e2e.ts --sample-prompt-only` after setup. Add `--repeat-sample-prompt` to run ten rounds without retries. The JSON reports record the visible user messages and the fake provider inputs.
+For local-only checks, install the locked dependencies and Chromium before the run. Use `bash scripts/e2e/local-network.sh bun scripts/journeys-e2e.ts` to replay the existing and sample journeys without an external route. This requires Linux user and network namespaces and `ip` from iproute2. Do not pass `--install-browser` or `--record` to this check.
+
+Add `--sample-prompt-only` to run only the sample journeys. Add `--repeat-sample-prompt` to run ten rounds without retries. The JSON reports record the visible user messages and the fake provider inputs.
 
 Install the e2e package and sign in to Claude Code before you record the web steps.
 

@@ -13,7 +13,8 @@ import type {
   CustomProviderSummary,
   ProviderRuntimeStatus,
 } from "@openbot/contracts/ipc";
-import { type AppTextKey, type AppTranslate, en, localeLoaded, TRANSLATED_LOCALES, translateFor } from "@openbot/i18n";
+import type { AppTextKey, AppTranslate } from "@openbot/i18n";
+import { type AgentSetupPurposeKey, matchesAgentSetupPurpose } from "@openbot/i18n/agent-purpose-catalogs";
 import { Button, Field, Input, Textarea } from "@openbot/ui";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import {
@@ -47,7 +48,7 @@ export interface FirstAgentSuggestion {
   id: string;
   nameKey: AppTextKey;
   descriptionKey: AppTextKey;
-  purposeKey: AppTextKey;
+  purposeKey: AgentSetupPurposeKey;
   samplePromptKey: AppTextKey;
   avatarSeed: string;
   avatarHue: AvatarHue;
@@ -161,16 +162,9 @@ export const FIRST_AGENT_SUGGESTIONS: FirstAgentSuggestion[] = [
   },
 ];
 
-export function firstAgentSamplePromptKey(description: string, t: AppTranslate): AppTextKey {
+export function firstAgentSamplePromptKey(description: string): AppTextKey {
   const purpose = description.trim();
-  const match = FIRST_AGENT_SUGGESTIONS.find(
-    (suggestion) =>
-      purpose === t(suggestion.purposeKey) ||
-      purpose === en[suggestion.purposeKey] ||
-      TRANSLATED_LOCALES.some(
-        (locale) => localeLoaded(locale) && purpose === translateFor(locale)(suggestion.purposeKey),
-      ),
-  );
+  const match = FIRST_AGENT_SUGGESTIONS.find((suggestion) => matchesAgentSetupPurpose(purpose, suggestion.purposeKey));
   return match?.samplePromptKey ?? "chat.samplePrompt.general";
 }
 

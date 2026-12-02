@@ -67,13 +67,20 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
   const joined = surface === "joined";
   const turnInputPath = join(profile, "turn-inputs.jsonl");
   const failTurnsPath = join(profile, "fail-turns");
+  const questionPath = join(profile, "welcome-question");
+  const questionAnswersPath = join(profile, "question-answers.jsonl");
   const fake = await writeFakeCodex(join(profile, "fake-codex"), {
     deltaMs: 5,
     deltas: 8,
     corpus: "markdown",
-    ...(samples ? { turnInputPath, failTurnsPath, signedOutPath: join(profile, "signed-out") } : {}),
+    ...(samples
+      ? { turnInputPath, failTurnsPath, signedOutPath: join(profile, "signed-out"), questionPath, questionAnswersPath }
+      : {}),
   });
-  if (samples) await writeFile(turnInputPath, "");
+  if (samples) {
+    await writeFile(turnInputPath, "");
+    await writeFile(questionAnswersPath, "");
+  }
   const registry = join(profile, "registry");
   const desktop = await launchDesktop(
     join(profile, "desktop"),
@@ -82,7 +89,12 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
       ...env,
       ...fake.environment,
       ...(joined
-        ? { OPENBOT_DEV_REMOTE_ROLE: "host", OPENBOT_DEV_TEST_CLIENT_ENABLED: "1", OPENBOT_DEV_REGISTRY_DIR: registry }
+        ? {
+            OPENBOT_DEV_REMOTE_ROLE: "host",
+            OPENBOT_DEV_TEST_CLIENT_ENABLED: "1",
+            OPENBOT_DEV_CONNECTION_ACCOUNT: "owner",
+            OPENBOT_DEV_REGISTRY_DIR: registry,
+          }
         : {}),
     },
     surface === "browser" || surface === "phone",
@@ -104,6 +116,8 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
       process.stdout.write("Playwright attached to the Electron main window.\n");
       page.setDefaultTimeout(45_000);
       if (samples) {
+        const surfaceOutput = join(output, basename(join(profile, "..")), surface);
+        await mkdir(surfaceOutput, { recursive: true });
         const runSample = (peerEndpoint?: string) =>
           runWeb(
             profile,
@@ -114,7 +128,10 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
               OPENBOT_E2E_PEER_ENDPOINT: peerEndpoint,
               OPENBOT_E2E_TURN_INPUTS: turnInputPath,
               OPENBOT_E2E_FAIL_TURNS: failTurnsPath,
-              OPENBOT_E2E_OUTPUT: output,
+              OPENBOT_E2E_QUESTION: questionPath,
+              OPENBOT_E2E_QUESTION_ANSWERS: questionAnswersPath,
+              OPENBOT_E2E_OUTPUT: surfaceOutput,
+              OPENBOT_E2E_PEER_CONNECTION: joined ? join(registry, "remote", "connection-default.json") : undefined,
               OPENBOT_E2E_CAPTURE: process.env.OPENBOT_E2E_CAPTURE,
             },
             "sample-prompt",
@@ -186,7 +203,8 @@ async function runWeb(
 ) {
   const node = Bun.which("node");
   if (!node) throw new Error("Node 24 is required for e2e.");
-  const webArtifacts = join(suite, ".e2e/results", `${basename(profile)}-${name}`);
+  const profileId = surface ? basename(join(profile, "..")) : basename(profile);
+  const webArtifacts = join(profile, "playwright-results");
   const result = start(
     node,
     [
@@ -217,11 +235,7 @@ async function runWeb(
     process.removeListener("SIGINT", stopRun);
     process.removeListener("SIGTERM", stopRun);
     try {
-      await cp(
-        webArtifacts,
-        join(output, name === "web" ? name : `${name}-${basename(profile)}-${basename(join(profile, ".."))}`),
-        { recursive: true },
-      );
+      await cp(webArtifacts, join(output, profileId, surface ?? "web", "playwright-results"), { recursive: true });
     } finally {
       await rm(webArtifacts, { recursive: true, force: true });
     }

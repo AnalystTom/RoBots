@@ -12,6 +12,8 @@ export interface FakeCodexOptions {
   turnInputPath?: string;
   failTurnsPath?: string;
   signedOutPath?: string;
+  questionPath?: string;
+  questionAnswersPath?: string;
 }
 
 export interface FakeCodex {
@@ -103,6 +105,8 @@ const LOG = process.env.OPENBOT_BENCH_CODEX_LOG;
 const TURN_INPUT_PATH = process.env.OPENBOT_BENCH_CODEX_INPUT;
 const FAIL_TURNS_PATH = process.env.OPENBOT_BENCH_CODEX_FAIL_TURNS;
 const SIGNED_OUT_PATH = process.env.OPENBOT_BENCH_CODEX_SIGNED_OUT;
+const QUESTION_PATH = process.env.OPENBOT_BENCH_CODEX_QUESTION;
+const QUESTION_ANSWERS_PATH = process.env.OPENBOT_BENCH_CODEX_QUESTION_ANSWERS;
 if (SIGNED_OUT_PATH && process.argv[2] === "logout") {
   fs.writeFileSync(SIGNED_OUT_PATH, "");
   process.exit(0);
@@ -133,6 +137,7 @@ let threads = 0;
 let turns = 0;
 let sideProcess = false;
 const running = new Map();
+const questions = new Map();
 process.stdout.on("error", (error) => {
   if (error.code === "EPIPE") process.exit(0);
   throw error;
@@ -260,6 +265,15 @@ const answer = (message) => {
       write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
       write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
       if (sideProcess) return answerSideTurn(params.threadId, turnId);
+      if (QUESTION_PATH && fs.existsSync(QUESTION_PATH)) {
+        fs.unlinkSync(QUESTION_PATH);
+        const id = "question-" + turnId;
+        questions.set(id, { threadId: params.threadId, turnId });
+        return write({ id, method: "item/tool/requestUserInput", params: {
+          threadId: params.threadId, turnId,
+          questions: [{ id: "trip", header: "Trip planning", question: "What would you like to plan?", options: null }],
+        } });
+      }
       return stream(params.threadId, turnId);
     }
     case "turn/interrupt": {
@@ -282,6 +296,12 @@ process.stdin.on("data", (chunk) => {
     if (!line) continue;
     const message = JSON.parse(line);
     if (message.method && message.id !== undefined) answer(message);
+    else if (questions.has(message.id)) {
+      const { threadId, turnId } = questions.get(message.id);
+      questions.delete(message.id);
+      fs.appendFileSync(QUESTION_ANSWERS_PATH, JSON.stringify(message.result?.answers?.trip?.answers ?? []) + "\\n");
+      stream(threadId, turnId);
+    }
   }
 });
 process.stdin.on("end", () => process.exit(0));
@@ -310,6 +330,12 @@ export async function writeFakeCodex(directory: string, options: FakeCodexOption
       ...(options.turnInputPath ? { OPENBOT_BENCH_CODEX_INPUT: options.turnInputPath } : {}),
       ...(options.failTurnsPath ? { OPENBOT_BENCH_CODEX_FAIL_TURNS: options.failTurnsPath } : {}),
       ...(options.signedOutPath ? { OPENBOT_BENCH_CODEX_SIGNED_OUT: options.signedOutPath } : {}),
+      ...(options.questionPath && options.questionAnswersPath
+        ? {
+            OPENBOT_BENCH_CODEX_QUESTION: options.questionPath,
+            OPENBOT_BENCH_CODEX_QUESTION_ANSWERS: options.questionAnswersPath,
+          }
+        : {}),
     },
   };
 }

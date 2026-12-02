@@ -1,0 +1,401 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFile, rm, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+import { test } from "e2e";
+import { chromium, type Locator, type Page } from "playwright-core";
+import { agentWelcomeMessage } from "../../../packages/contracts/src/agent-welcome";
+import type { CreateAgentInput } from "../../../packages/contracts/src/ipc-agents";
+import { AGENT_WELCOME_ITEM_TYPE } from "../../../packages/contracts/src/ipc-conversation-messages";
+import { messages as englishAgent } from "../../../packages/i18n/src/messages/en/agent";
+
+type Surface = "desktop" | "browser" | "phone" | "joined";
+
+const TRIP_PROMPT = "Plan a 3-day trip to Lisbon, one idea for each day.";
+const TRIP_EDIT = "Plan a 3-day trip to Lisbon, one idea for each day. Include one free activity.";
+const WRITING_PROMPT = "Help me write an email to ask for a day off.";
+const WRITING_EDIT = "Help me write an email to ask for Friday off.";
+const EXPECTED_FAILURE = "The provider could not complete the request.";
+const CHANNEL = "Lisbon itinerary";
+const LOCK_AGENT = "Writing Partner for lock test";
+
+function fixture(name: string): string {
+  const value = process.env[name];
+  assert.ok(value, `The sample prompt journey needs ${name}.`);
+  return value;
+}
+
+function composer(page: Page, agent: string): Locator {
+  return page.getByRole("textbox", { name: `Message ${agent}`, exact: true });
+}
+
+function sample(page: Page, text: string): Locator {
+  return page.getByRole("button", { name: text, exact: true });
+}
+
+function conversation(page: Page): Locator {
+  return page.getByRole("main", { name: "Conversation", exact: true });
+}
+
+async function signIn(page: Page, email: string, sharedAccount = false) {
+  await page.getByRole("textbox", { name: "Email", exact: true }).fill(email);
+  const sendCode = page.getByRole("button", { name: "Send sign-in code", exact: true });
+  if (sharedAccount) {
+    const requested = page.waitForResponse((response) => response.url().endsWith("/api/browser/email/start"));
+    await sendCode.click();
+    const response = await requested;
+    if (response.status() === 429) {
+      await page.getByRole("button", { name: /^Try again in/u }).waitFor();
+      await sendCode.click({ timeout: 70_000 });
+    } else {
+      assert.ok(response.ok(), `Local sign-in code request returned ${response.status()}.`);
+    }
+  } else {
+    await sendCode.click();
+  }
+  const shown = await page.getByText(/^Development code:/u).textContent();
+  const code = shown?.match(/Development code: ([\w-]+)/u)?.[1]?.replaceAll("-", "");
+  assert.ok(code, "The local service shows a development code.");
+  const telemetry = page.getByRole("checkbox", { name: "Help make RoBots better" });
+  if ((await telemetry.isVisible()) && (await telemetry.isChecked())) await telemetry.uncheck();
+  await page.getByRole("textbox", { name: "One-time code" }).fill(code);
+}
+
+async function onboard(page: Page, email: string) {
+  await page.getByRole("button", { name: "Continue", exact: true }).click();
+  await signIn(page, email);
+  const telemetry = page.getByRole("checkbox", { name: "Help make RoBots better" });
+  if (await telemetry.isChecked()) await telemetry.uncheck();
+  await page.getByRole("button", { name: "Use my AI subscription" }).click();
+  await page.getByRole("button", { name: "Open RoBots" }).click();
+}
+
+async function createAgent(page: Page, role: string, name = role) {
+  await page.getByRole("button", { name: new RegExp(`^${role}\\.`, "u") }).click();
+  if (name !== role) await page.getByRole("textbox", { name: "Name", exact: true }).fill(name);
+  await page.getByRole("button", { name: "Create agent", exact: true }).click();
+  await composer(page, name).waitFor();
+  await conversation(page).getByRole("heading", { name: "Request flow", exact: true }).first().waitFor();
+}
+
+async function providerTurns(): Promise<string[]> {
+  const text = await readFile(fixture("OPENBOT_E2E_TURN_INPUTS"), "utf8");
+  return text.trim() ? text.trimEnd().split("\n") : [];
+}
+
+async function visibleUserMessages(host: Page, name: string) {
+  return host.evaluate(
+    async ({ agentName, welcome }) => {
+      const agent = (await window.openbot.agent.listAgents()).find((candidate) => candidate.name === agentName);
+      if (!agent) throw new Error(`The test agent ${agentName} is not on the host.`);
+      const snapshot = await window.openbot.agent.readConversation(agent.id);
+      return snapshot.messages
+        .filter((message) => message.author === "user" && message.itemType !== welcome)
+        .map((message) => message.text);
+    },
+    { agentName: name, welcome: AGENT_WELCOME_ITEM_TYPE },
+  );
+}
+
+async function verifyUnsent(host: Page, agent: string, welcomeTurns: number) {
+  const messages = await visibleUserMessages(host, agent);
+  const turns = (await providerTurns()).length - welcomeTurns;
+  assert.deepEqual(messages, [], "A sample activation must not produce a user message.");
+  assert.equal(turns, 0, "A sample activation must not start a provider turn.");
+  return { messages, turns };
+}
+
+async function waitForDraft(page: Page, box: Locator, value: string) {
+  await page.waitForFunction(
+    ([label, text]) =>
+      Array.from(document.querySelectorAll('[role="textbox"]')).some(
+        (node) => node.getAttribute("aria-label") === label && node.textContent === text,
+      ),
+    [await box.getAttribute("aria-label"), value] as const,
+  );
+}
+
+async function capture(page: Page, surface: string, stage: string) {
+  if (process.env.OPENBOT_E2E_CAPTURE !== "1" || surface === "phone") return;
+  await page.screenshot({
+    path: join(fixture("OPENBOT_E2E_OUTPUT"), `${surface}-after-${stage}.png`),
+    animations: "disabled",
+  });
+}
+
+async function runFirstMessage(host: Page, page: Page, surface: Surface) {
+  const agent = "Trip Planner";
+  const box = composer(page, agent);
+  const offer = sample(page, TRIP_PROMPT);
+  const baseline = (await providerTurns()).length;
+  await offer.waitFor();
+  assert.equal(await offer.count(), 1, "A first chat offers one sample for the selected setup role.");
+  await waitForDraft(page, box, "");
+  await capture(page, surface, "empty");
+
+  await box.fill("Keep this draft.");
+  await offer.waitFor({ state: "hidden" });
+  assert.equal(await box.textContent(), "Keep this draft.");
+  await box.fill("");
+  await offer.waitFor();
+  if (surface === "phone") await offer.tap();
+  else await offer.click();
+  await waitForDraft(page, box, TRIP_PROMPT);
+  const caret = await box.evaluate((editor) => {
+    const selection = editor.ownerDocument.getSelection();
+    const position = selection?.rangeCount && selection.getRangeAt(0);
+    if (editor !== editor.ownerDocument.activeElement || !position || !position.collapsed) return null;
+    const before = position.cloneRange();
+    before.selectNodeContents(editor);
+    before.setEnd(position.endContainer, position.endOffset);
+    return before.toString().length;
+  });
+  assert.equal(caret, TRIP_PROMPT.length, "The sample focuses the draft with the caret at its end.");
+  const afterPress = await verifyUnsent(host, agent, baseline);
+  await capture(page, surface, "draft");
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await box.waitFor();
+  if (surface === "desktop" || surface === "joined") {
+    await waitForDraft(page, box, TRIP_PROMPT);
+  } else {
+    await offer.waitFor();
+    await waitForDraft(page, box, "");
+  }
+  const afterReload = await verifyUnsent(host, agent, baseline);
+  if (surface === "phone") await offer.tap();
+  if (surface === "browser") await offer.click();
+
+  await box.fill(TRIP_EDIT);
+  if (surface === "desktop" || surface === "joined") await box.press("Enter");
+  else await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await conversation(page).getByText(TRIP_EDIT, { exact: true }).waitFor();
+  await conversation(page).getByRole("heading", { name: "Request flow", exact: true }).nth(1).waitFor();
+  const messages = await visibleUserMessages(host, agent);
+  const providerInputs = (await providerTurns()).slice(baseline);
+  assert.deepEqual(messages, [TRIP_EDIT], "Only the edited sample reaches the chat.");
+  assert.deepEqual(providerInputs, [JSON.stringify([TRIP_EDIT])], "The provider receives one edited sample.");
+  await offer.waitFor({ state: "hidden" });
+  await capture(page, surface, "sent");
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await conversation(page).getByText(TRIP_EDIT, { exact: true }).waitFor();
+  await offer.waitFor({ state: "hidden" });
+  return { afterPress, afterReload, messages, providerInputs, caret };
+}
+
+async function withDesktopPage(endpoint: string, run: (page: Page) => Promise<void>) {
+  const browser = await chromium.connectOverCDP(endpoint);
+  try {
+    const page = browser
+      .contexts()
+      .flatMap((context) => context.pages())
+      .find((candidate) => candidate.url().startsWith("openbot-app://app/index.html"));
+    assert.ok(page, "The journey runner exposes only its isolated desktop window.");
+    page.setDefaultTimeout(15_000);
+    await run(page);
+  } finally {
+    await browser.close();
+  }
+}
+
+async function withHost(run: (page: Page, email: string) => Promise<void>) {
+  await withDesktopPage(fixture("OPENBOT_E2E_DESKTOP_ENDPOINT"), async (host) => {
+    const email = `openbot-e2e-${randomUUID()}@example.test`;
+    await onboard(host, email);
+    await createAgent(host, "Trip Planner");
+    await run(host, email);
+  });
+}
+
+type FirstMessageProof = Awaited<ReturnType<typeof runFirstMessage>>;
+
+type FailureProof = {
+  text: string | null;
+  providerInputs: string[];
+};
+
+type SamplePromptProof = {
+  first: FirstMessageProof;
+  failure: FailureProof;
+  channelSampleOffers: number;
+  lockedSampleOffers: number;
+};
+
+async function writeReport(surface: Surface, observations: SamplePromptProof | FirstMessageProof) {
+  await writeFile(
+    join(fixture("OPENBOT_E2E_OUTPUT"), `sample-prompt-${surface}.json`),
+    `${JSON.stringify(observations, null, 2)}\n`,
+  );
+}
+
+async function openCreateMenu(page: Page, name: "New agent" | "New channel") {
+  await page.getByRole("button", { name: /^New agent(?:, channel)? or folder$/u }).click();
+  await page.getByRole("menuitem", { name, exact: true }).click();
+}
+
+async function createChannel(host: Page, agent: string) {
+  await openCreateMenu(host, "New channel");
+  const dialog = host.getByRole("dialog", { name: "New channel", exact: true });
+  await dialog.getByRole("textbox", { name: "Channel name", exact: true }).fill(CHANNEL);
+  await dialog.getByRole("checkbox", { name: new RegExp(`^${agent}`, "u") }).check();
+  await dialog.getByRole("button", { name: "Create", exact: true }).click();
+  await host.getByRole("textbox", { name: "Message to channel", exact: true }).waitFor();
+}
+
+async function openWorkspacePane(page: Page) {
+  const nav = page.getByRole("navigation", { name: "Workspace navigation", exact: true });
+  if (await nav.isVisible()) await nav.getByRole("button", { name: "Workspace", exact: true }).click();
+}
+
+async function verifyChannelScope(host: Page, page: Page) {
+  const agent = "Writing Partner";
+  const offer = sample(page, WRITING_PROMPT);
+  await offer.waitFor();
+  await createChannel(host, agent);
+  if (host !== page) {
+    await openWorkspacePane(page);
+    await page.getByRole("button", { name: new RegExp(`^${CHANNEL}`, "u") }).click();
+    await page.getByRole("textbox", { name: "Message to channel", exact: true }).waitFor();
+  }
+  await offer.waitFor({ state: "hidden" });
+  const offers = await offer.count();
+  await openAgentChat(page, agent);
+  await offer.waitFor();
+  return offers;
+}
+
+async function verifyLockedComposer(host: Page, page: Page) {
+  const offer = sample(page, WRITING_PROMPT);
+  await offer.waitFor();
+  await host.evaluate(() => window.openbot.signOutProvider("codex"));
+  await composer(page, LOCK_AGENT).and(page.locator('[aria-disabled="true"]')).waitFor();
+  await offer.waitFor({ state: "hidden" });
+  return offer.count();
+}
+
+async function verifyThreadScope(page: Page, name: string, text: string) {
+  await page.getByRole("button", { name: "New thread", exact: true }).click();
+  await page.getByRole("textbox", { name: `New thread with ${name}`, exact: true }).waitFor();
+  await sample(page, text).waitFor({ state: "hidden" });
+  await page.getByRole("tab", { name: "New thread", exact: true }).press("Delete");
+  await sample(page, text).waitFor();
+}
+
+async function failFirstSend(page: Page): Promise<FailureProof> {
+  const offer = sample(page, WRITING_PROMPT);
+  await offer.waitFor();
+  const baseline = (await providerTurns()).length;
+  const fail = fixture("OPENBOT_E2E_FAIL_TURNS");
+  await writeFile(fail, "");
+  try {
+    await offer.click();
+    await composer(page, "Writing Partner").fill(WRITING_EDIT);
+    await page.getByRole("button", { name: "Send message", exact: true }).click();
+    await page.getByText(EXPECTED_FAILURE, { exact: false }).first().waitFor();
+    const message = conversation(page).getByText(WRITING_EDIT, { exact: true });
+    await message.waitFor();
+    const providerInputs = (await providerTurns()).slice(baseline);
+    assert.deepEqual(providerInputs, [JSON.stringify([WRITING_EDIT])], "A failed send does not start again.");
+    await offer.waitFor({ state: "hidden" });
+    return { text: await message.textContent(), providerInputs };
+  } finally {
+    await rm(fail);
+  }
+}
+
+test("desktop sample prompt follows the first-message plan", async () => {
+  await withHost(async (host) => {
+    const first = await runFirstMessage(host, host, "desktop");
+    await writeReport("desktop", first);
+    await openCreateMenu(host, "New agent");
+    await createAgent(host, "Writing Partner");
+    await verifyThreadScope(host, "Writing Partner", WRITING_PROMPT);
+    const channelSampleOffers = await verifyChannelScope(host, host);
+    const failure = await failFirstSend(host);
+    await openCreateMenu(host, "New agent");
+    await createAgent(host, "Writing Partner", LOCK_AGENT);
+    const lockedSampleOffers = await verifyLockedComposer(host, host);
+    await writeReport("desktop", { first, failure, channelSampleOffers, lockedSampleOffers });
+  });
+});
+
+async function openAgentChat(page: Page, name: string) {
+  const agent = page.getByRole("button", { name: new RegExp(`^${name}(?:[.,]|$)`, "u") }).first();
+  if (!(await composer(page, name).isVisible())) {
+    await openWorkspacePane(page);
+    await agent.click();
+  }
+  await composer(page, name).waitFor();
+}
+
+for (const surface of ["browser", "phone"] as const) {
+  test(`${surface} sample prompt follows the first-message plan`, async ({ app }) => {
+    await withHost(async (host, email) => {
+      await host.evaluate(async () => {
+        await window.openbot.host.configure({ serverName: "Trip planning test server" });
+        const status = await window.openbot.host.start();
+        if (status.phase !== "online") throw new Error("The isolated host did not publish.");
+      });
+      const browser = await chromium.launch({ args: ["--disable-features=WebRtcHideLocalIpsWithMdns"] });
+      try {
+        const phone = surface === "phone";
+        const page = await browser.newPage({
+          viewport: phone ? { width: 390, height: 844 } : { width: 1280, height: 800 },
+          isMobile: phone,
+          hasTouch: phone,
+        });
+        page.setDefaultTimeout(15_000);
+        await page.goto(app.baseUrl ?? fixture("OPENBOT_E2E_WEB_URL"));
+        if (phone) await page.getByRole("button", { name: "Continue in browser", exact: true }).tap();
+        await signIn(page, email, true);
+        await openAgentChat(page, "Trip Planner");
+        const first = await runFirstMessage(host, page, surface);
+        await writeReport(surface, first);
+        await openCreateMenu(host, "New agent");
+        await createAgent(host, "Writing Partner");
+        await openAgentChat(page, "Writing Partner");
+        const channelSampleOffers = await verifyChannelScope(host, page);
+        const failure = await failFirstSend(page);
+        await openCreateMenu(host, "New agent");
+        await createAgent(host, "Writing Partner", LOCK_AGENT);
+        await openAgentChat(page, LOCK_AGENT);
+        const lockedSampleOffers = await verifyLockedComposer(host, page);
+        await writeReport(surface, { first, failure, channelSampleOffers, lockedSampleOffers });
+      } finally {
+        await browser.close();
+      }
+    });
+  });
+}
+
+test("joined desktop sample prompt follows the first-message plan", async () => {
+  await withDesktopPage(fixture("OPENBOT_E2E_DESKTOP_ENDPOINT"), async (host) => {
+    const agent: CreateAgentInput = {
+      name: "Trip Planner",
+      description: englishAgent["agent.setup.suggestion.tripPlanner.purpose"],
+      avatarSeed: "e2e-trip-planner",
+      avatarHue: 215,
+      provider: "codex",
+      initialMessage: agentWelcomeMessage({ language: "English" }),
+    };
+    const serverId = await host.evaluate(async (input) => {
+      const status = await window.openbot.host.getStatus();
+      await window.openbot.agent.createAgent(input);
+      return status.serverId;
+    }, agent);
+    assert.ok(serverId, "The isolated host configures a server.");
+    await withDesktopPage(fixture("OPENBOT_E2E_PEER_ENDPOINT"), async (peer) => {
+      await peer.waitForFunction(
+        async (id) =>
+          (await window.openbot.servers.list()).some(
+            (candidate) => candidate.id === id && candidate.kind === "remote" && candidate.state === "online",
+          ),
+        serverId,
+      );
+      await peer.evaluate((id) => window.openbot.servers.select(id), serverId);
+      await openAgentChat(peer, "Trip Planner");
+      await conversation(peer).getByRole("heading", { name: "Request flow", exact: true }).first().waitFor();
+      await writeReport("joined", await runFirstMessage(host, peer, "joined"));
+    });
+  });
+});

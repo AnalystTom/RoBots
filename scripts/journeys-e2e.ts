@@ -13,6 +13,9 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const suite = join(root, "scripts/e2e");
 const record = process.argv.includes("--record");
 const webOnly = record || process.argv.includes("--web-only");
+const samplesOnly = process.argv.includes("--sample-prompt-only");
+const samplesSurface = process.argv.find((argument) => argument.startsWith("--sample-surface="))?.split("=")[1];
+const repeat = process.argv.includes("--repeat-sample-prompt") ? 10 : 1;
 const output = resolve(process.env.OPENBOT_E2E_OUTPUT ?? join(root, ".openbot-build/e2e-journeys"));
 
 function isMainWindow(url: string): boolean {
@@ -29,20 +32,24 @@ async function hasMainWindow(response: Response): Promise<boolean> {
   );
 }
 
-async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEnv): Promise<void> {
-  const fake = await writeFakeCodex(join(profile, "fake-codex"), { deltaMs: 5, deltas: 8, corpus: "markdown" });
+async function launchDesktop(profile: string, origin: string, env: NodeJS.ProcessEnv, rtc = false) {
   const port = availablePort();
   const endpoint = `http://127.0.0.1:${port}`;
   const electron = join(root, "node_modules/electron");
   const executable = (await readFile(join(electron, "path.txt"), "utf8")).trim();
-  const desktop = start(
+  const process = start(
     join(electron, "dist", executable),
-    ["--ozone-platform=headless", "--disable-gpu", `--user-data-dir=${join(profile, "desktop")}`, root],
+    [
+      "--ozone-platform=headless",
+      "--disable-gpu",
+      ...(rtc ? ["--disable-features=WebRtcHideLocalIpsWithMdns"] : []),
+      `--user-data-dir=${profile}`,
+      root,
+    ],
     {
       cwd: root,
       env: {
         ...env,
-        ...fake.environment,
         SHELL: "/bin/false",
         OPENBOT_APP_VARIANT: "preview",
         OPENBOT_AUTH_API_URL: origin,
@@ -52,6 +59,35 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
       },
     },
   );
+  return { ...process, endpoint };
+}
+
+async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEnv, surface?: string): Promise<void> {
+  const samples = surface !== undefined;
+  const joined = surface === "joined";
+  const turnInputPath = join(profile, "turn-inputs.jsonl");
+  const failTurnsPath = join(profile, "fail-turns");
+  const fake = await writeFakeCodex(join(profile, "fake-codex"), {
+    deltaMs: 5,
+    deltas: 8,
+    corpus: "markdown",
+    ...(samples ? { turnInputPath, failTurnsPath, signedOutPath: join(profile, "signed-out") } : {}),
+  });
+  if (samples) await writeFile(turnInputPath, "");
+  const registry = join(profile, "registry");
+  const desktop = await launchDesktop(
+    join(profile, "desktop"),
+    origin,
+    {
+      ...env,
+      ...fake.environment,
+      ...(joined
+        ? { OPENBOT_DEV_REMOTE_ROLE: "host", OPENBOT_DEV_TEST_CLIENT_ENABLED: "1", OPENBOT_DEV_REGISTRY_DIR: registry }
+        : {}),
+    },
+    surface === "browser" || surface === "phone",
+  );
+  const { endpoint } = desktop;
   const stop = () => desktop.child.kill("SIGTERM");
   process.once("SIGINT", stop);
   process.once("SIGTERM", stop);
@@ -67,6 +103,27 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
       if (!page) throw new Error("Playwright did not attach to the Electron main window.");
       process.stdout.write("Playwright attached to the Electron main window.\n");
       page.setDefaultTimeout(45_000);
+      if (samples) {
+        const runSample = (peerEndpoint?: string) =>
+          runWeb(
+            profile,
+            origin,
+            {
+              ...env,
+              OPENBOT_E2E_DESKTOP_ENDPOINT: endpoint,
+              OPENBOT_E2E_PEER_ENDPOINT: peerEndpoint,
+              OPENBOT_E2E_TURN_INPUTS: turnInputPath,
+              OPENBOT_E2E_FAIL_TURNS: failTurnsPath,
+              OPENBOT_E2E_OUTPUT: output,
+              OPENBOT_E2E_CAPTURE: process.env.OPENBOT_E2E_CAPTURE,
+            },
+            "sample-prompt",
+            surface,
+          );
+        const status = joined ? await withJoinedDesktop(profile, origin, env, registry, runSample) : await runSample();
+        if (status !== 0) throw new Error("The sample prompt journeys did not pass.");
+        return;
+      }
       await firstChat(page);
       passed.push("desktop onboarding and first agent chat");
       await createRoutine(page);
@@ -79,12 +136,99 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
     await desktop.exit;
     process.removeListener("SIGINT", stop);
     process.removeListener("SIGTERM", stop);
-    await writeFile(join(output, "desktop.json"), JSON.stringify({ passed, total: 2 }, null, 2));
-    process.stdout.write(`Desktop journeys: ${passed.length}/2 passed\n`);
+    if (!samples) {
+      await writeFile(join(output, "desktop.json"), JSON.stringify({ passed, total: 2 }, null, 2));
+      process.stdout.write(`Desktop journeys: ${passed.length}/2 passed\n`);
+    }
   }
 }
 
-async function main() {
+async function withJoinedDesktop(
+  profile: string,
+  origin: string,
+  env: NodeJS.ProcessEnv,
+  registry: string,
+  runSample: (peerEndpoint: string) => Promise<number>,
+) {
+  const peer = await launchDesktop(join(profile, "peer"), origin, {
+    ...env,
+    OPENBOT_DEV_REMOTE_ROLE: "client",
+    OPENBOT_DEV_REGISTRY_DIR: registry,
+  });
+  const stop = () => peer.child.kill("SIGTERM");
+  process.once("SIGINT", stop);
+  process.once("SIGTERM", stop);
+  try {
+    await ready(`${peer.endpoint}/json/list`, peer.exit, hasMainWindow);
+    const browser = await chromium.connectOverCDP(peer.endpoint);
+    try {
+      if (!peer.child.pid || !(await verifyBrowserOwnership(browser, peer.child.pid))) {
+        throw new Error("The joined desktop endpoint does not belong to this run.");
+      }
+      return await runSample(peer.endpoint);
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    stop();
+    await peer.exit;
+    process.removeListener("SIGINT", stop);
+    process.removeListener("SIGTERM", stop);
+  }
+}
+
+async function runWeb(
+  profile: string,
+  origin: string,
+  env: NodeJS.ProcessEnv,
+  name: "web" | "sample-prompt",
+  surface?: string,
+) {
+  const node = Bun.which("node");
+  if (!node) throw new Error("Node 24 is required for e2e.");
+  const webArtifacts = join(suite, ".e2e/results", `${basename(profile)}-${name}`);
+  const result = start(
+    node,
+    [
+      join(suite, "node_modules/e2e/dist/cli/bin.js"),
+      "run",
+      "--output",
+      webArtifacts,
+      "--debug",
+      ...(record ? [] : ["--strict-cache"]),
+      ...(surface ? ["--retries", "0", "--grep", `^${surface} `] : []),
+      name === "web" ? "tests/web-sign-in.e2e.ts" : "tests/sample-prompt.e2e.ts",
+    ],
+    {
+      cwd: suite,
+      env: {
+        ...env,
+        OPENBOT_E2E_WEB_URL: `${origin}/app`,
+        ...(record ? { CI: "", OPENBOT_E2E_CLAUDE_HOME: homedir() } : {}),
+      },
+    },
+  );
+  const stopRun = () => result.child.kill("SIGTERM");
+  process.once("SIGINT", stopRun);
+  process.once("SIGTERM", stopRun);
+  try {
+    return await result.exit;
+  } finally {
+    process.removeListener("SIGINT", stopRun);
+    process.removeListener("SIGTERM", stopRun);
+    try {
+      await cp(
+        webArtifacts,
+        join(output, name === "web" ? name : `${name}-${basename(profile)}-${basename(join(profile, ".."))}`),
+        { recursive: true },
+      );
+    } finally {
+      await rm(webArtifacts, { recursive: true, force: true });
+    }
+  }
+}
+
+async function run(round: number) {
   if (record && process.env.CI) throw new Error("Recording is available only for local runs.");
   const node = Bun.which("node");
   if (!node) throw new Error("Node 24 is required for e2e.");
@@ -105,6 +249,7 @@ async function main() {
       TZ: "UTC",
       CI: "1",
       E2E_TELEMETRY_DISABLED: "1",
+      DBUS_SESSION_BUS_ADDRESS: "disabled:",
       PLAYWRIGHT_BROWSERS_PATH: resolve(
         process.env.PLAYWRIGHT_BROWSERS_PATH ??
           join(process.env.CI_CACHE_DIR ?? join(homedir(), ".cache"), "ms-playwright"),
@@ -118,49 +263,24 @@ async function main() {
       ).exit;
       if (installation !== 0) throw new Error("Could not install the Chromium headless shell.");
     }
-    const api = await startLocalAuthApi(root, profile, env);
+    const standaloneSample = samplesOnly && samplesSurface === "desktop";
+    const api = await startLocalAuthApi(root, profile, env, "inherit", !webOnly && !standaloneSample);
     const origin = api.origin;
-    const webUrl = `${origin}/app`;
     const stopApi = api.stop;
     process.once("SIGINT", stopApi);
     process.once("SIGTERM", stopApi);
     try {
-      await ready(webUrl, api.exit);
-      const webArtifacts = join(suite, ".e2e/results", basename(profile));
-      const result = start(
-        node,
-        [
-          join(suite, "node_modules/e2e/dist/cli/bin.js"),
-          "run",
-          "--output",
-          webArtifacts,
-          "--debug",
-          ...(record ? [] : ["--strict-cache"]),
-        ],
-        {
-          cwd: suite,
-          env: {
-            ...env,
-            OPENBOT_E2E_WEB_URL: webUrl,
-            ...(record ? { CI: "", OPENBOT_E2E_CLAUDE_HOME: homedir() } : {}),
-          },
-        },
-      );
-      const stopRun = () => result.child.kill("SIGTERM");
-      process.once("SIGINT", stopRun);
-      process.once("SIGTERM", stopRun);
-      try {
-        process.exitCode = await result.exit;
-      } finally {
-        process.removeListener("SIGINT", stopRun);
-        process.removeListener("SIGTERM", stopRun);
-        try {
-          await cp(webArtifacts, join(output, "web"), { recursive: true });
-        } finally {
-          await rm(webArtifacts, { recursive: true, force: true });
+      if (!standaloneSample) await ready(`${origin}/app`, api.exit);
+      if (!samplesOnly) {
+        process.exitCode = await runWeb(profile, origin, env, "web");
+        if (!webOnly && process.exitCode === 0) await runDesktop(join(profile, "existing-desktop"), origin, env);
+      }
+      if (!webOnly && !process.exitCode) {
+        process.stdout.write(`Sample prompt journey round ${round + 1}/${repeat}\n`);
+        for (const surface of samplesSurface ? [samplesSurface] : ["desktop", "browser", "phone", "joined"]) {
+          await runDesktop(join(profile, surface), origin, env, surface);
         }
       }
-      if (!webOnly && process.exitCode === 0) await runDesktop(profile, origin, env);
     } finally {
       stopApi();
       await api.exit;
@@ -172,4 +292,4 @@ async function main() {
   }
 }
 
-await main();
+for (let round = 0; round < repeat && !process.exitCode; round += 1) await run(round);

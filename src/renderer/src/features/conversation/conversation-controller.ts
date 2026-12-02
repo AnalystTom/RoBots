@@ -342,6 +342,13 @@ export function createStableConversationState(
       setDrafts((current) => ({ ...current, [key]: appendDraftText(current[key] ?? EMPTY_DRAFT, prompt) }));
       setComposerFocusRequest((value) => value + 1);
     },
+    fillSamplePrompt(target: { serverId: string; agentId: string }, text: string) {
+      const key = composerDraftKey(target);
+      const draft = drafts()[key] ?? EMPTY_DRAFT;
+      if (draft.text || draft.attachments.length || draft.replyToMessageId) return;
+      setDrafts((current) => ({ ...current, [key]: { ...draft, text } }));
+      setComposerFocusRequest((value) => value + 1);
+    },
     startFeedbackFix(target: { serverId: string; agentId: string }, number: number, prompt: string) {
       const key = composerDraftKey(target);
       const draft = drafts()[key] ?? EMPTY_DRAFT;

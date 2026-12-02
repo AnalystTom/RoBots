@@ -27,6 +27,7 @@ import {
 import { sourceText } from "@openbot/i18n/source";
 import { spentUsageWindow } from "@openbot/team-client/plan-limits";
 import { Button, CopyButton, Input, toast } from "@openbot/ui";
+import { firstAgentSamplePromptKey } from "@openbot/ui/features/agents/FirstAgentSetup";
 import { AwaitingReplies } from "@openbot/ui/features/conversation/AwaitingReplies";
 import { ComposerAddMenu } from "@openbot/ui/features/conversation/ComposerAddMenu";
 import { ComposerAttachmentRow } from "@openbot/ui/features/conversation/ComposerAttachmentRow";
@@ -39,6 +40,7 @@ import {
   ComposerUsageLimitNotice,
 } from "@openbot/ui/features/conversation/ComposerNotice";
 import { ComposerReplyPreview } from "@openbot/ui/features/conversation/ComposerReplyPreview";
+import { ComposerSamplePrompt } from "@openbot/ui/features/conversation/ComposerSamplePrompt";
 import { ComposerSendControl, type ComposerSendVoice } from "@openbot/ui/features/conversation/ComposerSendControl";
 import { ComposerStackCard } from "@openbot/ui/features/conversation/ComposerStackCard";
 import {
@@ -218,6 +220,27 @@ export function ConversationComposer() {
     return target && `${target.serverId}:${target.agentId}`;
   };
   const controller = useConversationController();
+  const samplePrompt = createMemo(() => {
+    const agent = props.agent;
+    if (!agent || channel || sideThreadOpen() || !props.loaded || props.hasOlder || props.discontinuous) return;
+    if (!agentReady() || props.agentsConnecting || providerUpdateRequired() || submitting() || sendStarting()) return;
+    if (editingDeliveryId() || voicePhase() !== "idle" || replyTarget() || composerAttachmentRow()) return;
+    if (currentDraft().text.length > 0 || composerHasContent()) return;
+    const hasOwnMessage = props.messages.some(
+      (message) =>
+        message.author === "you" &&
+        !message.actionMarker &&
+        (!message.senderMember || props.isOwnSender(message.senderMember.id)),
+    );
+    if (hasOwnMessage || presentedQueueDeliveries().some((delivery) => delivery.sender.kind === "user")) return;
+    return t(firstAgentSamplePromptKey(agent.description, t));
+  });
+  function insertSamplePrompt() {
+    const text = samplePrompt();
+    const target = currentConversationTarget(props);
+    if (text && target) controller.fillSamplePrompt(target, text);
+  }
+
   const feedbackFix = () => {
     const target = currentConversationTarget(props);
     if (!target || channel) return undefined;
@@ -796,6 +819,9 @@ export function ConversationComposer() {
               />
             )}
           </ComposerStackCard>
+          <Show when={samplePrompt()}>
+            {(text) => <ComposerSamplePrompt text={text()} onInsert={insertSamplePrompt} />}
+          </Show>
         </div>
         <div
           ref={composerResize.ref}

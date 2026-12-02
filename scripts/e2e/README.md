@@ -10,7 +10,9 @@ bun run test:e2e:replay
 
 The replay command installs the locked e2e package and Chromium headless shell. It starts the local account service with a fresh database and starts Electron with a fresh profile and the fake Codex provider. Electron uses Ozone headless. The command writes reports to `.openbot-build/e2e-journeys/`. Set `OPENBOT_E2E_OUTPUT` to change the report directory.
 
-The web test uses e2e recordings and locator assertions. The desktop tests use Playwright over CDP for Electron's `openbot-app://` renderer. Both use synthetic accounts and development codes from the local service.
+The sign-in test uses e2e recordings and locator assertions. The existing desktop tests use Playwright over CDP for Electron's `openbot-app://` renderer. The sample prompt journeys use the pinned e2e library with Playwright for standalone Electron, a joined Electron peer, desktop Chromium, and touch Chromium. The browser uses the local Signal service and desktop host. Every journey uses disposable accounts and development codes from the local service.
+
+To run only the sample prompt journeys, run `bun scripts/journeys-e2e.ts --sample-prompt-only` after setup. Add `--repeat-sample-prompt` to run ten rounds without retries. The JSON reports record the visible user messages and the fake provider inputs.
 
 Install the e2e package and sign in to Claude Code before you record the web steps.
 

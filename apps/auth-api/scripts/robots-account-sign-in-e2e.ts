@@ -186,14 +186,14 @@ async function withRobotsAccount(robotsAccountUrl: string, fixtureDatabase: stri
     );
     const desktopUser = desktopSession ? await me(api, desktopSession.sessionToken) : null;
     record(
-      "the returned OpenBot session works on /v1/me",
+      "the returned RoBots session works on /v1/me",
       desktopUser?.id === desktopSession?.user.id && desktopUser?.email === verified.email,
       desktopUser?.email ?? "no user",
     );
 
     const sameEmail = await emailCodeSignIn(api, verified.email);
     record(
-      "the email-code path signs in to the same OpenBot account",
+      "the email-code path signs in to the same RoBots account",
       sameEmail.status === 200 && sameEmail.session?.user.id === desktopSession?.user.id,
       `${sameEmail.status} ${sameEmail.session?.user.id ?? "none"}`,
     );

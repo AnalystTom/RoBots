@@ -280,9 +280,15 @@ async function createChannel(host: Page, agent: string) {
   await host.getByRole("textbox", { name: "Message to channel", exact: true }).waitFor();
 }
 
+function workspacePaneButton(page: Page) {
+  return page
+    .getByRole("navigation", { name: "Workspace navigation", exact: true })
+    .getByRole("button", { name: "Workspace", exact: true });
+}
+
 async function openWorkspacePane(page: Page) {
-  const nav = page.getByRole("navigation", { name: "Workspace navigation", exact: true });
-  if (await nav.isVisible()) await nav.getByRole("button", { name: "Workspace", exact: true }).click();
+  const button = workspacePaneButton(page);
+  if (await button.isVisible()) await button.click();
 }
 
 async function verifyChannelScope(host: Page, page: Page) {
@@ -370,12 +376,13 @@ test("desktop sample prompt follows the first-message plan", async () => {
 });
 
 async function openAgentChat(page: Page, name: string) {
+  const box = composer(page, name);
   const agent = page.getByRole("button", { name: new RegExp(`^${name}(?:[.,]|$)`, "u") }).first();
-  if (!(await composer(page, name).isVisible())) {
-    await openWorkspacePane(page);
-    await agent.click();
-  }
-  await composer(page, name).waitFor();
+  await box.or(agent).or(workspacePaneButton(page)).filter({ visible: true }).first().waitFor();
+  if (await box.isVisible()) return;
+  if (!(await agent.isVisible())) await openWorkspacePane(page);
+  if (!(await box.isVisible())) await agent.click();
+  await box.waitFor();
 }
 
 for (const surface of ["browser", "phone"] as const) {

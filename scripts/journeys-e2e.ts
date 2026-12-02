@@ -168,10 +168,12 @@ async function withJoinedDesktop(
   registry: string,
   runSample: (peerEndpoint: string) => Promise<number>,
 ) {
+  const connection = await readFile(join(registry, "remote", "connection-default.json"), "utf8");
   const peer = await launchDesktop(join(profile, "peer"), origin, {
     ...env,
     OPENBOT_DEV_REMOTE_ROLE: "client",
     OPENBOT_DEV_REGISTRY_DIR: registry,
+    OPENBOT_DEV_PEER_CONNECTION: connection,
   });
   const stop = () => peer.child.kill("SIGTERM");
   process.once("SIGINT", stop);

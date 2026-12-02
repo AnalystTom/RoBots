@@ -4,7 +4,6 @@ import { readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { test } from "e2e";
 import { chromium, type Locator, type Page } from "playwright-core";
-import { version } from "../../../package.json" with { type: "json" };
 import { agentWelcomeMessage } from "../../../packages/contracts/src/agent-welcome";
 import type { CreateAgentInput } from "../../../packages/contracts/src/ipc-agents";
 import { AGENT_WELCOME_ITEM_TYPE } from "../../../packages/contracts/src/ipc-conversation-messages";
@@ -418,6 +417,8 @@ async function verifyLegacySetup(host: Page, peer: Page, agent: CreateAgentInput
   const { apiUrl, sessionToken } = connection;
   assert.ok(typeof apiUrl === "string" && typeof sessionToken === "string");
   assert.equal(new URL(apiUrl).hostname, "localhost", "The compatibility request targets the disposable host.");
+  const manifest = JSON.parse(await readFile(new URL("../../../package.json", import.meta.url), "utf8"));
+  assert.ok(isDynamicRecord(manifest) && typeof manifest.version === "string");
   const text = `Your ongoing role is: ${agent.description}`;
   const response = await fetch(new URL(TEAM_API_ROUTES.agents.all, apiUrl), {
     method: "POST",
@@ -425,7 +426,7 @@ async function verifyLegacySetup(host: Page, peer: Page, agent: CreateAgentInput
     headers: {
       Authorization: `Bearer ${sessionToken}`,
       "Content-Type": "application/json",
-      [TEAM_APP_VERSION_HEADER]: version,
+      [TEAM_APP_VERSION_HEADER]: manifest.version,
       [TEAM_PROTOCOL_VERSION_HEADER]: String(TEAM_PROTOCOL_V10),
       ...teamCapabilityHeaders(TEAM_PROTOCOL_V10, []),
     },

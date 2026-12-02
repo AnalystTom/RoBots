@@ -101,12 +101,12 @@ function StageBack({
   request,
   top,
   left,
-  eyeColor,
+  inkColor,
 }: {
   request: BloubStageRequest;
   top: number;
   left: number;
-  eyeColor: string;
+  inkColor: string;
 }) {
   const back = request.back;
   if (!back) return null;
@@ -122,7 +122,7 @@ function StageBack({
       <StageBackButton
         icon={back.icon}
         label={back.label}
-        color={overCamera ? "#ffffff" : eyeColor}
+        color={overCamera ? "#ffffff" : inkColor}
         disabled={back.disabled}
         onPress={() => request.back?.onPress()}
       />
@@ -139,7 +139,7 @@ export function BloubStage({ nativeSplashHidden, onLayout }: { nativeSplashHidde
   const insets = useSafeAreaInsets();
   const reduced = useReducedMotion();
   const colors = useBloubColors();
-  const { dark, eye: eyeColor } = colors;
+  const { dark, ink } = colors;
   const height = size.height;
   const top = insets.top;
   const shape = request?.shape ?? null;
@@ -209,7 +209,7 @@ export function BloubStage({ nativeSplashHidden, onLayout }: { nativeSplashHidde
     if (activeId !== undefined) look(0, 0);
   }, [activeId, look]);
   const [statusStyle, setStatusStyle] = useState<"light" | "dark" | null>(request ? "dark" : null);
-  const wantedStatus = request ? (clear || dimmed ? "light" : "dark") : null;
+  const wantedStatus = request ? (clear || dimmed || dark ? "light" : "dark") : null;
   useEffect(() => {
     if (wantedStatus) {
       setStatusStyle(wantedStatus);
@@ -289,14 +289,7 @@ export function BloubStage({ nativeSplashHidden, onLayout }: { nativeSplashHidde
           </View>
         </Animated.View>
         <Animated.View pointerEvents="none" style={[styles.eyes, { left: (size.width - EYES_WIDTH) / 2 }, eyesStyle]}>
-          <BloubEyes
-            mood={mood}
-            active={request !== null}
-            reduced={reduced}
-            gazeX={gazeX}
-            gazeY={gazeY}
-            eyeColor={eyeColor}
-          />
+          <BloubEyes mood={mood} active={request !== null} reduced={reduced} gazeX={gazeX} gazeY={gazeY} />
         </Animated.View>
       </View>
       {request ? (
@@ -304,12 +297,12 @@ export function BloubStage({ nativeSplashHidden, onLayout }: { nativeSplashHidde
           request={request}
           height={height}
           insets={insets}
-          textColor={eyeColor}
+          textColor={ink}
           textOpacity={dimmed ? 0.85 : 0.62}
           reduced={reduced}
         />
       ) : null}
-      {request ? <StageBack request={request} top={top + 6} left={insets.left + 16} eyeColor={eyeColor} /> : null}
+      {request ? <StageBack request={request} top={top + 6} left={insets.left + 16} inkColor={ink} /> : null}
     </View>
   );
 }

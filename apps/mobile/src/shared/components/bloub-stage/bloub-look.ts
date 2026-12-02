@@ -1,3 +1,4 @@
+import { ROBOTS_COLORS } from "@openbot/brand/robots-mark";
 import { useCSSVariable, useUniwind } from "uniwind";
 
 import { SPLASH_EASE_IN_OUT } from "@/shared/lib/splash-motion";
@@ -31,18 +32,23 @@ export function bloubGradient(light: string, body: string): string {
 }
 
 export function useBloubColors() {
-  const logo = String(useCSSVariable("--openbot-logo-production") ?? "#d6adf2");
-  const canvas = String(useCSSVariable("--openbot-bg-native-canvas") ?? "#141414");
-  const eye = String(useCSSVariable("--openbot-logo-eye") ?? "#040007");
+  const hero = String(useCSSVariable("--robots-hero") ?? ROBOTS_COLORS.panel);
+  const glow = String(useCSSVariable("--robots-hero-glow") ?? ROBOTS_COLORS.head);
+  const ink = String(useCSSVariable("--robots-hero-ink") ?? ROBOTS_COLORS.face);
+  const accent = String(useCSSVariable("--openbot-action") ?? ROBOTS_COLORS.antennaBall);
+  const onAccent = String(useCSSVariable("--openbot-action-foreground") ?? ROBOTS_COLORS.head);
+  const canvas = String(useCSSVariable("--openbot-bg-native-canvas") ?? "#12151a");
   const dark = useUniwind().theme === "dark";
-  const dimBody = mix(logo, canvas, DARK_BODY_SHARE);
+  const dimBody = mix(hero, canvas, DARK_BODY_SHARE);
   return {
     dark,
-    eye,
-    body: logo,
-    light: mix(logo, "#ffffff", 0.5),
+    ink,
+    accent,
+    onAccent,
+    body: hero,
+    light: glow,
     dimBody,
-    dimLight: mix(dimBody, "#ffffff", 0.12),
+    dimLight: mix(dimBody, glow, 0.3),
   };
 }
 

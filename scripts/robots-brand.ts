@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import { ROBOTS_COLORS, ROBOTS_VARIANT_ANTENNA, robotsMonoMarkSvg } from "@openbot/brand/robots-mark";
+import { ROBOTS_COLORS, ROBOTS_SPLASH, ROBOTS_VARIANT_ANTENNA, robotsMonoMarkSvg } from "@openbot/brand/robots-mark";
 import { APP_LOGO_COLOR_HEX, DEFAULT_APP_LOGO_COLOR } from "@openbot/contracts/app-logo-color";
 import { createOpenBotLogger } from "@openbot/logging";
 import {
@@ -41,6 +41,17 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("electron-builder.yml", "  - name: OpenBot invitations"),
   renamed("build/installer.nsh", `"URL:OpenBot invitations"`),
   renamed("apps/mobile/app.json", `"name": "OpenBot",`),
+  replaced(
+    "apps/mobile/app.json",
+    `"backgroundColor": "#CDADEC",`,
+    `"backgroundColor": "${ROBOTS_SPLASH.light.toUpperCase()}",`,
+  ),
+  replaced(
+    "apps/mobile/app.json",
+    `"backgroundColor": "#756183",`,
+    `"backgroundColor": "${ROBOTS_SPLASH.dark.toUpperCase()}",`,
+  ),
+  replaced("apps/mobile/app.json", `"color": "#6960F1"`, `"color": "${ROBOTS_COLORS.antennaBall.toUpperCase()}"`),
   renamed("src/main/index.ts", `app.setName("OpenBot");`),
   renamed("src/main/index.ts", `new Notification({ title: "OpenBot", body: translate("notification.welcome") })`),
   renamed(

@@ -274,7 +274,7 @@ export function AppUpdateBlock({
             },
           ]}
         >
-          <BloubEyes mood={mood} active={!hidden} reduced={reduced} gazeX={gazeX} gazeY={gazeY} eyeColor={colors.eye} />
+          <BloubEyes mood={mood} active={!hidden} reduced={reduced} gazeX={gazeX} gazeY={gazeY} />
         </View>
         <View
           pointerEvents="box-none"
@@ -287,11 +287,11 @@ export function AppUpdateBlock({
             align="center"
             accessibilityRole="header"
             className="tracking-openbot-tight"
-            style={{ color: colors.eye }}
+            style={{ color: colors.ink }}
           >
             {ready ? t("mobile.app.update.readyTitle") : t("mobile.app.update.title", { version: update.version })}
           </Typography.Heading>
-          <Typography.Paragraph type="body-sm" align="center" style={{ color: colors.eye, opacity: 0.62 }}>
+          <Typography.Paragraph type="body-sm" align="center" style={{ color: colors.ink, opacity: 0.62 }}>
             {t(ready ? "mobile.app.update.readyBody" : "mobile.app.update.storeBody")}
           </Typography.Paragraph>
           <View className="mt-3.5 flex-row gap-2">
@@ -299,10 +299,10 @@ export function AppUpdateBlock({
               size="sm"
               variant="ghost"
               feedbackVariant="scale"
-              style={[styles.action, { backgroundColor: colors.eye }]}
+              style={[styles.action, { backgroundColor: colors.accent }]}
               onPress={install}
             >
-              <Button.Label className="font-sans font-semibold" style={{ color: colors.body }}>
+              <Button.Label className="font-sans font-semibold" style={{ color: colors.onAccent }}>
                 {t("mobile.app.update.install")}
               </Button.Label>
             </Button>
@@ -313,7 +313,7 @@ export function AppUpdateBlock({
               style={[styles.action, { backgroundColor: LATER_FILL }]}
               onPress={later}
             >
-              <Button.Label className="font-sans font-semibold" style={{ color: colors.eye }}>
+              <Button.Label className="font-sans font-semibold" style={{ color: colors.ink }}>
                 {t("mobile.app.update.later")}
               </Button.Label>
             </Button>
@@ -327,11 +327,11 @@ export function AppUpdateBlock({
               style={({ pressed }) => ({ opacity: pressed ? 0.35 : 0.55 })}
               onPress={toggleNotes}
             >
-              <Typography.Paragraph type="body-sm" className="font-medium" style={{ color: colors.eye }}>
+              <Typography.Paragraph type="body-sm" className="font-medium" style={{ color: colors.ink }}>
                 {t(expanded ? "mobile.app.update.hideWhatsNew" : "mobile.app.update.whatsNew")}
               </Typography.Paragraph>
               <Animated.View style={chevronStyle}>
-                <ChevronDown size={16} color={colors.eye} strokeWidth={2.2} />
+                <ChevronDown size={16} color={colors.ink} strokeWidth={2.2} />
               </Animated.View>
             </Pressable>
           )}

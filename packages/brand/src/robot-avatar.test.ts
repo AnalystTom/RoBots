@@ -1,4 +1,5 @@
 import { AVATAR_HUES } from "@openbot/contracts/ipc";
+import { SERVER_APPEARANCE_SHAPES } from "@openbot/contracts/team-protocol/host-appearance-v1";
 import { describe, expect, it } from "vitest";
 import {
   ROBOT_COLOR_CHOICES,
@@ -8,6 +9,7 @@ import {
   robotColourFor,
   robotPresetIdForSeed,
   robotPresetSeed,
+  robotServerLook,
 } from "./robot-avatar";
 import { ROBOT_PARTS } from "./robot-character";
 
@@ -59,5 +61,26 @@ describe("robotPresetSeed", () => {
     for (const preset of ROBOT_PRESET_IDS) {
       expect(robotAvatarLook(robotPresetSeed("agent-42", preset), null, null).colour).toBe(base);
     }
+  });
+});
+
+describe("robotServerLook", () => {
+  it("gives every server shape choice its own robot", () => {
+    const looks = SERVER_APPEARANCE_SHAPES.map((shape) => {
+      const look = robotServerLook("server-1", { shape, color: null });
+      return `${look.headwear}.${look.face}.${look.outfit}.${look.extra}`;
+    });
+    expect(new Set(looks).size).toBe(SERVER_APPEARANCE_SHAPES.length);
+  });
+
+  it("shows a server without a saved appearance as the first shape choice", () => {
+    expect(robotServerLook("server-1", null)).toEqual(
+      robotServerLook("server-1", { shape: SERVER_APPEARANCE_SHAPES[0], color: null }),
+    );
+  });
+
+  it("paints the server robot in the chosen colour", () => {
+    expect(robotServerLook("server-1", { shape: "cercle", color: "#e8483f" }).colour).toBe("red");
+    expect(robotServerLook("server-1", { shape: "cercle", color: "#8ece34" }).colour).toBe("green");
   });
 });

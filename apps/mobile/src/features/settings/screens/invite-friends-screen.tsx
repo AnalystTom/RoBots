@@ -31,8 +31,8 @@ interface InviteGlow {
 }
 
 const INVITE_GLOWS: Record<"light" | "dark", InviteGlow> = {
-  dark: { inner: "#9d6bff", innerOpacity: 0.5, outer: "#5b2bb8", outerOpacity: 0.2, ticketShadow: 0 },
-  light: { inner: "#b48cff", innerOpacity: 0.36, outer: "#c9b3ff", outerOpacity: 0.18, ticketShadow: 0.16 },
+  dark: { inner: "#4a86ea", innerOpacity: 0.5, outer: "#1f4fa8", outerOpacity: 0.2, ticketShadow: 0 },
+  light: { inner: "#7fb3ff", innerOpacity: 0.36, outer: "#b8d4fb", outerOpacity: 0.18, ticketShadow: 0.16 },
 };
 
 function linkLabel(link: string): string {

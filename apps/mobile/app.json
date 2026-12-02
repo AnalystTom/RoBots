@@ -55,12 +55,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#CDADEC",
+          "backgroundColor": "#E3EBF5",
           "image": "./assets/splash/eyes.png",
           "imageWidth": 240,
           "resizeMode": "contain",
           "dark": {
-            "backgroundColor": "#756183",
+            "backgroundColor": "#171E26",
             "image": "./assets/splash/eyes.png"
           },
           "android": {
@@ -97,7 +97,7 @@
         "expo-notifications",
         {
           "icon": "./assets/icons/notification-icon.png",
-          "color": "#6960F1"
+          "color": "#2F6FDC"
         }
       ],
       [

@@ -262,7 +262,7 @@ export function RatingAskScreen() {
                       key={value}
                       value={value}
                       rating={rating}
-                      color={bloub.body}
+                      color={bloub.accent}
                       emptyColor={colors.surface}
                       label={t("mobile.app.rate.star", { count: value })}
                       reduced={reduced}
@@ -283,10 +283,14 @@ export function RatingAskScreen() {
                     feedbackVariant="scale"
                     isDisabled={busy}
                     accessibilityLabel={storeLabel}
-                    style={{ height: SIGN_IN_CONTROL_HEIGHT, borderRadius: colors.radius, backgroundColor: bloub.body }}
+                    style={{
+                      height: SIGN_IN_CONTROL_HEIGHT,
+                      borderRadius: colors.radius,
+                      backgroundColor: bloub.accent,
+                    }}
                     onPress={() => void submit("store")}
                   >
-                    <Button.Label className="font-sans font-semibold" style={{ color: bloub.eye }}>
+                    <Button.Label className="font-sans font-semibold" style={{ color: bloub.onAccent }}>
                       {storeLabel}
                     </Button.Label>
                   </Button>

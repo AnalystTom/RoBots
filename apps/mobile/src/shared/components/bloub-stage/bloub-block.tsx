@@ -53,14 +53,7 @@ export function BloubBlock({ edge, dimmed }: { edge: BloubEdge; dimmed: boolean 
         </View>
       </Animated.View>
       <Animated.View style={[styles.eyes, { left: (window.width - EYES_WIDTH) / 2 }, eyesStyle]}>
-        <BloubEyes
-          mood="idle"
-          active={edge !== "gone"}
-          reduced={reduced}
-          gazeX={gazeX}
-          gazeY={gazeY}
-          eyeColor={colors.eye}
-        />
+        <BloubEyes mood="idle" active={edge !== "gone"} reduced={reduced} gazeX={gazeX} gazeY={gazeY} />
       </Animated.View>
     </View>
   );

@@ -1,9 +1,10 @@
+import { ROBOTS_COLORS } from "@openbot/brand/robots-mark";
 import { useCSSVariable } from "uniwind";
 
 export function useSignInColors() {
   const surface = useCSSVariable("--openbot-bg-control-active");
-  const brand = useCSSVariable("--openbot-logo-production");
-  const onBrand = useCSSVariable("--openbot-logo-eye");
+  const brand = useCSSVariable("--openbot-action");
+  const onBrand = useCSSVariable("--openbot-action-foreground");
   const text = useCSSVariable("--openbot-text-primary");
   const muted = useCSSVariable("--openbot-text-muted");
   const danger = useCSSVariable("--openbot-danger");
@@ -11,8 +12,8 @@ export function useSignInColors() {
   const radius = useCSSVariable("--openbot-radius-lg");
   return {
     surface: String(surface ?? "#2a2a2a"),
-    brand: String(brand ?? "#d6adf2"),
-    onBrand: String(onBrand ?? "#040007"),
+    brand: String(brand ?? ROBOTS_COLORS.antennaBall),
+    onBrand: String(onBrand ?? ROBOTS_COLORS.head),
     text: String(text ?? "#ffffff"),
     muted: String(muted ?? "#979797"),
     danger: String(danger ?? "#fd2f3b"),

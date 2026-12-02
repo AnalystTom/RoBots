@@ -1,7 +1,8 @@
+import { ROBOTS_COLORS, ROBOTS_MARK, ROBOTS_MARK_SIZE } from "@openbot/brand/robots-mark";
 import type { ComponentProps } from "react";
 import { Pressable, View } from "react-native";
 import Animated from "react-native-reanimated";
-import Svg, { Polyline, Rect } from "react-native-svg";
+import Svg, { Circle, Rect } from "react-native-svg";
 import { useCSSVariable } from "uniwind";
 
 import { type AppLogoAnimation, useAppLogoMotion } from "@/features/auth/components/use-app-logo-motion";
@@ -13,49 +14,32 @@ export interface AppLogoProps {
   size?: number;
 }
 
-const VIEWBOX_SIZE = 240;
-const LEFT_EYE_CENTER_X = 68.88;
-const RIGHT_EYE_CENTER_X = 170.88;
-const EYE_CENTER_Y = 117;
-const LEFT_EYE_POINTS =
-  "43.55 93.61 64.69 81.41 36.48 108.04 79.67 83.11 35.93 122.88 91.58 90.74 38.9 132.69 97.66 98.76 42.44 138.88 100.43 105.4 46.9 143.83 101.97 112.04 55.08 149.51 101.83 122.52 73.01 152.43 94.14 140.23";
-const RIGHT_EYE_POINTS =
-  "145.65 93.61 166.79 81.41 140.83 101.52 175.58 81.46 138.3 109.53 183.18 83.63 137.55 117.43 189.67 87.33 139.67 129.39 197.88 95.78 142.92 136.32 201.52 102.48 149.03 143.86 204.07 112.08 159.14 150.37 203.51 124.75 169.28 152.61 199.82 134.98";
+const DEFAULT_SIZE = 240;
+const PANEL_RADIUS_SHARE = 50 / DEFAULT_SIZE;
+const MARK_SCALE = 0.78;
 
-function resolveColor(value: string | number | undefined, fallback: string): string {
-  return String(value ?? fallback);
-}
-
-export function AppLogo({ animation = "none", interactive = false, size = VIEWBOX_SIZE }: AppLogoProps) {
+export function AppLogo({ animation = "none", interactive = false, size = DEFAULT_SIZE }: AppLogoProps) {
   const { t } = useText();
-  const backgroundColor = resolveColor(useCSSVariable("--openbot-logo-production"), "#d6adf2");
-  const eyeColor = resolveColor(useCSSVariable("--openbot-logo-eye"), "#040007");
+  const panelColor = String(useCSSVariable("--openbot-logo-production") ?? ROBOTS_COLORS.panel);
   const { handlePressIn, leftEyeAnimatedStyle, rightEyeAnimatedStyle } = useAppLogoMotion({ animation, size });
-  const eyeLayerStyle = {
-    height: size,
-    left: 0,
-    position: "absolute" as const,
-    top: 0,
-    width: size,
-  };
-  const eye = (centerX: number, points: string, animatedStyle: ComponentProps<typeof Animated.View>["style"]) => (
+  const unit = (size * MARK_SCALE) / ROBOTS_MARK_SIZE;
+  const inset = (size - size * MARK_SCALE) / 2;
+  const at = (value: number) => inset + value * unit;
+  const { antennaStem, antennaBall, head, face, leftEye, rightEye } = ROBOTS_MARK;
+  const eye = (
+    center: { cx: number; cy: number; r: number },
+    animatedStyle: ComponentProps<typeof Animated.View>["style"],
+  ) => (
     <Animated.View
       pointerEvents="none"
       style={[
-        eyeLayerStyle,
-        { transformOrigin: [(centerX * size) / VIEWBOX_SIZE, (EYE_CENTER_Y * size) / VIEWBOX_SIZE, 0] },
+        { height: size, left: 0, position: "absolute", top: 0, width: size },
+        { transformOrigin: [at(center.cx), at(center.cy), 0] },
         animatedStyle,
       ]}
     >
-      <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}>
-        <Polyline
-          points={points}
-          fill="none"
-          stroke={eyeColor}
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeWidth={9.5}
-        />
+      <Svg width={size} height={size}>
+        <Circle cx={at(center.cx)} cy={at(center.cy)} r={center.r * unit} fill={ROBOTS_COLORS.eye} />
       </Svg>
     </Animated.View>
   );
@@ -66,13 +50,45 @@ export function AppLogo({ animation = "none", interactive = false, size = VIEWBO
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      <Svg width={size} height={size} viewBox={`0 0 ${VIEWBOX_SIZE} ${VIEWBOX_SIZE}`}>
-        <Rect width={VIEWBOX_SIZE} height={VIEWBOX_SIZE} rx={50} ry={50} fill={backgroundColor} />
+      <Svg width={size} height={size}>
+        <Rect width={size} height={size} rx={size * PANEL_RADIUS_SHARE} fill={panelColor} />
+        <Rect
+          x={at(antennaStem.x)}
+          y={at(antennaStem.y)}
+          width={antennaStem.width * unit}
+          height={antennaStem.height * unit}
+          rx={antennaStem.rx * unit}
+          fill={ROBOTS_COLORS.antennaStem}
+        />
+        <Circle
+          cx={at(antennaBall.cx)}
+          cy={at(antennaBall.cy)}
+          r={antennaBall.r * unit}
+          fill={ROBOTS_COLORS.antennaBall}
+        />
+        <Rect
+          x={at(head.x)}
+          y={at(head.y)}
+          width={head.width * unit}
+          height={head.height * unit}
+          rx={head.rx * unit}
+          fill={ROBOTS_COLORS.head}
+          stroke={ROBOTS_COLORS.headStroke}
+          strokeWidth={head.strokeWidth * unit}
+        />
+        <Rect
+          x={at(face.x)}
+          y={at(face.y)}
+          width={face.width * unit}
+          height={face.height * unit}
+          rx={face.rx * unit}
+          fill={ROBOTS_COLORS.face}
+        />
       </Svg>
 
-      {eye(LEFT_EYE_CENTER_X, LEFT_EYE_POINTS, leftEyeAnimatedStyle)}
+      {eye(leftEye, leftEyeAnimatedStyle)}
 
-      {eye(RIGHT_EYE_CENTER_X, RIGHT_EYE_POINTS, rightEyeAnimatedStyle)}
+      {eye(rightEye, rightEyeAnimatedStyle)}
     </View>
   );
 

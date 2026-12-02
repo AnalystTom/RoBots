@@ -19,6 +19,11 @@ export const ROBOTS_COLORS = {
   eye: "#7fb3ff",
 } as const;
 
+export const ROBOTS_SPLASH = {
+  light: "#e3ebf5",
+  dark: "#171e26",
+} as const;
+
 export const ROBOTS_VARIANT_ANTENNA = {
   production: ROBOTS_COLORS.antennaBall,
   dev: "#ff9412",

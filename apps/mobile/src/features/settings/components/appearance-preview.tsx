@@ -25,7 +25,7 @@ import { useRoutineCollapsePreference } from "@/features/settings/model/routine-
 import { useText } from "@/shared/lib/text";
 
 const PREVIEW_HEIGHT = 230;
-const SAMPLE_AGENT_COLOR = "#b474f4";
+const SAMPLE_AGENT_COLOR = "#3b93f0";
 
 function DetailRow({
   icon: Icon,

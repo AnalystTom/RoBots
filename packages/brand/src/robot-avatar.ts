@@ -1,5 +1,12 @@
 import { type AvatarColor, type AvatarHue, isAvatarColor, nearestAvatarHue } from "@openbot/contracts/ipc";
-import { AVATAR_COLOR_CHOICES, type AvatarColorChoice, avatarHeadColor, avatarIdentitySeed } from "./bloub-avatar";
+import { SERVER_APPEARANCE_SHAPES, type ServerAppearance } from "@openbot/contracts/team-protocol/host-appearance-v1";
+import {
+  AVATAR_COLOR_CHOICES,
+  type AvatarColorChoice,
+  avatarHeadColor,
+  avatarIdentitySeed,
+  serverPlushHex,
+} from "./bloub-avatar";
 import {
   ROBOT_COLOUR_FILLS,
   ROBOT_PARTS,
@@ -63,7 +70,20 @@ export function robotAvatarSvg(seed: string, hue: AvatarHue | null, color: Avata
 const dataUris = new Map<string, string>();
 
 export function robotAvatarDataUri(seed: string, hue: AvatarHue | null, color: AvatarColor | null = null): string {
-  const look = robotAvatarLook(seed, hue, color);
+  return robotLookDataUri(robotAvatarLook(seed, hue, color));
+}
+
+export function robotServerLook(serverId: string, appearance: ServerAppearance | null | undefined): RobotLook {
+  const shape = appearance?.shape ?? SERVER_APPEARANCE_SHAPES[0];
+  const preset = requiredPreset(SERVER_APPEARANCE_SHAPES.indexOf(shape) % ROBOT_PRESETS.length);
+  return { colour: robotColourFor(serverPlushHex(serverId, appearance?.color ?? null)), ...preset.parts };
+}
+
+export function robotServerSvg(serverId: string, appearance: ServerAppearance | null | undefined): string {
+  return robotCharacterSvg(robotServerLook(serverId, appearance));
+}
+
+function robotLookDataUri(look: RobotLook): string {
   const key = `${look.colour}.${look.headwear}.${look.face}.${look.outfit}.${look.extra}`;
   const known = dataUris.get(key);
   if (known) return known;

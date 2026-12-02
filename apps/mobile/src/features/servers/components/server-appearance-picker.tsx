@@ -1,21 +1,21 @@
 import { AVATAR_COLOR_CHOICES } from "@openbot/brand/bloub-avatar";
+import { robotServerSvg } from "@openbot/brand/robot-avatar";
 import {
   isServerAppearanceColor,
   SERVER_APPEARANCE_SHAPES,
   type ServerAppearance,
   type ServerAppearanceShape,
 } from "@openbot/contracts/team-protocol/host-appearance-v1";
-import { Image } from "expo-image";
 import { Typography } from "heroui-native";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { View } from "react-native";
+import { SvgXml } from "react-native-svg";
 import {
   AppearanceSection,
   avatarColorChoiceLabel,
   ChoiceCell,
   HeadingAction,
 } from "@/features/agents/components/agent-appearance-picker";
-import { useServerPlush } from "@/features/servers/model/server-plush";
 import { useLockedAction } from "@/features/servers/model/use-locked-action";
 import { useMobileWorkspace } from "@/features/workspace/context/mobile-workspace-context";
 import type { MobileServer } from "@/features/workspace/model/workspace-types";
@@ -137,17 +137,6 @@ function ShapeThumbnail({
   shape: ServerAppearanceShape;
   color: ServerAppearance["color"];
 }) {
-  const { uri } = useServerPlush(serverId, { shape, color }, SHAPE_SIZE, 1);
-  return (
-    <View style={{ height: SHAPE_SIZE, width: SHAPE_SIZE }}>
-      {uri ? (
-        <Image
-          source={{ uri }}
-          contentFit="contain"
-          recyclingKey={uri}
-          style={{ height: SHAPE_SIZE, width: SHAPE_SIZE }}
-        />
-      ) : null}
-    </View>
-  );
+  const robot = useMemo(() => robotServerSvg(serverId, { shape, color }), [serverId, shape, color]);
+  return <SvgXml xml={robot} width={SHAPE_SIZE} height={SHAPE_SIZE} />;
 }

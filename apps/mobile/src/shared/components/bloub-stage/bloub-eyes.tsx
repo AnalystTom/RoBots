@@ -1,3 +1,4 @@
+import { ROBOTS_COLORS, ROBOTS_MARK, ROBOTS_MARK_SIZE } from "@openbot/brand/robots-mark";
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, {
@@ -11,16 +12,19 @@ import Animated, {
   withSequence,
   withTiming,
 } from "react-native-reanimated";
-import Svg, { Path } from "react-native-svg";
-
+import Svg, { Circle, Path, Rect } from "react-native-svg";
 import { SPLASH_EASE_IN_OUT, SPLASH_EASE_OUT } from "@/shared/lib/splash-motion";
 import type { BloubMood } from "./bloub-stage-store";
 
 export const EYES_WIDTH = 220;
 export const EYES_HEIGHT = 170;
-const EYE_WIDTH = 66;
-const EYE_HEIGHT = 160;
-const EYE_INSET = 18;
+const MARK_SIZE = 240;
+const MARK_UNIT = MARK_SIZE / ROBOTS_MARK_SIZE;
+const MARK_LEFT = (EYES_WIDTH - MARK_SIZE) / 2;
+const MARK_TOP = (EYES_HEIGHT - MARK_SIZE) / 2;
+const EYE_SIZE = ROBOTS_MARK.leftEye.r * 2 * MARK_UNIT;
+const EYE_CENTER_Y = MARK_TOP + ROBOTS_MARK.leftEye.cy * MARK_UNIT;
+const EYE_COLOR = ROBOTS_COLORS.eye;
 const FRAME_OUTSET_X = 15;
 const FRAME_OUTSET_Y = 40;
 const ARM_LENGTH = 46;
@@ -32,6 +36,7 @@ const ARM_DELAY_MS = 520;
 const MOOD = { duration: 500, easing: SPLASH_EASE_IN_OUT };
 const BLINK_CLOSED = 0.08;
 const FRAME_COLOR = "#ffffff";
+const FRAME_CORNER = 0.4;
 const FRAME_TINT_DELAY_MS = 500;
 
 interface EyePose {
@@ -42,27 +47,42 @@ interface EyePose {
   scaleY: number;
 }
 
-const OPEN: EyePose = { x: 0, y: 0, rotate: -10, scaleX: 1, scaleY: 1 };
+const OPEN: EyePose = { x: 0, y: 0, rotate: 0, scaleX: 1, scaleY: 1 };
+
+function eyeCenterX(side: -1 | 1): number {
+  return MARK_LEFT + (side < 0 ? ROBOTS_MARK.leftEye.cx : ROBOTS_MARK.rightEye.cx) * MARK_UNIT;
+}
+
+function framePose(side: -1 | 1): EyePose {
+  const barX = side < 0 ? -FRAME_OUTSET_X : EYES_WIDTH + FRAME_OUTSET_X;
+  return {
+    x: barX - eyeCenterX(side),
+    y: EYES_HEIGHT / 2 - EYE_CENTER_Y,
+    rotate: 0,
+    scaleX: ARM_THICKNESS / EYE_SIZE,
+    scaleY: (EYES_HEIGHT + FRAME_OUTSET_Y * 2) / EYE_SIZE,
+  };
+}
 
 function poseFor(mood: BloubMood, side: -1 | 1): EyePose {
   switch (mood) {
     case "down":
-      return { ...OPEN, scaleY: 0.9 };
+      return { ...OPEN, scaleY: 0.85 };
     case "sad":
-      return { x: 0, y: 30, rotate: side < 0 ? 4 : -24, scaleX: 1, scaleY: 0.42 };
+      return { x: 0, y: 6, rotate: side < 0 ? 14 : -14, scaleX: 1.1, scaleY: 0.45 };
     case "happy":
-      return { ...OPEN, rotate: 0 };
+      return OPEN;
     case "joy":
-      return { ...OPEN, rotate: 0, scaleX: 1.08, scaleY: 1.08 };
+      return { ...OPEN, scaleX: 1.12, scaleY: 1.12 };
     case "cry":
-      return { x: 0, y: 8, rotate: side < 0 ? -16 : 16, scaleX: 1, scaleY: 1 };
+      return { x: 0, y: 2, rotate: side < 0 ? -16 : 16, scaleX: 1, scaleY: 1 };
     case "meh":
       return side < 0
-        ? { x: 0, y: 32, rotate: 0, scaleX: 1, scaleY: 0.3 }
-        : { x: 0, y: 26, rotate: -6, scaleX: 1, scaleY: 0.3 };
+        ? { x: 0, y: 6, rotate: 0, scaleX: 1.1, scaleY: 0.3 }
+        : { x: 0, y: 5, rotate: -6, scaleX: 1.1, scaleY: 0.3 };
     case "frame":
     case "found":
-      return { x: 66 * side, y: 5, rotate: 0, scaleX: 0.09, scaleY: 1.56 };
+      return framePose(side);
     default:
       return OPEN;
   }
@@ -73,14 +93,15 @@ const isClosed = (mood: BloubMood) => mood === "happy" || mood === "joy" || mood
 
 const SQUISH_MS = 900;
 const SWING_DEG = 9;
-const SWING_X = 8;
+const SWING_X = 4;
 const SWING_HALF_MS = 350;
 const SWAY_ORIGIN = "50% 85%";
 const TREMBLE = [-3, 3, -2, 2, 0];
 const TREMBLE_STEP_MS = 96;
-const TEAR_FALL = 56;
+const TEAR_FALL = 24;
 const TEAR_MS = 1500;
-const TEAR_COLOR = "#74b9ff";
+const TEAR_WIDTH = 8;
+const TEAR_HEIGHT = 12;
 
 type Glance = readonly [x: number, y: number, moveMs: number, holdMs: number];
 
@@ -123,14 +144,12 @@ function Eye({
   reduced,
   blink,
   tint,
-  eyeColor,
 }: {
   side: -1 | 1;
   mood: BloubMood;
   reduced: boolean;
   blink: SharedValue<number>;
   tint: SharedValue<number>;
-  eyeColor: string;
 }) {
   const x = useSharedValue(0);
   const y = useSharedValue(0);
@@ -140,6 +159,7 @@ function Eye({
   const closed = useSharedValue(0);
   const smile = useSharedValue(0);
   const flip = useSharedValue(1);
+  const corner = useSharedValue(EYE_SIZE / 2);
 
   useEffect(() => {
     const pose = poseFor(mood, side);
@@ -149,6 +169,7 @@ function Eye({
     rotate.set(to(pose.rotate));
     scaleX.set(to(pose.scaleX));
     scaleY.set(to(pose.scaleY));
+    corner.set(to(isFrame(mood) ? FRAME_CORNER : EYE_SIZE / 2));
     const shut = isClosed(mood);
     closed.set(withTiming(shut ? 1 : 0, { duration: reduced ? 160 : shut ? 200 : 300, easing: SPLASH_EASE_OUT }));
     smile.set(
@@ -160,7 +181,7 @@ function Eye({
     );
     const turned = mood === "cry" ? -0.8 : 1;
     flip.set(reduced ? turned : withTiming(turned, { duration: 240, easing: SPLASH_EASE_OUT }));
-  }, [closed, flip, mood, reduced, rotate, scaleX, scaleY, side, smile, x, y]);
+  }, [closed, corner, flip, mood, reduced, rotate, scaleX, scaleY, side, smile, x, y]);
 
   const eyeStyle = useAnimatedStyle(() => ({
     transform: [
@@ -172,7 +193,8 @@ function Eye({
     ],
   }));
   const capsuleStyle = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(tint.get(), [0, 1], [eyeColor, FRAME_COLOR]),
+    backgroundColor: interpolateColor(tint.get(), [0, 1], [EYE_COLOR, FRAME_COLOR]),
+    borderRadius: corner.get(),
     opacity: 1 - closed.get(),
     transform: [{ scaleY: blink.get() * (1 - 0.8 * closed.get()) }],
   }));
@@ -180,16 +202,16 @@ function Eye({
     const grow = 0.8 + 0.2 * smile.get();
     return {
       opacity: Math.min(1, smile.get() * 1.8),
-      transform: [{ translateY: 16 * (1 - smile.get()) }, { scaleX: grow }, { scaleY: grow * flip.get() }],
+      transform: [{ translateY: 4 * (1 - smile.get()) }, { scaleX: grow }, { scaleY: grow * flip.get() }],
     };
   });
 
   return (
-    <Animated.View style={[styles.eye, side < 0 ? { left: EYE_INSET } : { right: EYE_INSET }, eyeStyle]}>
+    <Animated.View style={[styles.eye, { left: eyeCenterX(side) - EYE_SIZE / 2 }, eyeStyle]}>
       <Animated.View style={[styles.capsule, capsuleStyle]} />
       <Animated.View style={[styles.smile, smileStyle]}>
         <Svg width="100%" height="100%" viewBox="0 0 78 44">
-          <Path d="M10 36 Q39 -4 68 36" fill="none" stroke={eyeColor} strokeWidth={18} strokeLinecap="round" />
+          <Path d="M10 36 Q39 -4 68 36" fill="none" stroke={EYE_COLOR} strokeWidth={14} strokeLinecap="round" />
         </Svg>
       </Animated.View>
     </Animated.View>
@@ -207,18 +229,16 @@ function Arm({
   index,
   frame,
   tint,
-  eyeColor,
   position,
 }: {
   index: number;
   frame: SharedValue<number>;
   tint: SharedValue<number>;
-  eyeColor: string;
   position: (typeof ARMS)[number]["style"];
 }) {
   const span = ARM_MS + ARM_STAGGER_MS * (ARMS.length - 1);
   const style = useAnimatedStyle(() => ({
-    backgroundColor: interpolateColor(tint.get(), [0, 1], [eyeColor, FRAME_COLOR]),
+    backgroundColor: interpolateColor(tint.get(), [0, 1], [EYE_COLOR, FRAME_COLOR]),
     transform: [{ scaleX: Math.min(1, Math.max(0, (frame.get() * span - index * ARM_STAGGER_MS) / ARM_MS)) }],
   }));
   return <Animated.View style={[styles.arm, position, style]} />;
@@ -263,10 +283,7 @@ function Tear({ side, crying, reduced }: { side: -1 | 1; crying: boolean; reduce
     };
   });
   return (
-    <Animated.View
-      pointerEvents="none"
-      style={[styles.tear, side < 0 ? { left: EYE_INSET + 26 } : { right: EYE_INSET + 26 }, style]}
-    />
+    <Animated.View pointerEvents="none" style={[styles.tear, { left: eyeCenterX(side) - TEAR_WIDTH / 2 }, style]} />
   );
 }
 
@@ -276,14 +293,12 @@ export function BloubEyes({
   reduced,
   gazeX,
   gazeY,
-  eyeColor,
 }: {
   mood: BloubMood;
   active: boolean;
   reduced: boolean;
   gazeX: SharedValue<number>;
   gazeY: SharedValue<number>;
-  eyeColor: string;
 }) {
   const wanderX = useSharedValue(0);
   const wanderY = useSharedValue(0);
@@ -309,8 +324,8 @@ export function BloubEyes({
       squashY.set(squish(0.9, 1.04));
       wanderY.set(
         withSequence(
-          withTiming(16, { duration: 200, easing: SPLASH_EASE_OUT }),
-          withTiming(-6, { duration: 230, easing: SPLASH_EASE_IN_OUT }),
+          withTiming(4, { duration: 200, easing: SPLASH_EASE_OUT }),
+          withTiming(-2, { duration: 230, easing: SPLASH_EASE_IN_OUT }),
           withTiming(0, { duration: SQUISH_MS - 430, easing: SPLASH_EASE_OUT }),
         ),
       );
@@ -399,25 +414,54 @@ export function BloubEyes({
     ],
   }));
 
+  const headStyle = useAnimatedStyle(() => ({ opacity: 1 - tint.get() }));
+
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: SWAY_ORIGIN }, lookStyle]}>
-      <Eye side={-1} mood={mood} reduced={reduced} blink={blink} tint={tint} eyeColor={eyeColor} />
-      <Eye side={1} mood={mood} reduced={reduced} blink={blink} tint={tint} eyeColor={eyeColor} />
-      <Tear side={-1} crying={mood === "cry" && active} reduced={reduced} />
-      <Tear side={1} crying={mood === "cry" && active} reduced={reduced} />
-      <View style={styles.frame}>
-        {ARMS.map((arm, index) => (
-          <Arm key={arm.key} index={index} frame={frame} tint={tint} eyeColor={eyeColor} position={arm.style} />
-        ))}
-      </View>
-    </Animated.View>
+    <>
+      <Animated.View pointerEvents="none" style={[styles.head, headStyle]}>
+        <RobotHead />
+      </Animated.View>
+      <Animated.View style={[StyleSheet.absoluteFill, { transformOrigin: SWAY_ORIGIN }, lookStyle]}>
+        <Eye side={-1} mood={mood} reduced={reduced} blink={blink} tint={tint} />
+        <Eye side={1} mood={mood} reduced={reduced} blink={blink} tint={tint} />
+        <Tear side={-1} crying={mood === "cry" && active} reduced={reduced} />
+        <Tear side={1} crying={mood === "cry" && active} reduced={reduced} />
+        <View style={styles.frame}>
+          {ARMS.map((arm, index) => (
+            <Arm key={arm.key} index={index} frame={frame} tint={tint} position={arm.style} />
+          ))}
+        </View>
+      </Animated.View>
+    </>
+  );
+}
+
+function RobotHead() {
+  const { antennaStem, antennaBall, head, face } = ROBOTS_MARK;
+  return (
+    <Svg width={MARK_SIZE} height={MARK_SIZE} viewBox={`0 0 ${ROBOTS_MARK_SIZE} ${ROBOTS_MARK_SIZE}`}>
+      <Rect {...antennaStem} fill={ROBOTS_COLORS.antennaStem} />
+      <Circle {...antennaBall} fill={ROBOTS_COLORS.antennaBall} />
+      <Rect
+        x={head.x}
+        y={head.y}
+        width={head.width}
+        height={head.height}
+        rx={head.rx}
+        fill={ROBOTS_COLORS.head}
+        stroke={ROBOTS_COLORS.headStroke}
+        strokeWidth={head.strokeWidth}
+      />
+      <Rect {...face} fill={ROBOTS_COLORS.face} />
+    </Svg>
   );
 }
 
 const styles = StyleSheet.create({
-  eye: { position: "absolute", top: 0, width: EYE_WIDTH, height: EYE_HEIGHT },
-  capsule: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, borderRadius: EYE_WIDTH / 2 },
-  smile: { position: "absolute", left: -6, top: 56, width: 78, height: 44 },
+  head: { position: "absolute", left: MARK_LEFT, top: MARK_TOP, width: MARK_SIZE, height: MARK_SIZE },
+  eye: { position: "absolute", top: EYE_CENTER_Y - EYE_SIZE / 2, width: EYE_SIZE, height: EYE_SIZE },
+  capsule: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+  smile: { position: "absolute", left: -3, top: 3, width: 36, height: 20 },
   frame: {
     position: "absolute",
     left: -FRAME_OUTSET_X,
@@ -428,10 +472,10 @@ const styles = StyleSheet.create({
   arm: { position: "absolute", width: ARM_LENGTH, height: ARM_THICKNESS, borderRadius: ARM_THICKNESS / 2 },
   tear: {
     position: "absolute",
-    top: 104,
-    width: 14,
-    height: 20,
-    borderRadius: 7,
-    backgroundColor: TEAR_COLOR,
+    top: EYE_CENTER_Y + EYE_SIZE / 2 + 2,
+    width: TEAR_WIDTH,
+    height: TEAR_HEIGHT,
+    borderRadius: TEAR_WIDTH / 2,
+    backgroundColor: EYE_COLOR,
   },
 });

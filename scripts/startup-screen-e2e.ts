@@ -17,7 +17,7 @@ interface StartupObservation {
   story: string;
   what: string;
   robotLogo: boolean;
-  openBotPlushies: number;
+  plushMascots: number;
   pileScene: boolean;
   statusText: string;
   pageErrors: string[];
@@ -37,7 +37,7 @@ async function observe(page: Page, storybook: string, story: (typeof STARTUP_STO
   await page.waitForTimeout(SETTLE_MS);
   const seen = await page.evaluate(() => ({
     robotLogo: document.querySelector(".app-loading .app-logo") !== null,
-    openBotPlushies: document.querySelectorAll(".app-loading .app-loading-plush, .app-loading .ui-plush-mascot").length,
+    plushMascots: document.querySelectorAll(".app-loading .app-loading-plush, .app-loading .ui-plush-mascot").length,
     pileScene: document.querySelector('.app-loading[data-scene="pile"]') !== null,
     statusText: document.querySelector(".app-loading-status")?.textContent?.trim() ?? "",
   }));
@@ -49,7 +49,7 @@ async function observe(page: Page, storybook: string, story: (typeof STARTUP_STO
     ...seen,
     pageErrors,
     screenshot,
-    passed: seen.robotLogo && seen.openBotPlushies === 0 && !seen.pileScene && pageErrors.length === 0,
+    passed: seen.robotLogo && seen.plushMascots === 0 && !seen.pileScene && pageErrors.length === 0,
   };
   return observation;
 }
@@ -79,7 +79,7 @@ async function main(): Promise<void> {
   const shown = observations
     .map(
       (observation) =>
-        `${observation.what}: ${observation.robotLogo ? "robot logo" : "no robot logo"}, ${observation.openBotPlushies} OpenBot plushies`,
+        `${observation.what}: ${observation.robotLogo ? "robot logo" : "no robot logo"}, ${observation.plushMascots} plush mascots`,
     )
     .join("; ");
   if (failed.length > 0) {

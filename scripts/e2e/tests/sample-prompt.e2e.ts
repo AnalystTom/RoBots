@@ -330,27 +330,59 @@ async function verifyThreadScope(page: Page, name: string, text: string, surface
   await sample(page, text).waitFor();
 }
 
-async function failFirstSend(page: Page) {
-  const offer = sample(page, WRITING_PROMPT);
-  await offer.waitFor();
+async function recoverRejectedSend(host: Page, page: Page) {
+  const box = composer(page, "Writing Partner");
+  const chat = conversation(page);
+  const name = "leave-handover.txt";
+  const attachment = box.getByRole("button", { name: `Open attached file ${name}`, exact: true });
+  const baseline = (await providerTurns()).length;
+  await sample(page, WRITING_PROMPT).click();
+  await box.fill(WRITING_EDIT);
+  await box.press("End");
+  await box.evaluate((editor, name) => {
+    const clipboard = new DataTransfer();
+    clipboard.items.add(
+      new File(["Friday leave: hand over the client replies on Thursday."], name, { type: "text/plain" }),
+    );
+    editor.dispatchEvent(new ClipboardEvent("paste", { bubbles: true, cancelable: true, clipboardData: clipboard }));
+  }, name);
+  const draftId = await attachment.getAttribute("data-attachment-reference-id");
+  assert.ok(draftId, "The editor attached a real draft from the disposable host.");
+  await host.evaluate((id) => window.openbot.agent.discardDraftAttachment(id), draftId);
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await chat.getByRole("status").filter({ hasText: "Not sent" }).waitFor();
+  const retry = chat.getByRole("button", { name: "Retry", exact: true });
+  await retry.waitFor();
+  const rejected = await verifyUnsent(host, "Writing Partner", baseline);
+  await chat.getByRole("button", { name: "Edit", exact: true }).click();
+  await attachment.waitFor();
+  await attachment.press("Delete");
+  await attachment.waitFor({ state: "hidden" });
+  const draft = (await box.textContent())?.trim();
+  assert.equal(draft, WRITING_EDIT, "Editing a rejected send restores the edited sample.");
+  const afterEdit = await verifyUnsent(host, "Writing Partner", baseline);
+  return { rejected, recovery: "Retry and Edit", draft, afterEdit };
+}
+
+async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
   const baseline = (await providerTurns()).length;
   const fail = fixture("OPENBOT_E2E_FAIL_TURNS");
   await writeFile(fail, "");
   try {
-    await offer.click();
-    await composer(page, "Writing Partner").fill(WRITING_EDIT);
     await page.getByRole("button", { name: "Send message", exact: true }).click();
     await page.getByText(EXPECTED_FAILURE, { exact: false }).first().waitFor();
-    const message = conversation(page).getByText(WRITING_EDIT, { exact: true });
-    await message.waitFor();
+    const chat = conversation(page);
+    await chat.getByText(WRITING_EDIT, { exact: true }).waitFor();
+    const messages = await visibleUserMessages(host, "Writing Partner");
+    assert.deepEqual(messages, [WRITING_EDIT], "The host keeps the one accepted message.");
     const providerInputs = (await providerTurns()).slice(baseline);
-    assert.deepEqual(providerInputs, [JSON.stringify([WRITING_EDIT])], "A failed send does not start again.");
-    await offer.waitFor({ state: "hidden" });
-    const composerBox = composer(page, "Writing Partner");
-    const retainedDraft = (await composerBox.textContent()) === WRITING_EDIT;
-    const retry = conversation(page).getByRole("button", { name: "Retry", exact: true });
-    if (!retainedDraft) await retry.waitFor();
-    return { text: await message.textContent(), providerInputs, recovery: retainedDraft ? "draft" : "retry" };
+    assert.deepEqual(providerInputs, [JSON.stringify([WRITING_EDIT])], "A provider error does not resend the message.");
+    await sample(page, WRITING_PROMPT).waitFor({ state: "hidden" });
+    const draft = await composer(page, "Writing Partner").textContent();
+    assert.equal(draft, "", "Delivery clears the draft before the provider error.");
+    const retryCount = await chat.getByRole("button", { name: "Retry", exact: true }).count();
+    assert.equal(retryCount, 0, "An accepted message does not offer to retry delivery.");
+    return { messages, providerInputs, draft, retryCount };
   } finally {
     await rm(fail);
   }
@@ -362,12 +394,13 @@ async function verifyScopes(host: Page, page: Page, surface: Surface) {
   if (host !== page) await openAgentChat(page, "Writing Partner");
   await verifyThreadScope(page, "Writing Partner", WRITING_PROMPT, surface);
   const channelSampleOffers = await verifyChannelScope(host, page);
-  const failure = await failFirstSend(page);
+  const rejectedSend = await recoverRejectedSend(host, page);
+  const providerFailure = await verifyProviderFailureAfterDelivery(host, page);
   await openCreateMenu(host, "New agent");
   await createAgent(host, "Writing Partner", LOCK_AGENT);
   if (host !== page) await openAgentChat(page, LOCK_AGENT);
   const lockedSampleOffers = await verifyLockedComposer(host, page);
-  return { surface, channelSampleOffers, failure, lockedSampleOffers };
+  return { surface, channelSampleOffers, rejectedSend, providerFailure, lockedSampleOffers };
 }
 
 test("desktop sample prompt follows the first-message plan", async () => {

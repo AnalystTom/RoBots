@@ -34,7 +34,6 @@ import {
   webReportsEnabled,
 } from "../../error-reports";
 import { StaticI18nProvider } from "../../i18n-context";
-import { startupLoadingScene } from "../../startup-animation-preference";
 import { clearStorageUsageCache } from "../files/storage-usage";
 import { AnalyticsConsentRow, ConsentNotice } from "../onboarding/AnalyticsConsent";
 import { createOnboardingTeam, onboardingSessionSeed } from "../onboarding/onboarding-avatars";
@@ -702,7 +701,6 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
             <AppLoadingScreen
               label={text.t("app.loading")}
               title={text.t("app.loading")}
-              scene={startupLoadingScene()}
               ready={state.loaded}
               onExited={() => {
                 setLoadingShown(false);

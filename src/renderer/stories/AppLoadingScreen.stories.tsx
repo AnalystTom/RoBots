@@ -41,15 +41,7 @@ export const QuietLoading: Story = {
 };
 
 export const QuietStartingServer: Story = {
-  render: () => (
-    <ServerConnectionNotice name="My server" phase="waking" initial loadingScene="quiet" onRetry={() => {}} />
-  ),
-};
-
-export const Seeded: StoryObj<{ seed: number }> = {
-  args: { seed: 7 },
-  argTypes: { seed: { control: { type: "number", min: 0, step: 1 } } },
-  render: (args) => <AppLoadingScreen seed={args.seed} />,
+  render: () => <ServerConnectionNotice name="My server" phase="waking" initial onRetry={() => {}} />,
 };
 
 export const HistoryLoading: Story = {

@@ -36,6 +36,35 @@ const DEV_HOST_NAME = "RoBots Dev Host";
 const APP_ICON_PREVIEW_MARK = "apps/mobile/assets/icons/app-icon-preview-mark.png";
 
 const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
+  replaced("electron-builder.yml", "    - from: build/macos/Assets.car\n      to: Assets.car\n", ""),
+  replaced("electron-builder.yml", "    CFBundleIconName: Icon\n", ""),
+  replaced(
+    "scripts/verify-macos-package.ts",
+    'const packagedIconCatalogPath = resolve(resourcesPath, "Assets.car");\nconst sourceIconCatalogPath = resolve("build/macos/Assets.car");\n',
+    "",
+  ),
+  replaced(
+    "scripts/verify-macos-package.ts",
+    "await verifyPackagedIconCatalog(packagedIconCatalogPath, sourceIconCatalogPath);\n",
+    'await assertAbsent(resolve(resourcesPath, "Assets.car"));\n',
+  ),
+  replaced(
+    "scripts/verify-macos-package.ts",
+    'expectEqual(plist.CFBundleIconName, "Icon", "macOS 26 application icon");\n',
+    'expectEqual(plist.CFBundleIconName, undefined, "macOS 26 application icon");\n',
+  ),
+  replaced(
+    "scripts/verify-macos-package.ts",
+    `async function verifyPackagedIconCatalog(packagedPath: string, sourcePath: string): Promise<void> {
+  const [packagedCatalog, sourceCatalog] = await Promise.all([readFile(packagedPath), readFile(sourcePath)]);
+  if (!packagedCatalog.equals(sourceCatalog)) {
+    throw new Error("The packaged macOS icon catalog does not match build/macos/Assets.car.");
+  }
+}
+
+`,
+    "",
+  ),
   renamed("package.json", `"productName": "OpenBot",`),
   renamed("electron-builder.yml", "productName: OpenBot"),
   renamed("electron-builder.yml", "  - name: OpenBot invitations"),
@@ -212,6 +241,16 @@ const REMOVED_SURFACES: readonly RemovedSurface[] = [
     text: 'openLink("feedback")',
     surface: "the feedback post to the OpenBot founder in the help menu",
   },
+  {
+    file: "packages/ui/src/features/account/AppLoadingScreen.tsx",
+    text: "CrewPileStage",
+    surface: "the pile of OpenBot plushies on the startup screen",
+  },
+  {
+    file: "packages/ui/src/features/account/AppLoadingScreen.tsx",
+    text: "PlushLoader",
+    surface: "the OpenBot plush on the startup screen",
+  },
 ];
 
 async function findRemovedSurfaces(problems: string[]): Promise<void> {
@@ -314,6 +353,7 @@ function planIcons(): PlannedFile[] {
 }
 
 const RETIRED_FILES = [
+  "build/macos/Assets.car",
   "build/icon-production.icon/Assets/eyes.png",
   "apps/mobile/assets/icons/app-icon.icon/Assets/eyes.png",
 ];

@@ -89,8 +89,6 @@ mac:
   hardenedRuntime: true
   icon: build/icon-production.icns
   extraResources:
-    - from: build/macos/Assets.car
-      to: Assets.car
     - from: build/icon-production-macos-safe-area.png
       to: icons/icon-production-macos-safe-area.png
     - from: build/icon-dev-macos-safe-area.png
@@ -113,7 +111,6 @@ mac:
   entitlementsInherit: build/entitlements.mac.inherit.plist
   darkModeSupport: true
   extendInfo:
-    CFBundleIconName: Icon
     ElectronTeamID: ZTRDTUL87R
     NSMicrophoneUsageDescription: RoBots uses the microphone to transcribe voice prompts locally on this Mac.
     NSLocationUsageDescription: RoBots shares the location of this Mac with a page in the RoBots browser only when you allow it.

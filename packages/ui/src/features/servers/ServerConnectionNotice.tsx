@@ -65,7 +65,6 @@ export interface ServerConnectionNoticeProps {
   onExited?: (() => void) | undefined;
   onMountViews?: (() => void) | undefined;
   screen?: boolean;
-  loadingScene?: "pile" | "quiet";
   hideDetails?: boolean;
   onRetry: () => void;
   onWaitedLong?: ((waited: boolean) => void) | undefined;
@@ -297,7 +296,6 @@ export function ServerConnectionNotice(props: ServerConnectionNoticeProps) {
           <AppLoadingScreen
             label={title()}
             title={title()}
-            scene={props.loadingScene ?? "pile"}
             ready={props.ready}
             onExited={props.onExited}
             onMountViews={props.onMountViews}

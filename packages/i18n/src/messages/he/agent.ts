@@ -1,3 +1,4 @@
+import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/agent";
 
@@ -24,28 +25,22 @@ export const messages = {
   "agent.setup.suggestion.label": "{name}. {description}",
   "agent.setup.suggestion.inboxHelper.name": "עוזר דואר",
   "agent.setup.suggestion.inboxHelper.description": "מנסח תשובות ומוודא שאין מעקב שנשכח.",
-  "agent.setup.suggestion.inboxHelper.purpose":
-    "לנסח תשובות ברורות לאימיילים בסגנון שלי, לסכם שרשורים ארוכים ולעקוב אחרי משימות המשך.",
+  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.he.inboxHelper,
   "agent.setup.suggestion.tripPlanner.name": "מתכנן טיולים",
   "agent.setup.suggestion.tripPlanner.description": "משווה אפשרויות ובונה מסלולים מעשיים.",
-  "agent.setup.suggestion.tripPlanner.purpose":
-    "להשוות אפשרויות נסיעה ולהפוך את הרעיונות הראשוניים שלי למסלולים מעשיים, יום אחר יום.",
+  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.he.tripPlanner,
   "agent.setup.suggestion.personalOrganizer.name": "מארגן אישי",
   "agent.setup.suggestion.personalOrganizer.description": "הופך הערות, סידורים ומשימות לתוכנית פשוטה.",
-  "agent.setup.suggestion.personalOrganizer.purpose":
-    "לארגן את ההערות, הסידורים והמשימות הפתוחות שלי לסדרי עדיפויות ברורים ולצעדים הבאים.",
+  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.he.personalOrganizer,
   "agent.setup.suggestion.shoppingScout.name": "סייר קניות",
   "agent.setup.suggestion.shoppingScout.description": "משווה מוצרים, מחירים וביקורות לפני הקנייה.",
-  "agent.setup.suggestion.shoppingScout.purpose":
-    "להשוות מוצרים, מחירים וביקורות כדי שאוכל לקבל החלטות קנייה מעשיות עם פחות מחקר.",
+  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.he.shoppingScout,
   "agent.setup.suggestion.writingPartner.name": "שותף לכתיבה",
   "agent.setup.suggestion.writingPartner.description": "מנסח הודעות ומסמכים בקול טבעי.",
-  "agent.setup.suggestion.writingPartner.purpose":
-    "לעזור לי לנסח ולשפר הודעות ומסמכים, תוך שמירה על כתיבה ברורה וטבעית.",
+  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.he.writingPartner,
   "agent.setup.suggestion.learningCoach.name": "מאמן למידה",
   "agent.setup.suggestion.learningCoach.description": "מסביר נושאים קשים ובונה תוכניות לימוד.",
-  "agent.setup.suggestion.learningCoach.purpose":
-    "להסביר נושאים קשים בבהירות ולבנות תוכניות לימוד שמתאימות לקצב ולמטרות שלי.",
+  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.he.learningCoach,
   "agent.deleteUndo.title": "{name} נמחק",
   "agent.deleteUndo.action": "ביטול",
   "agent.dock.label": "מעגן הסוכנים",

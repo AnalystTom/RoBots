@@ -218,7 +218,7 @@ async function verifyWelcomeQuestion(host: Page, page: Page, surface: Surface) {
   const beforeSend = await verifyUnsent(host, QUESTION_AGENT, baseline);
   assert.equal(await answers(), "", "Filling the sample does not answer the open welcome question.");
   await box.fill(TRIP_EDIT);
-  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await page.getByRole("button", { name: "Send answer", exact: true }).click();
   await conversation(page).getByRole("heading", { name: "Request flow", exact: true }).first().waitFor();
   const response = (await answers()).trim();
   const newTurns = (await providerTurns()).slice(baseline);

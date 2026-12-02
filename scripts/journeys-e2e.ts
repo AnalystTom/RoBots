@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
 import { basename, join, resolve } from "node:path";
@@ -204,7 +205,7 @@ async function runWeb(
   const node = Bun.which("node");
   if (!node) throw new Error("Node 24 is required for e2e.");
   const profileId = surface ? basename(join(profile, "..")) : basename(profile);
-  const webArtifacts = join(profile, "playwright-results");
+  const webArtifacts = join(suite, ".e2e/results", `${profileId}-${surface ?? "web"}-${name}`);
   const result = start(
     node,
     [
@@ -235,7 +236,8 @@ async function runWeb(
     process.removeListener("SIGINT", stopRun);
     process.removeListener("SIGTERM", stopRun);
     try {
-      await cp(webArtifacts, join(output, profileId, surface ?? "web", "playwright-results"), { recursive: true });
+      if (existsSync(webArtifacts))
+        await cp(webArtifacts, join(output, profileId, surface ?? "web", "playwright-results"), { recursive: true });
     } finally {
       await rm(webArtifacts, { recursive: true, force: true });
     }

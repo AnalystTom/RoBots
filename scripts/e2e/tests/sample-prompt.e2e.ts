@@ -317,11 +317,16 @@ async function verifyLockedComposer(host: Page, page: Page) {
   return offer.count();
 }
 
-async function verifyThreadScope(page: Page, name: string, text: string) {
+async function verifyThreadScope(page: Page, name: string, text: string, surface: Surface) {
   await page.getByRole("button", { name: "New thread", exact: true }).click();
   await page.getByRole("textbox", { name: `New thread with ${name}`, exact: true }).waitFor();
   await sample(page, text).waitFor({ state: "hidden" });
-  await page.getByRole("tab", { name: "New thread", exact: true }).press("Delete");
+  if (surface === "phone") {
+    await workspacePaneButton(page).tap();
+    await sidebarAgent(page, name).tap();
+  } else {
+    await page.getByRole("tab", { name: "New thread", exact: true }).press("Delete");
+  }
   await sample(page, text).waitFor();
 }
 
@@ -355,7 +360,7 @@ async function verifyScopes(host: Page, page: Page, surface: Surface) {
   await openCreateMenu(host, "New agent");
   await createAgent(host, "Writing Partner");
   if (host !== page) await openAgentChat(page, "Writing Partner");
-  await verifyThreadScope(page, "Writing Partner", WRITING_PROMPT);
+  await verifyThreadScope(page, "Writing Partner", WRITING_PROMPT, surface);
   const channelSampleOffers = await verifyChannelScope(host, page);
   const failure = await failFirstSend(page);
   await openCreateMenu(host, "New agent");
@@ -375,9 +380,16 @@ test("desktop sample prompt follows the first-message plan", async () => {
   });
 });
 
+function sidebarAgent(page: Page, name: string) {
+  return page
+    .getByRole("complementary", { name: "Agent navigation", exact: true })
+    .getByRole("button", { name: new RegExp(`^${name}(?:[.,]|$)`, "u") })
+    .first();
+}
+
 async function openAgentChat(page: Page, name: string) {
   const box = composer(page, name);
-  const agent = page.getByRole("button", { name: new RegExp(`^${name}(?:[.,]|$)`, "u") }).first();
+  const agent = sidebarAgent(page, name);
   await box.or(agent).or(workspacePaneButton(page)).filter({ visible: true }).first().waitFor();
   if (await box.isVisible()) return;
   if (!(await agent.isVisible())) await openWorkspacePane(page);
@@ -464,10 +476,12 @@ test("joined desktop sample prompt follows the first-message plan", async () => 
     };
     const serverId = await host.evaluate(async (input) => {
       const status = await window.openbot.host.getStatus();
+      await window.openbot.saveSetup({ preferredProvider: "codex", preferredModel: null });
       await window.openbot.agent.createAgent(input);
       return status.serverId;
     }, agent);
     assert.ok(serverId, "The isolated host configures a server.");
+    await host.reload({ waitUntil: "domcontentloaded" });
     await withDesktopPage(fixture("OPENBOT_E2E_PEER_ENDPOINT"), async (peer) => {
       await peer.waitForFunction(
         async (id) =>
@@ -482,6 +496,7 @@ test("joined desktop sample prompt follows the first-message plan", async () => 
       const first = await runFirstMessage(host, peer, "joined");
       await writeReport("joined", { first, setupLanguage: "French", clientLanguage: "English" });
       const legacySetup = await verifyLegacySetup(host, peer, agent);
+      await writeReport("joined", { first, legacySetup });
       const welcomeQuestion = await verifyWelcomeQuestion(host, peer, "joined");
       await writeReport("joined", { first, legacySetup, welcomeQuestion });
       await writeReport("joined", {

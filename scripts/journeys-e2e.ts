@@ -142,6 +142,7 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
         if (status !== 0) throw new Error("The sample prompt journeys did not pass.");
         return;
       }
+      await page.setViewportSize({ width: 1440, height: 1000 });
       await firstChat(page);
       passed.push("desktop onboarding and first agent chat");
       await createRoutine(page);

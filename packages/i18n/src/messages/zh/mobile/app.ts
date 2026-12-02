@@ -43,7 +43,6 @@ export const messages = {
   "mobile.app.quickAction.share": "分享 RoBots",
   "mobile.app.quickAction.support": "等等，别删除我！",
   "mobile.app.quickAction.supportSubtitle": "告诉我们哪里可以改进",
-  "mobile.app.update.title": "RoBots {version} 来了",
   "mobile.app.update.readyTitle": "新版 RoBots 已就绪",
   "mobile.app.update.storeBody": "获取最新功能和修复。",
   "mobile.app.update.readyBody": "RoBots 将重启以完成安装。",

@@ -43,7 +43,6 @@ export const messages = {
   "mobile.app.quickAction.share": "RoBots delen",
   "mobile.app.quickAction.support": "Wacht, verwijder me niet!",
   "mobile.app.quickAction.supportSubtitle": "Vertel ons wat beter kan",
-  "mobile.app.update.title": "RoBots {version} is er",
   "mobile.app.update.readyTitle": "Een nieuwe RoBots staat klaar",
   "mobile.app.update.storeBody": "Krijg de nieuwste functies en oplossingen.",
   "mobile.app.update.readyBody": "RoBots start opnieuw om het te installeren.",

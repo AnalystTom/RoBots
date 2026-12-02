@@ -43,7 +43,6 @@ export const messages = defineMessages("mobile.app", {
   "mobile.app.quickAction.share": "Share RoBots",
   "mobile.app.quickAction.support": "Wait, don't delete me!",
   "mobile.app.quickAction.supportSubtitle": "Tell us what to make better",
-  "mobile.app.update.title": "RoBots {version} is here",
   "mobile.app.update.readyTitle": "A new RoBots is ready",
   "mobile.app.update.storeBody": "Get the newest features and fixes.",
   "mobile.app.update.readyBody": "RoBots restarts to install it.",

@@ -29,6 +29,17 @@
   padding-bottom: var(--composer-stack-overlap);
 }
 
+.composer-stack > .composer-sample-prompt {
+  display: flex;
+  block-size: auto;
+  min-block-size: var(--openbot-control-sm);
+  max-inline-size: calc(100% - var(--openbot-space-4));
+  margin: var(--openbot-space-1) var(--openbot-space-2) var(--openbot-space-2);
+  white-space: normal;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
 .composer-stack :is(.awaiting-replies, .agent-queue-panel, .composer-notice, .composer-reply-preview) {
   z-index: auto;
   margin: -1px 0 0;

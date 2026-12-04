@@ -1,7 +1,6 @@
 import { parseLicenseCheckoutRequest } from "@openbot/contracts/license";
 import { createFileRoute } from "@tanstack/solid-router";
 import { Effect } from "effect";
-import { runApiResponse } from "../../../../server/effect-runtime";
 import { readJsonObject } from "../../../../server/json-body";
 import {
   apiError,
@@ -9,13 +8,14 @@ import {
   json,
   requestBillingService,
   requestUser,
+  runSiteCheckoutResponse,
 } from "../../../../server/request-auth";
 
 export const Route = createFileRoute("/v1/me/license/checkout")({
   server: {
     handlers: {
       POST: ({ request }) =>
-        runApiResponse(
+        runSiteCheckoutResponse(
           Effect.gen(function* () {
             const user = yield* requestUser(request);
             if (!user) return apiError(401, "unauthorized", "Sign in is required.");

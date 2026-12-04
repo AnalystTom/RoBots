@@ -289,7 +289,7 @@ export function AppUpdateBlock({
             className="tracking-openbot-tight"
             style={{ color: colors.eye }}
           >
-            {ready ? t("mobile.app.update.readyTitle") : t("mobile.app.update.title", { version: update.version })}
+            {t("mobile.app.update.readyTitle")}
           </Typography.Heading>
           <Typography.Paragraph type="body-sm" align="center" style={{ color: colors.eye, opacity: 0.62 }}>
             {t(ready ? "mobile.app.update.readyBody" : "mobile.app.update.storeBody")}

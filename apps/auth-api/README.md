@@ -178,6 +178,53 @@ bun run env:validate:prod
 Commit the encrypted `.env.production` and `.env.dev` files. Never commit `.env.keys` or local
 state from `.openbot/`.
 
+## Website reliability alerts
+
+The alert hub already checks `/`, `/health/ready` and `/pricing` for `openbot.run`. The readiness
+route checks the account database and email sign-in configuration without starting a sign-in. The
+hub owns the thresholds for outages, recovery and slow pages. Stripe already registers `invoice.paid`,
+`invoice.payment_failed` and asynchronous checkout outcomes in the normal webhook setup.
+
+An isolated account Worker accepts these optional settings. Both features stay off without their
+settings. Do not put the signing key in a browser or a tracked file.
+
+| Setting | Value |
+| --- | --- |
+| `SITE_ALERT_HUB_URL` | The hub's HTTPS `/in/event` address, without a query or credentials. Loopback HTTP is only for local checks. |
+| `SITE_ALERT_HUB_SECRET` | The hub's per-site signing secret for `openbot.run`. Use at least 32 characters. |
+| `SITE_POSTHOG_KEY` | The PostHog public project token. Do not use a personal or webhook key. |
+| `SITE_POSTHOG_REGION` | `eu` or `us`, to match the project's active region. |
+
+The Worker signs a fixed set of event fields and sends them in the background. A bad response from
+the hub does not alter sign-in or payment responses. Delivery is best effort: an unavailable hub
+can miss an event. Paid invoices and paid credits checkouts use opaque payment IDs for deduplication.
+The existing hosted-pool webhook also carries some messages with customer email addresses. Keep
+its destination as-is; do not point it at the hub's legacy text receiver.
+
+PostHog receives `$exception` and `$web_vitals` only after consent. Use separate PostHog rules for
+error notifications and speed thresholds. The browser samples speed on about 30 percent of eligible navigations after consent.
+Errors are not subject to this sampling. The measurements are time to first byte, first contentful
+paint and largest contentful paint, reported in milliseconds when the browser supports them.
+Configure delivery to the hub's `/in/posthog` receiver with its separate per-site webhook token.
+Do not use the public project token for this receiver. Do not enable session replay, autocapture or
+person profiles for these events. Check the actual provider notification format in staging before
+activation. In the same approved staging setup, check for one receipt in the test chat for each
+case: a new account, a Stripe test-mode payment, a test-mode decline and a bad-signature payment
+notification. The last case must report a payment system error, not a payment success. Local
+fixtures do not prove these receipts.
+
+Do not enable Cloudflare Workers Logs or Issues in production as part of a code merge. The
+account Worker has existing log call sites that need a privacy check before broader collection.
+The standalone site router serves `openbot.site`, not `openbot.run`. Its logging needs a separate
+check before it is enabled. Keep invocation logging and traces off. During an approved staging
+rollout, avoid duplicate server alerts by testing the signed path and Issues separately before
+selecting a primary reporting path.
+
+For a local check, run `bun scripts/site-alerts-e2e.ts` from the project root after installing the
+pinned Playwright Chromium. The script starts isolated Workers, sends signed local test events and
+intercepts PostHog requests. It writes a report under `.openbot-build/site-alerts-e2e`. It does not
+use a real Stripe account, PostHog project or alert recipient.
+
 ## Article artwork
 
 The `/news` and `/guides` cards and social images come from a WebGL shader. A

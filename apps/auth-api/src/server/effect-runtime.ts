@@ -12,3 +12,13 @@ export function runApiResponse<E>(
 ): Promise<Response> {
   return runApiEffect(operation).catch(errorResponse);
 }
+
+export async function runCheckoutResponse<E>(
+  operation: Effect.Effect<Response, E>,
+  errorResponse: (error: unknown) => Response,
+  failed: () => void,
+): Promise<Response> {
+  const response = await runApiResponse(operation, errorResponse);
+  if (response.status >= 500) failed();
+  return response;
+}

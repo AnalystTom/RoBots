@@ -18,6 +18,7 @@ import type { AuthStoreError } from "./d1-auth-repository";
 import type { Referrals } from "./referrals";
 import type { RemoteFailure } from "./remote-control-plane";
 import { PERSISTENT_SESSION_EXPIRES_AT } from "./session-policy";
+import type { SiteAlert } from "./site-alerts";
 import {
   AMBIGUOUS_DELIVERY_ERRORS,
   EMAIL_CODE_DELIVERY_BUDGET_MS,
@@ -54,6 +55,7 @@ interface AuthServiceOptions {
   analytics?: AccountAnalytics;
   attribution?: AccountAttribution;
   referrals?: Referrals;
+  reportAlert?: ((alert: SiteAlert) => void) | undefined;
   usesCompanySignIn?: (email: string) => Effect.Effect<boolean, AuthOperationError>;
 }
 
@@ -89,6 +91,7 @@ class AuthDependencies extends Context.Service<
     analytics: AccountAnalytics;
     attribution: AccountAttribution | null;
     referrals: Referrals | null;
+    reportAlert: ((alert: SiteAlert) => void) | undefined;
     usesCompanySignIn: (email: string) => Effect.Effect<boolean, AuthOperationError>;
   }
 >()("@openbot/auth-api/AuthDependencies") {}
@@ -128,6 +131,7 @@ export class AuthService {
       analytics: options.analytics ?? NO_ACCOUNT_ANALYTICS,
       attribution: options.attribution ?? null,
       referrals: options.referrals ?? null,
+      reportAlert: options.reportAlert,
       usesCompanySignIn: options.usesCompanySignIn ?? (() => Effect.succeed(false)),
     });
   }
@@ -356,17 +360,23 @@ export class AuthService {
     const idHash = yield* sha256(input.challengeId);
     const normalizedCode = yield* authValidate(() => safeNormalizeCode(input.code));
     const codeHash = yield* sha256(normalizedCode);
-    const result = yield* dependencies.repository.verifyEmailChallenge({
-      idHash,
-      codeHash,
-      now,
-      session: {
-        id: crypto.randomUUID(),
-        token: randomToken(),
-        expiresAt: PERSISTENT_SESSION_EXPIRES_AT,
-      },
-      ...(input.device ? { device: input.device } : {}),
-    });
+    const result = yield* dependencies.repository
+      .verifyEmailChallenge({
+        idHash,
+        codeHash,
+        now,
+        session: {
+          id: crypto.randomUUID(),
+          token: randomToken(),
+          expiresAt: PERSISTENT_SESSION_EXPIRES_AT,
+        },
+        ...(input.device ? { device: input.device } : {}),
+      })
+      .pipe(
+        Effect.tapError(() =>
+          Effect.sync(() => dependencies.reportAlert?.({ type: "signup_failed", reason: "signup_write" })),
+        ),
+      );
     const session = yield* authValidate(() => verificationResult(result));
     const firstTouch = input.firstTouch ?? null;
     const { attribution } = dependencies;
@@ -376,6 +386,7 @@ export class AuthService {
         .pipe(Effect.catch(() => Effect.sync(() => console.warn("Account attribution save failed."))));
     }
     if (result.status === "verified" && result.created) {
+      dependencies.reportAlert?.({ type: "signup", key: session.user.id });
       dependencies.analytics.track(session.user.id, { name: "account_created", surface: input.surface, firstTouch });
       const { referrals } = dependencies;
       if (input.referralCode && referrals) {
@@ -552,12 +563,13 @@ export class AuthService {
       const now = dependencies.now();
       const claim = randomToken();
       const expiresAt = now + SERVER_CLAIM_TTL_MS;
-      yield* dependencies.repository.createServerClaim({
+      const newUserId = yield* dependencies.repository.createServerClaim({
         claimHash: yield* sha256(claim),
         email,
         createdAt: now,
         expiresAt,
       });
+      if (newUserId) dependencies.reportAlert?.({ type: "signup", key: newUserId });
       return { claim, expiresAt };
     },
     (operation) => operation.pipe(Effect.mapError(authFailure), Effect.provide(this.#layer)),

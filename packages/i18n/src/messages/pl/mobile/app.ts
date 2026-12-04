@@ -43,7 +43,6 @@ export const messages = {
   "mobile.app.quickAction.share": "Udostępnij RoBots",
   "mobile.app.quickAction.support": "Zaczekaj, nie usuwaj mnie!",
   "mobile.app.quickAction.supportSubtitle": "Powiedz nam, co poprawić",
-  "mobile.app.update.title": "RoBots {version} już jest",
   "mobile.app.update.readyTitle": "Nowy RoBots jest gotowy",
   "mobile.app.update.storeBody": "Pobierz najnowsze funkcje i poprawki.",
   "mobile.app.update.readyBody": "RoBots uruchomi się ponownie, aby ją zainstalować.",

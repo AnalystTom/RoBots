@@ -1,4 +1,5 @@
 import { type SpawnOptions, spawn } from "node:child_process";
+import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { createDevelopmentDefaults } from "./development-secrets";
@@ -45,15 +46,37 @@ export async function ready(
   }
 }
 
-export function availablePort(): number {
-  const listener = Bun.listen({
+function reserveLoopbackPort() {
+  return Bun.listen({
     hostname: "127.0.0.1",
     port: 0,
     socket: { data() {} },
   });
+}
+
+export function availablePort(): number {
+  const listener = reserveLoopbackPort();
   const port = listener.port;
   listener.stop();
   return port;
+}
+
+function allocateLocalPorts(withSignal: boolean) {
+  const reservations: ReturnType<typeof reserveLoopbackPort>[] = [];
+  const reserve = () => {
+    const listener = reserveLoopbackPort();
+    reservations.push(listener);
+    return listener.port;
+  };
+  try {
+    return {
+      port: reserve(),
+      signalPort: withSignal ? reserve() : 9,
+      signalHealthPort: withSignal ? reserve() : null,
+    };
+  } finally {
+    for (const listener of reservations) listener.stop();
+  }
 }
 
 export type LocalAuthApi = {
@@ -67,6 +90,7 @@ export async function startLocalAuthApi(
   profile: string,
   env: NodeJS.ProcessEnv,
   stdio: SpawnOptions["stdio"] = "inherit",
+  withSignal = false,
 ): Promise<LocalAuthApi> {
   const apiDirectory = join(root, "apps/auth-api");
   const apiState = join(profile, "api");
@@ -78,24 +102,61 @@ export async function startLocalAuthApi(
   if (migration !== 0) throw new Error("Could not initialize the isolated account database.");
   process.stdout.write("Applied migrations to the local test database.\n");
 
-  const port = availablePort();
+  const { port, signalPort, signalHealthPort } = allocateLocalPorts(withSignal);
   const origin = `http://127.0.0.1:${port}`;
+  const defaults = createDevelopmentDefaults();
+  const signal =
+    signalHealthPort === null
+      ? null
+      : start(process.execPath, ["src/index.ts"], {
+          cwd: join(root, "remote/api"),
+          env: {
+            ...env,
+            REMOTE_SIGNAL_HOST: "127.0.0.1",
+            REMOTE_SIGNAL_PORT: String(signalPort),
+            REMOTE_HEALTH_PORT: String(signalHealthPort),
+            REMOTE_CONTROL_PLANE_URL: origin,
+            REMOTE_TLS_DISABLED: "true",
+            REMOTE_TICKET_PUBLIC_JWKS: defaults.REMOTE_TICKET_PUBLIC_JWKS,
+            REMOTE_AUTH_WEBHOOK_SECRET: defaults.REMOTE_AUTH_WEBHOOK_SECRET,
+            REMOTE_SESSION_SECRET: randomBytes(32).toString("hex"),
+            TURN_SHARED_SECRET: randomBytes(32).toString("hex"),
+            TURN_HOST: "127.0.0.1",
+          },
+          stdio,
+        });
   const api = start(resolvePackageBin(root, "vite"), ["dev"], {
     cwd: apiDirectory,
     env: {
       ...env,
-      ...createDevelopmentDefaults(),
+      ...defaults,
       OPENBOT_API_PORT: String(port),
       OPENBOT_AUTH_API_URL: origin,
       OPENBOT_DEV_API_STATE_PATH: apiState,
-      REMOTE_SIGNAL_URL: "ws://127.0.0.1:9/v1/signal",
+      REMOTE_SIGNAL_URL: `ws://127.0.0.1:${signalPort}/v1/signal`,
+      ...(withSignal ? { REMOTE_AUTH_WEBHOOK_URL: `http://127.0.0.1:${signalPort}/internal/auth-events` } : {}),
       REMOTE_SIGNAL_HOMES: "",
       REMOTE_SIGNAL_HOME_LOCATIONS: "",
       REMOTE_SIGNAL_HOME_COUNTRIES: "",
+      CLOUDFLARE_CF_FETCH_ENABLED: "false",
+      WRANGLER_SEND_METRICS: "false",
       VITE_CONFIG_NATIVE_IGNORE_WARNING: "true",
     },
     stdio,
   });
-  await ready(`${origin}/health/live`, api.exit);
-  return { origin, exit: api.exit, stop: () => api.child.kill("SIGTERM") };
+  const stop = () => {
+    api.child.kill("SIGTERM");
+    signal?.child.kill("SIGTERM");
+  };
+  const exit = signal ? Promise.all([api.exit, signal.exit]).then(([code]) => code) : api.exit;
+  try {
+    await ready(`${origin}/health/live`, api.exit);
+    if (signal && signalHealthPort !== null)
+      await ready(`http://127.0.0.1:${signalHealthPort}/health/ready`, signal.exit);
+  } catch (error) {
+    stop();
+    await exit;
+    throw error;
+  }
+  return { origin, exit, stop };
 }

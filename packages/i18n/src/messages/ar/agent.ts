@@ -1,3 +1,4 @@
+import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/agent";
 
@@ -24,26 +25,22 @@ export const messages = {
   "agent.setup.suggestion.label": "{name}. {description}",
   "agent.setup.suggestion.inboxHelper.name": "مساعد البريد الوارد",
   "agent.setup.suggestion.inboxHelper.description": "يكتب مسودات الردود ويمنع ضياع المتابعات.",
-  "agent.setup.suggestion.inboxHelper.purpose":
-    "اكتب مسودات ردود بريد واضحة بأسلوبي، ولخّص السلاسل الطويلة، وتابع ما يحتاج إلى متابعة.",
+  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.ar.inboxHelper,
   "agent.setup.suggestion.tripPlanner.name": "مخطط الرحلات",
   "agent.setup.suggestion.tripPlanner.description": "يقارن الخيارات ويضع برامج رحلات عملية.",
-  "agent.setup.suggestion.tripPlanner.purpose":
-    "قارن خيارات السفر وحوّل أفكاري الأولية إلى برامج رحلات عملية يومًا بيوم.",
+  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.ar.tripPlanner,
   "agent.setup.suggestion.personalOrganizer.name": "المنظم الشخصي",
   "agent.setup.suggestion.personalOrganizer.description": "يحوّل الملاحظات والمشاوير والمهام إلى خطة بسيطة.",
-  "agent.setup.suggestion.personalOrganizer.purpose":
-    "نظّم ملاحظاتي ومشاويري ومهامي المتفرقة في أولويات واضحة وخطوات تالية بسيطة.",
+  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.ar.personalOrganizer,
   "agent.setup.suggestion.shoppingScout.name": "مستكشف التسوق",
   "agent.setup.suggestion.shoppingScout.description": "يقارن المنتجات والأسعار والمراجعات قبل الشراء.",
-  "agent.setup.suggestion.shoppingScout.purpose": "قارن المنتجات والأسعار والمراجعات لأتخذ قرارات شراء عملية ببحث أقل.",
+  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.ar.shoppingScout,
   "agent.setup.suggestion.writingPartner.name": "شريك الكتابة",
   "agent.setup.suggestion.writingPartner.description": "يكتب مسودات الرسائل والمستندات بأسلوب طبيعي.",
-  "agent.setup.suggestion.writingPartner.purpose":
-    "ساعدني في كتابة الرسائل والمستندات وتحسينها مع إبقاء الكتابة واضحة وطبيعية.",
+  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.ar.writingPartner,
   "agent.setup.suggestion.learningCoach.name": "مدرب التعلم",
   "agent.setup.suggestion.learningCoach.description": "يشرح المواضيع الصعبة ويضع خطط دراسة.",
-  "agent.setup.suggestion.learningCoach.purpose": "اشرح المواضيع الصعبة بوضوح وضع خطط دراسة تناسب وتيرتي وأهدافي.",
+  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.ar.learningCoach,
   "agent.deleteUndo.title": "تم حذف {name}",
   "agent.deleteUndo.action": "تراجع",
   "agent.dock.label": "شريط الوكلاء",

@@ -1,19 +1,19 @@
 import { createFileRoute } from "@tanstack/solid-router";
 import { Effect } from "effect";
-import { runApiResponse } from "../../../../../server/effect-runtime";
 import {
   apiError,
   hostedServerErrorResponse,
   json,
   requestHostedServerService,
   requestUser,
+  runSiteCheckoutResponse,
 } from "../../../../../server/request-auth";
 
 export const Route = createFileRoute("/v2/hosting/servers/$serverId/checkout")({
   server: {
     handlers: {
       POST: ({ request, params }) =>
-        runApiResponse(
+        runSiteCheckoutResponse(
           Effect.gen(function* () {
             const user = yield* requestUser(request);
             if (!user) return apiError(401, "unauthorized", "Sign in is required.");

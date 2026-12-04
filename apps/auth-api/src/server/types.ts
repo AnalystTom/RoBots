@@ -87,6 +87,10 @@ export interface WorkerBindings {
   BOAT_API_KEY?: string;
   BOAT_WEBHOOK_SECRET?: string;
   HOSTED_POOL_ALERT_WEBHOOK_URL?: string;
+  SITE_ALERT_HUB_URL?: string;
+  SITE_ALERT_HUB_SECRET?: string;
+  SITE_POSTHOG_KEY?: string;
+  SITE_POSTHOG_REGION?: string;
   OPENPANEL_CLIENT_ID?: string;
   OPENPANEL_CLIENT_SECRET?: string;
   GITHUB_APP_CLIENT_ID?: string;
@@ -354,7 +358,7 @@ export interface AuthRepository {
     email: string;
     createdAt: number;
     expiresAt: number;
-  }): Effect.Effect<void, AuthStoreError>;
+  }): Effect.Effect<string | null, AuthStoreError>;
   createServerClaimForUser(input: {
     claimHash: string;
     userId: string;

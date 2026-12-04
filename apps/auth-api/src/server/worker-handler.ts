@@ -30,6 +30,7 @@ import {
 } from "./remote-control-plane";
 import { SalesAnalyticsDelivery } from "./sales-analytics-delivery";
 import { checkSignalEntry, SIGNAL_ENTRY_CRON, type SignalEntryBindings } from "./signal-entry-failover";
+import { type SiteAlert, type SiteAlertBindings, siteAlertReporter } from "./site-alerts";
 import type { WorkerBindings } from "./types";
 
 type WorkerFetch = (request: Request) => Response | Promise<Response>;
@@ -43,8 +44,9 @@ export function createWorkerHandler(
   prune: AuthDataPruner = pruneExpiredAuthData,
   log: RetentionLogger = logRetentionResult,
   deliverRemoteAuthEvents: RemoteAuthEventDelivery = deliverPendingRemoteAuthEvents,
+  routeTemplate: (pathname: string) => string | undefined = () => undefined,
 ) {
-  return {
+  const handler = {
     async fetch(
       request: Request,
       workerBindings: Pick<WorkerBindings, "MARKETPLACE_INGRESS_RATE_LIMITER"> &
@@ -104,35 +106,53 @@ export function createWorkerHandler(
     async scheduled(
       controller: Pick<ScheduledController, "scheduledTime"> & Partial<Pick<ScheduledController, "cron">>,
       workerBindings: RemoteAuthEventBindings &
-        Partial<Pick<WorkerBindings, "SITES" | HostedServerTickBindingKey> & SignalEntryBindings>,
+        Partial<Pick<WorkerBindings, "SITES" | HostedServerTickBindingKey> & SignalEntryBindings> &
+        SiteAlertBindings,
+      context?: WorkerExecutionContext,
     ) {
       const bindings = { ...workerBindings, DB: observedD1(workerBindings.DB) };
+      const failed = (operation: string) => {
+        console.error("Account scheduled work failed.", operation);
+        reportWorkerAlert(bindings, context, { type: "server_error", fingerprint: `schedule:${operation}` });
+      };
+      const watch = <A, E, R>(operation: string, work: Effect.Effect<A, E, R>) =>
+        work.pipe(Effect.tapCause(() => Effect.sync(() => failed(operation))));
       if (controller.cron === SIGNAL_ENTRY_CRON) {
-        await runSignalEntryCheck(bindings);
+        await runApiEffect(
+          watch(
+            "signal-entry",
+            checkSignalEntryWork(bindings, () => failed("signal-entry")),
+          ),
+        );
         return;
       }
       const now = controller.scheduledTime;
       const hostingThenRetention = Effect.gen(function* () {
-        const hostingResult = bindings.BOAT_API_KEY ? yield* tickHostedServers(bindings, now) : null;
+        const hostingResult = bindings.BOAT_API_KEY
+          ? yield* watch("hosted-server-tick", tickHostedServers(bindings, now))
+          : null;
         if (hostingResult && Object.values(hostingResult).some(Boolean)) {
           console.info("Hosted server check completed.", hostingResult);
         }
-        return isDailyRetentionRun(now) ? yield* prune(bindings.DB, now) : null;
+        return isDailyRetentionRun(now) ? yield* watch("auth-retention", prune(bindings.DB, now)) : null;
       });
       const [retention, , sites] = await runApiEffect(
         Effect.all(
           [
             Effect.exit(hostingThenRetention),
-            Effect.exit(deliverRemoteAuthEvents(bindings, now)),
+            Effect.exit(watch("remote-auth-delivery", deliverRemoteAuthEvents(bindings, now))),
             Effect.exit(
-              bindings.SITES ? new HostedSiteService(bindings.DB, bindings.SITES).cleanup(now) : Effect.succeed(null),
+              watch(
+                "hosted-site-cleanup",
+                bindings.SITES ? new HostedSiteService(bindings.DB, bindings.SITES).cleanup(now) : Effect.succeed(null),
+              ),
             ),
-            Effect.exit(tickSalesAnalytics(bindings, now)),
-            Effect.exit(tickHostedPool(bindings, now)),
-            Effect.exit(tickReferralCredit(bindings)),
-            Effect.exit(tickCreditHolds(bindings, now)),
-            Effect.exit(tickCreditGrants(bindings, now)),
-            Effect.exit(tickAccountActivity(bindings, now)),
+            Effect.exit(watch("sales-analytics", tickSalesAnalytics(bindings, now))),
+            Effect.exit(watch("hosted-pool", tickHostedPool(bindings, now))),
+            Effect.exit(watch("referral-credit", tickReferralCredit(bindings))),
+            Effect.exit(watch("credit-holds", tickCreditHolds(bindings, now))),
+            Effect.exit(watch("credit-grants", tickCreditGrants(bindings, now))),
+            Effect.exit(watch("account-activity", tickAccountActivity(bindings, now))),
           ],
           { concurrency: "unbounded" },
         ).pipe(
@@ -166,20 +186,58 @@ export function createWorkerHandler(
       if (sites) console.info("Hosted site cleanup completed.", sites);
     },
   } satisfies ExportedHandler<WorkerBindings>;
+  return {
+    async fetch(request, bindings: Parameters<typeof handler.fetch>[1] & SiteAlertBindings, context) {
+      try {
+        const response = await handler.fetch(request, bindings, context);
+        if (response.status >= 500) reportRequestFailure(request, routeTemplate, bindings, context);
+        return response;
+      } catch (error) {
+        reportRequestFailure(request, routeTemplate, bindings, context);
+        throw error;
+      }
+    },
+    scheduled: handler.scheduled,
+  } satisfies ExportedHandler<WorkerBindings>;
 }
 
-async function runSignalEntryCheck(bindings: Partial<SignalEntryBindings>): Promise<void> {
-  const result = await Effect.runPromise(
-    Effect.result(checkSignalEntry(bindings, { fetch: (input, init) => fetch(input, init) })),
-  );
+function reportRequestFailure(
+  request: Request,
+  routeTemplate: (pathname: string) => string | undefined,
+  bindings: SiteAlertBindings,
+  context?: WorkerExecutionContext,
+): void {
+  const path = new URL(request.url).pathname.replace(/\/+$/u, "") || "/";
+  const accountPath = /^(?:\/api\/browser)?\/v[12]\//u.test(path);
+  console.error(accountPath ? "Account request failed." : "Public site request failed.");
+  if (path === "/v1/stripe/webhook") return;
+  const method = ["GET", "HEAD", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"].includes(request.method)
+    ? request.method
+    : "other";
+  const browserPath = path.startsWith("/api/browser/") ? path.slice("/api/browser".length) : null;
+  const route =
+    (browserPath && routeTemplate(browserPath)) || routeTemplate(path) || (accountPath ? "account" : "site");
+  reportWorkerAlert(bindings, context, { type: "server_error", fingerprint: `request:${method}:${route}` });
+}
+
+function reportWorkerAlert(bindings: SiteAlertBindings, context: WorkerExecutionContext | undefined, alert: SiteAlert) {
+  if (context) siteAlertReporter(bindings, (work) => context.waitUntil(runApiEffect(work)))?.(alert);
+}
+
+const checkSignalEntryWork = Effect.fn("Worker.checkSignalEntry")(function* (
+  bindings: Partial<SignalEntryBindings>,
+  failed: () => void,
+) {
+  const result = yield* Effect.result(checkSignalEntry(bindings, { fetch: (input, init) => fetch(input, init) }));
   if (Result.isFailure(result)) {
     console.error("Signal entry check failed.", { operation: result.failure.operation, status: result.failure.status });
+    failed();
     return;
   }
   const check = result.success;
   if (check.status === "moved") console.warn("Signal entry moved.", check);
   else if (check.status === "kept" || check.status === "unknown") console.warn("Signal entry not changed.", check);
-}
+});
 
 type SalesBindings = Pick<WorkerBindings, "DB"> &
   Partial<

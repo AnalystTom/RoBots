@@ -1,3 +1,4 @@
+import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/agent";
 
@@ -24,28 +25,22 @@ export const messages = {
   "agent.setup.suggestion.label": "{name}. {description}",
   "agent.setup.suggestion.inboxHelper.name": "받은편지함 도우미",
   "agent.setup.suggestion.inboxHelper.description": "답장 초안을 쓰고 후속 조치를 놓치지 않게 해요.",
-  "agent.setup.suggestion.inboxHelper.purpose":
-    "내 말투로 명확한 이메일 답장 초안을 쓰고, 긴 스레드를 요약하고, 후속 조치를 챙겨 줘.",
+  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.ko.inboxHelper,
   "agent.setup.suggestion.tripPlanner.name": "여행 플래너",
   "agent.setup.suggestion.tripPlanner.description": "옵션을 비교하고 실용적인 일정을 만들어요.",
-  "agent.setup.suggestion.tripPlanner.purpose":
-    "여행 옵션을 비교하고 내 대략적인 아이디어를 실용적인 일별 일정으로 만들어 줘.",
+  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.ko.tripPlanner,
   "agent.setup.suggestion.personalOrganizer.name": "개인 정리 도우미",
   "agent.setup.suggestion.personalOrganizer.description": "메모, 심부름, 할 일을 간단한 계획으로 정리해요.",
-  "agent.setup.suggestion.personalOrganizer.purpose":
-    "내 메모, 심부름, 흩어진 할 일을 명확한 우선순위와 간단한 다음 단계로 정리해 줘.",
+  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.ko.personalOrganizer,
   "agent.setup.suggestion.shoppingScout.name": "쇼핑 탐색가",
   "agent.setup.suggestion.shoppingScout.description": "구매 전에 제품, 가격, 후기를 비교해요.",
-  "agent.setup.suggestion.shoppingScout.purpose":
-    "제품, 가격, 후기를 비교해서 적은 조사로도 실용적인 구매 결정을 내릴 수 있게 해 줘.",
+  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.ko.shoppingScout,
   "agent.setup.suggestion.writingPartner.name": "글쓰기 파트너",
   "agent.setup.suggestion.writingPartner.description": "자연스러운 어투로 메시지와 문서의 초안을 써요.",
-  "agent.setup.suggestion.writingPartner.purpose":
-    "글이 명확하고 자연스럽도록 메시지와 문서의 초안을 쓰고 다듬는 것을 도와줘.",
+  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.ko.writingPartner,
   "agent.setup.suggestion.learningCoach.name": "학습 코치",
   "agent.setup.suggestion.learningCoach.description": "어려운 주제를 설명하고 학습 계획을 세워요.",
-  "agent.setup.suggestion.learningCoach.purpose":
-    "어려운 주제를 명확하게 설명하고 내 속도와 목표에 맞는 학습 계획을 세워 줘.",
+  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.ko.learningCoach,
   "agent.deleteUndo.title": "{name}을(를) 삭제했어요",
   "agent.deleteUndo.action": "실행 취소",
   "agent.dock.label": "에이전트 독",

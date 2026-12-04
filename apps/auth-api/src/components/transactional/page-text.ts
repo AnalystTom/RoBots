@@ -195,7 +195,23 @@ function pageErrorText(t: AppTranslate) {
 export type PageErrorText = ReturnType<typeof pageErrorText>;
 
 export function rootPageText(t: AppTranslate) {
-  return { error: pageErrorText(t) };
+  return { error: pageErrorText(t), diagnostics: siteDiagnosticsText(t) };
 }
+
+function siteDiagnosticsText(t: AppTranslate) {
+  return {
+    title: t("sitePage.diagnostics.title"),
+    description: t("sitePage.diagnostics.description"),
+    privacy: t("sitePage.diagnostics.privacy"),
+    privacyBrowser: t("sitePage.diagnostics.privacyBrowser"),
+    privacyServer: t("sitePage.diagnostics.privacyServer"),
+    accept: t("sitePage.diagnostics.accept"),
+    decline: t("sitePage.diagnostics.decline"),
+    enabled: t("sitePage.diagnostics.enabled"),
+    disabled: t("sitePage.diagnostics.disabled"),
+  };
+}
+
+export type SiteDiagnosticsText = ReturnType<typeof siteDiagnosticsText>;
 
 export type RootPageText = ReturnType<typeof rootPageText>;

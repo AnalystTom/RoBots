@@ -19,6 +19,9 @@ permissions:
 
 jobs:
   check:
-    uses: AnalystTom/ci/.github/workflows/node-check.yml@v1
-    with:
-      scripts: check:desktop-draft
+    runs-on: [self-hosted, ci-linux]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: ./.github/actions/setup-bun
+      - run: bun run check:desktop-draft

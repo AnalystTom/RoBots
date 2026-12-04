@@ -1,3 +1,4 @@
+import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/agent";
 
@@ -24,22 +25,22 @@ export const messages = {
   "agent.setup.suggestion.label": "{name}。{description}",
   "agent.setup.suggestion.inboxHelper.name": "收件箱助手",
   "agent.setup.suggestion.inboxHelper.description": "起草回复，避免遗漏跟进。",
-  "agent.setup.suggestion.inboxHelper.purpose": "用我的口吻起草清晰的邮件回复，总结冗长的邮件往来，并跟进待办事项。",
+  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.zh.inboxHelper,
   "agent.setup.suggestion.tripPlanner.name": "行程规划师",
   "agent.setup.suggestion.tripPlanner.description": "比较方案，制定实用的行程。",
-  "agent.setup.suggestion.tripPlanner.purpose": "比较出行方案，把我的初步想法整理成切实可行、逐日安排的行程。",
+  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.zh.tripPlanner,
   "agent.setup.suggestion.personalOrganizer.name": "个人整理师",
   "agent.setup.suggestion.personalOrganizer.description": "把笔记、杂事和任务整理成简单的计划。",
-  "agent.setup.suggestion.personalOrganizer.purpose": "把我的笔记、杂事和零散任务整理成清晰的优先级和简单的下一步。",
+  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.zh.personalOrganizer,
   "agent.setup.suggestion.shoppingScout.name": "购物侦察员",
   "agent.setup.suggestion.shoppingScout.description": "买之前先比较商品、价格和评价。",
-  "agent.setup.suggestion.shoppingScout.purpose": "比较商品、价格和评价，让我少花功夫研究，也能做出实用的购买决定。",
+  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.zh.shoppingScout,
   "agent.setup.suggestion.writingPartner.name": "写作搭档",
   "agent.setup.suggestion.writingPartner.description": "用自然的语气起草消息和文档。",
-  "agent.setup.suggestion.writingPartner.purpose": "帮我起草并润色消息和文档，让文字保持清晰自然。",
+  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.zh.writingPartner,
   "agent.setup.suggestion.learningCoach.name": "学习教练",
   "agent.setup.suggestion.learningCoach.description": "讲解难懂的主题，制定学习计划。",
-  "agent.setup.suggestion.learningCoach.purpose": "把难懂的主题讲清楚，并制定符合我的节奏和目标的学习计划。",
+  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.zh.learningCoach,
   "agent.deleteUndo.title": "{name} 已删除",
   "agent.deleteUndo.action": "撤销",
   "agent.dock.label": "智能体停靠栏",

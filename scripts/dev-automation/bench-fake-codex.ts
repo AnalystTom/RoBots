@@ -9,6 +9,11 @@ export interface FakeCodexOptions {
   corpus?: FakeCodexCorpus;
   reasoning?: boolean;
   commands?: boolean;
+  turnInputPath?: string;
+  failTurnsPath?: string;
+  signedOutPath?: string;
+  questionPath?: string;
+  questionAnswersPath?: string;
 }
 
 export interface FakeCodex {
@@ -97,6 +102,15 @@ if (process.argv.includes("--version")) {
   process.exit(0);
 }
 const LOG = process.env.OPENBOT_BENCH_CODEX_LOG;
+const TURN_INPUT_PATH = process.env.OPENBOT_BENCH_CODEX_INPUT;
+const FAIL_TURNS_PATH = process.env.OPENBOT_BENCH_CODEX_FAIL_TURNS;
+const SIGNED_OUT_PATH = process.env.OPENBOT_BENCH_CODEX_SIGNED_OUT;
+const QUESTION_PATH = process.env.OPENBOT_BENCH_CODEX_QUESTION;
+const QUESTION_ANSWERS_PATH = process.env.OPENBOT_BENCH_CODEX_QUESTION_ANSWERS;
+if (SIGNED_OUT_PATH && process.argv[2] === "logout") {
+  fs.writeFileSync(SIGNED_OUT_PATH, "");
+  process.exit(0);
+}
 const DELTA_MS = Number(process.env.OPENBOT_BENCH_CODEX_DELTA_MS || "50");
 const DELTAS = Number(process.env.OPENBOT_BENCH_CODEX_DELTAS || "400");
 const MARKDOWN = process.env.OPENBOT_BENCH_CODEX_CORPUS === "markdown";
@@ -123,6 +137,7 @@ let threads = 0;
 let turns = 0;
 let sideProcess = false;
 const running = new Map();
+const questions = new Map();
 process.stdout.on("error", (error) => {
   if (error.code === "EPIPE") process.exit(0);
   throw error;
@@ -217,7 +232,12 @@ const answer = (message) => {
     case "initialize":
       sideProcess = (params.clientInfo || {}).name === "openbot-profile";
       return write({ id: message.id, result: {} });
-    case "account/read": return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
+    case "account/read": {
+      if (SIGNED_OUT_PATH && fs.existsSync(SIGNED_OUT_PATH)) {
+        return write({ id: message.id, result: { account: null, requiresOpenaiAuth: true } });
+      }
+      return write({ id: message.id, result: { account: { type: "chatgpt", email: "codex@example.com" } } });
+    }
     case "account/rateLimits/read": return write({ id: message.id, result: { rateLimits: { limitId: "codex", primary: null, secondary: null }, rateLimitsByLimitId: null } });
     case "model/list": return write({ id: message.id, result: { data: [{ model: "gpt-5.5", displayName: "GPT-5.5", supportedReasoningEfforts: [{ reasoningEffort: "low" }], defaultReasoningEffort: "low" }] } });
     case "plugin/list": return write({ id: message.id, result: { marketplaces: [] } });
@@ -234,10 +254,26 @@ const answer = (message) => {
     case "thread/items/list": return write({ id: message.id, result: { data: [], nextCursor: null } });
     case "thread/read": return write({ id: message.id, result: { thread: { id: params.threadId, turns: [] } } });
     case "turn/start": {
+      if (TURN_INPUT_PATH) {
+        const text = (params.input || []).filter((part) => part.type === "text").map((part) => part.text);
+        fs.appendFileSync(TURN_INPUT_PATH, JSON.stringify(text) + "\\n");
+      }
+      if (FAIL_TURNS_PATH && fs.existsSync(FAIL_TURNS_PATH)) {
+        return write({ id: message.id, error: { code: -32603, message: "The provider could not complete the request." } });
+      }
       const turnId = prefix + "turn-" + (++turns);
       write({ id: message.id, result: { turn: { id: turnId, status: "inProgress", items: [] } } });
       write({ method: "turn/started", params: { threadId: params.threadId, turn: { id: turnId } } });
       if (sideProcess) return answerSideTurn(params.threadId, turnId);
+      if (QUESTION_PATH && fs.existsSync(QUESTION_PATH)) {
+        fs.unlinkSync(QUESTION_PATH);
+        const id = "question-" + turnId;
+        questions.set(id, { threadId: params.threadId, turnId });
+        return write({ id, method: "item/tool/requestUserInput", params: {
+          threadId: params.threadId, turnId,
+          questions: [{ id: "trip", header: "Trip planning", question: "What would you like to plan?", options: null }],
+        } });
+      }
       return stream(params.threadId, turnId);
     }
     case "turn/interrupt": {
@@ -260,6 +296,12 @@ process.stdin.on("data", (chunk) => {
     if (!line) continue;
     const message = JSON.parse(line);
     if (message.method && message.id !== undefined) answer(message);
+    else if (questions.has(message.id)) {
+      const { threadId, turnId } = questions.get(message.id);
+      questions.delete(message.id);
+      fs.appendFileSync(QUESTION_ANSWERS_PATH, JSON.stringify(message.result?.answers?.trip?.answers ?? []) + "\\n");
+      stream(threadId, turnId);
+    }
   }
 });
 process.stdin.on("end", () => process.exit(0));
@@ -285,6 +327,15 @@ export async function writeFakeCodex(directory: string, options: FakeCodexOption
       OPENBOT_BENCH_CODEX_CORPUS: options.corpus ?? "words",
       OPENBOT_BENCH_CODEX_REASONING: options.reasoning ? "1" : "0",
       OPENBOT_BENCH_CODEX_COMMANDS: options.commands ? "1" : "0",
+      ...(options.turnInputPath ? { OPENBOT_BENCH_CODEX_INPUT: options.turnInputPath } : {}),
+      ...(options.failTurnsPath ? { OPENBOT_BENCH_CODEX_FAIL_TURNS: options.failTurnsPath } : {}),
+      ...(options.signedOutPath ? { OPENBOT_BENCH_CODEX_SIGNED_OUT: options.signedOutPath } : {}),
+      ...(options.questionPath && options.questionAnswersPath
+        ? {
+            OPENBOT_BENCH_CODEX_QUESTION: options.questionPath,
+            OPENBOT_BENCH_CODEX_QUESTION_ANSWERS: options.questionAnswersPath,
+          }
+        : {}),
     },
   };
 }

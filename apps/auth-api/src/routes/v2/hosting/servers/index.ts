@@ -8,6 +8,7 @@ import {
   json,
   requestHostedServerService,
   requestUser,
+  runSiteCheckoutResponse,
 } from "../../../../server/request-auth";
 
 export const Route = createFileRoute("/v2/hosting/servers/")({
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/v2/hosting/servers/")({
           hostedServerErrorResponse,
         ),
       POST: ({ request }) =>
-        runApiResponse(
+        runSiteCheckoutResponse(
           Effect.gen(function* () {
             const user = yield* requestUser(request);
             if (!user) return apiError(401, "unauthorized", "Sign in is required.");

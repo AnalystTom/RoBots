@@ -96,7 +96,7 @@ jobs:
             echo "docs=false" >> "$GITHUB_OUTPUT"
           fi
           lane_unless desktop '^(apps/(auth-api|browser-extension|mobile|mobile-updates|site-router|status)|docker|remote)/'
-          lane api '^(apps/(auth-api|site-router)|src/renderer|resources)/|^(apps/mobile/)?CHANGELOG\.md$'
+          lane api '^(apps/(auth-api|site-router)|src/renderer|resources)/|^scripts/(site-alerts-e2e|e2e-local-auth-api)\.ts$|^(apps/mobile/)?CHANGELOG\.md$'
           lane remote '^(remote|scripts)/'
           lane storybook '^(src|apps/(auth-api|status)|\.storybook|resources|marketplace|build)/'
           lane schema '^(src/backend/|scripts/released-schema-fixtures\.ts$)'
@@ -1487,6 +1487,12 @@ jobs:
 
       - name: Check API
         run: bun run check:api
+
+      - name: Install pinned Chromium for website diagnostics
+        run: bun node_modules/playwright-core/cli.js install --with-deps chromium
+
+      - name: Check signed site alerts and browser consent
+        run: bun scripts/site-alerts-e2e.ts
 
       - name: Upload preview build
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository

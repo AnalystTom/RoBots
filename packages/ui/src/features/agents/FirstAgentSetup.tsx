@@ -14,6 +14,7 @@ import type {
   ProviderRuntimeStatus,
 } from "@openbot/contracts/ipc";
 import type { AppTextKey, AppTranslate } from "@openbot/i18n";
+import { type AgentSetupPurposeKey, matchesAgentSetupPurpose } from "@openbot/i18n/agent-purpose-catalogs";
 import { Button, Field, Input, Textarea } from "@openbot/ui";
 import { createSignal, For, onSettled, Show } from "solid-js";
 import {
@@ -47,7 +48,8 @@ export interface FirstAgentSuggestion {
   id: string;
   nameKey: AppTextKey;
   descriptionKey: AppTextKey;
-  purposeKey: AppTextKey;
+  purposeKey: AgentSetupPurposeKey;
+  samplePromptKey: AppTextKey;
   avatarSeed: string;
   avatarHue: AvatarHue;
   animationOffset: number;
@@ -103,6 +105,7 @@ export const FIRST_AGENT_SUGGESTIONS: FirstAgentSuggestion[] = [
     nameKey: "agent.setup.suggestion.inboxHelper.name",
     descriptionKey: "agent.setup.suggestion.inboxHelper.description",
     purposeKey: "agent.setup.suggestion.inboxHelper.purpose",
+    samplePromptKey: "chat.samplePrompt.inboxHelper",
     avatarSeed: FIRST_AGENT_AVATAR_SEEDS[1] ?? "first-bot:inbox",
     avatarHue: 320,
     animationOffset: 0.15,
@@ -112,6 +115,7 @@ export const FIRST_AGENT_SUGGESTIONS: FirstAgentSuggestion[] = [
     nameKey: "agent.setup.suggestion.tripPlanner.name",
     descriptionKey: "agent.setup.suggestion.tripPlanner.description",
     purposeKey: "agent.setup.suggestion.tripPlanner.purpose",
+    samplePromptKey: "chat.samplePrompt.tripPlanner",
     avatarSeed: FIRST_AGENT_AVATAR_SEEDS[2] ?? "first-bot:travel",
     avatarHue: 215,
     animationOffset: 0.65,
@@ -121,6 +125,7 @@ export const FIRST_AGENT_SUGGESTIONS: FirstAgentSuggestion[] = [
     nameKey: "agent.setup.suggestion.personalOrganizer.name",
     descriptionKey: "agent.setup.suggestion.personalOrganizer.description",
     purposeKey: "agent.setup.suggestion.personalOrganizer.purpose",
+    samplePromptKey: "chat.samplePrompt.personalOrganizer",
     avatarSeed: FIRST_AGENT_AVATAR_SEEDS[3] ?? "first-bot:organizer",
     avatarHue: 55,
     animationOffset: 1.2,
@@ -130,6 +135,7 @@ export const FIRST_AGENT_SUGGESTIONS: FirstAgentSuggestion[] = [
     nameKey: "agent.setup.suggestion.shoppingScout.name",
     descriptionKey: "agent.setup.suggestion.shoppingScout.description",
     purposeKey: "agent.setup.suggestion.shoppingScout.purpose",
+    samplePromptKey: "chat.samplePrompt.shoppingScout",
     avatarSeed: FIRST_AGENT_AVATAR_SEEDS[4] ?? "first-bot:shopping",
     avatarHue: 150,
     animationOffset: 1.8,
@@ -139,6 +145,7 @@ export const FIRST_AGENT_SUGGESTIONS: FirstAgentSuggestion[] = [
     nameKey: "agent.setup.suggestion.writingPartner.name",
     descriptionKey: "agent.setup.suggestion.writingPartner.description",
     purposeKey: "agent.setup.suggestion.writingPartner.purpose",
+    samplePromptKey: "chat.samplePrompt.writingPartner",
     avatarSeed: FIRST_AGENT_AVATAR_SEEDS[5] ?? "first-bot:writing",
     avatarHue: 30,
     animationOffset: 2.45,
@@ -148,11 +155,18 @@ export const FIRST_AGENT_SUGGESTIONS: FirstAgentSuggestion[] = [
     nameKey: "agent.setup.suggestion.learningCoach.name",
     descriptionKey: "agent.setup.suggestion.learningCoach.description",
     purposeKey: "agent.setup.suggestion.learningCoach.purpose",
+    samplePromptKey: "chat.samplePrompt.learningCoach",
     avatarSeed: FIRST_AGENT_AVATAR_SEEDS[6] ?? "first-bot:learning",
     avatarHue: 245,
     animationOffset: 3.15,
   },
 ];
+
+export function firstAgentSamplePromptKey(description: string): AppTextKey {
+  const purpose = description.trim();
+  const match = FIRST_AGENT_SUGGESTIONS.find((suggestion) => matchesAgentSetupPurpose(purpose, suggestion.purposeKey));
+  return match?.samplePromptKey ?? "chat.samplePrompt.general";
+}
 
 function matchesSuggestion(draft: FirstAgentDraft, suggestion: FirstAgentSuggestion, t: AppTranslate): boolean {
   return (

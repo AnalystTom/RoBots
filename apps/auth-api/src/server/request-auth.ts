@@ -247,7 +247,10 @@ export function requestCustomServerOffers(): CustomServerOffers {
 }
 
 export function reportSiteAlert(alert: SiteAlert): void {
-  siteAlertReporter(requireWorkerBindings(env), schedule)?.(alert);
+  if (!isDynamicRecord(env)) return;
+  const { SITE_ALERT_HUB_URL, SITE_ALERT_HUB_SECRET } = env;
+  if (!isString(SITE_ALERT_HUB_URL) || !isString(SITE_ALERT_HUB_SECRET)) return;
+  siteAlertReporter({ SITE_ALERT_HUB_URL, SITE_ALERT_HUB_SECRET }, schedule)?.(alert);
 }
 
 export function reportCheckoutStartFailure(): void {

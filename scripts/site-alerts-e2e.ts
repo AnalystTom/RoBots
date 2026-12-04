@@ -52,6 +52,7 @@ try {
     SITE_POSTHOG_REGION: "eu",
     SERVER_CLAIMS_ADMIN_TOKEN: claimAdmin,
   };
+  const bindingFailures = await bindingIsolationJourney(environment);
   const api = await startLocalAuthApi(ROOT, join(profile, "site"), environment);
   try {
     const browserPath = process.env.SITE_ALERTS_BROWSER;
@@ -91,7 +92,7 @@ try {
   }
   await writeFile(
     join(output, "report.json"),
-    `${JSON.stringify({ rounds, siteEvents: events.map(summarize), browserEvents: postHogEvents }, null, 2)}\n`,
+    `${JSON.stringify({ rounds, bindingFailures, siteEvents: events.map(summarize), browserEvents: postHogEvents }, null, 2)}\n`,
   );
 } finally {
   receiver.closeAllConnections();
@@ -145,6 +146,58 @@ function waitForDeliveries(count: number): Promise<void> {
   return pair.promise.finally(() => {
     eventListener = undefined;
   });
+}
+
+async function bindingIsolationJourney(environment: NodeJS.ProcessEnv) {
+  const apiDirectory = join(ROOT, "apps", "auth-api");
+  const config = Bun.JSONC.parse(await Bun.file(join(apiDirectory, "wrangler.jsonc")).text());
+  assert.ok(isDynamicRecord(config) && isString(config.main) && Array.isArray(config.ratelimits));
+  const ratelimits = config.ratelimits.filter(
+    (entry: unknown) => !isDynamicRecord(entry) || entry.name !== "GITHUB_TOKEN_RATE_LIMITER",
+  );
+  assert.equal(ratelimits.length, config.ratelimits.length - 1);
+  const configPath = join(profile, "missing-limiter.json");
+  await writeFile(configPath, JSON.stringify({ ...config, main: join(apiDirectory, config.main), ratelimits }));
+  const api = await startLocalAuthApi(ROOT, join(profile, "missing-limiter"), {
+    ...environment,
+    CLOUDFLARE_VITE_WRANGLER_CONFIG_PATH: configPath,
+  });
+  const observations = [];
+  try {
+    const checkoutPath = "/v1/me/credits/checkout";
+    const stripePath = "/v1/stripe/webhook";
+    for (let round = 1; round <= rounds; round++) {
+      const start = events.length;
+      const responses = await Promise.all([
+        checkoutPost(api.origin, checkoutPath, { credits: 20, currency: "usd" }, randomUUID(), false),
+        fetch(`${api.origin}${stripePath}`, { method: "POST" }),
+      ]);
+      const mapped = await Promise.all(
+        responses.map(async (response) => {
+          const body = await response.json().catch(() => null);
+          const code = isDynamicRecord(body) && isDynamicRecord(body.error) ? body.error.code : null;
+          return { status: response.status, code };
+        }),
+      );
+      assert.deepEqual(
+        mapped,
+        [
+          { status: 500, code: "internal_error" },
+          { status: 500, code: "internal_error" },
+        ],
+        "alert reporting must preserve both error responses when an unrelated Worker binding is missing",
+      );
+      await waitForDeliveries(start + 3);
+      const reports = events.slice(start).map(summarize);
+      const reasons = reports.filter(({ type }) => type === "payment_system_error").map(({ reason }) => reason);
+      assert.deepEqual(reasons.sort(), ["checkout_start", "webhook_handler"]);
+      observations.push({ round, checkout: mapped[0], stripeWebhook: mapped[1], reasons });
+    }
+  } finally {
+    api.stop();
+    await api.exit;
+  }
+  return observations;
 }
 
 async function serverJourney(origin: string, round: number) {

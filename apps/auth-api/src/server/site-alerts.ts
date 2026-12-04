@@ -23,7 +23,13 @@ export function siteAlertReporter(bindings: SiteAlertBindings, schedule: AlertSc
   if (url.pathname !== "/in/event") return undefined;
   if (url.protocol !== "https:" && !(url.protocol === "http:" && url.hostname === "127.0.0.1")) return undefined;
   const destination = url.href;
-  return (alert: SiteAlert): void => schedule(deliverSiteAlert(destination, secret, alert));
+  return (alert: SiteAlert): void => {
+    try {
+      schedule(deliverSiteAlert(destination, secret, alert));
+    } catch {
+      console.warn("Site alert delivery did not complete.");
+    }
+  };
 }
 
 const deliverSiteAlert = Effect.fn("SiteAlerts.deliver")(function* (url: string, secret: string, alert: SiteAlert) {

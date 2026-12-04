@@ -25,7 +25,6 @@ import {
   type BillingOperationError,
   billingCall,
   OPEN_STATUSES_SQL,
-  reportCheckoutFailure,
   stripeFailure,
   stripeRequest,
 } from "./billing-errors";
@@ -44,7 +43,6 @@ import {
   welcomeTenthsSql,
 } from "./credit-grants";
 import { availableTenthsSql, overdueGrantTenthsSql, paidTenthsSql } from "./credit-spending";
-import type { SiteAlert } from "./site-alerts";
 import {
   EARLY_START_METADATA,
   isBillingCurrency,
@@ -75,7 +73,6 @@ type Failure = BillingError | BillingOperationError;
 type CreditReturnTarget = "desktop" | "web";
 
 export interface CreditServiceOptions {
-  reportAlert?: ((alert: SiteAlert) => void) | undefined;
   database: D1Database;
   stripe: StripeClient;
   secretKey: string;
@@ -185,10 +182,7 @@ export class CreditService {
   readonly #audit: CreditAudit;
   readonly #onPurchase: ((purchase: CreditPurchase) => void) | null;
 
-  readonly #reportAlert: CreditServiceOptions["reportAlert"];
-
   constructor(options: CreditServiceOptions) {
-    this.#reportAlert = options.reportAlert;
     this.#database = options.database;
     this.#stripe = options.stripe;
     this.#secretKey = options.secretKey;
@@ -278,7 +272,6 @@ export class CreditService {
   createCheckout(input: CreditCheckoutInput): Effect.Effect<{ url: string }, Failure> {
     const { user, request } = input;
     return this.#checkout(input).pipe(
-      reportCheckoutFailure(this.#reportAlert),
       Effect.tapError((error) =>
         this.#audit.failed({
           event: "checkout",

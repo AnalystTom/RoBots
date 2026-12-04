@@ -1,5 +1,4 @@
 import { Effect, Schema } from "effect";
-import type { SiteAlert } from "./site-alerts";
 import { StripeRequestError, type StripeTransportError } from "./stripe-client";
 
 export const OPEN_STATUSES_SQL = "('active', 'trialing', 'past_due', 'unpaid', 'paused')";
@@ -39,17 +38,4 @@ export function stripeFailure(error: StripeRequestError | BillingOperationError)
     "payment_service_failed",
     "The payment service could not complete the request. Try again later.",
   );
-}
-
-export function reportCheckoutFailure(report: ((alert: SiteAlert) => void) | undefined) {
-  return <A, E extends BillingError | BillingOperationError, R>(operation: Effect.Effect<A, E, R>) =>
-    operation.pipe(
-      Effect.tapError((error) =>
-        Effect.sync(() => {
-          if (!(error instanceof BillingError) || error.status >= 500) {
-            report?.({ type: "payment_system_error", reason: "checkout_start" });
-          }
-        }),
-      ),
-    );
 }

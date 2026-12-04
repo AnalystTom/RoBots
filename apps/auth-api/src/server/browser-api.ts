@@ -31,7 +31,7 @@ import { companySignInApiOrigin, inviteLinkOrigin } from "./canonical-redirect";
 import { CompanySignInError, type CompanySignInService, WEB_RETURN_PATH } from "./company-sign-in";
 import { randomToken, sha256 } from "./crypto";
 import type { CustomServerOffers } from "./custom-server-offers";
-import { runApiResponse } from "./effect-runtime";
+import { runApiResponse, runCheckoutResponse } from "./effect-runtime";
 import type { readHostLogo } from "./host-logo";
 import type { HostedServerService } from "./hosted-server-service";
 import { HostedSiteInputError, requireIdempotencyKey } from "./hosted-site-contract";
@@ -48,6 +48,11 @@ const PREFIX = "/api/browser/";
 const COOKIE_ATTRIBUTES = "Path=/; Secure; HttpOnly; SameSite=Lax";
 const COMPANY_COOKIE = "__Host-openbot-company";
 const COMPANY_FLOW_SECONDS = 600;
+const LICENSE_CHECKOUT = "v1/me/license/checkout";
+const CREDIT_CHECKOUT = "v1/me/credits/checkout";
+const HOSTED_SERVERS = "v2/hosting/servers";
+const CUSTOM_OFFER_CHECKOUT = /^v2\/remote\/hosts\/([^/]+)\/checkout$/u;
+const HOSTED_SERVER_OPERATION = /^v2\/hosting\/servers\/([^/]+)(?:\/(wake|restart|checkout|status|lifecycle))?$/u;
 
 export interface BrowserApiServices {
   auth: Pick<
@@ -116,6 +121,7 @@ export interface BrowserApiServices {
   hostedSites: () => Pick<HostedSiteService, "list" | "delete">;
   sourceIp: (request: Request) => string;
   errorResponse: (error: unknown) => Response;
+  reportCheckoutStartFailure: () => void;
 }
 
 function requiredString(value: DynamicRecord, field: string): Effect.Effect<string, AuthServiceError> {
@@ -192,7 +198,17 @@ export function handleBrowserApi(request: Request, services: BrowserApiServices)
     return runApiResponse(finishCompanySignIn(request, services), services.errorResponse);
   if (request.headers.get("Sec-Fetch-Site") === "cross-site")
     return Promise.resolve(failure(403, "browser_request_refused", "The browser request was refused."));
-  return runApiResponse(handleBrowserOperation(request, path, services), services.errorResponse);
+  const operation = handleBrowserOperation(request, path, services);
+  const checkout =
+    request.method === "POST" &&
+    (path === LICENSE_CHECKOUT ||
+      path === CREDIT_CHECKOUT ||
+      path === HOSTED_SERVERS ||
+      CUSTOM_OFFER_CHECKOUT.test(path) ||
+      HOSTED_SERVER_OPERATION.exec(path)?.[2] === "checkout");
+  return checkout
+    ? runCheckoutResponse(operation, services.errorResponse, services.reportCheckoutStartFailure)
+    : runApiResponse(operation, services.errorResponse);
 }
 
 const finishCompanySignIn = Effect.fn("BrowserApi.finishCompanySignIn")(function* (
@@ -343,7 +359,7 @@ const handleBrowserOperation = Effect.fn("BrowserApi.handleOperation")(function*
     yield* services.remote.setHostHidden(user.id, decodeURIComponent(hiddenHostId), body.hidden);
     return new Response(null, { status: 204 });
   }
-  const [, checkoutHostId] = /^v2\/remote\/hosts\/([^/]+)\/checkout$/u.exec(path) ?? [];
+  const [, checkoutHostId] = CUSTOM_OFFER_CHECKOUT.exec(path) ?? [];
   if (checkoutHostId !== undefined && request.method === "POST") {
     const body = yield* readJsonObject(request);
     return yield* Effect.map(
@@ -514,7 +530,7 @@ const handleBilling = Effect.fn("BrowserApi.handleBilling")(function* (
   if (!path.startsWith("v1/me/license/") || request.method !== "POST") return null;
   if (!billing) return failure(503, "billing_unavailable", "Billing is not available.");
   const body = yield* readJsonObject(request);
-  if (path === "v1/me/license/checkout") {
+  if (path === LICENSE_CHECKOUT) {
     const input = parseLicenseCheckoutRequest(body);
     if (!input) return failure(400, "invalid_billing_request", "The billing request is invalid.");
     const promotionCode = parsePromotionCode(body.promotionCode);
@@ -552,7 +568,7 @@ const handleCredits = Effect.fn("BrowserApi.handleCredits")(function* (
   if (request.method !== "POST") return null;
   if (!billing) return failure(503, "billing_unavailable", "Billing is not available.");
   const body = yield* readJsonObject(request);
-  if (path === "v1/me/credits/checkout") {
+  if (path === CREDIT_CHECKOUT) {
     const input = parseCreditCheckoutRequest(body);
     if (!input) return failure(400, "invalid_billing_request", "The billing request is invalid.");
     const origin = new URL(request.url).origin;
@@ -579,7 +595,7 @@ const handleHosting = Effect.fn("BrowserApi.handleHosting")(function* (
 ) {
   const returnTo = { target: "web", origin: new URL(request.url).origin } as const;
   if (path === "v2/hosting/plans" && request.method === "GET") return json(yield* services.hosting().plans(user));
-  if (path === "v2/hosting/servers") {
+  if (path === HOSTED_SERVERS) {
     if (request.method === "GET") return json(yield* services.hosting().list(user));
     if (request.method !== "POST") return null;
     const body = yield* readJsonObject(request);
@@ -602,8 +618,7 @@ const handleHosting = Effect.fn("BrowserApi.handleHosting")(function* (
       201,
     );
   }
-  const [, encodedServerId, action] =
-    /^v2\/hosting\/servers\/([^/]+)(?:\/(wake|restart|checkout|status|lifecycle))?$/u.exec(path) ?? [];
+  const [, encodedServerId, action] = HOSTED_SERVER_OPERATION.exec(path) ?? [];
   if (encodedServerId === undefined) return null;
   const serverId = decodeURIComponent(encodedServerId);
   if (action === "lifecycle" && request.method === "POST") {

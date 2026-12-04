@@ -18,7 +18,7 @@ import { type CreditMediaPayer, CreditMediaService } from "./credit-media-servic
 import { CustomServerOffers } from "./custom-server-offers";
 import { D1AuthRepository } from "./d1-auth-repository";
 import { DiscordAppError, DiscordAppService } from "./discord-app";
-import { runApiEffect } from "./effect-runtime";
+import { runApiEffect, runCheckoutResponse } from "./effect-runtime";
 import {
   createContactMessageDelivery,
   createEmailCodeDelivery,
@@ -248,6 +248,17 @@ export function requestCustomServerOffers(): CustomServerOffers {
 
 export function reportSiteAlert(alert: SiteAlert): void {
   siteAlertReporter(requireWorkerBindings(env), schedule)?.(alert);
+}
+
+export function reportCheckoutStartFailure(): void {
+  reportSiteAlert({ type: "payment_system_error", reason: "checkout_start" });
+}
+
+export function runSiteCheckoutResponse<E>(
+  operation: Effect.Effect<Response, E>,
+  errorResponse: (error: unknown) => Response,
+): Promise<Response> {
+  return runCheckoutResponse(operation, errorResponse, reportCheckoutStartFailure);
 }
 
 export function billingErrorResponse(error: unknown): Response {

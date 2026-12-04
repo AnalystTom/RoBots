@@ -74,10 +74,15 @@ try {
     ...environment,
     STRIPE_SECRET_KEY: "sk_test_openbot_disposable_webhook",
     STRIPE_WEBHOOK_SECRET: stripeKey,
+    HOSTED_SERVERS_ENABLED: "true",
+    HOSTED_SERVERS_ALLOWED_USER_IDS: "*",
+    HOSTED_SERVER_TEMPLATE: "disposable-template",
+    BOAT_API_KEY: "disposable-not-used",
   });
   try {
     for (let round = 1; round <= rounds; round++) {
       await stripeJourney(payments.origin, round);
+      await hostedCheckoutJourney(payments.origin, round);
       process.stdout.write(`LAS-11 piece 6, round ${round}: signed payment journey passed.\n`);
     }
   } finally {
@@ -172,7 +177,7 @@ async function serverJourney(origin: string, round: number) {
   await wrong.body?.cancel();
   const created = await verify(developmentCode);
   assert.equal(created.status, 200);
-  await created.body?.cancel();
+  const sessionToken = await readSessionToken(created);
   await waitForDeliveries(start + 1);
   const first = events[start];
   assert.ok(first);
@@ -181,14 +186,7 @@ async function serverJourney(origin: string, round: number) {
   assert.ok(replay.status < 500);
   await replay.body?.cancel();
 
-  const directory = join(profile, "site", "api", "v3", "d1");
-  const files = await readdir(directory, { recursive: true, withFileTypes: true });
-  const databaseFile = files.find(
-    (file) => file.isFile() && file.name.endsWith(".sqlite") && file.name !== "metadata.sqlite",
-  );
-  const databasePath = databaseFile && join(databaseFile.parentPath, databaseFile.name);
-  assert.ok(databasePath, "the isolated D1 database exists");
-  const database = new DatabaseSync(databasePath);
+  const database = await openLocalDatabase("site");
   try {
     database.exec("PRAGMA busy_timeout = 2000");
     database.prepare("UPDATE email_login_challenges SET created_at = 0 WHERE email = ?").run(email);
@@ -292,6 +290,112 @@ async function serverJourney(origin: string, round: number) {
   } finally {
     database.close();
   }
+  await unavailableBillingJourney(origin, sessionToken);
+}
+
+async function openLocalDatabase(instance: string) {
+  const directory = join(profile, instance, "api", "v3", "d1");
+  const files = await readdir(directory, { recursive: true, withFileTypes: true });
+  const databaseFile = files.find(
+    (file) => file.isFile() && file.name.endsWith(".sqlite") && file.name !== "metadata.sqlite",
+  );
+  assert.ok(databaseFile, "the isolated D1 database exists");
+  return new DatabaseSync(join(databaseFile.parentPath, databaseFile.name));
+}
+
+async function readSessionToken(response: Response): Promise<string> {
+  const data = await response.json();
+  assert.ok(isDynamicRecord(data) && isString(data.sessionToken));
+  return data.sessionToken;
+}
+
+async function checkoutPost(
+  origin: string,
+  path: string,
+  body: Readonly<Record<string, string | number>>,
+  token: string,
+  browser: boolean,
+) {
+  return fetch(`${origin}${browser ? "/api/browser" : ""}${path}`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": randomUUID(),
+      ...(browser
+        ? { Origin: origin, "X-OpenBot-Browser": "1", Cookie: `__Host-openbot-web=${token}` }
+        : { Authorization: `Bearer ${token}` }),
+    },
+    body: JSON.stringify(body),
+  });
+}
+
+async function expectCheckoutFailure(response: Response, start: number, status: number) {
+  assert.equal(response.status, status);
+  await response.body?.cancel();
+  await waitForDeliveries(start + 2);
+  const reported = events.slice(start).filter(({ type }) => type === "payment_system_error");
+  assert.deepEqual(reported.map(summarize), [
+    { site: "openbot.run", type: "payment_system_error", reason: "checkout_start" },
+  ]);
+}
+
+async function unavailableBillingJourney(origin: string, token: string) {
+  for (const browser of [false, true]) {
+    for (const [path, body] of [
+      ["/v1/me/credits/checkout", { credits: 20, currency: "usd" }],
+      ["/v1/me/license/checkout", { tier: "starter", interval: "month", users: 1, currency: "usd" }],
+      [`/v2/remote/hosts/${randomUUID()}/checkout`, {}],
+    ] as const) {
+      const start = events.length;
+      await expectCheckoutFailure(await checkoutPost(origin, path, body, token, browser), start, 503);
+    }
+    const start = events.length;
+    const update = await checkoutPost(origin, "/v1/me/license/users", { users: 2 }, token, browser);
+    assert.equal(update.status, 503);
+    await update.body?.cancel();
+    await waitForDeliveries(start + 1);
+    assert.deepEqual(events.slice(start).map(summarize), [
+      { site: "openbot.run", type: "server_error", fingerprint: "request:POST:/v1/me/license/users" },
+    ]);
+  }
+}
+
+async function hostedCheckoutJourney(origin: string, round: number) {
+  const post = (path: string, body: Readonly<Record<string, string>>) =>
+    fetch(`${origin}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": `192.0.2.${round}` },
+      body: JSON.stringify(body),
+    });
+  const start = events.length;
+  const begin = await post("/v1/auth/email/start", { email: `hosting-${round}@example.test` });
+  assert.equal(begin.status, 200);
+  const challenge = await begin.json();
+  assert.ok(isDynamicRecord(challenge) && isString(challenge.challengeId) && isString(challenge.developmentCode));
+  const signIn = await post("/v1/auth/email/verify", {
+    challengeId: challenge.challengeId,
+    code: challenge.developmentCode,
+  });
+  assert.equal(signIn.status, 200);
+  const token = await readSessionToken(signIn);
+  await waitForDeliveries(start + 1);
+  const database = await openLocalDatabase("payments");
+  database.exec("PRAGMA busy_timeout = 2000");
+  try {
+    database.exec("ALTER TABLE hosted_servers RENAME TO fixture_hosted_servers");
+    for (const browser of [false, true]) {
+      for (const [path, body] of [
+        ["/v2/hosting/servers", { name: "Disposable server", plan: "standard", interval: "month", currency: "eur" }],
+        [`/v2/hosting/servers/${randomUUID()}/checkout`, {}],
+      ] as const) {
+        const before = events.length;
+        await expectCheckoutFailure(await checkoutPost(origin, path, body, token, browser), before, 500);
+      }
+    }
+  } finally {
+    database.exec("ALTER TABLE fixture_hosted_servers RENAME TO hosted_servers");
+    database.close();
+  }
 }
 
 async function stripeJourney(origin: string, round: number) {
@@ -371,6 +475,20 @@ async function browserJourney(browser: Browser, origin: string, pictures: boolea
     try {
       await context.addInitScript((sample) => {
         Math.random = () => sample;
+        const listeningForErrors = new WeakSet<AbortSignal>();
+        const addListener = window.addEventListener.bind(window);
+        window.addEventListener = (
+          type: string,
+          listener: EventListenerOrEventListenerObject,
+          options?: boolean | AddEventListenerOptions,
+        ) => {
+          addListener(type, listener, options);
+          if (typeof options !== "object" || !options.capture || !options.signal) return;
+          if (type === "error") listeningForErrors.add(options.signal);
+          if (type === "unhandledrejection" && listeningForErrors.has(options.signal)) {
+            document.documentElement.dataset.diagnosticListenersInstalled = "true";
+          }
+        };
       }, random);
       await context.route("**/*", async (route) => {
         const request = route.request();
@@ -436,13 +554,10 @@ async function browserJourney(browser: Browser, origin: string, pictures: boolea
       assert.equal(postHogEvents.length, start, "decline persists after reload");
       await page.goto(`${origin}/privacy-policy`);
       await page.getByRole("status").filter({ hasText: "Website diagnostics are off in this browser." }).waitFor();
-      const captureReady = page.waitForEvent("response", {
-        predicate: (response) => response.url().includes("/site-posthog-capture.ts") && response.ok(),
-      });
       const sampled = name === "desktop";
       const allowed = sampled ? postHogReceipt(page, "$web_vitals") : undefined;
       await page.getByRole("button", { name: "Accept diagnostics" }).click();
-      await captureReady;
+      await page.waitForFunction(() => document.documentElement.dataset.diagnosticListenersInstalled === "true");
       if (allowed) await allowed;
       const allowedError = postHogReceipt(page, "$exception");
       await browserError(page);

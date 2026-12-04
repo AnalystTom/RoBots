@@ -3,6 +3,7 @@ import { handleBrowserApi } from "../../../server/browser-api";
 import { readHostLogo } from "../../../server/host-logo";
 import {
   hostedServerErrorResponse,
+  reportCheckoutStartFailure,
   requestAccountAttribution,
   requestAuthService,
   requestAvatarBucket,
@@ -37,6 +38,7 @@ function handle({ request }: { request: Request }) {
     hostedSites: requestHostedSiteService,
     sourceIp: requestSourceIp,
     errorResponse: hostedServerErrorResponse,
+    reportCheckoutStartFailure,
   });
 }
 

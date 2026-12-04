@@ -17,9 +17,9 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
-      - uses: AnalystTom/ci/actions/check@v1
-        with:
-          scripts: build test:e2e:replay
+      - uses: ./.github/actions/setup-bun
+      - run: bun run build
+      - run: bun run test:e2e:replay
       - name: Write journey reports to the job summary
         if: always()
         run: |

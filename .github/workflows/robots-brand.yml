@@ -5,9 +5,15 @@ on:
     branches: [main]
 permissions:
   contents: read
+concurrency:
+  group: robots-brand-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 jobs:
   brand:
-    uses: AnalystTom/ci/.github/workflows/node-check.yml@v1
-    with:
-      scripts: check:robots-brand test:robots-brand
-      timeout-minutes: 15
+    runs-on: [self-hosted, ci-linux]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+      - uses: ./.github/actions/setup-bun
+      - run: bun run check:robots-brand
+      - run: bun run test:robots-brand

@@ -358,7 +358,7 @@ export interface AuthRepository {
     email: string;
     createdAt: number;
     expiresAt: number;
-  }): Effect.Effect<void, AuthStoreError>;
+  }): Effect.Effect<string | null, AuthStoreError>;
   createServerClaimForUser(input: {
     claimHash: string;
     userId: string;

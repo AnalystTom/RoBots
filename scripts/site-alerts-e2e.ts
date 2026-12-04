@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { createHash, createHmac, randomBytes, randomUUID } from "node:crypto";
 import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage } from "node:http";
 import { tmpdir } from "node:os";
@@ -17,9 +17,10 @@ const profile = await mkdtemp(join(process.env.SITE_ALERTS_TEMP ?? tmpdir(), "op
 const output = process.env.SITE_ALERTS_ARTIFACTS ?? join(ROOT, ".openbot-build/site-alerts-e2e");
 const siteKey = randomBytes(32).toString("hex");
 const stripeKey = randomBytes(32).toString("hex");
+const claimAdmin = randomBytes(32).toString("hex");
 const rounds = Number(process.env.SITE_ALERTS_ROUNDS ?? 1);
 const events: { type: string; body: string }[] = [];
-const postHogEvents: string[] = [];
+const postHogEvents: { event: string; page: string; measure?: string; milliseconds?: number }[] = [];
 let receiverEnabled = true;
 let eventListener: (() => void) | undefined;
 
@@ -49,6 +50,7 @@ try {
     SITE_ALERT_HUB_SECRET: siteKey,
     SITE_POSTHOG_KEY: POSTHOG_KEY,
     SITE_POSTHOG_REGION: "eu",
+    SERVER_CLAIMS_ADMIN_TOKEN: claimAdmin,
   };
   const api = await startLocalAuthApi(ROOT, join(profile, "site"), environment);
   try {
@@ -151,17 +153,14 @@ async function serverJourney(origin: string, round: number) {
     assert.match(page.headers.get("content-type") ?? "", /text\/html/u);
     await page.body?.cancel();
   }
-  const apiPost = (
-    path: string,
-    body: { email: string } | { challengeId: string; code: string },
-    headers?: Record<string, string>,
-  ) =>
+  const apiPost = (path: string, body: Record<string, string>, headers?: Record<string, string>) =>
     fetch(`${origin}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "CF-Connecting-IP": `192.0.2.${round}`, ...headers },
       body: JSON.stringify(body),
     });
-  const email = `diagnostics-${round}@example.test`;
+  const domain = `round-${round}.example.test`;
+  const email = `diagnostics@${domain}`;
   const begin = await apiPost("/v1/auth/email/start", { email }, { "Idempotency-Key": randomUUID() });
   assert.equal(begin.status, 200);
   const challenge = await begin.json();
@@ -204,7 +203,7 @@ async function serverJourney(origin: string, round: number) {
     assert.equal(secondSignIn.status, 200);
     await secondSignIn.body?.cancel();
 
-    const failed = await apiPost("/v1/auth/email/start", { email: `failed-${round}@example.test` });
+    const failed = await apiPost("/v1/auth/email/start", { email: `failed@${domain}` });
     assert.equal(failed.status, 200);
     const failedChallenge = await failed.json();
     assert.ok(
@@ -232,10 +231,64 @@ async function serverJourney(origin: string, round: number) {
         .map(summarize)
         .sort((a, b) => String(a.type).localeCompare(String(b.type))),
       [
-        { site: "openbot.run", type: "server_error", fingerprint: "account-request" },
-        { site: "openbot.run", type: "signup_failed", cause: "signup_write" },
+        { site: "openbot.run", type: "server_error", fingerprint: "request:POST:/v1/auth/email/verify" },
+        { site: "openbot.run", type: "signup_failed", reason: "signup_write" },
       ],
     );
+    const claim = (address: string) =>
+      apiPost("/v2/admin/server-claims", { email: address }, { Authorization: `Bearer ${claimAdmin}` });
+    const claimEmail = `claimed@${domain}`;
+    for (const address of [claimEmail, email]) {
+      const response = await claim(address);
+      assert.equal(response.status, 200);
+      await response.body?.cancel();
+    }
+    await waitForDeliveries(start + 4);
+    assert.deepEqual(events.slice(start + 3).map(summarize), [{ site: "openbot.run", type: "signup" }]);
+
+    const token = `obscim_${randomBytes(32).toString("base64url")}`;
+    const host = randomUUID();
+    const owner = database.prepare("SELECT id FROM users WHERE email = ?").get(email)?.id;
+    assert.ok(isString(owner));
+    database
+      .prepare("INSERT INTO remote_hosts(host_id, owner_user_id, name, created_at, updated_at) VALUES (?, ?, ?, 1, 1)")
+      .run(host, owner, "Provisioning workspace");
+    database
+      .prepare(`INSERT INTO company_sign_in_connections(
+      host_id, issuer, client_id, client_secret_ciphertext, enabled, updated_by_user_id,
+      tested_at, scim_token_hash, created_at, updated_at
+    ) VALUES (?, 'https://identity.example.test', 'workplace', 'unused', 1, ?, 1, ?, 1, 1)`)
+      .run(host, owner, createHash("sha256").update(token).digest("base64url"));
+    database.prepare("INSERT INTO company_sign_in_domains(domain, host_id) VALUES (?, ?)").run(domain, host);
+    const provisioned = `provisioned@${domain}`;
+    const provision = (userName: string) =>
+      apiPost("/scim/v2/Users", { userName, externalId: userName }, { Authorization: `Bearer ${token}` });
+    for (const [address, status] of [
+      [provisioned, 201],
+      [email, 201],
+      [provisioned, 409],
+    ] as const) {
+      const response = await provision(address);
+      assert.equal(response.status, status);
+      await response.body?.cancel();
+    }
+    await waitForDeliveries(start + 5);
+    assert.deepEqual(events.slice(start + 4).map(summarize), [{ site: "openbot.run", type: "signup" }]);
+
+    database.exec(
+      "CREATE TRIGGER fail_claim BEFORE INSERT ON server_claims BEGIN SELECT RAISE(FAIL, 'disposable fixture'); END",
+    );
+    try {
+      const failedClaim = await claim(claimEmail);
+      assert.equal(failedClaim.status, 500);
+      await failedClaim.body?.cancel();
+      await waitForDeliveries(start + 6);
+      assert.deepEqual(events.slice(start + 5).map(summarize), [
+        { site: "openbot.run", type: "server_error", fingerprint: "request:POST:/v2/admin/server-claims" },
+      ]);
+    } finally {
+      database.exec("DROP TRIGGER fail_claim");
+    }
   } finally {
     database.close();
   }
@@ -294,7 +347,7 @@ async function stripeJourney(origin: string, round: number) {
     [
       { site: "openbot.run", type: "payment_declined" },
       { site: "openbot.run", type: "payment_succeeded", amountMinor: 2900, currency: "USD" },
-      { site: "openbot.run", type: "payment_system_error", cause: "stripe_signature" },
+      { site: "openbot.run", type: "payment_system_error", reason: "stripe_signature" },
     ],
   );
   receiverEnabled = false;
@@ -310,12 +363,15 @@ async function stripeJourney(origin: string, round: number) {
 }
 
 async function browserJourney(browser: Browser, origin: string, pictures: boolean) {
-  for (const [name, viewport] of [
-    ["desktop", { width: 1366, height: 900 }],
-    ["phone", { width: 390, height: 844 }],
+  for (const [name, viewport, random] of [
+    ["desktop", { width: 1366, height: 900 }, 0.29],
+    ["phone", { width: 390, height: 844 }, 0.3],
   ] as const) {
     const context = await browser.newContext({ viewport, locale: "en-GB", colorScheme: "dark" });
     try {
+      await context.addInitScript((sample) => {
+        Math.random = () => sample;
+      }, random);
       await context.route("**/*", async (route) => {
         const request = route.request();
         if (request.url() === POSTHOG && request.method() === "OPTIONS") {
@@ -335,7 +391,26 @@ async function browserJourney(browser: Browser, origin: string, pictures: boolea
           const captured = JSON.parse(raw);
           assert.ok(isDynamicRecord(captured) && isString(captured.event));
           assert.equal(captured.api_key, POSTHOG_KEY);
-          postHogEvents.push(captured.event);
+          const properties = captured.properties;
+          assert.ok(isDynamicRecord(properties) && isString(properties.$current_url));
+          assert.equal(properties.$process_person_profile, false);
+          assert.equal(properties.$geoip_disable, true);
+          assert.equal(request.headers().cookie, undefined);
+          assert.equal(request.headers().referer, undefined);
+          const group = properties.$current_url;
+          assert.ok(group === "https://openbot.run/privacy-policy" || group === "https://openbot.run/marketplace");
+          if (captured.event === "$web_vitals") {
+            const measures = Object.entries(properties).filter(([key]) =>
+              /^\$web_vitals_(?:TTFB|FCP|LCP)_value$/u.test(key),
+            );
+            assert.equal(measures.length, 1);
+            const measure = measures[0];
+            assert.ok(measure && typeof measure[1] === "number" && measure[1] > 0);
+            postHogEvents.push({ event: captured.event, page: group, measure: measure[0], milliseconds: measure[1] });
+          } else {
+            assert.equal(captured.event, "$exception");
+            postHogEvents.push({ event: captured.event, page: group });
+          }
           return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, body: "{}" });
         }
         return new URL(request.url()).origin === origin ? route.continue() : route.abort();
@@ -348,6 +423,12 @@ async function browserJourney(browser: Browser, origin: string, pictures: boolea
       if (pictures) await picture(page, `after-home-${name}.png`);
       await browserError(page);
       assert.equal(postHogEvents.length, start, "nothing is sent before consent");
+      for (const path of ["/brand", "/marketplace"]) {
+        const response = await page.goto(`${origin}${path}`);
+        assert.equal(response?.status(), 200, path);
+        await banner.waitFor({ state: "visible" });
+      }
+      await page.goto(`${origin}/`);
       await banner.getByRole("button", { name: "Decline diagnostics" }).click();
       await page.reload();
       await banner.waitFor({ state: "hidden" });
@@ -355,16 +436,21 @@ async function browserJourney(browser: Browser, origin: string, pictures: boolea
       assert.equal(postHogEvents.length, start, "decline persists after reload");
       await page.goto(`${origin}/privacy-policy`);
       await page.getByRole("status").filter({ hasText: "Website diagnostics are off in this browser." }).waitFor();
-      const allowed = page.waitForRequest(
-        (request) => request.url() === POSTHOG && (request.postData()?.includes("$web_vitals") ?? false),
-      );
+      const captureReady = page.waitForEvent("response", {
+        predicate: (response) => response.url().includes("/site-posthog-capture.ts") && response.ok(),
+      });
+      const sampled = name === "desktop";
+      const allowed = sampled ? postHogReceipt(page, "$web_vitals") : undefined;
       await page.getByRole("button", { name: "Accept diagnostics" }).click();
-      await allowed;
-      const allowedError = page.waitForRequest(
-        (request) => request.url() === POSTHOG && (request.postData()?.includes("$exception") ?? false),
-      );
+      await captureReady;
+      if (allowed) await allowed;
+      const allowedError = postHogReceipt(page, "$exception");
       await browserError(page);
       await allowedError;
+      assert.equal(
+        postHogEvents.slice(start).some(({ event }) => event === "$web_vitals"),
+        sampled,
+      );
       const settings = page.getByRole("region", { name: "Optional website diagnostics" });
       await settings.getByRole("status").filter({ hasText: "Website diagnostics are on in this browser." }).waitFor();
       if (pictures) {
@@ -383,6 +469,13 @@ async function browserJourney(browser: Browser, origin: string, pictures: boolea
       await context.close();
     }
   }
+}
+
+function postHogReceipt(page: Page, event: "$exception" | "$web_vitals") {
+  return page.waitForResponse(
+    (response) =>
+      response.url() === POSTHOG && response.ok() && (response.request().postData()?.includes(event) ?? false),
+  );
 }
 
 async function browserError(page: Page) {

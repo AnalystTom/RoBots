@@ -9,7 +9,7 @@ import { installPointerFocusGuard } from "@openbot/ui/pointer-focus";
 import "../styles.css";
 import { NotFoundPage } from "../components/landing/NotFoundPage";
 import { PageError } from "../components/landing/PageError";
-import { SiteDiagnostics } from "../components/landing/SiteDiagnostics";
+import { SiteDiagnostics, useReportSiteRouteError } from "../components/landing/SiteDiagnostics";
 import { SiteTextProvider, useRouteSiteChrome } from "../components/landing/SiteText";
 import { type RootPageText, rootPageText } from "../components/transactional/page-text";
 import { loadPageText, type PageText } from "../lib/page-text";
@@ -54,9 +54,8 @@ function RootComponent() {
 
 function RootError() {
   console.error("Site route did not render.");
-  onSettled(() => {
-    window.dispatchEvent(new Event("openbot:site-route-error"));
-  });
+  const reportRouteError = useReportSiteRouteError();
+  onSettled(() => reportRouteError?.());
   const loaded = Route.useMatch({ select: (match) => match.loaderData });
   const [fallback, setFallback] = createSignal<PageText<RootPageText> & { site: SiteChrome }>();
   onSettled(() => {

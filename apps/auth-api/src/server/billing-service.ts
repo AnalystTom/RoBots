@@ -63,6 +63,7 @@ import {
   BillingOperationError,
   billingCall,
   OPEN_STATUSES_SQL,
+  reportCheckoutFailure,
   stripeFailure,
   stripeRequest,
 } from "./billing-errors";
@@ -325,6 +326,7 @@ export class BillingService {
       countryRequired: this.#countryRequired,
       now,
       ensureCustomer: (user) => this.ensureCustomer(user),
+      reportAlert: options.reportAlert,
       analytics: this.#analytics,
       ...(options.onCreditPurchase ? { onPurchase: options.onCreditPurchase } : {}),
     });
@@ -338,6 +340,7 @@ export class BillingService {
       ensureCustomer: (user) => this.ensureCustomer(user),
       referralCoupon: (userId) => this.#referral.couponFor(userId),
       keptReferralCoupon: (subscriptionId) => this.#referral.keptCoupon(subscriptionId),
+      reportAlert: options.reportAlert,
       analytics: this.#analytics,
       sales: this.#sales,
       ...(options.onLicenseChanged ? { onLicenseChanged: options.onLicenseChanged } : {}),
@@ -588,7 +591,7 @@ export class BillingService {
       }
       return { sessionId: session.id, url: session.url };
     },
-    (operation) => operation.pipe(Effect.provide(this.#layer)),
+    (operation) => operation.pipe(reportCheckoutFailure(this.#reportAlert), Effect.provide(this.#layer)),
   ).bind(this);
 
   readonly createCustomServerCheckout = Effect.fn("BillingService.createCustomServerCheckout")(
@@ -626,7 +629,7 @@ export class BillingService {
       );
       return { sessionId: session.id, url: session.url };
     },
-    (operation) => operation.pipe(Effect.provide(this.#layer)),
+    (operation) => operation.pipe(reportCheckoutFailure(this.#reportAlert), Effect.provide(this.#layer)),
   ).bind(this);
 
   readonly closeCheckout = Effect.fn("BillingService.closeCheckout")(

@@ -12,6 +12,9 @@ const errorKinds = new Set([
 const siteOrigin = "https://openbot.run";
 
 type Vital = "FCP" | "LCP" | "TTFB";
+let sampledSpeed: boolean | undefined;
+const sentVitals = new Set<Vital>();
+
 type VitalMeasures = Partial<Record<`$web_vitals_${Vital}_value`, number>>;
 type ExceptionDetails = {
   $exception_list: {
@@ -26,7 +29,7 @@ type ExceptionDetails = {
   $exception_fingerprint: string;
 };
 
-export function captureSiteDiagnostics(config: SitePostHog, permitted: () => boolean): () => void {
+export function captureSiteDiagnostics(config: SitePostHog, permitted: () => boolean) {
   const viewer = crypto.randomUUID();
   const cleanups = new AbortController();
   const { signal } = cleanups;
@@ -54,8 +57,7 @@ export function captureSiteDiagnostics(config: SitePostHog, permitted: () => boo
       keepalive: true,
     }).catch(() => undefined);
   };
-  const failure = (kind: string, filename?: string, lineno?: number, colno?: number) => {
-    const page = analyticsPage(location.pathname);
+  const failure = (kind: string, page: string | undefined, filename?: string, lineno?: number, colno?: number) => {
     if (!page || reportedErrors.size >= 20) return;
     const source = filename && URL.parse(filename);
     const script =
@@ -80,21 +82,41 @@ export function captureSiteDiagnostics(config: SitePostHog, permitted: () => boo
     (event) => {
       if (!(event instanceof ErrorEvent)) return;
       const name = event.error instanceof Error ? event.error.name : "";
-      failure(errorKinds.has(name) ? name : "Error", event.filename, event.lineno, event.colno);
+      failure(
+        errorKinds.has(name) ? name : "Error",
+        analyticsPage(location.pathname),
+        event.filename,
+        event.lineno,
+        event.colno,
+      );
     },
     options,
   );
-  window.addEventListener("unhandledrejection", () => failure("UnhandledRejection"), options);
-  window.addEventListener("openbot:site-route-error", () => failure("RouteError"), options);
+  window.addEventListener(
+    "unhandledrejection",
+    () => failure("UnhandledRejection", analyticsPage(location.pathname)),
+    options,
+  );
+  const capture = { stop: () => cleanups.abort(), routeError: (page: string) => failure("RouteError", page) };
 
   const navigation = performance
     .getEntriesByType("navigation")
     .find((entry) => entry instanceof PerformanceNavigationTiming);
   const initialUrl = navigation ? URL.parse(navigation.name) : null;
   const initialPage = initialUrl && analyticsPage(initialUrl.pathname);
-  if (!initialPage || analyticsPage(location.pathname) !== initialPage) return () => cleanups.abort();
+  if (!initialPage || analyticsPage(location.pathname) !== initialPage) return capture;
+  sampledSpeed ??= Math.random() < 0.3;
+  if (!sampledSpeed) return capture;
   const vital = (name: Vital, value: number) => {
-    if (!Number.isFinite(value) || value <= 0 || analyticsPage(location.pathname) !== initialPage) return;
+    if (
+      !permitted() ||
+      sentVitals.has(name) ||
+      !Number.isFinite(value) ||
+      value <= 0 ||
+      analyticsPage(location.pathname) !== initialPage
+    )
+      return;
+    sentVitals.add(name);
     send("$web_vitals", initialPage, { [`$web_vitals_${name}_value`]: Math.round(value) });
   };
   if (navigation) vital("TTFB", navigation.responseStart);
@@ -121,7 +143,7 @@ export function captureSiteDiagnostics(config: SitePostHog, permitted: () => boo
     },
     options,
   );
-  return () => cleanups.abort();
+  return capture;
 }
 
 function observePerformance(type: string, signal: AbortSignal, visit: (entry: PerformanceEntry) => void) {

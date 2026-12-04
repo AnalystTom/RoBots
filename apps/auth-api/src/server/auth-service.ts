@@ -374,7 +374,7 @@ export class AuthService {
       })
       .pipe(
         Effect.tapError(() =>
-          Effect.sync(() => dependencies.reportAlert?.({ type: "signup_failed", cause: "signup_write" })),
+          Effect.sync(() => dependencies.reportAlert?.({ type: "signup_failed", reason: "signup_write" })),
         ),
       );
     const session = yield* authValidate(() => verificationResult(result));
@@ -563,12 +563,13 @@ export class AuthService {
       const now = dependencies.now();
       const claim = randomToken();
       const expiresAt = now + SERVER_CLAIM_TTL_MS;
-      yield* dependencies.repository.createServerClaim({
+      const newUserId = yield* dependencies.repository.createServerClaim({
         claimHash: yield* sha256(claim),
         email,
         createdAt: now,
         expiresAt,
       });
+      if (newUserId) dependencies.reportAlert?.({ type: "signup", key: newUserId });
       return { claim, expiresAt };
     },
     (operation) => operation.pipe(Effect.mapError(authFailure), Effect.provide(this.#layer)),

@@ -607,14 +607,15 @@ export class CompanySignInService {
     const domains = yield* this.#domains(connection.hostId);
     if (!domains.includes(emailDomain(email))) return yield* invalid("The email domain is not in this connection.");
     const now = this.#now();
-    yield* storeCall(() =>
+    const id = crypto.randomUUID();
+    const [insert] = yield* storeCall(() =>
       this.#database.batch([
         this.#database
           .prepare(
             `INSERT INTO users(id, identity_key, email, name, avatar_url, created_at, updated_at)
              VALUES (?, ?, ?, NULL, NULL, ?, ?) ON CONFLICT DO NOTHING`,
           )
-          .bind(crypto.randomUUID(), `email:${email}`, email, now, now),
+          .bind(id, `email:${email}`, email, now, now),
         this.#database
           .prepare(
             `INSERT INTO company_sign_in_users(host_id, user_id, external_id, active, updated_at)
@@ -624,6 +625,7 @@ export class CompanySignInService {
           .bind(connection.hostId, input.externalId, now, email),
       ]),
     );
+    if (insert?.meta.changes === 1) this.#reportAlert?.({ type: "signup", key: id });
     const user = yield* this.scimUser(connection.hostId, { email });
     if (!user) return yield* new CompanySignInOperationError({});
     if (user.active !== input.active) yield* this.scimSetActive(connection, user.id, input.active);
@@ -702,7 +704,7 @@ export class CompanySignInService {
     }).pipe(
       Effect.tapError(() =>
         Effect.sync(() => {
-          if (flow.purpose !== "test") this.#reportAlert?.({ type: "signup_failed", cause: "code_exchange" });
+          if (flow.purpose !== "test") this.#reportAlert?.({ type: "signup_failed", reason: "code_exchange" });
         }),
       ),
     );
@@ -733,7 +735,7 @@ export class CompanySignInService {
       return yield* new CompanySignInError(409, "company_sign_in_not_found", "Company sign-in is off for this email.");
     }
     const userId = yield* this.#accountFor(metadata.issuer, identity).pipe(
-      Effect.tapError(() => Effect.sync(() => this.#reportAlert?.({ type: "signup_failed", cause: "signup_write" }))),
+      Effect.tapError(() => Effect.sync(() => this.#reportAlert?.({ type: "signup_failed", reason: "signup_write" }))),
     );
     const inactive = yield* storeCall(() =>
       this.#database

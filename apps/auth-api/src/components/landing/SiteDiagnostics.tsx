@@ -12,6 +12,7 @@ const DiagnosticsContext = createContext<{
   configured: () => boolean;
   choice: () => Choice | undefined;
   choose: (value: Choice) => void;
+  routeError: () => void;
   text: () => SiteDiagnosticsText | undefined;
 }>();
 
@@ -33,19 +34,23 @@ export function SiteDiagnostics(props: {
   const title = createUniqueId();
   const [choice, setChoice] = createSignal<Choice>();
   const [ready, setReady] = createSignal(false);
-  let stop: (() => void) | undefined;
+  let capture: { stop: () => void; routeError: (page: string) => void } | undefined;
+  let pendingError: string | undefined;
   let sequence = 0;
   const updateChoice = (value: Choice | undefined) => {
     setChoice(value);
     const turn = ++sequence;
-    stop?.();
-    stop = undefined;
+    capture?.stop();
+    capture = undefined;
+    if (value !== "accepted") pendingError = undefined;
     const config = props.config;
     if (value !== "accepted" || !config) return;
     void import("../../lib/site-posthog-capture")
       .then(({ captureSiteDiagnostics }) => {
         if (turn !== sequence) return;
-        stop = captureSiteDiagnostics(config, () => choice() === "accepted");
+        capture = captureSiteDiagnostics(config, () => choice() === "accepted");
+        if (pendingError) capture.routeError(pendingError);
+        pendingError = undefined;
       })
       .catch(() => undefined);
   };
@@ -69,13 +74,22 @@ export function SiteDiagnostics(props: {
     window.addEventListener("storage", changed);
     return () => {
       sequence += 1;
-      stop?.();
+      capture?.stop();
       window.removeEventListener("storage", changed);
     };
   });
+  const routeError = () => {
+    if (!props.config || (choice() ?? readChoice()) !== "accepted") return;
+    const page = analyticsPage(location().pathname);
+    if (!page) return;
+    if (capture) capture.routeError(page);
+    else pendingError = page;
+  };
   const showBanner = () => ready() && props.config && !choice() && Boolean(analyticsPage(location().pathname));
   return (
-    <DiagnosticsContext value={{ configured: () => Boolean(props.config), choice, choose, text: () => props.text }}>
+    <DiagnosticsContext
+      value={{ configured: () => Boolean(props.config), choice, choose, routeError, text: () => props.text }}
+    >
       <Show when={showBanner() && props.text}>
         {(text) => (
           <section class="site-diagnostics-banner" aria-labelledby={title}>
@@ -92,6 +106,10 @@ export function SiteDiagnostics(props: {
       {props.children}
     </DiagnosticsContext>
   );
+}
+
+export function useReportSiteRouteError() {
+  return useContext(DiagnosticsContext)?.routeError;
 }
 
 export function SiteDiagnosticsPrivacy() {

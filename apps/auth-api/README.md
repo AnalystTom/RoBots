@@ -202,12 +202,16 @@ The existing hosted-pool webhook also carries some messages with customer email 
 its destination as-is; do not point it at the hub's legacy text receiver.
 
 PostHog receives `$exception` and `$web_vitals` only after consent. Use separate PostHog rules for
-error notifications and speed thresholds. The measurements are time to first byte, first contentful
+error notifications and speed thresholds. The browser samples speed on about 30 percent of eligible navigations after consent.
+Errors are not subject to this sampling. The measurements are time to first byte, first contentful
 paint and largest contentful paint, reported in milliseconds when the browser supports them.
 Configure delivery to the hub's `/in/posthog` receiver with its separate per-site webhook token.
 Do not use the public project token for this receiver. Do not enable session replay, autocapture or
 person profiles for these events. Check the actual provider notification format in staging before
-activation.
+activation. In the same approved staging setup, check for one receipt in the test chat for each
+case: a new account, a Stripe test-mode payment, a test-mode decline and a bad-signature payment
+notification. The last case must report a payment system error, not a payment success. Local
+fixtures do not prove these receipts.
 
 Do not enable Cloudflare Workers Logs or Issues in production as part of a code merge. The
 account Worker has existing log call sites that need a privacy check before broader collection.

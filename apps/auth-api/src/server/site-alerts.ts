@@ -8,11 +8,11 @@ export interface SiteAlertBindings {
 
 export type SiteAlert =
   | { type: "signup"; key: string }
-  | { type: "signup_failed"; cause: "signup_write" | "code_exchange" }
+  | { type: "signup_failed"; reason: "signup_write" | "code_exchange" }
   | { type: "payment_succeeded"; key: string; amountMinor: number; currency: string }
   | { type: "payment_declined"; key: string }
-  | { type: "payment_system_error"; cause: "stripe_signature" | "webhook_handler" | "checkout_start" }
-  | { type: "server_error"; fingerprint: "account-request" | "site-request" | "account-schedule" };
+  | { type: "payment_system_error"; reason: "stripe_signature" | "webhook_handler" | "checkout_start" }
+  | { type: "server_error"; fingerprint: `request:${string}` | `schedule:${string}` };
 
 type AlertSchedule = (work: Effect.Effect<void>) => void;
 
@@ -63,7 +63,7 @@ function eventFields(alert: SiteAlert) {
       return { type: alert.type, amountMinor: alert.amountMinor, currency: alert.currency };
     case "signup_failed":
     case "payment_system_error":
-      return { type: alert.type, cause: alert.cause };
+      return { type: alert.type, reason: alert.reason };
     case "server_error":
       return { type: alert.type, fingerprint: alert.fingerprint };
   }

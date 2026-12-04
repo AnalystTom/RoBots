@@ -1,3 +1,4 @@
+import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { createServerFn } from "@tanstack/solid-start";
 import { pageWithLocalizedCopy } from "./site-paths";
 
@@ -13,9 +14,9 @@ export interface SitePostHog {
 
 export const readSitePostHog = createServerFn({ method: "GET" }).handler(async (): Promise<SitePostHog | null> => {
   const { env } = await import("cloudflare:workers");
-  const { requireWorkerBindings } = await import("../server/types");
-  const { SITE_POSTHOG_KEY, SITE_POSTHOG_REGION } = requireWorkerBindings(env);
-  const key = SITE_POSTHOG_KEY?.trim();
+  if (!isDynamicRecord(env)) return null;
+  const { SITE_POSTHOG_KEY, SITE_POSTHOG_REGION } = env;
+  const key = isString(SITE_POSTHOG_KEY) ? SITE_POSTHOG_KEY.trim() : "";
   if (!key || !/^phc_[a-z0-9]+$/iu.test(key)) return null;
   if (SITE_POSTHOG_REGION !== "eu" && SITE_POSTHOG_REGION !== "us") return null;
   return { key, captureUrl: captureUrls[SITE_POSTHOG_REGION] };
@@ -23,6 +24,8 @@ export const readSitePostHog = createServerFn({ method: "GET" }).handler(async (
 
 const publicPages = new Set([
   "agents",
+  "brand",
+  "branding",
   "changelog",
   "cla",
   "commercial-license",
@@ -31,6 +34,7 @@ const publicPages = new Set([
   "download",
   "dpa",
   "guides",
+  "marketplace",
   "news",
   "plugins",
   "privacy",
@@ -42,6 +46,6 @@ const publicPages = new Set([
 export function analyticsPage(pathname: string): string | undefined {
   const translated = pageWithLocalizedCopy(pathname);
   if (translated) return translated;
-  const family = pathname.split("/")[1];
+  const family = /^\/([^/]+)/u.exec(pathname)?.[1];
   return family && publicPages.has(family) ? `/${family}` : undefined;
 }

@@ -1039,16 +1039,17 @@ export class D1AuthRepository implements AuthRepository {
     function* (
       this: D1AuthRepository,
       input: { claimHash: string; email: string; createdAt: number; expiresAt: number },
-    ): Effect.fn.Return<void, AuthStoreError, AuthDatabase> {
+    ): Effect.fn.Return<string | null, AuthStoreError, AuthDatabase> {
       const database = yield* AuthDatabase;
-      const [, created] = yield* storeCall(() =>
+      const userId = crypto.randomUUID();
+      const [insert, created] = yield* storeCall(() =>
         database.batch([
           database
             .prepare(
               `INSERT INTO users(id, identity_key, email, name, avatar_url, created_at, updated_at)
            VALUES (?, ?, ?, NULL, NULL, ?, ?) ON CONFLICT DO NOTHING`,
             )
-            .bind(crypto.randomUUID(), `email:${input.email}`, input.email, input.createdAt, input.createdAt),
+            .bind(userId, `email:${input.email}`, input.email, input.createdAt, input.createdAt),
           database
             .prepare(
               `INSERT INTO server_claims(claim_hash, user_id, created_at, expires_at)
@@ -1058,6 +1059,7 @@ export class D1AuthRepository implements AuthRepository {
         ]),
       );
       if (created?.meta.changes !== 1) return yield* new AuthStoreError({ message: "Account store operation failed." });
+      return insert?.meta.changes === 1 ? userId : null;
     },
     (operation) => operation.pipe(Effect.provide(this.#layer)),
   ).bind(this);

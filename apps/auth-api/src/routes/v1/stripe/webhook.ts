@@ -21,7 +21,7 @@ export const Route = createFileRoute("/v1/stripe/webhook")({
           Effect.gen(function* () {
             const billing = requestBillingService();
             if (!billing) {
-              reportSiteAlert({ type: "payment_system_error", cause: "webhook_handler" });
+              reportSiteAlert({ type: "payment_system_error", reason: "webhook_handler" });
               return apiError(503, "billing_unavailable", "Billing is not available.");
             }
             const payload = new TextDecoder().decode(yield* readRequestBytes(request, STRIPE_EVENT_LIMIT));
@@ -30,9 +30,9 @@ export const Route = createFileRoute("/v1/stripe/webhook")({
           }),
           (error) => {
             if (error instanceof BillingError && error.code === "invalid_signature") {
-              reportSiteAlert({ type: "payment_system_error", cause: "stripe_signature" });
+              reportSiteAlert({ type: "payment_system_error", reason: "stripe_signature" });
             } else if (!(error instanceof JsonBodyError) && (!(error instanceof BillingError) || error.status >= 500)) {
-              reportSiteAlert({ type: "payment_system_error", cause: "webhook_handler" });
+              reportSiteAlert({ type: "payment_system_error", reason: "webhook_handler" });
             }
             if (error instanceof BillingError || error instanceof JsonBodyError) return billingErrorResponse(error);
             console.error("billing: webhook failed", error instanceof Error ? error.name : "unknown");

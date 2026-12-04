@@ -44,6 +44,7 @@ import {
   BillingOperationError,
   billingCall,
   OPEN_STATUSES_SQL,
+  reportCheckoutFailure,
   stripeFailure,
   stripeRequest,
 } from "./billing-errors";
@@ -52,6 +53,7 @@ import type { BillingSales } from "./billing-sales";
 import { checkoutTax } from "./billing-tax";
 import type { LicenseEmailInput } from "./email-templates";
 import type { RemoteFailure } from "./remote-control-plane";
+import type { SiteAlert } from "./site-alerts";
 import type { SmtpLicenseMessage } from "./smtp-email-delivery";
 import {
   isBillingCurrency,
@@ -140,6 +142,7 @@ interface LicenseUserRow {
 }
 
 export interface LicenseServiceOptions {
+  reportAlert?: ((alert: SiteAlert) => void) | undefined;
   database: D1Database;
   stripe: StripeClient;
   secretKey: string;
@@ -176,7 +179,10 @@ export class LicenseService {
   readonly #onLicenseEmail: LicenseServiceOptions["onLicenseEmail"] | null;
   readonly #onPurchase: ((purchase: BillingPurchase) => void) | null;
 
+  readonly #reportAlert: LicenseServiceOptions["reportAlert"];
+
   constructor(options: LicenseServiceOptions) {
+    this.#reportAlert = options.reportAlert;
     this.#secretKey = options.secretKey;
     this.#trialEnd = options.trialEnd ?? null;
     this.#countryRequired = options.countryRequired ?? false;
@@ -337,7 +343,7 @@ export class LicenseService {
         yield* this.#checkoutStarted(user.id, session.id, plan, request.users, request.currency);
       return kept.url ?? session.url;
     },
-    (operation) => operation.pipe(Effect.provide(this.#layer)),
+    (operation) => operation.pipe(reportCheckoutFailure(this.#reportAlert), Effect.provide(this.#layer)),
   ).bind(this);
 
   readonly setUsers = Effect.fn("LicenseService.setUsers")(

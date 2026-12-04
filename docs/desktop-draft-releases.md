@@ -1,6 +1,6 @@
 # Desktop draft releases
 
-The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/robots-openbot`. They never publish, never mark a release latest, and never upload to the upstream OpenBot release or update channels. The build downloads pinned, sha-checked build inputs from upstream sources (npm, GitHub and Hugging Face): the voice runtime and models, the cua-driver asset and the remote-desktop runtime listed in `native-runtime.lock.json`. None of them is a RoBots release or update channel.
+The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/robots-openbot`. They never publish, never mark a release latest, and never upload to the upstream project's release or update channels. The build downloads pinned, sha-checked build inputs from upstream sources (npm, GitHub and Hugging Face): the voice runtime and models, the cua-driver asset and the remote-desktop runtime listed in `native-runtime.lock.json`. None of them is a RoBots release or update channel.
 
 ## Rules
 
@@ -11,7 +11,7 @@ The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned
 - The build always uses the commit that is checked out (`HEAD`).
 - Drafts are keyed by commit. The draft `desktop-v<version>-unsigned` is used when it does not exist or is a draft of this commit. Otherwise the run uses `desktop-v<version>-<shortsha>-unsigned`. Two runs for the same commit reuse one draft. A run never changes a draft built from another commit, and never touches a published release.
 - Draft builds override the publish block of `electron-builder.yml` on the command line (provider `github`, owner `AnalystTom`, repo `robots-openbot`, release type `draft`), so the installers never point at the upstream update feed. `electron-builder.yml` is unchanged.
-- The product name comes from `electron-builder.yml` (`productName`). It is `OpenBot` until the RoBots rebrand PR (https://github.com/AnalystTom/robots-openbot/pull/9) merges. Build new drafts from main only after the rebrand PR merges; until then use the `robots/brand` line.
+- The product name comes from `electron-builder.yml` (`productName`). It is `RoBots` since the rebrand PR (https://github.com/AnalystTom/robots-openbot/pull/9) merged.
 - To sign-and-edit the Windows `.exe` with Wine, put `wine` on `PATH`. Without Wine the script builds with `--config.win.signAndEditExecutable=false`.
 - The remote desktop runtime archive extracts with read-only modes, so the installer makes its extracted tree user-writable (`chmod -R u+rwX`, scoped to the temporary extraction) and asserts it. On native Windows hosts this step is skipped because file modes do not apply; every build path runs on Linux.
 - The script fails before any build command if `package.json` has no version or `electron-builder.yml` has no `productName`.

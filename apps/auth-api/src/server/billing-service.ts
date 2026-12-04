@@ -46,7 +46,7 @@ import {
   parseLicenseOrder,
 } from "@openbot/contracts/license";
 import type { ReferralMoney } from "@openbot/contracts/referral";
-import { isDynamicRecord, isOneOf, isString } from "@openbot/contracts/runtime-values";
+import { isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import { sourceText } from "@openbot/i18n/source";
 import { Context, Effect, Exit, Layer } from "effect";
 import { SOLD_OUT_PLANS } from "../lib/pricing-page";
@@ -95,6 +95,7 @@ import {
 } from "./license-service";
 import { Referrals } from "./referrals";
 import type { RemoteFailure } from "./remote-control-plane";
+import type { SiteAlert } from "./site-alerts";
 import type { StripeTransportError } from "./stripe-client";
 import {
   EARLY_START_METADATA,
@@ -169,6 +170,7 @@ export interface BillingServiceOptions {
   database: D1Database;
   secretKey: string;
   webhookSecret: string | null;
+  reportAlert?: ((alert: SiteAlert) => void) | undefined;
   licenseTrialEnd?: number | null;
   countryRequired?: boolean;
   fetch: StripeFetch;
@@ -271,6 +273,7 @@ export class BillingService {
 
   readonly #secretKey: string;
   readonly #webhookSecret: string | null;
+  readonly #reportAlert: ((alert: SiteAlert) => void) | undefined;
   readonly #analytics: AccountAnalytics;
   readonly #sales: BillingSales | null;
   readonly #onFirstPlanStarted: ((start: FirstPlanStart) => void) | null;
@@ -288,6 +291,7 @@ export class BillingService {
     const stripe = new StripeClient(options.secretKey, options.fetch);
     this.#secretKey = options.secretKey;
     this.#webhookSecret = options.webhookSecret;
+    this.#reportAlert = options.reportAlert;
     const now = options.now ?? Date.now;
     const onSubscriptionSynced = options.onSubscriptionSynced ?? null;
     this.#analytics = options.analytics ?? NO_ACCOUNT_ANALYTICS;
@@ -1032,7 +1036,11 @@ export class BillingService {
       );
       if (seen) return;
       yield* this.credits.webhook(event);
-      if (isCreditCheckoutEvent(event)) return yield* this.#recordEvent(event, now);
+      if (isCreditCheckoutEvent(event)) {
+        yield* this.#recordEvent(event, now);
+        this.#reportPayment(event);
+        return;
+      }
       if (isCreditInvoiceEvent(event)) {
         if (this.#oss) yield* this.#oss.record(event);
         return yield* this.#recordEvent(event, now);
@@ -1083,6 +1091,7 @@ export class BillingService {
       if (this.#oss) yield* this.#oss.record(event);
       yield* this.#referral.record(event, payment, sold?.userId ?? null);
       yield* this.#recordEvent(event, now);
+      this.#reportPayment(event);
       if (!this.#sales) yield* this.#trackEvent(event, synced?.kind === "custom_server" ? null : synced);
       const mismatch = event.type === "checkout.session.completed" ? checkoutCountryMismatch(event.data.object) : null;
       if (mismatch) {
@@ -1092,6 +1101,34 @@ export class BillingService {
     },
     (operation) => operation.pipe(Effect.provide(this.#layer)),
   ).bind(this);
+
+  #reportPayment(event: StripeEvent): void {
+    if (!this.#reportAlert) return;
+    const object = event.data.object;
+    if (!isString(object.id)) return;
+    if (event.type === "invoice.payment_failed" || event.type === "checkout.session.async_payment_failed") {
+      const attempt = isNumber(object.attempt_count) ? object.attempt_count : event.id;
+      this.#reportAlert({ type: "payment_declined", key: `${object.id}:${attempt}` });
+      return;
+    }
+    const invoice = event.type === "invoice.paid";
+    const paidCheckout =
+      isCreditCheckoutEvent(event) &&
+      (event.type === "checkout.session.async_payment_succeeded" ||
+        (event.type === "checkout.session.completed" && object.payment_status === "paid"));
+    if (!invoice && !paidCheckout) return;
+    const amountMinor = invoice ? object.amount_paid : object.amount_total;
+    const currency = isString(object.currency) ? object.currency.toUpperCase() : "";
+    if (
+      !isNumber(amountMinor) ||
+      !Number.isSafeInteger(amountMinor) ||
+      amountMinor <= 0 ||
+      amountMinor > 99_999_999_999 ||
+      !/^[A-Z]{3}$/u.test(currency)
+    )
+      return;
+    this.#reportAlert({ type: "payment_succeeded", key: object.id, amountMinor, currency });
+  }
 
   readonly #recordEvent = Effect.fn("BillingService.recordEvent")(function* (
     event: StripeEvent,

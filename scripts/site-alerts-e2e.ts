@@ -1,0 +1,403 @@
+import assert from "node:assert/strict";
+import { createHmac, randomBytes, randomUUID } from "node:crypto";
+import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { createServer, type IncomingMessage } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
+import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
+import { type Browser, chromium, type Page } from "playwright-core";
+import { startLocalAuthApi } from "./e2e-local-auth-api";
+
+const ROOT = join(import.meta.dirname, "..");
+const POSTHOG = "https://eu.i.posthog.com/capture/";
+const POSTHOG_KEY = "phc_DisposableReadOnlyCaptureTest";
+const PRIVATE_MARKER = "diagnostics-private@example.test";
+const profile = await mkdtemp(join(process.env.SITE_ALERTS_TEMP ?? tmpdir(), "openbot-alerts-"));
+const output = process.env.SITE_ALERTS_ARTIFACTS ?? join(ROOT, ".openbot-build/site-alerts-e2e");
+const siteKey = randomBytes(32).toString("hex");
+const stripeKey = randomBytes(32).toString("hex");
+const rounds = Number(process.env.SITE_ALERTS_ROUNDS ?? 1);
+const events: { type: string; body: string }[] = [];
+const postHogEvents: string[] = [];
+let receiverEnabled = true;
+let eventListener: (() => void) | undefined;
+
+const receiver = createServer((request, response) => {
+  void receive(request)
+    .then(() => {
+      response.writeHead(receiverEnabled ? 202 : 503, { "Content-Type": "application/json" });
+      response.end(JSON.stringify({ accepted: receiverEnabled ? 1 : 0 }));
+    })
+    .catch(() => {
+      response.writeHead(400).end();
+    });
+});
+
+try {
+  await new Promise<void>((resolve, reject) => {
+    receiver.once("error", reject);
+    receiver.listen(0, "127.0.0.1", resolve);
+  });
+  const address = receiver.address();
+  assert.ok(address && typeof address !== "string");
+  const environment = {
+    PATH: process.env.PATH,
+    HOME: process.env.HOME,
+    XDG_CONFIG_HOME: join(profile, "config"),
+    SITE_ALERT_HUB_URL: `http://127.0.0.1:${address.port}/in/event`,
+    SITE_ALERT_HUB_SECRET: siteKey,
+    SITE_POSTHOG_KEY: POSTHOG_KEY,
+    SITE_POSTHOG_REGION: "eu",
+  };
+  const api = await startLocalAuthApi(ROOT, join(profile, "site"), environment);
+  try {
+    const browserPath = process.env.SITE_ALERTS_BROWSER;
+    const browser = await chromium.launch(browserPath ? { executablePath: browserPath } : {});
+    try {
+      await mkdir(output, { recursive: true });
+      for (let round = 1; round <= rounds; round++) {
+        await serverJourney(api.origin, round);
+        await browserJourney(browser, api.origin, round === 1 && process.env.SITE_ALERTS_PICTURES === "1");
+        process.stdout.write(`LAS-11 piece 6, round ${round}: page, account and consent journeys passed.\n`);
+      }
+    } finally {
+      await browser.close();
+    }
+  } finally {
+    api.stop();
+    await api.exit;
+  }
+  const payments = await startLocalAuthApi(ROOT, join(profile, "payments"), {
+    ...environment,
+    STRIPE_SECRET_KEY: "sk_test_openbot_disposable_webhook",
+    STRIPE_WEBHOOK_SECRET: stripeKey,
+  });
+  try {
+    for (let round = 1; round <= rounds; round++) {
+      await stripeJourney(payments.origin, round);
+      process.stdout.write(`LAS-11 piece 6, round ${round}: signed payment journey passed.\n`);
+    }
+  } finally {
+    payments.stop();
+    await payments.exit;
+  }
+  await writeFile(
+    join(output, "report.json"),
+    `${JSON.stringify({ rounds, siteEvents: events.map(summarize), browserEvents: postHogEvents }, null, 2)}\n`,
+  );
+} finally {
+  receiver.closeAllConnections();
+  await new Promise<void>((resolve) => receiver.close(() => resolve()));
+  await rm(profile, { recursive: true, force: true });
+}
+
+async function receive(request: IncomingMessage) {
+  assert.equal(request.url, "/in/event");
+  const chunks: Uint8Array[] = [];
+  for await (const chunk of request) {
+    if (chunk instanceof Uint8Array) chunks.push(chunk);
+  }
+  const body = Buffer.concat(chunks).toString("utf8");
+  const timestamp = request.headers["x-alert-timestamp"];
+  const signature = request.headers["x-alert-signature"];
+  assert.ok(typeof timestamp === "string");
+  assert.match(timestamp, /^\d{10}$/u);
+  assert.ok(Math.abs(Date.now() / 1_000 - Number(timestamp)) < 300);
+  assert.equal(signature, `v1=${sign(siteKey, `${timestamp}.${body}`)}`);
+  const event = JSON.parse(body);
+  assert.ok(isDynamicRecord(event) && isString(event.type));
+  events.push({ type: event.type, body });
+  eventListener?.();
+}
+
+function sign(secret: string, message: string): string {
+  return createHmac("sha256", secret).update(message).digest("hex");
+}
+
+function summarize(event: { type: string; body: string }) {
+  const fields = JSON.parse(event.body);
+  assert.ok(isDynamicRecord(fields));
+  const { id: _id, ...safe } = fields;
+  return safe;
+}
+
+function waitForDeliveries(count: number): Promise<void> {
+  if (events.length >= count) return Promise.resolve();
+  const pair = Promise.withResolvers<void>();
+  const timeout = AbortSignal.timeout(10_000);
+  const changed = () => {
+    if (events.length >= count) pair.resolve();
+  };
+  eventListener = changed;
+  timeout.addEventListener(
+    "abort",
+    () => pair.reject(new Error(`Expected ${count} deliveries, received ${events.length}`)),
+    { once: true },
+  );
+  return pair.promise.finally(() => {
+    eventListener = undefined;
+  });
+}
+
+async function serverJourney(origin: string, round: number) {
+  const start = events.length;
+  const response = await fetch(`${origin}/health/ready`);
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { service: "openbot-auth-api", status: "ready" });
+  for (const path of ["/", "/pricing"]) {
+    const page = await fetch(`${origin}${path}`);
+    assert.equal(page.status, 200, path);
+    assert.match(page.headers.get("content-type") ?? "", /text\/html/u);
+    await page.body?.cancel();
+  }
+  const apiPost = (
+    path: string,
+    body: { email: string } | { challengeId: string; code: string },
+    headers?: Record<string, string>,
+  ) =>
+    fetch(`${origin}${path}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "CF-Connecting-IP": `192.0.2.${round}`, ...headers },
+      body: JSON.stringify(body),
+    });
+  const email = `diagnostics-${round}@example.test`;
+  const begin = await apiPost("/v1/auth/email/start", { email }, { "Idempotency-Key": randomUUID() });
+  assert.equal(begin.status, 200);
+  const challenge = await begin.json();
+  assert.ok(isDynamicRecord(challenge) && isString(challenge.challengeId) && isString(challenge.developmentCode));
+  const { challengeId, developmentCode } = challenge;
+  const verify = (code: string) => apiPost("/v1/auth/email/verify", { challengeId, code });
+  const wrong = await verify(developmentCode === "000000" ? "000001" : "000000");
+  assert.equal(wrong.status, 401);
+  await wrong.body?.cancel();
+  const created = await verify(developmentCode);
+  assert.equal(created.status, 200);
+  await created.body?.cancel();
+  await waitForDeliveries(start + 1);
+  const first = events[start];
+  assert.ok(first);
+  assert.deepEqual(summarize(first), { site: "openbot.run", type: "signup" });
+  const replay = await verify(developmentCode);
+  assert.ok(replay.status < 500);
+  await replay.body?.cancel();
+
+  const directory = join(profile, "site", "api", "v3", "d1");
+  const files = await readdir(directory, { recursive: true, withFileTypes: true });
+  const databaseFile = files.find(
+    (file) => file.isFile() && file.name.endsWith(".sqlite") && file.name !== "metadata.sqlite",
+  );
+  const databasePath = databaseFile && join(databaseFile.parentPath, databaseFile.name);
+  assert.ok(databasePath, "the isolated D1 database exists");
+  const database = new DatabaseSync(databasePath);
+  try {
+    database.exec("PRAGMA busy_timeout = 2000");
+    database.prepare("UPDATE email_login_challenges SET created_at = 0 WHERE email = ?").run(email);
+    const returning = await apiPost("/v1/auth/email/start", { email }, { "Idempotency-Key": randomUUID() });
+    assert.equal(returning.status, 200);
+    const second = await returning.json();
+    assert.ok(isDynamicRecord(second) && isString(second.challengeId) && isString(second.developmentCode));
+    const secondSignIn = await apiPost("/v1/auth/email/verify", {
+      challengeId: second.challengeId,
+      code: second.developmentCode,
+    });
+    assert.equal(secondSignIn.status, 200);
+    await secondSignIn.body?.cancel();
+
+    const failed = await apiPost("/v1/auth/email/start", { email: `failed-${round}@example.test` });
+    assert.equal(failed.status, 200);
+    const failedChallenge = await failed.json();
+    assert.ok(
+      isDynamicRecord(failedChallenge) &&
+        isString(failedChallenge.challengeId) &&
+        isString(failedChallenge.developmentCode),
+    );
+    database.exec(
+      "CREATE TRIGGER fail_signup BEFORE INSERT ON users BEGIN SELECT RAISE(FAIL, 'disposable fixture'); END",
+    );
+    try {
+      const failedWrite = await apiPost("/v1/auth/email/verify", {
+        challengeId: failedChallenge.challengeId,
+        code: failedChallenge.developmentCode,
+      });
+      assert.equal(failedWrite.status, 500);
+      await failedWrite.body?.cancel();
+      await waitForDeliveries(start + 3);
+    } finally {
+      database.exec("DROP TRIGGER fail_signup");
+    }
+    assert.deepEqual(
+      events
+        .slice(start + 1, start + 3)
+        .map(summarize)
+        .sort((a, b) => String(a.type).localeCompare(String(b.type))),
+      [
+        { site: "openbot.run", type: "server_error", fingerprint: "account-request" },
+        { site: "openbot.run", type: "signup_failed", cause: "signup_write" },
+      ],
+    );
+  } finally {
+    database.close();
+  }
+}
+
+async function stripeJourney(origin: string, round: number) {
+  const start = events.length;
+  const email = `billing-${round}@example.test`;
+  const timestamp = Math.floor(Date.now() / 1_000);
+  const invoice = (type: string, event: string, amount: number) => ({
+    id: `evt_${round}_${event}`,
+    type,
+    created: timestamp,
+    data: {
+      object: {
+        id: `in_${round}_${event}`,
+        amount_paid: amount,
+        amount_due: 2900,
+        attempt_count: 1,
+        currency: "usd",
+        customer_email: email,
+      },
+    },
+  });
+  const stripe = (event: ReturnType<typeof invoice>, secret = stripeKey) => {
+    const body = JSON.stringify(event);
+    return fetch(`${origin}/v1/stripe/webhook`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Stripe-Signature": `t=${timestamp},v1=${sign(secret, `${timestamp}.${body}`)}`,
+      },
+      body,
+    });
+  };
+  const paid = invoice("invoice.paid", "renewal", 2900);
+  for (const event of [
+    paid,
+    paid,
+    invoice("invoice.paid", "trial", 0),
+    invoice("invoice.payment_failed", "decline", 0),
+  ]) {
+    const result = await stripe(event);
+    assert.equal(result.status, 200);
+    assert.deepEqual(await result.json(), { received: true });
+  }
+  const invalid = await stripe(paid, siteKey);
+  assert.equal(invalid.status, 400);
+  await invalid.body?.cancel();
+  await waitForDeliveries(start + 3);
+  assert.deepEqual(
+    events
+      .slice(start, start + 3)
+      .map(summarize)
+      .sort((a, b) => String(a.type).localeCompare(String(b.type))),
+    [
+      { site: "openbot.run", type: "payment_declined" },
+      { site: "openbot.run", type: "payment_succeeded", amountMinor: 2900, currency: "USD" },
+      { site: "openbot.run", type: "payment_system_error", cause: "stripe_signature" },
+    ],
+  );
+  receiverEnabled = false;
+  try {
+    const unavailable = await stripe(invoice("invoice.paid", "receiver-unavailable", 2900));
+    assert.equal(unavailable.status, 200);
+    await unavailable.body?.cancel();
+    await waitForDeliveries(start + 4);
+    for (const { body } of events.slice(start)) assert.doesNotMatch(body, /@example\.test|in_\d|evt_\d/u);
+  } finally {
+    receiverEnabled = true;
+  }
+}
+
+async function browserJourney(browser: Browser, origin: string, pictures: boolean) {
+  for (const [name, viewport] of [
+    ["desktop", { width: 1366, height: 900 }],
+    ["phone", { width: 390, height: 844 }],
+  ] as const) {
+    const context = await browser.newContext({ viewport, locale: "en-GB", colorScheme: "dark" });
+    try {
+      await context.route("**/*", async (route) => {
+        const request = route.request();
+        if (request.url() === POSTHOG && request.method() === "OPTIONS") {
+          return route.fulfill({
+            status: 204,
+            headers: {
+              "Access-Control-Allow-Origin": "*",
+              "Access-Control-Allow-Methods": "POST",
+              "Access-Control-Allow-Headers": "Content-Type",
+            },
+          });
+        }
+        if (request.url() === POSTHOG) {
+          assert.equal(request.method(), "POST");
+          const raw = request.postData() ?? "";
+          assert.doesNotMatch(raw, /diagnostics-private|query-private|referrer/u);
+          const captured = JSON.parse(raw);
+          assert.ok(isDynamicRecord(captured) && isString(captured.event));
+          assert.equal(captured.api_key, POSTHOG_KEY);
+          postHogEvents.push(captured.event);
+          return route.fulfill({ status: 200, headers: { "Access-Control-Allow-Origin": "*" }, body: "{}" });
+        }
+        return new URL(request.url()).origin === origin ? route.continue() : route.abort();
+      });
+      const page = await context.newPage();
+      const start = postHogEvents.length;
+      const banner = page.getByRole("region", { name: "Optional website diagnostics" });
+      await page.goto(`${origin}/?query-private=example`, { waitUntil: "load", timeout: 90_000 });
+      await banner.waitFor({ state: "visible" });
+      if (pictures) await picture(page, `after-home-${name}.png`);
+      await browserError(page);
+      assert.equal(postHogEvents.length, start, "nothing is sent before consent");
+      await banner.getByRole("button", { name: "Decline diagnostics" }).click();
+      await page.reload();
+      await banner.waitFor({ state: "hidden" });
+      await browserError(page);
+      assert.equal(postHogEvents.length, start, "decline persists after reload");
+      await page.goto(`${origin}/privacy-policy`);
+      await page.getByRole("status").filter({ hasText: "Website diagnostics are off in this browser." }).waitFor();
+      const allowed = page.waitForRequest(
+        (request) => request.url() === POSTHOG && (request.postData()?.includes("$web_vitals") ?? false),
+      );
+      await page.getByRole("button", { name: "Accept diagnostics" }).click();
+      await allowed;
+      const allowedError = page.waitForRequest(
+        (request) => request.url() === POSTHOG && (request.postData()?.includes("$exception") ?? false),
+      );
+      await browserError(page);
+      await allowedError;
+      const settings = page.getByRole("region", { name: "Optional website diagnostics" });
+      await settings.getByRole("status").filter({ hasText: "Website diagnostics are on in this browser." }).waitFor();
+      if (pictures) {
+        await page
+          .getByRole("heading", { name: "Information we collect automatically", exact: true })
+          .evaluate((element) => element.scrollIntoView());
+        await picture(page, `after-privacy-${name}.png`);
+      }
+      await settings.getByRole("button", { name: "Decline diagnostics" }).click();
+      await page.reload();
+      await settings.getByRole("status").filter({ hasText: "Website diagnostics are off in this browser." }).waitFor();
+      const beforeError = postHogEvents.length;
+      await browserError(page);
+      assert.equal(postHogEvents.length, beforeError, "withdrawal stops reporting after reload");
+    } finally {
+      await context.close();
+    }
+  }
+}
+
+async function browserError(page: Page) {
+  const caught = page.waitForEvent("pageerror", { predicate: (error) => error.message.includes(PRIVATE_MARKER) });
+  await page.evaluate(
+    (message) =>
+      queueMicrotask(() => {
+        throw new TypeError(message);
+      }),
+    PRIVATE_MARKER,
+  );
+  await caught;
+}
+
+async function picture(page: Page, name: string) {
+  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  await page.screenshot({ path: join(output, name), animations: "disabled" });
+}

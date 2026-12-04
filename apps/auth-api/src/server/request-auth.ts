@@ -63,6 +63,7 @@ import {
   RemoteControlPlaneError,
   verifyRemoteServiceSignature,
 } from "./remote-control-plane";
+import { type SiteAlert, siteAlertReporter } from "./site-alerts";
 import { SkillMarketplace, SkillMarketplaceError } from "./skill-marketplace";
 import { SlackAppError, SlackAppService } from "./slack-app";
 import {
@@ -93,6 +94,7 @@ export function requestAuthService(): AuthService {
   const analytics = accountAnalytics(bindings);
   return new AuthService({
     repository: new D1AuthRepository(bindings.DB),
+    reportAlert: siteAlertReporter(bindings, schedule),
     delivery: exposeDevelopmentCode ? null : createEmailCodeDelivery(bindings, analytics),
     exposeDevelopmentCode,
     storeReviewSignIn: readStoreReviewSignIn(bindings.STORE_REVIEW_EMAIL, bindings.STORE_REVIEW_CODE),
@@ -112,6 +114,7 @@ export function requestCompanySignIn(): CompanySignInService {
   const bindings = requireWorkerBindings(env);
   const remote = new RemoteControlPlane(bindings, { schedule });
   return new CompanySignInService(bindings, {
+    reportAlert: siteAlertReporter(bindings, schedule),
     flushSessionRevocations: () => Effect.sync(() => schedule(deliverPendingRemoteAuthEvents(bindings, Date.now()))),
     revokeMembership: (actorUserId, hostId, membershipId) =>
       remote.changeMembership(actorUserId, { hostId, membershipId, revoke: true }).pipe(Effect.asVoid),
@@ -241,6 +244,10 @@ export function requestBillingService(): BillingService | null {
 
 export function requestCustomServerOffers(): CustomServerOffers {
   return new CustomServerOffers({ database: requireWorkerBindings(env).DB, billing: requestBillingService() });
+}
+
+export function reportSiteAlert(alert: SiteAlert): void {
+  siteAlertReporter(requireWorkerBindings(env), schedule)?.(alert);
 }
 
 export function billingErrorResponse(error: unknown): Response {

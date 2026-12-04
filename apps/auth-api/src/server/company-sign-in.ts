@@ -193,6 +193,8 @@ function loopbackHttp(url: URL): boolean {
   return url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost");
 }
 
+type ReportAlert = (alert: import("./site-alerts").SiteAlert) => void;
+
 type JoinServer = (
   hostId: string,
   userId: string,
@@ -213,6 +215,7 @@ export class CompanySignInService {
     membershipId: string,
   ) => Effect.Effect<void, RemoteFailure>;
   readonly #joinServer: JoinServer;
+  readonly #reportAlert: ReportAlert | undefined;
 
   constructor(
     bindings: Pick<
@@ -229,6 +232,7 @@ export class CompanySignInService {
         membershipId: string,
       ) => Effect.Effect<void, RemoteFailure>;
       joinServer?: JoinServer;
+      reportAlert?: ReportAlert | undefined;
     } = {},
   ) {
     const secret = bindings.COMPANY_SIGN_IN_SECRET?.trim();
@@ -243,6 +247,7 @@ export class CompanySignInService {
     );
     this.#fetch = options.fetch ?? ((input, init) => fetch(input, init));
     this.#now = options.now ?? Date.now;
+    this.#reportAlert = options.reportAlert;
     this.#flushSessionRevocations = options.flushSessionRevocations ?? (() => Effect.void);
     this.#revokeMembership = options.revokeMembership ?? (() => Effect.void);
     this.#joinServer = options.joinServer ?? (() => Effect.succeed("member"));
@@ -694,7 +699,13 @@ export class CompanySignInService {
       verifier: flow.verifier,
       nonce: flow.nonce,
       redirectUri: new URL(CALLBACK_PATH, requestUrl).toString(),
-    });
+    }).pipe(
+      Effect.tapError(() =>
+        Effect.sync(() => {
+          if (flow.purpose !== "test") this.#reportAlert?.({ type: "signup_failed", cause: "code_exchange" });
+        }),
+      ),
+    );
     const domains = storedDomains(flow.domains_json);
     const companyManaged =
       metadata.issuer !== GOOGLE_ISSUER || (identity.hostedDomain !== null && domains.includes(identity.hostedDomain));
@@ -721,7 +732,9 @@ export class CompanySignInService {
     if (!connection) {
       return yield* new CompanySignInError(409, "company_sign_in_not_found", "Company sign-in is off for this email.");
     }
-    const userId = yield* this.#accountFor(metadata.issuer, identity);
+    const userId = yield* this.#accountFor(metadata.issuer, identity).pipe(
+      Effect.tapError(() => Effect.sync(() => this.#reportAlert?.({ type: "signup_failed", cause: "signup_write" }))),
+    );
     const inactive = yield* storeCall(() =>
       this.#database
         .prepare("SELECT 1 AS found FROM company_sign_in_users WHERE host_id = ? AND user_id = ? AND active = 0")
@@ -803,14 +816,15 @@ export class CompanySignInService {
     );
     if (linked) return linked.user_id;
     const now = this.#now();
-    yield* storeCall(() =>
+    const id = crypto.randomUUID();
+    const [insert] = yield* storeCall(() =>
       this.#database.batch([
         this.#database
           .prepare(
             `INSERT INTO users(id, identity_key, email, name, avatar_url, created_at, updated_at)
              VALUES (?, ?, ?, NULL, NULL, ?, ?) ON CONFLICT DO NOTHING`,
           )
-          .bind(crypto.randomUUID(), `email:${identity.email}`, identity.email, now, now),
+          .bind(id, `email:${identity.email}`, identity.email, now, now),
         this.#database
           .prepare(
             `INSERT INTO company_sign_in_identities(issuer, subject, user_id, created_at)
@@ -826,6 +840,7 @@ export class CompanySignInService {
         .first<{ user_id: string }>(),
     );
     if (!row) return yield* new CompanySignInOperationError({});
+    if (insert?.meta.changes === 1) this.#reportAlert?.({ type: "signup", key: id });
     return row.user_id;
   });
 

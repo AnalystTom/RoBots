@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/solid-router";
+import { SiteDiagnosticsPrivacy } from "../components/landing/SiteDiagnostics";
 
 const PRIVACY_EMAIL = "privacy@openbot.run";
 
@@ -94,6 +95,7 @@ export function PrivacyPolicy() {
       </p>
 
       <h3>Information we collect automatically</h3>
+      <SiteDiagnosticsPrivacy />
       <p>When users access or interact with the Services, OpenBot may process the following information:</p>
       <ul>
         <li>

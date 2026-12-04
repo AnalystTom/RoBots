@@ -682,6 +682,26 @@ after 14 days from the end of the plan, after you delete the server or your acco
 plan is cancelled with a refund. Backblaze deletes each archive by itself 16 days after it was
 made. The account service keeps the other values of the archive with the server record.
 
+## Optional website diagnostics
+
+The public website can send browser error categories, public page groups and page load measurements
+to PostHog only after a visitor selects **Accept diagnostics**. The browser keeps the choice on
+that device. To stop sending new diagnostics, open the privacy policy and select **Decline diagnostics**.
+This choice does not change the existing website analytics. It does not apply to the signed-in web
+app or the native apps.
+
+The browser sends a random page-session identifier, not a RoBots account identifier. It does not send
+form values, raw error messages, URL query strings, recordings or identifying cookies to PostHog.
+PostHog receives the connection's IP address. The optional diagnostic events disable IP-based
+location and do not ask PostHog to create a person profile.
+
+The account Worker can send signed signup, payment and error alerts to a private alert hub. That hub
+also checks public pages and can forward alerts to a restricted Telegram operations chat. Alert
+payloads do not include names, email addresses, account IDs, card details, credentials or URL query
+strings. Successful payment alerts include only the amount and currency, in addition to the event
+kind and opaque delivery ID. The alert hub keeps detailed alerts for at most 30 days. The browser
+consent choice does not control these server operations.
+
 ## Central data retention
 
 Cloudflare runs a maintenance task once each day. The task removes:

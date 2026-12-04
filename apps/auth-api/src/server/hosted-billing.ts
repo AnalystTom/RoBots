@@ -20,6 +20,7 @@ import {
 } from "./hosted-server-service";
 import { parseLicenseTrialEnd } from "./license-service";
 import type { RemoteFailure } from "./remote-control-plane";
+import { siteAlertReporter } from "./site-alerts";
 import type { SmtpFailure } from "./smtp-email-delivery";
 import type { WorkerBindings } from "./types";
 import { ViesClient } from "./vies-client";
@@ -36,6 +37,8 @@ export type HostedBillingBindings = HostedServerBindings &
       | "BILLING_COUNTRY_REQUIRED"
       | "OPENPANEL_CLIENT_ID"
       | "OPENPANEL_CLIENT_SECRET"
+      | "SITE_ALERT_HUB_URL"
+      | "SITE_ALERT_HUB_SECRET"
     >
   >;
 
@@ -72,6 +75,7 @@ export function createHostedBilling(
         database: bindings.DB,
         secretKey,
         webhookSecret: bindings.STRIPE_WEBHOOK_SECRET?.trim() || null,
+        reportAlert: siteAlertReporter(bindings, options.schedule),
         licenseTrialEnd: parseLicenseTrialEnd(bindings.LICENSE_TRIAL_END),
         countryRequired: bindings.BILLING_COUNTRY_REQUIRED?.trim() === "true",
         fetch: send,

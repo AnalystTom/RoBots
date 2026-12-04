@@ -1,6 +1,6 @@
 import interLatinFont from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
 import type { JSX } from "@solidjs/web";
-import { createRootRoute, type ErrorComponentProps, HeadContent, Outlet, Scripts } from "@tanstack/solid-router";
+import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/solid-router";
 import { createSignal, onSettled, Show } from "solid-js";
 import "@openbot/brand/logo.css";
 import { rememberPromotionCode } from "@openbot/contracts/promotion-code";
@@ -9,6 +9,7 @@ import { installPointerFocusGuard } from "@openbot/ui/pointer-focus";
 import "../styles.css";
 import { NotFoundPage } from "../components/landing/NotFoundPage";
 import { PageError } from "../components/landing/PageError";
+import { SiteDiagnostics } from "../components/landing/SiteDiagnostics";
 import { SiteTextProvider, useRouteSiteChrome } from "../components/landing/SiteText";
 import { type RootPageText, rootPageText } from "../components/transactional/page-text";
 import { loadPageText, type PageText } from "../lib/page-text";
@@ -16,6 +17,7 @@ import { requestLocale } from "../lib/request-locale";
 import { servingSiteUrl } from "../lib/serving-site-url";
 import { loadSiteChrome } from "../lib/site-locale";
 import { OPENBOT_SECURITY_HEADERS, openBotRootHead } from "../lib/site-metadata";
+import { readSitePostHog } from "../lib/site-posthog";
 import type { SiteChrome } from "../lib/site-text";
 
 const NOT_FOUND_TITLE = "Page not found · RoBots";
@@ -23,8 +25,12 @@ const NOT_FOUND_TITLE = "Page not found · RoBots";
 export const Route = createRootRoute({
   beforeLoad: () => ({ siteUrl: servingSiteUrl(), locale: requestLocale() }),
   loader: async ({ context }) => {
-    const [page, site] = await Promise.all([loadPageText(context.locale, rootPageText), loadSiteChrome("en")]);
-    return { ...page, site };
+    const [page, site, diagnostics] = await Promise.all([
+      loadPageText(context.locale, rootPageText),
+      loadSiteChrome("en"),
+      readSitePostHog(),
+    ]);
+    return { ...page, site, diagnostics };
   },
   shouldReload: false,
   head: ({ matches }) => {
@@ -46,8 +52,11 @@ function RootComponent() {
   return <Outlet />;
 }
 
-function RootError(props: ErrorComponentProps) {
-  console.error(props.error);
+function RootError() {
+  console.error("Site route did not render.");
+  onSettled(() => {
+    window.dispatchEvent(new Event("openbot:site-route-error"));
+  });
   const loaded = Route.useMatch({ select: (match) => match.loaderData });
   const [fallback, setFallback] = createSignal<PageText<RootPageText> & { site: SiteChrome }>();
   onSettled(() => {
@@ -71,6 +80,7 @@ const NO_SCRIPT_STYLE = "<style>[data-revealed=false],[data-revealed=false] *{op
 
 function RootDocument(props: { children: JSX.Element }) {
   const chrome = useRouteSiteChrome();
+  const root = Route.useMatch({ select: (match) => match.loaderData });
   const lang = () => chrome()?.lang ?? "en";
   const dir = () => chrome()?.dir ?? "ltr";
   return (
@@ -80,7 +90,11 @@ function RootDocument(props: { children: JSX.Element }) {
         <noscript innerHTML={NO_SCRIPT_STYLE} />
       </head>
       <body>
-        <SiteTextProvider>{props.children}</SiteTextProvider>
+        <SiteTextProvider>
+          <SiteDiagnostics config={root()?.diagnostics} text={root()?.text.diagnostics}>
+            {props.children}
+          </SiteDiagnostics>
+        </SiteTextProvider>
         <Scripts />
       </body>
     </html>

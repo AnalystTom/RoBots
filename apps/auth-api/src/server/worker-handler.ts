@@ -30,6 +30,7 @@ import {
 } from "./remote-control-plane";
 import { SalesAnalyticsDelivery } from "./sales-analytics-delivery";
 import { checkSignalEntry, SIGNAL_ENTRY_CRON, type SignalEntryBindings } from "./signal-entry-failover";
+import { type SiteAlert, type SiteAlertBindings, siteAlertReporter } from "./site-alerts";
 import type { WorkerBindings } from "./types";
 
 type WorkerFetch = (request: Request) => Response | Promise<Response>;
@@ -44,7 +45,7 @@ export function createWorkerHandler(
   log: RetentionLogger = logRetentionResult,
   deliverRemoteAuthEvents: RemoteAuthEventDelivery = deliverPendingRemoteAuthEvents,
 ) {
-  return {
+  const handler = {
     async fetch(
       request: Request,
       workerBindings: Pick<WorkerBindings, "MARKETPLACE_INGRESS_RATE_LIMITER"> &
@@ -166,6 +167,50 @@ export function createWorkerHandler(
       if (sites) console.info("Hosted site cleanup completed.", sites);
     },
   } satisfies ExportedHandler<WorkerBindings>;
+  return {
+    async fetch(request, bindings: Parameters<typeof handler.fetch>[1] & SiteAlertBindings, context) {
+      try {
+        const response = await handler.fetch(request, bindings, context);
+        if (response.status >= 500) reportRequestFailure(request, bindings, context);
+        return response;
+      } catch (error) {
+        reportRequestFailure(request, bindings, context);
+        throw error;
+      }
+    },
+    async scheduled(
+      controller: Parameters<typeof handler.scheduled>[0],
+      bindings: Parameters<typeof handler.scheduled>[1] & SiteAlertBindings,
+      context?: WorkerExecutionContext,
+    ) {
+      try {
+        await handler.scheduled(controller, bindings);
+      } catch (error) {
+        console.error("Account scheduled work failed.");
+        reportWorkerAlert(bindings, context, { type: "server_error", fingerprint: "account-schedule" });
+        throw error;
+      }
+    },
+  } satisfies ExportedHandler<WorkerBindings>;
+}
+
+function reportRequestFailure(request: Request, bindings: SiteAlertBindings, context?: WorkerExecutionContext): void {
+  const path = new URL(request.url).pathname;
+  const accountPath = /^(?:\/api\/browser)?\/v[12]\//u.test(path);
+  console.error(accountPath ? "Account request failed." : "Public site request failed.");
+  if (path === "/v1/stripe/webhook") return;
+  if (accountPath && request.method === "POST" && path.endsWith("/checkout")) {
+    reportWorkerAlert(bindings, context, { type: "payment_system_error", cause: "checkout_start" });
+    return;
+  }
+  reportWorkerAlert(bindings, context, {
+    type: "server_error",
+    fingerprint: accountPath ? "account-request" : "site-request",
+  });
+}
+
+function reportWorkerAlert(bindings: SiteAlertBindings, context: WorkerExecutionContext | undefined, alert: SiteAlert) {
+  if (context) siteAlertReporter(bindings, (work) => context.waitUntil(runApiEffect(work)))?.(alert);
 }
 
 async function runSignalEntryCheck(bindings: Partial<SignalEntryBindings>): Promise<void> {

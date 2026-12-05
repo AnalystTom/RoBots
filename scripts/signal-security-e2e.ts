@@ -79,6 +79,7 @@ const DOWN_RELAY = "turn-down.invalid";
 const RELAY_HOST_IDS = Array.from({ length: 12 }, (_, index) => `host-relay-e2e-${index}`);
 const METRICS_TOKEN = randomBytes(32).toString("base64url");
 const SIGNAL_ID = "a";
+const PUBLIC_STUN_URL = "stun:stun.example.net:3478";
 const ENTRY_HOST = "signal.entry.test";
 const ENTRY_IPV4 = "192.0.2.1";
 const OTHER_IPV4 = "192.0.2.2";
@@ -173,8 +174,10 @@ function startEntryDns(): Promise<Socket> {
 }
 
 function relayHosts(ready: { iceServers?: Array<{ urls: string | string[] }> }): string[] {
-  const urls = (ready.iceServers ?? []).flatMap((server) => [server.urls].flat());
-  return [...new Set(urls.map((url) => url.replace(/^(?:stun|turns?):/u, "").replace(/:[0-9]+(?:\?.*)?$/u, "")))];
+  const urls = (ready.iceServers ?? [])
+    .flatMap((server) => [server.urls].flat())
+    .filter((url) => /^turns?:/u.test(url));
+  return [...new Set(urls.map((url) => url.replace(/^turns?:/u, "").replace(/:[0-9]+(?:\?.*)?$/u, "")))];
 }
 
 function freePort(): Promise<number> {
@@ -425,6 +428,7 @@ const child = spawn("bun", [resolve(ROOT, "remote/api/src/index.ts")], {
     TURN_HOST: LIVE_RELAYS[0],
     TURN_EXTRA_HOSTS: [...LIVE_RELAYS.slice(1), DOWN_RELAY].join(","),
     TURN_PORT: String(turnServer.address().port),
+    STUN_URLS: PUBLIC_STUN_URL,
     REMOTE_METRICS_TOKEN: METRICS_TOKEN,
     SIGNAL_ID,
     SLACK_SIGNING_SECRET: `${SLACK_APP_ID}:${SLACK_SECRET}`,
@@ -1313,6 +1317,23 @@ try {
     const [first, second] = [await relayOf(HOST_ID), await relayOf(HOST_ID)];
     expect(first.join() === second.join(), `first ${first.join()}, second ${second.join()}`);
     return `both ${first.join()}`;
+  });
+  await check("Every peer gets the public STUN server of STUN_URLS beside its TURN relay", async () => {
+    const peer = await connect(signalUrl);
+    peer.socket.send(
+      JSON.stringify({
+        type: "hello",
+        version: 1,
+        peer: "host",
+        token: await remoteTicket({ hostId: HOST_ID, membershipId: `${HOST_ID}:host` }),
+      }),
+    );
+    const ready = JSON.parse(await peer.next((frame) => frame.includes('"type":"ready"'), "ready with STUN"));
+    peer.socket.close();
+    const urls = (ready.iceServers ?? []).flatMap((server: { urls: string | string[] }) => [server.urls].flat());
+    expect(urls.includes(PUBLIC_STUN_URL), `iceServers: ${JSON.stringify(ready.iceServers)}`);
+    expect(relayHosts(ready).length === 1, `relays: ${relayHosts(ready).join()}`);
+    return urls.join(" ");
   });
   await check("/health/turn reports the relay of TURN_HOST", async () => {
     const response = await fetch(`${base}/health/turn`);

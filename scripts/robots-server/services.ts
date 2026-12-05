@@ -59,6 +59,8 @@ function baseEnvironment(environment: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
   return base;
 }
 
+const ROBOTS_SERVER_PUBLIC_STUN_URL = "stun:stun.cloudflare.com:3478";
+
 export function accountMigrationLaunch(config: RobotsServerConfig, environment: NodeJS.ProcessEnv): RobotsServerLaunch {
   const accountDirectory = join(config.repoRoot, "apps", "auth-api");
   return {
@@ -125,6 +127,7 @@ export function robotsServerLaunch(
         REMOTE_TLS_DISABLED: "true",
         REMOTE_CONTROL_PLANE_URL: urls.localAccount,
         TURN_HOST: "127.0.0.1",
+        STUN_URLS: ROBOTS_SERVER_PUBLIC_STUN_URL,
       },
     };
   }

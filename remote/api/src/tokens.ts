@@ -147,6 +147,7 @@ export class RemoteTokenService {
   readonly #turnHost: (hostId: string) => string;
   readonly #turnPort: number;
   readonly #turnTlsPort: number;
+  readonly #stunUrls: string[];
   readonly #validateResumeClaims: (claims: RemoteTicketClaims) => Effect.Effect<boolean, RemoteTokenUnavailableError>;
   readonly #validateSlackRoute: (hostId: string, teams: SlackRouteTeam[]) => Effect.Effect<string[], RemoteTokenError>;
   readonly #validateTelegramRoute: (
@@ -178,6 +179,7 @@ export class RemoteTokenService {
       | "turnHosts"
       | "turnPort"
       | "turnTlsPort"
+      | "stunUrls"
       | "signalId"
     >,
     validateResumeClaims: (claims: RemoteTicketClaims) => Effect.Effect<boolean, RemoteTokenUnavailableError> = () =>
@@ -217,6 +219,7 @@ export class RemoteTokenService {
     this.#turnHost = options.turnHost ?? (() => localTurnHost);
     this.#turnPort = config.turnPort;
     this.#turnTlsPort = config.turnTlsPort;
+    this.#stunUrls = config.stunUrls;
     this.#validateResumeClaims = validateResumeClaims;
     this.#validateSlackRoute = options.validateSlackRoute ?? (() => Effect.succeed([]));
     this.#validateTelegramRoute = options.validateTelegramRoute ?? (() => Effect.succeed([]));
@@ -495,6 +498,7 @@ export class RemoteTokenService {
         username,
         credential,
       },
+      ...(this.#stunUrls.length > 0 ? [{ urls: this.#stunUrls }] : []),
     ];
   }
 }

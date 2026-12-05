@@ -1,3 +1,7 @@
+import { mkdtempSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { parseDevRemoteInvocation } from "../dev-remote";
 import {
@@ -10,7 +14,8 @@ import {
 } from "./config";
 import { rebindTeamOwner } from "./host-profile";
 import { tailnetServeConflicts, tailnetServes } from "./tailnet-serve";
-import { renderRobotsServerUnit } from "./units";
+import { renderRobotsServerUnit, renderRobotsServerWatchdogUnits } from "./units";
+import { judgeWatchdogChecks, runWatchdog } from "./watchdog";
 
 const TAILNET_HOST = "bigmachine1.tail3c0431.ts.net";
 const config = parseRobotsServerConfig({
@@ -145,5 +150,67 @@ describe("robots server", () => {
       ],
     });
     expect(JSON.parse(JSON.stringify(file)).hosts[1].members[0].accountId).toBeUndefined();
+  });
+
+  it("gives the server units ten times the CPU and IO weight of a build", () => {
+    const unit = renderRobotsServerUnit({
+      service: "host",
+      bun: "/usr/bin/bun",
+      cli: "/repo/cli.ts",
+      repoRoot: "/repo",
+      dataDir: "/data",
+      path: "/usr/bin",
+    });
+    expect(unit).toContain("CPUWeight=1000");
+    expect(unit).toContain("IOWeight=1000");
+  });
+
+  it("runs the repo watchdog every 2 minutes", () => {
+    const units = renderRobotsServerWatchdogUnits({
+      bun: "/usr/bin/bun",
+      cli: "/repo/cli.ts",
+      dataDir: "/data",
+      path: "/usr/bin",
+    });
+    expect(units.service).toContain("ExecStart=/usr/bin/bun /repo/cli.ts watchdog --data-dir=/data");
+    expect(units.timer).toContain("OnUnitActiveSec=2min");
+  });
+
+  it("restarts a unit only on its third failed check in a row", () => {
+    const first = judgeWatchdogChecks({ account: 0, host: 0 }, { account: false, host: true });
+    const second = judgeWatchdogChecks(first.failedChecks, { account: false, host: true });
+    const recovered = judgeWatchdogChecks(second.failedChecks, { account: true, host: true });
+    const third = judgeWatchdogChecks(second.failedChecks, { account: false, host: true });
+    expect([first.restart, second.restart, recovered.restart]).toEqual([[], [], []]);
+    expect(recovered.failedChecks).toEqual({ account: 0, host: 0 });
+    expect(third).toEqual({ failedChecks: { account: 0, host: 0 }, restart: ["account"] });
+  });
+
+  it("keeps an answering account service and restarts a silent host after three runs", async () => {
+    const dataDir = mkdtempSync(join(tmpdir(), "robots-watchdog-"));
+    const account = createServer((_, response) => response.end("ok"));
+    await new Promise<void>((ready) => account.listen(0, "127.0.0.1", ready));
+    const silentHost = createServer();
+    await new Promise<void>((ready) => silentHost.listen(0, "127.0.0.1", ready));
+    const port = (server: typeof account) => {
+      const address = server.address();
+      if (!address || typeof address === "string") throw new Error("The test server has no port.");
+      return address.port;
+    };
+    const watched = parseRobotsServerConfig({
+      ...config,
+      dataDir,
+      localPorts: { ...config.localPorts, account: port(account), teamApi: port(silentHost) },
+    });
+    silentHost.close();
+    const restarted: string[][] = [];
+    try {
+      for (let run = 0; run < 3; run += 1) await runWatchdog(watched, (units) => restarted.push(units));
+    } finally {
+      account.closeAllConnections();
+      account.close();
+      rmSync(dataDir, { recursive: true, force: true });
+    }
+    expect(restarted).toEqual([["robots-server-host.service"]]);
   });
 });

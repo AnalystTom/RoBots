@@ -30,7 +30,13 @@ import {
   robotsServerLaunch,
 } from "./services";
 import { type TailnetServe, tailnetServeConflicts, tailnetServes } from "./tailnet-serve";
-import { renderRobotsServerUnit } from "./units";
+import {
+  ROBOTS_SERVER_WATCHDOG_TIMER,
+  ROBOTS_SERVER_WATCHDOG_UNIT,
+  renderRobotsServerUnit,
+  renderRobotsServerWatchdogUnits,
+} from "./units";
+import { runWatchdog, WATCHDOG_FAILED_CHECKS_BEFORE_RESTART } from "./watchdog";
 
 const READY_TIMEOUT_MS = 300_000;
 const write = (line: string) => process.stdout.write(`${line}\n`);
@@ -143,8 +149,17 @@ async function install(args: readonly string[]): Promise<void> {
       }),
     );
   }
+  const watchdog = renderRobotsServerWatchdogUnits({
+    bun: process.execPath,
+    cli: join(config.repoRoot, "scripts", "robots-server", "cli.ts"),
+    dataDir,
+    path: process.env.PATH ?? "/usr/bin:/bin",
+  });
+  writeFileSync(join(unitDirectory, ROBOTS_SERVER_WATCHDOG_UNIT), watchdog.service);
+  writeFileSync(join(unitDirectory, ROBOTS_SERVER_WATCHDOG_TIMER), watchdog.timer);
   runSync("systemctl", ["--user", "daemon-reload"]);
   runSync("systemctl", ["--user", "enable", ...ROBOTS_SERVER_SERVICES.map(robotsServerUnitName)]);
+  runSync("systemctl", ["--user", "enable", "--now", ROBOTS_SERVER_WATCHDOG_TIMER]);
   const profileSource = option(args, "host-profile-from");
   if (profileSource) {
     runSync("systemctl", ["--user", "stop", robotsServerUnitName("host")]);
@@ -260,17 +275,30 @@ async function transferOwner(args: readonly string[]): Promise<void> {
   write(moved === "moved" ? `The server now belongs to ${config.ownerEmail}.` : "The owner already owns the server.");
 }
 
+async function watchdog(args: readonly string[]): Promise<void> {
+  const verdict = await runWatchdog(readRobotsServerConfig(option(args, "data-dir")), (units) =>
+    runSync("systemctl", ["--user", "restart", ...units]),
+  );
+  const counts = `account ${verdict.failedChecks.account}, host ${verdict.failedChecks.host}`;
+  write(
+    verdict.restart.length > 0
+      ? `Restarted ${verdict.restart.join(" and ")} after ${WATCHDOG_FAILED_CHECKS_BEFORE_RESTART} failed checks in a row.`
+      : `Failed checks in a row: ${counts}.`,
+  );
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   if (command === "install") return install(args);
   if (command === "status") return printStatus(readRobotsServerConfig(option(args, "data-dir")));
   if (command === "transfer-owner") return transferOwner(args);
+  if (command === "watchdog") return watchdog(args);
   if (command === "run") {
     process.exitCode = await run(args);
     return;
   }
   throw new Error(
-    "Usage: bun scripts/robots-server/cli.ts <install|status|transfer-owner --from=<email>|run <service>>",
+    "Usage: bun scripts/robots-server/cli.ts <install|status|transfer-owner --from=<email>|watchdog|run <service>>",
   );
 }
 

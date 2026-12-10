@@ -1,7 +1,7 @@
 import { closeSync, existsSync, openSync } from "node:fs";
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { type Browser, chromium, type Page } from "playwright-core";
@@ -157,7 +157,7 @@ async function main(): Promise<void> {
     await ready(`${api.origin}/app`, api.exit);
     const fake = await writeFakeCodex(join(work, "fake-codex"), { deltaMs: 5, deltas: 8, corpus: "markdown" });
     const env = isolatedEnvironment(home, api.origin, fake.environment);
-    const profile = join(home, ".config", "RoBots");
+    const configFolder = join(home, ".config");
     const run = async (name: string, executable: string, check: (page: Page) => Promise<string>) => {
       const screenshot = join(output, `${steps.length + 1}-${name}.png`);
       const logPath = join(output, `${steps.length + 1}-${name}.log`);
@@ -176,14 +176,14 @@ async function main(): Promise<void> {
             await writeFile(screenshot.replace(/\.png$/u, ".txt"), text);
           }
         });
-        steps.push({ name, passed: true, detail, screenshot });
+        steps.push({ name, passed: true, detail, screenshot: basename(screenshot) });
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         const startFailure = (await readFile(logPath, "utf8").catch(() => "")).match(
           /failed to start: (\{.*?"message":"([^"]*)")/u,
         )?.[2];
         const detail = startFailure ? `${message} The app said: ${startFailure}` : message;
-        steps.push({ name, passed: false, detail, screenshot });
+        steps.push({ name, passed: false, detail, screenshot: basename(screenshot) });
       }
       process.stdout.write(`${steps.at(-1)?.passed ? "PASS" : "FAIL"} ${name}: ${steps.at(-1)?.detail}\n`);
     };
@@ -192,7 +192,8 @@ async function main(): Promise<void> {
       await firstChat(page);
       return "signed in, created the agent, first reply arrived";
     });
-    const profileFiles = existsSync(profile) ? (await readdir(profile)).sort() : [];
+    const configFolders = existsSync(configFolder) ? (await readdir(configFolder)).sort() : [];
+    const profileFiles = configFolders.includes("OpenBot") ? (await readdir(join(configFolder, "OpenBot"))).sort() : [];
     await run("candidate-upgrade", candidateExecutable, async (page) => {
       const notice = await dismissWhatsNew(page);
       const session = await signedIn(page);
@@ -210,7 +211,17 @@ async function main(): Promise<void> {
     });
     await writeFile(
       join(output, "report.json"),
-      `${JSON.stringify({ previousExecutable, candidateExecutable, profile, profileFiles, steps }, null, 2)}\n`,
+      `${JSON.stringify(
+        {
+          previous: basename(dirname(previousExecutable)),
+          candidate: basename(dirname(candidateExecutable)),
+          configFolders,
+          profileFiles,
+          steps,
+        },
+        null,
+        2,
+      )}\n`,
     );
   } finally {
     api.stop();

@@ -538,7 +538,7 @@ export const messages = {
   "settings.profile.share.copied": "คัดลอกรูปภาพแล้ว",
   "settings.profile.share.copyFailed": "ไม่สามารถคัดลอกรูปภาพ",
   "settings.profile.share.createFailed": "ไม่สามารถสร้างรูปภาพ",
-  "settings.profile.share.fileName": "openbot-activity.png",
+  "settings.profile.share.fileName": "robots-activity.png",
   "settings.profile.share.caption": "หกเดือนล่าสุดของฉันกับ RoBots",
   "settings.profile.activity.title": "กิจกรรมบนคอมพิวเตอร์นี้",
   "settings.profile.activity.serverTitle": "กิจกรรมบน {server}",

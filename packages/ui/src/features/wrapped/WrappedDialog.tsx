@@ -1183,7 +1183,7 @@ function downloadShareCard(element: Element, lines: { kicker: string; title: str
   context.fillText("openbot.run", x, 600);
   const link = document.createElement("a");
   link.href = canvas.toDataURL("image/png");
-  link.download = "openbot-year.png";
+  link.download = "robots-year.png";
   link.click();
   return true;
 }

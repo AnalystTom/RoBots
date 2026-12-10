@@ -537,7 +537,7 @@ export const messages = {
   "settings.profile.share.copied": "圖片已複製",
   "settings.profile.share.copyFailed": "無法複製圖片。",
   "settings.profile.share.createFailed": "無法生成圖片。",
-  "settings.profile.share.fileName": "openbot-activity.png",
+  "settings.profile.share.fileName": "robots-activity.png",
   "settings.profile.share.caption": "我與 RoBots 的過去六個月",
   "settings.profile.activity.title": "這台電腦上的活動",
   "settings.profile.activity.serverTitle": "{server} 上的活動",

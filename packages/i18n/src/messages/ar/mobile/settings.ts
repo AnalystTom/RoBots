@@ -447,7 +447,7 @@ export const messages = {
   "mobile.settings.profile.shareTitle": "مشاركة نشاطك",
   "mobile.settings.profile.share.caption": "أشهري الستة الأخيرة مع RoBots",
   "mobile.settings.profile.share.createFailed": "تعذّر إنشاء الصورة.",
-  "mobile.settings.profile.share.fileName": "openbot-activity.png",
+  "mobile.settings.profile.share.fileName": "robots-activity.png",
   "mobile.settings.voice.title": "الصوت",
   "mobile.settings.voice.sample": "مرحبًا. هكذا سأقرأ ردودي عليك.",
   "mobile.settings.voice.voice": "الصوت",

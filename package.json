@@ -721,6 +721,7 @@
     "check:robots-brand": "bun scripts/robots-brand.ts check",
     "test:robots-brand": "bun scripts/robots-brand-e2e.ts",
     "test:robots-brand-live": "bun scripts/robots-brand-live-e2e.ts",
+    "test:robots-upgrade": "bun scripts/robots-upgrade-e2e.ts",
     "check:doc-links": "bun scripts/check-doc-links.ts",
     "check:ci-shards": "bun scripts/check-ci-shards.ts",
     "check:app-minimum-version": "bun scripts/check-app-minimum-version.ts",

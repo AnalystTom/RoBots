@@ -571,7 +571,7 @@ export const messages = {
   "settings.profile.share.copied": "Afbeelding gekopieerd",
   "settings.profile.share.copyFailed": "Kan de afbeelding niet kopiëren.",
   "settings.profile.share.createFailed": "Kan de afbeelding niet maken.",
-  "settings.profile.share.fileName": "openbot-activiteit.png",
+  "settings.profile.share.fileName": "robots-activiteit.png",
   "settings.profile.share.caption": "Mijn laatste zes maanden met RoBots",
   "settings.profile.activity.title": "Activiteit op deze computer",
   "settings.profile.activity.serverTitle": "Activiteit op {server}",

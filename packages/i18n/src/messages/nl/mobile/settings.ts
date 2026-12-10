@@ -430,7 +430,7 @@ export const messages = {
   "mobile.settings.profile.shareTitle": "Deel je activiteit",
   "mobile.settings.profile.share.caption": "Mijn laatste zes maanden met RoBots",
   "mobile.settings.profile.share.createFailed": "Kan de afbeelding niet maken.",
-  "mobile.settings.profile.share.fileName": "openbot-activiteit.png",
+  "mobile.settings.profile.share.fileName": "robots-activiteit.png",
   "mobile.settings.voice.models.chooseFailed": "Kan niet naar dit model overschakelen. Probeer het opnieuw.",
   "mobile.settings.voice.recognition.whisper": "Whisper large-v3 turbo",
   "mobile.settings.voice.elevenLabs.keyPlaceholder": "sk_…",

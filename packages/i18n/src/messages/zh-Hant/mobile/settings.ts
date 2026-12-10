@@ -397,7 +397,7 @@ export const messages = {
   "mobile.settings.profile.shareTitle": "分享你的活動",
   "mobile.settings.profile.share.caption": "我與 RoBots 的過去六個月",
   "mobile.settings.profile.share.createFailed": "無法生成圖片。",
-  "mobile.settings.profile.share.fileName": "openbot-activity.png",
+  "mobile.settings.profile.share.fileName": "robots-activity.png",
   "mobile.settings.voice.title": "語音",
   "mobile.settings.voice.sample": "你好。我會這樣為你朗讀回覆。",
   "mobile.settings.voice.voice": "聲音",

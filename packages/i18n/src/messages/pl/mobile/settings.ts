@@ -450,7 +450,7 @@ export const messages = {
   "mobile.settings.profile.shareTitle": "Udostępnij swoją aktywność",
   "mobile.settings.profile.share.caption": "Moje ostatnie pół roku z RoBots",
   "mobile.settings.profile.share.createFailed": "Nie udało się utworzyć obrazu.",
-  "mobile.settings.profile.share.fileName": "openbot-activity.png",
+  "mobile.settings.profile.share.fileName": "robots-activity.png",
   "mobile.settings.voice.title": "Głos",
   "mobile.settings.voice.sample": "Cześć. Tak będę czytać Ci moje odpowiedzi.",
   "mobile.settings.voice.voice": "Głos",

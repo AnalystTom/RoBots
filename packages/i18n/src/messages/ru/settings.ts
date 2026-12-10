@@ -572,7 +572,7 @@ export const messages = {
   "settings.profile.share.copied": "Изображение скопировано",
   "settings.profile.share.copyFailed": "Не удалось скопировать изображение.",
   "settings.profile.share.createFailed": "Не удалось создать изображение.",
-  "settings.profile.share.fileName": "openbot-activity.png",
+  "settings.profile.share.fileName": "robots-activity.png",
   "settings.profile.share.caption": "Мои последние полгода с RoBots",
   "settings.profile.activity.title": "Активность на этом компьютере",
   "settings.profile.activity.serverTitle": "Активность: {server}",

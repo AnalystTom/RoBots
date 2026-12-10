@@ -25,6 +25,7 @@ import {
   robotPresetSeed,
 } from "../../bloub-avatar";
 import { ProviderModelPicker } from "../../components/ProviderModelPicker";
+import { createRecentInput, type RecentInputEvent } from "../../recent-input";
 import { currentText, useText } from "../../text";
 import { prefersReducedMotion } from "../../utils";
 import { AgentAvatar } from "./AgentAvatar";
@@ -178,8 +179,27 @@ function matchesSuggestion(draft: FirstAgentDraft, suggestion: FirstAgentSuggest
   );
 }
 
+const PAGE_INPUT_EVENTS: readonly RecentInputEvent[] = [
+  "pointerover",
+  "pointermove",
+  "pointerdown",
+  "keydown",
+  "wheel",
+  "scroll",
+  "focusin",
+  "focusout",
+];
+
 export function FirstAgentSetup(props: FirstAgentSetupProps) {
   const { t, sourceText } = useText();
+  let panel: HTMLElement | undefined;
+  const pageInUse = createRecentInput({
+    area: () => panel,
+    events: PAGE_INPUT_EVENTS,
+    inUseAtStart: true,
+    inputOutsideAreaStops: false,
+  });
+  const motionPaused = () => !pageInUse();
   let suggestionList: HTMLUListElement | undefined;
   let activeSuggestionPointer: number | null = null;
   let suggestionDragStartX = 0;
@@ -369,7 +389,7 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
   }
 
   return (
-    <main class="conversation-panel first-agent-setup-panel" aria-labelledby="first-agent-setup-title">
+    <main ref={panel} class="conversation-panel first-agent-setup-panel" aria-labelledby="first-agent-setup-title">
       <header class="window-drag first-agent-setup-header">
         <div
           class="first-agent-header-identity"
@@ -381,6 +401,7 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
             hue={props.value.avatarHue}
             color={props.value.avatarColor ?? null}
             motion="idle"
+            paused={motionPaused()}
           />
           <h1 aria-live="polite">{displayName()}</h1>
         </div>
@@ -420,6 +441,7 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
               hue={props.value.avatarHue}
               color={props.value.avatarColor ?? null}
               motion="idle"
+              paused={motionPaused()}
             />
           </div>
 
@@ -484,6 +506,7 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
                       hue={props.value.avatarHue}
                       color={props.value.avatarColor ?? null}
                       motion="idle"
+                      paused={motionPaused()}
                     />
                   </Button>
                 )}
@@ -601,7 +624,12 @@ export function FirstAgentSetup(props: FirstAgentSetupProps) {
                         if (!suppressSuggestionClick) selectSuggestion(suggestion);
                       }}
                     >
-                      <AgentAvatar seed={suggestion.avatarSeed} hue={suggestion.avatarHue} motion="always" />
+                      <AgentAvatar
+                        seed={suggestion.avatarSeed}
+                        hue={suggestion.avatarHue}
+                        motion="always"
+                        paused={motionPaused()}
+                      />
                       <span>
                         <strong>{t(suggestion.nameKey)}</strong>
                         <small>{t(suggestion.descriptionKey)}</small>

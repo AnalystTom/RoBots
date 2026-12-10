@@ -1,6 +1,6 @@
 # Desktop draft releases
 
-The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/robots-openbot`. They never publish, never mark a release latest, and never upload to the upstream project's release or update channels. The build downloads pinned, sha-checked build inputs from upstream sources (npm, GitHub and Hugging Face): the voice runtime and models, the cua-driver asset and the remote-desktop runtime listed in `native-runtime.lock.json`. None of them is a RoBots release or update channel.
+The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned installers and attach them to a DRAFT GitHub release on `AnalystTom/RoBots`. They never publish, never mark a release latest, and never upload to the upstream project's release or update channels. The build downloads pinned, sha-checked build inputs from upstream sources (npm, GitHub and Hugging Face): the voice runtime and models, the cua-driver asset and the remote-desktop runtime listed in `native-runtime.lock.json`. None of them is a RoBots release or update channel.
 
 ## Rules
 
@@ -10,8 +10,8 @@ The workflows `Desktop draft (windows)` and `Desktop draft (mac)` build unsigned
 - Each platform has its own concurrency group (`desktop-draft-mac`, `desktop-draft-windows`). A queued Mac run never blocks Windows.
 - The build always uses the commit that is checked out (`HEAD`).
 - Drafts are keyed by commit. The draft `desktop-v<version>-unsigned` is used when it does not exist or is a draft of this commit. Otherwise the run uses `desktop-v<version>-<shortsha>-unsigned`. Two runs for the same commit reuse one draft. A run never changes a draft built from another commit, and never touches a published release.
-- Draft builds override the publish block of `electron-builder.yml` on the command line (provider `github`, owner `AnalystTom`, repo `robots-openbot`, release type `draft`), so the installers never point at the upstream update feed. `electron-builder.yml` is unchanged.
-- The product name comes from `electron-builder.yml` (`productName`). It is `RoBots` since the rebrand PR (https://github.com/AnalystTom/robots-openbot/pull/9) merged.
+- Draft builds override the publish block of `electron-builder.yml` on the command line (provider `github`, owner `AnalystTom`, repo `RoBots`, release type `draft`), so the installers never point at the upstream update feed. `electron-builder.yml` is unchanged.
+- The product name comes from `electron-builder.yml` (`productName`). It is `RoBots` since the rebrand PR (https://github.com/AnalystTom/RoBots/pull/9) merged.
 - To sign-and-edit the Windows `.exe` with Wine, put `wine` on `PATH`. Without Wine the script builds with `--config.win.signAndEditExecutable=false`.
 - The remote desktop runtime archive extracts with read-only modes, so the installer makes its extracted tree user-writable (`chmod -R u+rwX`, scoped to the temporary extraction) and asserts it. On native Windows hosts this step is skipped because file modes do not apply; every build path runs on Linux.
 - The script fails before any build command if `package.json` has no version or `electron-builder.yml` has no `productName`.
@@ -34,14 +34,14 @@ Labels: `self-hosted`, `macOS`, `ARM64` (GitHub adds these three) and `ci-macos`
 
 ### 2. Download the runner
 
-1. Open https://github.com/AnalystTom/robots-openbot/settings/actions/runners/new?os=macos&arch=arm64
+1. Open https://github.com/AnalystTom/RoBots/settings/actions/runners/new?os=macos&arch=arm64
 2. Run the three commands shown: `mkdir actions-runner && cd actions-runner`, the `curl` download, and `tar xzf`.
 3. The page shows a short-lived token. Copy it for step 3.
 
 ### 3. Configure with the labels
 
 ```bash
-./config.sh --url https://github.com/AnalystTom/robots-openbot \
+./config.sh --url https://github.com/AnalystTom/RoBots \
   --token <TOKEN> \
   --name mac-robots-openbot \
   --labels ci-macos \
@@ -62,9 +62,9 @@ The service starts when the owner logs in.
 
 ### 5. Verify it shows Idle
 
-1. Open https://github.com/AnalystTom/robots-openbot/settings/actions/runners
+1. Open https://github.com/AnalystTom/RoBots/settings/actions/runners
 2. `mac-robots-openbot` must show **Idle**, with labels `self-hosted`, `macOS`, `ARM64`, `ci-macos`.
-3. Or run: `gh api repos/AnalystTom/robots-openbot/actions/runners --jq '.runners[]|{name,status,busy,labels:[.labels[].name]}'`
+3. Or run: `gh api repos/AnalystTom/RoBots/actions/runners --jq '.runners[]|{name,status,busy,labels:[.labels[].name]}'`
 
 ### 6. Record it in the ci fleet (on bigmachine1)
 
@@ -90,6 +90,6 @@ scripts/desktop-draft-release.sh mac build    # build into .openbot-build/deskto
 scripts/desktop-draft-release.sh mac upload   # attach the built installers to the draft (needs a prior build)
 ```
 
-Replace `mac` with `windows` for the `.exe`. The `upload` mode needs `gh` authenticated for `AnalystTom/robots-openbot`.
+Replace `mac` with `windows` for the `.exe`. The `upload` mode needs `gh` authenticated for `AnalystTom/RoBots`.
 
 `scripts/desktop-draft-check.ts` (`bun run check:desktop-draft`) parses both workflows and checks the runners, the concurrency groups and that only the upload step has a token. It then runs the script against fake `gh`, `bun` and `bunx` binaries. It asserts the `gh` calls, the publish overrides, that upload never builds, the race between two creates, and that an empty version stops the build. It runs the release script in a throwaway clone under `.openbot-build/`, which it removes afterwards, so a real build in `.openbot-build/desktop-draft` is never touched.

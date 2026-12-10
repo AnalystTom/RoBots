@@ -9,6 +9,11 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots yazılı bir yanıt olmadan tamamlandı.",
   "status.messaging.noAgent": "Henüz burada yanıt verebilecek bir ajan yok. RoBots'ta Slack Düzenleyicisini ekleyin.",
   "status.messaging.delegated": "Bir ekip arkadaşı üzerinde çalışıyor. Yanıt buraya gelecek.",
+  "status.messaging.delegatedBehindOtherWork":
+    "Bir ekip arkadaşı mevcut işini bitirince buna başlayacak. Yanıt buraya gelecek.",
+  "status.messaging.delegatedTo": "Ekip arkadaşı {agent} üzerinde çalışıyor. Yanıt buraya gelecek.",
+  "status.messaging.delegatedToBusy":
+    "Ekip arkadaşı {agent} mevcut işini bitirince buna başlayacak. Yanıt buraya gelecek.",
   "status.messaging.stopped": "Durduruldu.",
   "status.messaging.stop": "Durdur",
   "status.messaging.approvalTitle": "RoBots devam etmek için onay istiyor.",
@@ -40,6 +45,16 @@ export const messages = {
     "RoBots bu sohbete bağlandı. Ajanlara sormak için {bot} adını anın veya RoBots'un bir mesajını yanıtlayın.",
   "status.messaging.telegramNotLinked":
     'RoBots bu sohbete bağlı değil. Bağlamak için RoBots uygulamasını açın, Pazaryeri → Uygulamalar → Telegram\'a gidin ve "Bir gruba ekle" veya "Doğrudan sohbet aç" seçeneğini seçin.',
+  "status.messaging.telegramLinkTaken":
+    'Bu sohbete başka bir RoBots hesabı bağlı. Sohbeti kendi RoBots\'unuza bağlamak için önce diğer hesapta bağlantısını kesin: Pazaryeri → Uygulamalar → Telegram → "Bağlantıyı kes".',
+  "status.messaging.telegramLinkLimit":
+    "Bu RoBots sunucusu en fazla Telegram sohbeti sayısına ulaştı. Bu sohbeti bağlamak için RoBots'ta başka bir sohbetin bağlantısını kesin: Pazaryeri → Uygulamalar → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    'Bu bağlantının süresi doldu veya bağlantı zaten kullanıldı. RoBots\'ta Pazaryeri → Uygulamalar → Telegram\'a gidin ve yeniden "Doğrudan sohbet aç" veya "Bir gruba ekle" seçeneğini seçin.',
+  "status.messaging.telegramLinkFailed":
+    'RoBots bu sohbeti bağlayamadı. Birkaç dakika bekleyin. Ardından RoBots\'ta Pazaryeri → Uygulamalar → Telegram\'a gidin ve yeniden "Bir gruba ekle" veya "Doğrudan sohbet aç" seçeneğini seçin.',
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots bu grubu bağlayamadı. Olası nedenler: bağlantının süresi doldu, RoBots sunucusu en fazla sohbet sayısına ulaştı veya bu gruba başka bir RoBots hesabı bağlı. RoBots'ta Pazaryeri → Uygulamalar → Telegram'a gidin ve yeniden \"Bir gruba ekle\" seçeneğini seçin.",
   "status.messaging.telegramOrchestratorName": "Telegram Düzenleyicisi",
   "status.messaging.telegramOrchestratorTitle": "Telegram'da yanıt verir ve ekibe sorar",
   "status.messaging.whatsappNoAgent":
@@ -53,7 +68,7 @@ export const messages = {
   "status.messaging.whatsappWelcomeOwn":
     "👋 *RoBots bağlandı*\n\nAjanlarına sormak için buraya yaz. WhatsApp Orchestrator yanıtlar ya da işi doğru ajana verir.\n\nBir isteği durdurmak için *stop* gönder.",
   "status.messaging.whatsappWelcomeDedicated":
-    "👋 *RoBots bağlandı*\n\nOpenBot'ta izin verdiğin kişiler artık bu numaraya yazabilir. Yeni bir kişi bir kod alır: RoBots'ta İstekler altında onayla.\n\nBir isteği durdurmak için *stop* gönder.",
+    "👋 *RoBots bağlandı*\n\nRoBots'ta izin verdiğin kişiler artık bu numaraya yazabilir. Yeni bir kişi bir kod alır: RoBots'ta İstekler altında onayla.\n\nBir isteği durdurmak için *stop* gönder.",
   "status.messaging.whatsappOtherOpenBot":
     "Bu WhatsApp numarasına başka bir RoBots da bağlı, bu yüzden iki yanıt alabilirsin. Düzeltmek için telefonundaki WhatsApp'ta Bağlı cihazlar'ı aç ve kullanmadığın RoBots'tan çıkış yap.",
   "status.messaging.whatsappPaused":

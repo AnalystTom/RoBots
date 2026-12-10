@@ -6,11 +6,17 @@ export const messages = {
   "error.update.notReady": "Bir güncelleme yüklenmeye hazır değil.",
   "error.update.restartFailed": "RoBots güncellemeyi yüklemek için yeniden başlatılamadı.",
   "error.update.downloadStalled": "Güncelleme indirmesi yanıt vermeyi durdurdu. Tekrar deneyin.",
+  "error.update.downloadStopped":
+    "Güncelleme indirmesi durdu. İnternet bağlantısını kontrol edin, ardından yeniden deneyin.",
   "error.update.installFailed": "Güncelleme yüklenemedi. RoBots'tan çıkıp yeniden açın, ardından tekrar deneyin.",
   "error.update.notInstalled": "Son yeniden başlatma güncellemeyi yüklemedi. Tekrar denemek için yeniden başlatın.",
+  "error.update.notInstalledAgain":
+    "Güncelleme yine yüklenmedi. İndirme sayfasını açmak için yeniden başlatın ve RoBots'u oradan yükleyin.",
+  "error.update.needsAdministrator":
+    "macOS, RoBots'u değiştirmek için yönetici parolası istediğinden RoBots güncellemeyi kendisi yükleyemedi. Bu bilgisayarda Yeniden başlat'a tıklayın, ardından parolayı girin.",
   "error.update.downloadFailed": "Güncelleme indirilemedi. Tekrar deneyin.",
   "error.update.signatureNotConfirmed":
-    "RoBots güncellemeyi doğrulayamadı. Tekrar deneyin. Bu hata sürerse RoBots'u github.com/AnalystTom/robots-openbot/releases adresinden indirin.",
+    "RoBots güncellemeyi doğrulayamadı. Tekrar deneyin. Bu hata sürerse RoBots'u github.com/AnalystTom/RoBots/releases adresinden indirin.",
   "error.update.checkFailed": "Güncellemeler denetlenemedi. Tekrar deneyin.",
   "error.update.checkStalled": "Güncelleme denetimi yanıt vermeyi durdurdu. Tekrar deneyin.",
   "error.update.checkOffline":

@@ -9,6 +9,11 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots wurde ohne schriftliche Antwort fertig.",
   "status.messaging.noAgent": "Hier kann noch kein Agent antworten. Füge den Slack Orchestrator in RoBots hinzu.",
   "status.messaging.delegated": "Ein Teamkollege arbeitet daran. Die Antwort erscheint hier.",
+  "status.messaging.delegatedBehindOtherWork":
+    "Ein Teamkollege beginnt damit, sobald er seine aktuelle Arbeit beendet hat. Die Antwort erscheint hier.",
+  "status.messaging.delegatedTo": "Teamkollege {agent} arbeitet daran. Die Antwort erscheint hier.",
+  "status.messaging.delegatedToBusy":
+    "Teamkollege {agent} beginnt damit, sobald die aktuelle Arbeit beendet ist. Die Antwort erscheint hier.",
   "status.messaging.stopped": "Gestoppt.",
   "status.messaging.stop": "Stoppen",
   "status.messaging.approvalTitle": "RoBots bittet um Genehmigung, um fortzufahren.",
@@ -40,6 +45,16 @@ export const messages = {
     "RoBots ist mit diesem Chat verbunden. Erwähne {bot} oder antworte auf eine Nachricht von RoBots, um die Agenten zu fragen.",
   "status.messaging.telegramNotLinked":
     "RoBots ist nicht mit diesem Chat verbunden. Öffne zum Verbinden die RoBots-App, gehe zu Marketplace → Apps → Telegram und wähle „Zu Gruppe hinzufügen“ oder „Direkten Chat öffnen“.",
+  "status.messaging.telegramLinkTaken":
+    "Ein anderes RoBots-Konto ist mit diesem Chat verbunden. Um ihn mit deinem RoBots zu verbinden, trenne ihn zuerst im anderen Konto: Marketplace → Apps → Telegram → „Trennen“.",
+  "status.messaging.telegramLinkLimit":
+    "Dieser RoBots-Server hat die maximale Anzahl an Telegram-Chats. Um diesen Chat zu verbinden, trenne in RoBots einen anderen Chat: Marketplace → Apps → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "Dieser Link ist abgelaufen oder wurde schon verwendet. Gehe in RoBots zu Marketplace → Apps → Telegram und wähle erneut „Direkten Chat öffnen“ oder „Zu Gruppe hinzufügen“.",
+  "status.messaging.telegramLinkFailed":
+    "RoBots konnte diesen Chat nicht verbinden. Warte ein paar Minuten. Gehe dann in RoBots zu Marketplace → Apps → Telegram und wähle erneut „Zu Gruppe hinzufügen“ oder „Direkten Chat öffnen“.",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots konnte diese Gruppe nicht verbinden. Mögliche Ursachen: Der Link ist abgelaufen, der RoBots-Server hat die maximale Anzahl an Chats, oder ein anderes RoBots-Konto ist mit dieser Gruppe verbunden. Gehe in RoBots zu Marketplace → Apps → Telegram und wähle erneut „Zu Gruppe hinzufügen“.",
   "status.messaging.telegramOrchestratorName": "Telegram-Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Antwortet in Telegram und fragt das Team",
   "status.messaging.whatsappNoAgent":

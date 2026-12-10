@@ -7,6 +7,7 @@ export const messages = {
   "server.connection.startTimeout": "{name} não iniciou a tempo",
   "server.connection.sleeping": "{name} está em repouso",
   "server.connection.waking": "Iniciando {name}",
+  "server.connection.moving": "Movendo {name} para {plan}",
   "server.connection.startProgress": "{step} · {time}",
   "server.connection.providerLimit":
     "O provedor de nuvem está limitando novas inicializações agora. O RoBots tentará de novo em breve.",
@@ -14,6 +15,9 @@ export const messages = {
   "server.connection.loading": "Carregando {name}",
   "server.connection.connecting": "Conectando a {name}",
   "server.connection.reconnecting": "Reconectando a {name}",
+  "server.connection.unreachable": "Não foi possível conectar a {name}",
+  "server.connection.unreachableHint":
+    "Verifique se o computador dele está ligado e se o RoBots está aberto. Se estiverem, tente outra rede.",
   "server.connection.blocked": "{name} precisa da sua atenção",
   "server.connection.nextRetry": "Próxima tentativa em {seconds} segundos.",
   "server.connection.wakeHint": "Use este espaço de trabalho ou selecione Repetir para iniciar o servidor.",
@@ -171,6 +175,8 @@ export const messages = {
   "server.hosted.detail.create.key": "Adicionando uma chave de login de uso único",
   "server.hosted.detail.start.boot": "Ligando a máquina",
   "server.hosted.detail.start.restore": "Restaurando dados",
+  "server.hosted.detail.start.moveSave": "Salvando seus dados",
+  "server.hosted.detail.start.moveCopy": "Copiando os dados para a nova máquina",
   "server.hosted.detail.start.app": "Iniciando o RoBots",
   "server.hosted.detail.start.wait": "Aguardando a resposta do RoBots",
   "server.hosted.detail.connect.signIn": "Entrando com sua conta",
@@ -355,6 +361,13 @@ export const messages = {
   "server.settings.experimentalCrm": "CRM",
   "server.settings.experimentalCrmDescription":
     "Mostra a página do CRM a proprietários e administradores, permite que os agentes leiam o CRM e sincroniza o Stripe. Ao desativar, os dados ficam.",
+  "server.settings.experimentalEmail": "E-mail",
+  "server.settings.experimentalEmailDescription":
+    "Mostra a página de E-mail a todos os membros e verifica as caixas de correio para ver se há mensagens novas. Ao desativar, as contas ficam.",
+  "server.settings.experimentalEmailDefault": "Caixa de correio predefinida",
+  "server.settings.experimentalEmailDefaultDescription":
+    "A página de e-mail abre nesta caixa. Apps de uma versão anterior mostram apenas esta caixa.",
+  "server.settings.experimentalMailboxEmpty": "Liga primeiro uma caixa de correio.",
   "server.settings.agentDefaultsTitle": "Padrões dos agentes",
   "server.settings.threadsCard": "Tópicos e fuso horário",
   "server.settings.creditsCard": "Créditos",
@@ -413,9 +426,12 @@ export const messages = {
   "server.settings.signalHomeNoAnswer": "Sem resposta",
   "server.settings.signalHomePlaceHelsinki1": "Helsinque 1",
   "server.settings.signalHomePlaceHelsinki2": "Helsinque 2",
-  "server.settings.signalHomePlaceSanJose": "San José",
+  "server.settings.signalHomePlaceSanJose1": "San José 1",
+  "server.settings.signalHomePlaceSanJose2": "San José 2",
   "server.settings.signalHomePlaceSydney": "Sydney",
   "server.settings.signalHomePlaceSingapore": "Singapura",
+  "server.settings.signalHomePlaceTokyo": "Tóquio",
+  "server.settings.signalHomePlaceSaoPaulo": "São Paulo",
   "server.settings.voiceModel.section": "Reconhecimento de fala",
   "server.settings.voiceModel.description":
     "Os agentes deste servidor usam este modelo para transcrever o som de vídeos que não têm legendas.",
@@ -433,6 +449,15 @@ export const messages = {
   "server.settings.agentTaskLimitDescription":
     "Quantos tópicos cada agente sem limite próprio pode executar ao mesmo tempo.",
   "server.settings.agentTaskLimitDefault": "Padrão ({count})",
+  "server.settings.agentLimit": "Agentes neste servidor",
+  "server.settings.agentLimitDescription": {
+    one: "Quantos agentes este servidor pode ter. Agora ele tem {count} agente.",
+    other: "Quantos agentes este servidor pode ter. Agora ele tem {count} agentes.",
+  },
+  "server.settings.agentLimitDefault": "Padrão ({count})",
+  "server.settings.agentLimitOldApps":
+    "Quando este servidor tem mais de {count} agentes, os apps do RoBots que não estão atualizados não conseguem se conectar a ele até serem atualizados.",
+  "server.settings.agentLimitLoadFailed": "Não foi possível carregar o limite de agentes deste servidor.",
   "server.settings.mediaApprovalCredits": "Perguntar antes de gastar mais de",
   "server.settings.mediaApprovalCreditsUnit": "créditos",
   "server.settings.mediaApprovalCreditsLoadFailed":
@@ -645,7 +670,7 @@ export const messages = {
   "server.update.path.container":
     "No computador anfitrião do Docker, baixe a nova imagem do RoBots e crie o contêiner de novo com os mesmos volumes de dados. Aguarde o trabalho ativo terminar primeiro. Mantenha os volumes existentes para preservar seus dados.",
   "server.update.path.manual":
-    "Esta instalação não pode se substituir. Peça ao administrador do computador anfitrião para instalar a versão compatível de github.com/AnalystTom/robots-openbot/releases. Mantenha os dados existentes do RoBots.",
+    "Esta instalação não pode se substituir. Peça ao administrador do computador anfitrião para instalar a versão compatível de github.com/AnalystTom/RoBots/releases. Mantenha os dados existentes do RoBots.",
   "server.update.path.unavailable":
     "Esta é uma compilação de desenvolvimento. Use uma versão instalada do RoBots para verificar atualizações.",
   "server.update.check": "Buscar atualizações",
@@ -661,6 +686,10 @@ export const messages = {
   "server.update.autoInstallTitle": "Instalar atualizações automaticamente",
   "server.update.autoInstallDescription":
     "{name} reinicia para aplicar uma atualização baixada quando seus agentes estão ociosos. Os membros são desconectados por um breve período e se reconectam automaticamente.",
+  "server.update.earlyAccessTitle": "Acesso antecipado",
+  "server.update.earlyAccessDescription":
+    "{name} recebe cada versão enquanto ela é liberada, antes da maioria dos servidores.",
+  "server.update.earlyAccessUnstable": "Pode ser instável",
   "server.update.waitingFor": "Aguardando {reasons}.",
   "server.update.disabledTitle": "As atualizações remotas estão desativadas",
   "server.update.disabledDescription":
@@ -727,6 +756,7 @@ export const messages = {
   "server.update.reason.browserControl": "controle do navegador por um agente",
   "server.update.reason.updateOperation": "outra etapa da atualização",
   "server.update.reason.initialization": "a inicialização do RoBots",
+  "server.update.reason.openQuestion": "uma resposta à pergunta de um agente",
   "server.update.reason.other": "outros trabalhos",
   "server.restartNotice.waitingTitle": "{name} reinicia para instalar uma atualização",
   "server.restartNotice.waitingVersionTitle": "{name} reinicia para instalar o RoBots {version}",
@@ -776,4 +806,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "Agora você é o proprietário de {server}",
   "server.ownerTransfer.acceptFailed": "Não foi possível aceitar a transferência.",
   "server.ownerTransfer.declineFailed": "Não foi possível recusar a transferência.",
+  "server.settings.privacyTitle": "Privacidade",
+  "server.settings.remoteChatContent": "Carregar conteúdo remoto nos chats",
+  "server.settings.remoteChatContentDescription":
+    "Mostra nos chats imagens, ícones de sites, diagramas e páginas que carregam conteúdo de outros sites. Quando desativado, esse conteúdo só carrega após um clique, então outros sites não sabem quando um chat é aberto. Vale para todos neste servidor.",
 } as const satisfies PartialTranslation<typeof source>;

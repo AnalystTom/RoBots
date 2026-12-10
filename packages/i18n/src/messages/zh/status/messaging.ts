@@ -9,6 +9,9 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots 已完成，但没有书面回答。",
   "status.messaging.noAgent": "这里还没有助手能回答。请在 RoBots 中添加 Slack 调度助手。",
   "status.messaging.delegated": "团队成员正在处理，回答会发到这里。",
+  "status.messaging.delegatedBehindOtherWork": "团队成员完成当前工作后会开始处理，回答会发到这里。",
+  "status.messaging.delegatedTo": "团队成员 {agent} 正在处理，回答会发到这里。",
+  "status.messaging.delegatedToBusy": "团队成员 {agent} 完成当前工作后会开始处理，回答会发到这里。",
   "status.messaging.stopped": "已停止。",
   "status.messaging.stop": "停止",
   "status.messaging.approvalTitle": "RoBots 请求批准以继续。",
@@ -38,6 +41,16 @@ export const messages = {
   "status.messaging.telegramLinked": "RoBots 已连接到该聊天。提及 {bot} 或回复 RoBots 的消息即可向助手提问。",
   "status.messaging.telegramNotLinked":
     "RoBots 未连接到该聊天。要连接，请打开 RoBots 应用，前往 市场 → 应用 → Telegram，然后选择“加入群组”或“开启私聊”。",
+  "status.messaging.telegramLinkTaken":
+    "另一个 RoBots 账户已连接到该聊天。要将其连接到你的 RoBots，请先在另一个账户中断开连接：市场 → 应用 → Telegram →“断开连接”。",
+  "status.messaging.telegramLinkLimit":
+    "该 RoBots 服务器的 Telegram 聊天数已达上限。要连接该聊天，请在 RoBots 中断开另一个聊天：市场 → 应用 → Telegram。",
+  "status.messaging.telegramLinkExpired":
+    "该链接已过期或已被使用。请在 RoBots 中前往 市场 → 应用 → Telegram，然后再次选择“开启私聊”或“加入群组”。",
+  "status.messaging.telegramLinkFailed":
+    "RoBots 无法连接该聊天。请等待几分钟，然后在 RoBots 中前往 市场 → 应用 → Telegram，再次选择“加入群组”或“开启私聊”。",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots 无法连接该群组。可能的原因：链接已过期、RoBots 服务器的聊天数已达上限，或另一个 RoBots 账户已连接到该群组。请在 RoBots 中前往 市场 → 应用 → Telegram，然后再次选择“加入群组”。",
   "status.messaging.telegramOrchestratorName": "Telegram 调度助手",
   "status.messaging.telegramOrchestratorTitle": "在 Telegram 中回答并调度团队",
   "status.messaging.whatsappNoAgent": "这里还没有助手能回答。请在 RoBots 中添加 WhatsApp 调度助手。",

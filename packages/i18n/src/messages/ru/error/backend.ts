@@ -7,6 +7,8 @@ export const messages = {
   "error.backend.creditsHoldAdminOnly":
     "Только владелец или администратор этого сервера может разрешить агентам использовать кредиты.",
   "error.backend.creditsHoldShort": "Кредитов пока недостаточно.",
+  "error.backend.creditsHoldAgentsOff":
+    "Агенты на этом сервере не могут использовать кредиты. Попросите владельца или администратора сервера включить это.",
   "error.backend.webhookRouteLimit": "На хосте может быть не более {limit} регулярных задач с вебхуком.",
   "error.backend.webhookSettingsInvalid": "Проверьте настройки вебхука и повторите попытку.",
   "error.backend.webhookSenderSecretInvalid":
@@ -60,6 +62,8 @@ export const messages = {
   "error.backend.browserSignInLoadFailed":
     "RoBots не удалось загрузить страницу в окне входа. Проверьте подключение к интернету, затем снова откройте окно входа.",
   "error.backend.browserSignInReadFailed": "RoBots не удалось прочитать вход из окна.",
+  "error.backend.browserSignInSitePrompt":
+    "Этот сайт запрашивает собственное имя пользователя и пароль. RoBots не может отправить такой вход с этого компьютера.",
   "error.backend.browserStopUnsupported": "Этот удалённый хост не может остановить загрузку страницы.",
   "error.backend.browserLocationFailed": "Не удалось задать местоположение для страницы.",
   "error.backend.browserPermissionsUnsupported": "Этот удаленный хост не может отвечать на запросы местоположения.",
@@ -67,6 +71,8 @@ export const messages = {
   "error.backend.browserHttpSignInInactive":
     "Этот сайт больше не запрашивает вход. Перезагрузите страницу, чтобы попробовать снова.",
   "error.backend.browserHttpSignInUnsupported": "Этот удалённый хост не может принять вход на сайт.",
+  "error.backend.browserElementNotesUnavailable":
+    "Заметки к элементам страницы недоступны на этой вкладке или этом хосте.",
   "error.backend.sharedDataLocalOnly": "Общими данными управляют на компьютере, где работают эти агенты.",
   "error.backend.browserUrlProtocol": "Допускаются только URL браузера с HTTP(S).",
   "error.backend.sunshineNotReady": "Sunshine не стал готов.",
@@ -121,6 +127,8 @@ export const messages = {
     "Этот запрос превышает лимит контекста маршрутизации. Выберите участника или отправьте запрос короче.",
   "error.backend.channelTaskMemberRequired": "Выберите участника для этой задачи.",
   "error.backend.channelTaskStopped": "Остановлено. Продолжите или переназначьте эту задачу.",
+  "error.backend.channelSteerUnconfirmed":
+    "Агент не подтвердил, что получил ваше новое сообщение. Проверьте его последний ответ, затем продолжите или переназначьте эту задачу.",
   "error.backend.channelRoutingUnreadable": "Ведущий не смог распределить это сообщение. Назначьте его участнику.",
   "error.backend.channelRoutingFailed": "Не удалось выполнить маршрутизацию. Выберите участника или повторите попытку.",
   "error.backend.channelLeadTimedOut": "Ведущий канала не ответил вовремя. Выберите участника или повторите попытку.",
@@ -136,6 +144,20 @@ export const messages = {
     "Модель ведущего канала недоступна. Выберите для ведущего другую модель или выберите участника.",
   "error.backend.channelLeadRefused":
     "Модель ведущего канала отклонила этот запрос. Выберите участника или другую модель для ведущего.",
+  "error.backend.channelLeadNotPermitted":
+    "Провайдер ведущего канала отказал в доступе этому аккаунту. Проверьте аккаунт или выберите участника.",
+  "error.backend.channelLeadBilling":
+    "На аккаунте ведущего канала нет средств, или его тариф не включает эту модель. Проверьте тариф или выберите участника.",
+  "error.backend.channelLeadUsageLimit":
+    "Модель ведущего канала достигла лимита использования. Выберите участника или другую модель для ведущего.",
+  "error.backend.channelLeadBlocked":
+    "Провайдер ведущего канала заблокировал этот запрос. Измените запрос или выберите участника.",
+  "error.backend.channelLeadNoAnswer":
+    "Модель ведущего канала не дала ответа. Повторите попытку или выберите участника.",
+  "error.backend.channelLeadProviderError":
+    "У провайдера ведущего канала произошла ошибка. Повторите попытку через несколько минут или выберите участника.",
+  "error.backend.channelLeadStopped":
+    "Модель ведущего канала остановилась до ответа. Повторите попытку или выберите участника.",
   "error.backend.channelRequestMemberRequired": "Выберите участника для этого запроса.",
   "error.backend.channelDeliveryNotCreated": "Доставка в канал не создана.",
   "error.backend.channelAssignmentStopped": "Это назначение в канале остановлено или заменено.",
@@ -152,6 +174,7 @@ export const messages = {
   "error.backend.memoryOperationFailed": "Операция с памятью не удалась. Повторите попытку.",
   "error.backend.memoryGone": "Этой записи памяти больше нет.",
   "error.backend.routineGone": "Этой регулярной задачи больше нет.",
+  "error.backend.routineCheckScriptInvalid": "Скрипт проверки должен быть именем файла в папке скриптов агента.",
   "error.backend.routineRunGone": "Этого запуска регулярной задачи больше нет.",
   "error.backend.routineRunFailedNoReason":
     "Запуск остановился с ошибкой, но причина не пришла. Откройте запуск, чтобы увидеть, что сделал агент.",
@@ -179,7 +202,7 @@ export const messages = {
   "error.backend.draftAttachmentLimit": "Оставьте не более {limit} вложений в черновике.",
   "error.backend.recipientRequired": "Нужен хотя бы один получатель.",
   "error.backend.recipientLimit": "В сообщении может быть не более {limit} получателей.",
-  "error.backend.attachmentDraftGone": "Черновика вложения больше нет: {id}",
+  "error.backend.attachmentDraftGone": "Прикреплённый файл больше недоступен. Удалите его и прикрепите снова.",
   "error.backend.attachmentInQueueEdit": "Вложение относится к изменению очереди.",
   "error.backend.messageEmpty": "Сообщение не может быть пустым.",
   "error.backend.attachLimit": "Прикрепите не более {limit} файлов.",
@@ -210,6 +233,7 @@ export const messages = {
   "error.backend.videoGenerationFailed": "Не удалось создать видео.",
   "error.backend.videoGenerationNoVideo": "Создание видео не вернуло видео.",
   "error.backend.videoGenerationInterrupted": "Создание видео прервано.",
+  "error.backend.grokVideoNoQuota": "Ваш аккаунт Grok не может создавать видео. Создайте видео за кредиты.",
   "error.backend.attachmentNotRegularFile": "Прикреплять можно только обычные файлы: {name}",
   "error.backend.attachmentCopyFailed": "RoBots не смог скопировать {name}.",
   "error.backend.routineNameRequired": "Нужно название регулярной задачи.",
@@ -289,8 +313,13 @@ export const messages = {
     "Сервер отклонил аккаунт, с которым вы вошли. Проверьте, что у этого аккаунта есть доступ к сервису. Чтобы использовать другой аккаунт, выйдите и войдите снова.",
   "error.backend.mcpSignInClientRefused":
     "Сервер входа не принял RoBots при завершении входа. Войдите снова: RoBots заново зарегистрируется на сервере.",
+  "error.backend.googleSignInNeedsAccount":
+    "Сначала войдите в учётную запись RoBots. Она нужна RoBots, чтобы завершить вход в Google.",
+  "error.backend.googleSignInUnavailable": "RoBots не удалось завершить вход в Google. Повторите попытку позже.",
   "error.backend.mcpSignInAppRefused":
     "Сервер входа не принял приложение входа этого сервера. Проверьте ID клиента и секрет клиента приложения входа, затем войдите снова.",
+  "error.backend.mcpSignInAppSecretMissing":
+    "Серверу входа нужен секрет клиента. Введите секрет клиента в приложении входа этого сервера, затем войдите снова.",
   "error.backend.mcpCommandNotFound": "Команда не найдена: {command}",
   "error.backend.mcpProviderLimit":
     "Этот агент может использовать только ограниченное число серверов MCP. Чтобы использовать этот сервер, выключите сервер MCP, который агенту не нужен.",
@@ -327,6 +356,8 @@ export const messages = {
   "error.backend.mcpServerFailedToStart": "Сервер не запустился: {reason}",
   "error.backend.mcpServerProgramMissing":
     "RoBots не может запустить MCP-сервер {name}, потому что его программа не установлена на компьютере, где работает RoBots. Установите на этот компьютер приложение, которое даёт {name}, или выключите {name} в разделе Каталог, Приложения.",
+  "error.backend.mcpServerToolSchemaUnsupported":
+    "{provider} не может использовать MCP-сервер {name}, потому что у его инструмента {tool} формат входных данных, который {provider} не поддерживает. Агенты {provider} работают без {name}. Агенты с другими провайдерами могут по-прежнему его использовать.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} перестал ждать до запуска сервера, поэтому его агенты не получают инструменты этого сервера.",
   "error.backend.mcpServerStoppedDuringCall": "MCP-сервер остановился, не ответив на этот вызов.",
@@ -348,19 +379,22 @@ export const messages = {
     "{provider} не может подключиться к MCP-серверу {name}. Откройте {name} в разделе Каталог, Приложения и проверьте, что адрес указан верно и сервер запущен. Затем начните новый чат, чтобы попробовать снова.",
   "error.backend.githubToolsNotStarted":
     "{provider} не может получить инструменты GitHub, потому что GitHub не ответил. Откройте GitHub в разделе Каталог, Приложения и подключите его снова, если он попросит. Затем начните новый чат, чтобы попробовать снова.",
+  "error.backend.computerUseNotStarted":
+    "{provider} не может запустить управление ПК, поэтому агенты сейчас не могут использовать другие приложения. Начните новый чат, чтобы попробовать снова. Если снова не получится, перезапустите RoBots и проверьте настройку в разделе Настройки, Управление ПК.",
   "error.backend.mcpOAuthProxyUnavailable":
     "RoBots не смог запустить локальное подключение для входа на этот сервер. Перезапустите RoBots и повторите попытку.",
   "error.backend.mcpOAuthSignInNeeded":
     "Вход на этот MCP-сервер завершён. Пользователю нужно снова войти на него в RoBots.",
-  "error.backend.mcpOAuthRenewalFailed":
-    "RoBots не смог сейчас обновить вход на этот MCP-сервер. Вход сохранён, следующий запрос попробует снова. Если ошибка повторяется, пользователь может выйти из сервера в RoBots и войти снова.",
   "error.backend.mcpServerUnreachable": "RoBots не смог связаться с сервером. Проверьте URL и сеть.",
+  "error.backend.mcpServerCertificateUntrusted":
+    "RoBots не доверяет сертификату безопасности этого сервера. Убедитесь, что компьютер, на котором работает RoBots, доверяет ему. Если вы сделали его доверенным после запуска RoBots, закройте RoBots на этом компьютере и откройте снова.",
   "error.backend.mcpLocalServerOff":
     "На этом компьютере по адресу {address} не отвечает ни один сервер. Запустите сервер или включите его в приложении, которое его запускает, и повторите попытку.",
   "error.backend.mcpServerBlocked":
     "Этот компьютер заблокировал подключение к серверу. Проверьте брандмауэр или защитное ПО и повторите попытку.",
   "error.backend.mcpServerIncompatible":
     "По этому адресу что-то ответило, но не как сервер MCP через Streamable HTTP. Проверьте URL и обновите приложение, которое запускает сервер.",
+  "error.backend.mcpServerKeyNotAccepted": "Сервер не принял ключ API. Проверьте ключ и попробуйте ещё раз.",
   "error.backend.mcpRemoteBridge":
     "{reason} Эта команда запускает мост mcp-remote. Выберите вместо него Streamable HTTP с URL {url}, и RoBots выполнит вход.",
   "error.backend.oauthNotHttps": "Эндпоинт OAuth {origin} не использует https, поэтому учётные данные не отправлены.",
@@ -383,6 +417,12 @@ export const messages = {
   "error.backend.libraryFolderGone": "Папка не существует или уже удалена.",
   "error.backend.libraryFolderOtherAgent": "Файл можно поместить только в папку его агента.",
   "error.backend.libraryFolderMoveInvalid": "Эту папку нельзя туда переместить.",
+  "error.backend.dashboardCardLimit": "На Панели может быть только {limit} карточек.",
+  "error.backend.dashboardCardGone": "Карточка не существует или уже удалена.",
+  "error.backend.dashboardCardSize": "Карточка не может быть такого размера.",
+  "error.backend.dashboardChart": "Диаграмма на карточке недопустима.",
+  "error.backend.dashboardContent": "Заголовок или содержимое карточки пустые или слишком длинные.",
+  "error.backend.dashboardRefresh": "Для автоматического обновления нужны команда и интервал от 10 секунд до 1 дня.",
   "error.backend.workflowFolderLimit": "На сервере может быть не более {limit} папок рабочих процессов.",
   "error.backend.workflowFolderPlacementLimit": "В папках слишком много рабочих процессов.",
   "error.backend.sectionNameDuplicate": "Названия разделов должны быть уникальными.",
@@ -392,6 +432,8 @@ export const messages = {
   "error.backend.readBoundaryUnavailable": "Граница прочитанного больше недоступна.",
   "error.backend.sharedFileOutside": "Общий файл должен находиться внутри общего каталога.",
   "error.backend.sharedPathIsFolder": "Общий путь — это папка, а не файл.",
+  "error.backend.pathIsFolder":
+    "Эта ссылка ведёт на папку, а не на файл. Попросите агента дать ссылку на файл в этой папке.",
   "error.backend.sharedPathNotFile": "Общий путь не является файлом.",
   "error.backend.workspaceFileOutside":
     "Файл рабочего пространства должен находиться внутри рабочего пространства агента.",
@@ -453,6 +495,14 @@ export const messages = {
     "Сайт или прокси этого профиля браузера закрыл подключение без ответа, поэтому страница не открылась. Если не открывается ни один сайт, проверьте прокси профиля.",
   "error.backend.browserProxyComputerUnreachable":
     "Компьютер этого профиля не отвечает, поэтому страница не открылась.",
+  "error.backend.browserProxyMemberComputerOffline":
+    "Компьютер пользователя {name} не в сети, поэтому страница не открылась. Откройте RoBots на этом компьютере. Владелец или администратор также может переключить прокси этого профиля браузера на «Автоматически».",
+  "error.backend.browserProxyComputerOffline":
+    "Компьютер этого профиля не в сети, поэтому страница не открылась. Откройте RoBots на этом компьютере. Владелец или администратор также может переключить прокси этого профиля браузера на «Автоматически».",
+  "error.backend.browserProxyComputerSiteNotFound":
+    "Компьютер этого профиля не может найти этот сайт, поэтому страница не открылась. Проверьте адрес. Если не открывается ни один сайт, проверьте подключение этого компьютера к интернету.",
+  "error.backend.browserProxyComputerSiteNoAnswer":
+    "Этот сайт не отвечает компьютеру этого профиля, поэтому страница не открылась. Попробуйте позже. Если не открывается ни один сайт, проверьте подключение этого компьютера к интернету.",
   "error.backend.browserProxyComputerLocalAddress":
     "Компьютер, который использует этот профиль, открывает только общедоступные сайты. Он не открывает адреса в локальной сети, поэтому страница не открылась.",
   "error.backend.browserCertificateUntrusted":
@@ -482,6 +532,7 @@ export const messages = {
   "error.backend.mcpServerHttpCredentials": "Сервер ответил {status}. Проверьте API-ключ или другие учётные данные.",
   "error.backend.mcpServerHttpUrl":
     "Сервер ответил {status}. Проверьте URL. Ссылка может быть неверной, устаревшей или удалённой.",
+  "error.backend.mcpServerTemporaryFailure": "У {host} сейчас проблема. Повторите попытку через несколько минут.",
   "error.backend.mcpServerBearerKey":
     "Этот сервер использует ключ API, а не вход. В разделе «Заголовки» укажите ключ Authorization, а в значении — Bearer, пробел и ваш ключ API.",
   "error.backend.mcpSignInAppUrl": "Для приложения входа нужен правильный URL сервера.",
@@ -521,4 +572,15 @@ export const messages = {
   "error.backend.taskRemoteUnsupported": "Задачи доступны только для агентов на этом компьютере.",
   "error.backend.taskMessageFailed": "RoBots не удалось отправить сообщение задаче. Повторите попытку позже.",
   "error.backend.taskStartFailed": "RoBots не удалось запустить задачу. Выполните работу в этом ходе.",
+  "error.backend.uiBlockActionRunning": "RoBots ещё выполняет это действие. Дождитесь окончания.",
+  "error.backend.gmailDraftChanged":
+    "Черновик изменился после того, как RoBots его показал, поэтому он не отправлен. Попросите агента показать его снова.",
+  "error.backend.gmailSendFailed": "Gmail не отправил черновик: {reason}",
+  "error.backend.memorySourceSignedOut":
+    "Для этого агента не выполнен вход в {name}. Попросите пользователя снова войти в ваших настройках.",
+  "error.backend.webhookDomainInvalid": "Введите имя домена, например hooks.example.com.",
+  "error.backend.webhookDomainUnreachable":
+    "RoBots не удалось подключиться к https://{domain}. Проверьте DNS-запись и сертификат TLS, затем повторите попытку.",
+  "error.backend.webhookDomainNotForwarded":
+    "{domain} не отправляет запросы вебхуков без изменений на hooks.openbot.run. Проверьте прокси, затем повторите попытку.",
 } as const satisfies PartialTranslation<typeof source>;

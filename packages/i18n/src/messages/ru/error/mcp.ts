@@ -6,6 +6,8 @@ export const messages = {
   "error.mcp.redirectNotSignIn": "Этот адрес не относится ко входу.",
   "error.mcp.redirectRefused": "Вход отклонён. Вернитесь в RoBots и повторите попытку.",
   "error.mcp.redirectNoSignIn": "Этот вход больше не активен. Вернитесь в RoBots и начните вход заново.",
+  "error.mcp.redirectNotWaiting":
+    "RoBots на этом компьютере не ждёт этот вход. Если вы начали его в веб-приложении RoBots, в приложении на телефоне или на другом компьютере, скопируйте полный адрес этой страницы из адресной строки и вставьте его там в окне входа. Если вы начали его на этом компьютере, вернитесь в RoBots и начните вход заново.",
   "error.mcp.redirectSignedIn": "RoBots выполнил вход. Это окно можно закрыть.",
   "error.mcp.redirectNotSaved": "Вход не завершён. Вернитесь в RoBots, чтобы узнать причину.",
   "error.mcp.signInFileUnreadable": "Файл входа MCP не читается.",

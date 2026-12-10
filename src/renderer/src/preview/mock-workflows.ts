@@ -209,7 +209,7 @@ export function mockWorkflows(
         {
           nodeId: node.id,
           type,
-          nextDueAt: type === "schedule" && node.schedule ? nextDue(node) : null,
+          nextDueAt: type === "schedule" && node.schedule && !pausedIds.has(id) ? nextDue(node) : null,
           webhookUrl: type === "webhook" && webhooks.has(`${id}/${node.id}`) ? `${PREVIEW_HOOKS}/${node.id}` : null,
         },
       ];
@@ -487,6 +487,7 @@ export function mockWorkflows(
   const currentFolders = () => prunedWorkflowFolders(folders, new Set(records.keys()));
   return {
     folders: async () => structuredClone(currentFolders()),
+    setSpot: async () => undefined,
     folderAction: async (action) => {
       const current = currentFolders();
       const next = applyWorkflowFolderAction(current, action, { workflowIds: new Set(records.keys()) });

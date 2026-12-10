@@ -10,6 +10,9 @@ export const messages = {
   "status.messaging.noAgent":
     "아직 여기서 답변할 수 있는 에이전트가 없어요. RoBots에서 Slack Orchestrator를 추가하세요.",
   "status.messaging.delegated": "팀원이 작업 중이에요. 답변은 여기에 올라와요.",
+  "status.messaging.delegatedBehindOtherWork": "팀원이 지금 하는 작업을 마치면 시작해요. 답변은 여기에 올라와요.",
+  "status.messaging.delegatedTo": "팀원 {agent}이(가) 작업 중이에요. 답변은 여기에 올라와요.",
+  "status.messaging.delegatedToBusy": "팀원 {agent}이(가) 지금 하는 작업을 마치면 시작해요. 답변은 여기에 올라와요.",
   "status.messaging.stopped": "중지됨",
   "status.messaging.stop": "중지",
   "status.messaging.approvalTitle": "RoBots이 계속 진행하려면 승인이 필요해요.",
@@ -41,6 +44,16 @@ export const messages = {
     "RoBots이 이 채팅에 연결되었어요. {bot}을(를) 멘션하거나 RoBots의 메시지에 답장해서 에이전트에게 요청하세요.",
   "status.messaging.telegramNotLinked":
     "RoBots이 이 채팅에 연결되어 있지 않아요. 연결하려면 RoBots 앱을 열고 마켓플레이스 → 앱 → Telegram에서 '그룹에 추가' 또는 '1:1 채팅 열기'를 선택하세요.",
+  "status.messaging.telegramLinkTaken":
+    "다른 RoBots 계정이 이 채팅에 연결되어 있어요. 내 RoBots에 연결하려면 먼저 다른 계정에서 연결을 해제하세요: 마켓플레이스 → 앱 → Telegram → '연결 해제'.",
+  "status.messaging.telegramLinkLimit":
+    "이 RoBots 서버의 Telegram 채팅 수가 최대치에 도달했어요. 이 채팅을 연결하려면 RoBots에서 다른 채팅의 연결을 해제하세요: 마켓플레이스 → 앱 → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "이 링크는 만료되었거나 이미 사용되었어요. RoBots에서 마켓플레이스 → 앱 → Telegram으로 이동해 '1:1 채팅 열기' 또는 '그룹에 추가'를 다시 선택하세요.",
+  "status.messaging.telegramLinkFailed":
+    "RoBots이 이 채팅을 연결하지 못했어요. 몇 분 기다린 다음 RoBots에서 마켓플레이스 → 앱 → Telegram으로 이동해 '그룹에 추가' 또는 '1:1 채팅 열기'를 다시 선택하세요.",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots이 이 그룹을 연결하지 못했어요. 가능한 원인: 링크가 만료되었거나, RoBots 서버의 채팅 수가 최대치에 도달했거나, 다른 RoBots 계정이 이 그룹에 연결되어 있어요. RoBots에서 마켓플레이스 → 앱 → Telegram으로 이동해 '그룹에 추가'를 다시 선택하세요.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Telegram에서 답변하고 팀에 요청해요",
   "status.messaging.whatsappNoAgent":
@@ -54,7 +67,7 @@ export const messages = {
   "status.messaging.whatsappWelcomeOwn":
     "👋 *RoBots이 연결되었습니다*\n\n여기에 써서 에이전트에게 요청하세요. WhatsApp Orchestrator가 답하거나 알맞은 에이전트에게 작업을 넘깁니다.\n\n요청을 중지하려면 *stop*을 보내세요.",
   "status.messaging.whatsappWelcomeDedicated":
-    "👋 *RoBots이 연결되었습니다*\n\nOpenBot에서 허용한 사람은 이제 이 번호로 쓸 수 있습니다. 새로운 사람은 코드를 받습니다. RoBots의 요청에서 승인하세요.\n\n요청을 중지하려면 *stop*을 보내세요.",
+    "👋 *RoBots이 연결되었습니다*\n\nRoBots에서 허용한 사람은 이제 이 번호로 쓸 수 있습니다. 새로운 사람은 코드를 받습니다. RoBots의 요청에서 승인하세요.\n\n요청을 중지하려면 *stop*을 보내세요.",
   "status.messaging.whatsappOtherOpenBot":
     "이 WhatsApp 번호에 다른 RoBots도 연결되어 있어 답변이 두 개 올 수 있습니다. 해결하려면 휴대폰의 WhatsApp에서 ‘연결된 기기’를 열고 사용하지 않는 RoBots을 로그아웃하세요.",
   "status.messaging.whatsappPaused":

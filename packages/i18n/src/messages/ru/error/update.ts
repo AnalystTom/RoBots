@@ -6,12 +6,18 @@ export const messages = {
   "error.update.notReady": "Обновление не готово к установке.",
   "error.update.restartFailed": "RoBots не смог перезапуститься для установки обновления.",
   "error.update.downloadStalled": "Загрузка обновления перестала отвечать. Повторите попытку.",
+  "error.update.downloadStopped":
+    "Загрузка обновления остановилась. Проверьте подключение к интернету и повторите попытку.",
   "error.update.installFailed":
     "Не удалось установить обновление. Закройте и снова откройте RoBots, затем повторите попытку.",
   "error.update.notInstalled": "Последний перезапуск не установил обновление. Перезапустите, чтобы повторить попытку.",
+  "error.update.notInstalledAgain":
+    "Обновление снова не установилось. Перезапустите, чтобы открыть страницу загрузки, и установите RoBots оттуда.",
+  "error.update.needsAdministrator":
+    "RoBots не смог сам установить обновление, потому что macOS запрашивает пароль администратора для замены RoBots. Нажмите «Перезапустить» на этом компьютере, затем введите пароль.",
   "error.update.downloadFailed": "Не удалось загрузить обновление. Повторите попытку.",
   "error.update.signatureNotConfirmed":
-    "RoBots не удалось проверить обновление. Повторите попытку. Если ошибка повторяется, скачайте RoBots на github.com/AnalystTom/robots-openbot/releases.",
+    "RoBots не удалось проверить обновление. Повторите попытку. Если ошибка повторяется, скачайте RoBots на github.com/AnalystTom/RoBots/releases.",
   "error.update.checkFailed": "Не удалось проверить обновления. Повторите попытку.",
   "error.update.checkStalled": "Проверка обновлений перестала отвечать. Повторите попытку.",
   "error.update.checkOffline":

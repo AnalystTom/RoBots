@@ -71,12 +71,13 @@ const COMPUTER_STEP: DownloadStep = {
   text: "Install RoBots on the Mac, Windows or Linux computer that runs your agents, and sign in to your RoBots account.",
 };
 const GENERATE_CODE_STEP: DownloadStep = {
-  text: "On the computer, open Settings, then Mobile Connect, and select Generate QR code. The code expires after two minutes and works for one sign-in.",
+  text: "On the computer, open Settings, then Mobile Connect, and select Add phone, then Yes, sign in. The code expires after two minutes and works for one sign-in.",
 };
 const PHONE_NOTES = [
   "Your chats and files stay on the computer that runs your agents. The phone connects to it over an encrypted connection, directly between your devices when it can, and no cloud stores your chats or files.",
   "You set up no VPN or tunnel. Remote access needs a RoBots account.",
   "The computer must be on and running RoBots for the phone to reach your agents.",
+  "If you use RoBots in a browser or on a server, choose Continue with email in the phone app and use the email of your RoBots account. The phone then shows the servers of your account.",
   "To remove a phone, open Settings, then Mobile Connect, on the computer and disconnect it. Its access stops at once.",
 ];
 const PHONE_COMPUTER_QUESTION: LandingQuestion = {
@@ -298,7 +299,7 @@ export const DOWNLOAD_PAGES: Record<DownloadPagePlatform, DownloadPageContent> =
         steps: [
           {
             text: "On Ubuntu 24.04 or 26.04 with systemd, install RoBots as an always-on server of your account, then sign in with an email code:",
-            code: "curl -fsSL https://raw.githubusercontent.com/AnalystTom/robots-openbot/main/scripts/install-server.sh | sudo bash\nsudo openbot login",
+            code: "curl -fsSL https://raw.githubusercontent.com/AnalystTom/RoBots/main/scripts/install-server.sh | sudo bash\nsudo openbot login",
           },
           { text: "Then use it from the desktop app, the mobile app or openbot.run/app." },
         ],

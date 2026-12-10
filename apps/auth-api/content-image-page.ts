@@ -1,31 +1,53 @@
-import { ROBOTS_COLORS, ROBOTS_MARK, ROBOTS_MARK_SIZE } from "@openbot/brand/robots-mark";
 import { getShaderColorFromString, meshGradientFragmentShader, ShaderMount } from "@paper-design/shaders";
-import type { ContentImageJob, ContentImageLockup, ContentImageMark } from "./content-images";
-import { RIVAL_MARK_SHAPES, type RivalMarkName } from "./src/components/compare/rival-mark-shapes";
+import { drawFeltBackground, drawFeltLockup, drawFeltMarkRow } from "./content-image-felt";
+import { drawHeadline, drawIllustration } from "./content-image-headline";
+import { drawMark, FONT_FAMILY, roundedRect } from "./content-image-marks";
+import type { ContentImageJob, ContentImageLockup, ContentImageMark, ContentImageRenderJob } from "./content-images";
 import { articleGradient, articleGradientUniforms } from "./src/lib/article-gradient";
 
 declare global {
   interface Window {
-    openBotContentImage?: { render: (job: ContentImageJob) => Promise<string> };
+    openBotContentImage?: { render: (job: ContentImageRenderJob) => Promise<string> };
   }
 }
 
 const SCRIM_COLOR = "26, 26, 26";
 const TITLE_MAX_LINES = 3;
 const TITLE_MAX_LINES_WITH_LOCKUP = 2;
-const LOGO_CORNER_RATIO = 50 / 240;
-const LOGO_MARK_SCALE = 0.72;
-const FONT_FAMILY = '"Inter Variable", Inter, system-ui, sans-serif';
 
 window.openBotContentImage = { render: renderContentImage };
 
 const WEBP_QUALITY = 0.9;
 
-async function renderContentImage(job: ContentImageJob): Promise<string> {
+async function renderContentImage(job: ContentImageRenderJob): Promise<string> {
+  const canvas = document.createElement("canvas");
+  canvas.width = job.width;
+  canvas.height = job.height;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Paper shaders: a 2D canvas context is not available.");
+
+  await drawBackground(context, job);
+  if (job.title && job.withTitle) drawForeground(context, job);
+
+  return job.fileName.endsWith(".webp") ? canvas.toDataURL("image/webp", WEBP_QUALITY) : canvas.toDataURL("image/png");
+}
+
+async function drawBackground(context: CanvasRenderingContext2D, job: ContentImageRenderJob): Promise<void> {
+  if (!job.backgroundUrl) await drawGradient(context, job);
+  else if (job.layout === "headline") await drawIllustration(context, job, job.backgroundUrl);
+  else await drawFeltBackground(context, job, job.backgroundUrl);
+}
+
+function drawForeground(context: CanvasRenderingContext2D, job: ContentImageJob): void {
+  if (job.layout === "centered") drawCentredMarks(context, job);
+  else if (job.layout === "headline" && job.headline) drawHeadline(context, job, job.headline);
+  else drawTitledCard(context, job);
+}
+
+async function drawGradient(context: CanvasRenderingContext2D, job: ContentImageJob): Promise<void> {
   const host = document.createElement("div");
   host.style.cssText = `position:fixed;left:0;top:0;width:${job.width}px;height:${job.height}px;`;
   document.body.append(host);
-
   const gradient = articleGradient(job.title);
   const mount = new ShaderMount(
     host,
@@ -35,32 +57,26 @@ async function renderContentImage(job: ContentImageJob): Promise<string> {
     0,
     gradient.frame,
   );
-
   try {
     await waitForCanvas(mount.canvasElement);
     mount.setFrame(gradient.frame);
-
-    const canvas = document.createElement("canvas");
-    canvas.width = job.width;
-    canvas.height = job.height;
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Paper shaders: a 2D canvas context is not available.");
-
     context.drawImage(mount.canvasElement, 0, 0, job.width, job.height);
-    if (job.title && job.withTitle) {
-      drawScrim(context, job);
-      if (job.lockup) drawLockup(context, job, job.lockup);
-      else if (job.markRow) drawMarkRow(context, job, job.markRow);
-      drawTitle(context, job);
-    }
-
-    return job.fileName.endsWith(".webp")
-      ? canvas.toDataURL("image/webp", WEBP_QUALITY)
-      : canvas.toDataURL("image/png");
   } finally {
     mount.dispose();
     host.remove();
   }
+}
+
+function drawCentredMarks(context: CanvasRenderingContext2D, job: ContentImageJob): void {
+  if (job.lockup) drawFeltLockup(context, job, job.lockup.left?.mark ?? "openbot", job.lockup.rivalMark);
+  else if (job.markRow) drawFeltMarkRow(context, job, job.markRow);
+}
+
+function drawTitledCard(context: CanvasRenderingContext2D, job: ContentImageJob): void {
+  drawScrim(context, job);
+  if (job.lockup) drawLockup(context, job, job.lockup);
+  else if (job.markRow) drawMarkRow(context, job, job.markRow);
+  drawTitle(context, job);
 }
 
 const CANVAS_TIMEOUT_MS = 10_000;
@@ -206,77 +222,6 @@ function drawPlate(
   context.lineWidth = 1.5;
   context.stroke();
   context.restore();
-}
-
-function drawMark(context: CanvasRenderingContext2D, mark: ContentImageMark, x: number, y: number, size: number): void {
-  if (mark === "openbot") drawRobotsMark(context, x, y, size);
-  else drawRivalMark(context, mark, x, y, size);
-}
-
-function drawRobotsMark(context: CanvasRenderingContext2D, x: number, y: number, size: number): void {
-  const { antennaStem, antennaBall, head, face, leftEye, rightEye } = ROBOTS_MARK;
-  context.save();
-  context.translate(x, y);
-  roundedRect(context, 0, 0, size, size, size * LOGO_CORNER_RATIO);
-  context.fillStyle = ROBOTS_COLORS.panel;
-  context.fill();
-  const scale = (size * LOGO_MARK_SCALE) / ROBOTS_MARK_SIZE;
-  const offset = (size - ROBOTS_MARK_SIZE * scale) / 2;
-  context.translate(offset, offset);
-  context.scale(scale, scale);
-  roundedRect(context, antennaStem.x, antennaStem.y, antennaStem.width, antennaStem.height, antennaStem.rx);
-  context.fillStyle = ROBOTS_COLORS.antennaStem;
-  context.fill();
-  fillCircle(context, antennaBall.cx, antennaBall.cy, antennaBall.r, ROBOTS_COLORS.antennaBall);
-  roundedRect(context, head.x, head.y, head.width, head.height, head.rx);
-  context.fillStyle = ROBOTS_COLORS.head;
-  context.fill();
-  context.strokeStyle = ROBOTS_COLORS.headStroke;
-  context.lineWidth = head.strokeWidth;
-  context.stroke();
-  roundedRect(context, face.x, face.y, face.width, face.height, face.rx);
-  context.fillStyle = ROBOTS_COLORS.face;
-  context.fill();
-  fillCircle(context, leftEye.cx, leftEye.cy, leftEye.r, ROBOTS_COLORS.eye);
-  fillCircle(context, rightEye.cx, rightEye.cy, rightEye.r, ROBOTS_COLORS.eye);
-  context.restore();
-}
-
-function fillCircle(context: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string): void {
-  context.beginPath();
-  context.arc(x, y, radius, 0, Math.PI * 2);
-  context.fillStyle = color;
-  context.fill();
-}
-
-function drawRivalMark(
-  context: CanvasRenderingContext2D,
-  mark: RivalMarkName,
-  x: number,
-  y: number,
-  size: number,
-): void {
-  const shape = RIVAL_MARK_SHAPES[mark];
-  const [minX, minY, boxWidth, boxHeight] = shape.viewBox;
-  context.save();
-  context.translate(x, y);
-  context.scale(size / boxWidth, size / boxHeight);
-  context.translate(-minX, -minY);
-  context.fillStyle = "#ffffff";
-  context.fill(new Path2D(shape.path), shape.fillRule ?? "evenodd");
-  context.restore();
-}
-
-function roundedRect(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-): void {
-  context.beginPath();
-  context.roundRect(x, y, width, height, radius);
 }
 
 function wrapText(context: CanvasRenderingContext2D, text: string, maxWidth: number, maxLines: number): string[] {

@@ -6,13 +6,19 @@ export const messages = {
   "error.update.notReady": "Er is geen update klaar om te installeren.",
   "error.update.restartFailed": "RoBots kon niet herstarten om de update te installeren.",
   "error.update.downloadStalled": "De download van de update reageert niet meer. Probeer het opnieuw.",
+  "error.update.downloadStopped":
+    "De download van de update is gestopt. Controleer de internetverbinding en probeer het opnieuw.",
   "error.update.installFailed":
     "Kan de update niet installeren. Stop RoBots, open het opnieuw en probeer het nog eens.",
   "error.update.notInstalled":
     "Bij de laatste herstart is de update niet geïnstalleerd. Start opnieuw om het nog eens te proberen.",
+  "error.update.notInstalledAgain":
+    "De update is opnieuw niet geïnstalleerd. Start opnieuw om de downloadpagina te openen en installeer RoBots vanaf daar.",
+  "error.update.needsAdministrator":
+    "RoBots kon de update niet zelf installeren, omdat macOS om een beheerderswachtwoord vraagt om RoBots te vervangen. Klik op deze computer op Herstarten en voer dan het wachtwoord in.",
   "error.update.downloadFailed": "Kan de update niet downloaden. Probeer het opnieuw.",
   "error.update.signatureNotConfirmed":
-    "RoBots kan de update niet verifiëren. Probeer het opnieuw. Blijft deze fout terugkomen, download RoBots dan via github.com/AnalystTom/robots-openbot/releases.",
+    "RoBots kan de update niet verifiëren. Probeer het opnieuw. Blijft deze fout terugkomen, download RoBots dan via github.com/AnalystTom/RoBots/releases.",
   "error.update.checkFailed": "Kan niet controleren op updates. Probeer het opnieuw.",
   "error.update.checkStalled": "De controle op updates reageert niet meer. Probeer het opnieuw.",
   "error.update.checkOffline":

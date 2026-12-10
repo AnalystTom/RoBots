@@ -9,6 +9,9 @@ export const messages = {
   "status.messaging.noAnswer": "انتهى RoBots دون إجابة مكتوبة.",
   "status.messaging.noAgent": "لا يوجد وكيل يستطيع الإجابة هنا بعد. أضف Slack Orchestrator في RoBots.",
   "status.messaging.delegated": "يعمل زميل على ذلك. ستصل الإجابة هنا.",
+  "status.messaging.delegatedBehindOtherWork": "سيبدأ زميل العمل على ذلك بعد إنهاء عمله الحالي. ستصل الإجابة هنا.",
+  "status.messaging.delegatedTo": "يعمل زميل العمل {agent} على ذلك. ستصل الإجابة هنا.",
+  "status.messaging.delegatedToBusy": "سيبدأ زميل العمل {agent} العمل على ذلك بعد إنهاء عمله الحالي. ستصل الإجابة هنا.",
   "status.messaging.stopped": "تم الإيقاف.",
   "status.messaging.stop": "إيقاف",
   "status.messaging.approvalTitle": "يطلب RoBots الموافقة للمتابعة.",
@@ -38,6 +41,16 @@ export const messages = {
   "status.messaging.telegramLinked": "RoBots متصل بهذه الدردشة. اذكر {bot} أو ردّ على رسالة من RoBots لسؤال الوكلاء.",
   "status.messaging.telegramNotLinked":
     "RoBots غير متصل بهذه الدردشة. لربطه، افتح تطبيق RoBots وانتقل إلى المتجر ← التطبيقات ← Telegram، ثم اختر «إضافة إلى مجموعة» أو «فتح دردشة مباشرة».",
+  "status.messaging.telegramLinkTaken":
+    "حساب RoBots آخر متصل بهذه الدردشة. لربطها بحسابك في RoBots، اقطع الاتصال أولًا في الحساب الآخر: المتجر ← التطبيقات ← Telegram ← «قطع الاتصال».",
+  "status.messaging.telegramLinkLimit":
+    "وصل خادم RoBots هذا إلى الحد الأقصى لدردشات Telegram. لربط هذه الدردشة، اقطع الاتصال بدردشة أخرى في RoBots: المتجر ← التطبيقات ← Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "انتهت صلاحية هذا الرابط أو سبق استخدامه. في RoBots، انتقل إلى المتجر ← التطبيقات ← Telegram واختر «فتح دردشة مباشرة» أو «إضافة إلى مجموعة» مرة أخرى.",
+  "status.messaging.telegramLinkFailed":
+    "تعذّر على RoBots ربط هذه الدردشة. انتظر بضع دقائق، ثم في RoBots انتقل إلى المتجر ← التطبيقات ← Telegram واختر «إضافة إلى مجموعة» أو «فتح دردشة مباشرة» مرة أخرى.",
+  "status.messaging.telegramLinkRefusedGroup":
+    "تعذّر على RoBots ربط هذه المجموعة. الأسباب المحتملة: انتهت صلاحية الرابط، أو وصل خادم RoBots إلى الحد الأقصى للدردشات، أو أن حساب RoBots آخر متصل بهذه المجموعة. في RoBots، انتقل إلى المتجر ← التطبيقات ← Telegram واختر «إضافة إلى مجموعة» مرة أخرى.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "يجيب في Telegram ويسأل الفريق",
   "status.messaging.whatsappNoAgent": "لا يوجد وكيل يستطيع الإجابة هنا بعد. أضف WhatsApp Orchestrator في RoBots.",

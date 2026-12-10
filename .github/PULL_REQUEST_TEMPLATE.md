@@ -1,6 +1,6 @@
 ## Linked issue
 
-<!-- `Closes #123`. A new feature or a change to how RoBots works needs an issue with the `approved` label first: see https://github.com/AnalystTom/robots-openbot/blob/main/CONTRIBUTING.md#what-you-can-send -->
+<!-- `Closes #123`. A new feature or a change to how RoBots works needs an issue with the `approved` label first: see https://github.com/AnalystTom/RoBots/blob/main/CONTRIBUTING.md#what-you-can-send -->
 
 ## Type of change
 

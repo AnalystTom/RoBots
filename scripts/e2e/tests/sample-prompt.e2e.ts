@@ -76,8 +76,10 @@ async function onboard(page: Page, email: string) {
   await page.getByRole("button", { name: "Continue", exact: true }).click();
   await signIn(page, email);
   const telemetry = page.getByRole("checkbox", { name: "Help make RoBots better" });
-  if (await telemetry.isChecked()) await telemetry.uncheck();
-  await page.getByRole("button", { name: "Use my AI subscription" }).click();
+  const usePlan = page.getByRole("button", { name: "Use my AI subscription" });
+  await usePlan.waitFor();
+  if ((await telemetry.isVisible()) && (await telemetry.isChecked())) await telemetry.uncheck();
+  await usePlan.click();
   await page.getByRole("button", { name: "Open RoBots" }).click();
 }
 

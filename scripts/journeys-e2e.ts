@@ -142,14 +142,23 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
         if (status !== 0) throw new Error("The sample prompt journeys did not pass.");
         return;
       }
-      await firstChat(page);
-      passed.push("desktop onboarding and first agent chat");
+      const step = async (name: string, run: () => Promise<void>) => {
+        try {
+          await run();
+          passed.push(name);
+        } catch (error) {
+          await page
+            .screenshot({ path: join(output, `desktop-failed-${passed.length + 1}.png`) })
+            .catch(() => undefined);
+          throw error;
+        }
+      };
+      await step("desktop onboarding and first agent chat", () => firstChat(page));
       const runtimeNotices = page.getByRole("listitem").filter({ hasText: "RoBots could not download" });
       for (const notice of (await runtimeNotices.all()).reverse()) {
         await notice.getByRole("button", { name: "Close notification", exact: true }).press("Enter");
       }
-      await createRoutine(page);
-      passed.push("desktop creates a routine");
+      await step("desktop creates a routine", () => createRoutine(page));
     } finally {
       await browser.close();
     }

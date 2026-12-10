@@ -1,5 +1,5 @@
-import { existsSync } from "node:fs";
-import { mkdir, mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
+import { closeSync, existsSync, openSync } from "node:fs";
+import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,12 +49,19 @@ function isolatedEnvironment(home: string, origin: string, fake: Record<string, 
     XDG_DATA_HOME: join(home, ".local/share"),
     XDG_CACHE_HOME: join(home, ".cache"),
     XDG_STATE_HOME: join(home, ".local/state"),
+    PATH: "/usr/bin:/bin",
     SHELL: "/bin/false",
     OPENBOT_AUTH_API_URL: origin,
   };
 }
 
-async function withApp<T>(executable: string, env: NodeJS.ProcessEnv, use: (page: Page) => Promise<T>): Promise<T> {
+async function withApp<T>(
+  executable: string,
+  env: NodeJS.ProcessEnv,
+  logPath: string,
+  use: (page: Page) => Promise<T>,
+): Promise<T> {
+  const log = openSync(logPath, "w");
   const port = availablePort();
   const endpoint = `http://127.0.0.1:${port}`;
   const app = start(
@@ -67,7 +74,7 @@ async function withApp<T>(executable: string, env: NodeJS.ProcessEnv, use: (page
       `--remote-debugging-port=${port}`,
       "--remote-debugging-address=127.0.0.1",
     ],
-    { env },
+    { env, stdio: ["ignore", log, log] },
   );
   let browser: Browser | null = null;
   try {
@@ -79,19 +86,31 @@ async function withApp<T>(executable: string, env: NodeJS.ProcessEnv, use: (page
     const page = devBrowserPages(browser).find((candidate) => isMainWindow(candidate.url()));
     if (!page) throw new Error("Playwright did not attach to the RoBots main window.");
     page.setDefaultTimeout(60_000);
+    await page.setViewportSize({ width: 1280, height: 800 });
     return await use(page);
   } finally {
     await browser?.close().catch(() => undefined);
     app.child.kill("SIGTERM");
     await app.exit;
+    closeSync(log);
   }
 }
 
 async function openAgent(page: Page): Promise<void> {
-  const composer = page.getByRole("textbox", { name: `Message ${AGENT}` });
-  if (await composer.isVisible().catch(() => false)) return;
-  await page.getByRole("button", { name: AGENT }).first().click();
-  await composer.waitFor();
+  await page.getByRole("textbox", { name: `Message ${AGENT}` }).waitFor();
+}
+
+async function dismissWhatsNew(page: Page): Promise<string> {
+  const dialog = page.getByRole("dialog").filter({ hasText: /What.s new in RoBots/u });
+  await dialog.waitFor();
+  const updated =
+    (await dialog
+      .getByText(/^Updated from /u)
+      .first()
+      .textContent()) ?? "";
+  await dialog.getByRole("button", { name: "Got it", exact: true }).click();
+  await dialog.waitFor({ state: "hidden" });
+  return `"What's new" shows "${updated.trim()}"`;
 }
 
 function conversation(page: Page) {
@@ -141,15 +160,30 @@ async function main(): Promise<void> {
     const profile = join(home, ".config", "RoBots");
     const run = async (name: string, executable: string, check: (page: Page) => Promise<string>) => {
       const screenshot = join(output, `${steps.length + 1}-${name}.png`);
+      const logPath = join(output, `${steps.length + 1}-${name}.log`);
       try {
-        const detail = await withApp(executable, env, async (page) => {
-          const result = await check(page);
-          await page.screenshot({ path: screenshot });
-          return result;
+        const detail = await withApp(executable, env, logPath, async (page) => {
+          try {
+            return await check(page);
+          } finally {
+            await page.screenshot({ path: screenshot }).catch(() => undefined);
+            const text = await page
+              .evaluate(
+                () =>
+                  `${window.innerWidth}x${window.innerHeight} ${document.visibilityState}\n${document.body.innerText}`,
+              )
+              .catch(() => "");
+            await writeFile(screenshot.replace(/\.png$/u, ".txt"), text);
+          }
         });
         steps.push({ name, passed: true, detail, screenshot });
       } catch (error) {
-        steps.push({ name, passed: false, detail: error instanceof Error ? error.message : String(error), screenshot });
+        const message = error instanceof Error ? error.message : String(error);
+        const startFailure = (await readFile(logPath, "utf8").catch(() => "")).match(
+          /failed to start: (\{.*?"message":"([^"]*)")/u,
+        )?.[2];
+        const detail = startFailure ? `${message} The app said: ${startFailure}` : message;
+        steps.push({ name, passed: false, detail, screenshot });
       }
       process.stdout.write(`${steps.at(-1)?.passed ? "PASS" : "FAIL"} ${name}: ${steps.at(-1)?.detail}\n`);
     };
@@ -160,10 +194,11 @@ async function main(): Promise<void> {
     });
     const profileFiles = existsSync(profile) ? (await readdir(profile)).sort() : [];
     await run("candidate-upgrade", candidateExecutable, async (page) => {
+      const notice = await dismissWhatsNew(page);
       const session = await signedIn(page);
       const history = await expectHistory(page, [FIRST_MESSAGE]);
       const reply = await sendUpgradeMessage(page);
-      return `${session}; ${history}; ${reply}`;
+      return `${notice}; ${session}; ${history}; ${reply}`;
     });
     await run("candidate-restart", candidateExecutable, async (page) => {
       const session = await signedIn(page);

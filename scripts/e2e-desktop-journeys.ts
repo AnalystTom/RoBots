@@ -15,8 +15,10 @@ export async function firstChat(page: Page): Promise<void> {
   await page.getByRole("textbox", { name: "One-time code" }).fill(code);
 
   const telemetry = page.getByRole("checkbox", { name: "Help make RoBots better" });
-  if (await telemetry.isChecked()) await telemetry.uncheck();
-  await page.getByRole("button", { name: "Use my AI subscription" }).click();
+  const usePlan = page.getByRole("button", { name: "Use my AI subscription" });
+  await usePlan.waitFor();
+  if ((await telemetry.isVisible()) && (await telemetry.isChecked())) await telemetry.uncheck();
+  await usePlan.click();
   await page.getByRole("button", { name: "Open RoBots" }).click();
   await page.getByRole("textbox", { name: "Name", exact: true }).fill(agent);
   await page.getByRole("button", { name: "Create agent", exact: true }).click();

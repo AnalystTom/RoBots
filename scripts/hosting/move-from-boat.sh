@@ -883,7 +883,6 @@ add_node_command() {
   # shellcheck disable=SC2016
   runuser -u "$SERVICE_USER" -- bash -c 'umask 022 && cat >"$1" && chmod 0755 "$1"' _ "$node" <<'EOF'
 #!/bin/bash
-# The move from boat added this command. It starts the Bun of RoBots as Node.
 bun=$(printf '%s\n' "$HOME"/.config/OpenBot/provider-runtimes/bun/*/*/bin/bun | sort -V | tail -n 1)
 if [ ! -x "$bun" ]; then
   echo "node: RoBots has not downloaded Bun. RoBots downloads it when an MCP server is on." >&2

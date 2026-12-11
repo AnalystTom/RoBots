@@ -6,6 +6,8 @@ export const messages = {
   "error.mcp.redirectNotSignIn": "该地址不属于任何登录流程。",
   "error.mcp.redirectRefused": "登录被拒绝，请返回 RoBots 重试。",
   "error.mcp.redirectNoSignIn": "此登录已失效。请返回 RoBots，重新开始登录。",
+  "error.mcp.redirectNotWaiting":
+    "这台电脑上的 RoBots 没有在等待此登录。如果你是在 RoBots 网页版、手机应用或另一台电脑上开始的，请从地址栏复制此页面的完整地址，并粘贴到那里的登录窗口中。如果你是在这台电脑上开始的，请返回 RoBots，重新开始登录。",
   "error.mcp.redirectSignedIn": "RoBots 已登录，你可以关闭该窗口。",
   "error.mcp.redirectNotSaved": "登录未完成。请返回 RoBots 查看原因。",
   "error.mcp.signInFileUnreadable": "MCP 登录文件无法读取。",

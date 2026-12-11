@@ -218,7 +218,7 @@ function FeedbackSentStory(props: { withdrawn: boolean; result?: WithdrawFeedbac
             messageId: "feedback-card",
             title: "The chat stops scrolling after a long reply",
             number: 5712,
-            url: "https://github.com/AnalystTom/robots-openbot/issues/5712",
+            url: "https://github.com/AnalystTom/RoBots/issues/5712",
             withdrawn: props.withdrawn,
             timestamp: "2026-11-08T10:02:00.000Z",
           }}

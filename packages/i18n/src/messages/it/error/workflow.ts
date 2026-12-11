@@ -16,6 +16,8 @@ export const messages = {
     "Questo flusso di lavoro ha passaggi di una versione più recente di RoBots. Aggiorna RoBots per modificarlo.",
   "error.workflow.nodeUnsupported":
     "Questa versione di RoBots non può ancora eseguire passaggi di immagine, file e messaggio.",
+  "error.workflow.approvalAlone":
+    "Un passaggio di approvazione non può essere eseguito da solo. Esegui il workflow, o eseguilo da questo passaggio.",
   "error.workflow.interrupted": "RoBots si è fermato durante questo passaggio. Eseguilo di nuovo.",
   "error.workflow.agentMissing": "Scegli un agente per questo passaggio.",
   "error.workflow.handoffFailed": "RoBots non è riuscito a inviare questo passaggio al suo agente.",
@@ -68,6 +70,8 @@ export const messages = {
   "error.workflow.mediaNotMade": "Il modello non ha creato l’immagine o il video. Ha risposto: {answer}",
   "error.workflow.pictureMissing": "L’immagine non è più sul server. Inviala di nuovo.",
   "error.workflow.pictureType": "Usa un’immagine PNG, JPEG o WebP.",
+  "error.workflow.assetType":
+    "Usa un’immagine PNG, JPEG o WebP, un video MP4 o MOV, oppure un file audio MP3, M4A, WAV, AAC, OGG o FLAC.",
   "error.workflow.mediaInputMissing":
     "Un’immagine di un passaggio precedente non è disponibile. Esegui di nuovo quel passaggio.",
   "error.workflow.mediaEmptyRequest":

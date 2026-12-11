@@ -7,8 +7,8 @@ export const UPSTREAM_NAME = "OpenBot";
 export const BRAND_NAME = "RoBots";
 export const UPSTREAM_REPOSITORY = /nightly-labs\/openbot(?!\w)/;
 const UPSTREAM_IMAGE = /ghcr\.io\/nightly-labs\/openbot(?![\w-])/g;
-export const ROBOTS_REPOSITORY = "AnalystTom/robots-openbot";
-export const ROBOTS_IMAGE = "ghcr.io/analysttom/robots-openbot";
+export const ROBOTS_REPOSITORY = "AnalystTom/RoBots";
+export const ROBOTS_IMAGE = "ghcr.io/analysttom/robots";
 
 export function robotsRepositoryUrls(text: string): string {
   return text
@@ -66,12 +66,16 @@ function isProseMention(text: string, index: number, style: TextStyle): boolean 
   const end = index + UPSTREAM_NAME.length;
   const after = text[end] ?? "";
   if (before === "-" && !HEBREW_LETTER.test(text[index - 2] ?? "")) return false;
-  if (before !== "-" && WORD_OR_PATH.test(before)) return false;
+  if (before !== "-" && WORD_OR_PATH.test(before) && !isEscapedBreak(text, index - 2)) return false;
   if (WORD_OR_JOINER.test(after) && !(style === "prose" && isCompoundWord(text, end))) return false;
-  if (after === "\\" && !ESCAPED_PUNCTUATION.test(text[end + 1] ?? "")) return false;
+  if (after === "\\" && !ESCAPED_PUNCTUATION.test(text[end + 1] ?? "") && !isEscapedBreak(text, end)) return false;
   if (after === "." && /[A-Za-z0-9]/.test(text[end + 1] ?? "")) return false;
   if (style === "code" && (isBareLiteral(before, after) || isCommentLine(text, index))) return false;
   return !KEPT_PHRASES.some((phrase) => text.startsWith(phrase, end));
+}
+
+function isEscapedBreak(text: string, slash: number): boolean {
+  return text[slash] === "\\" && text[slash - 1] !== "\\" && (text[slash + 1] === "n" || text[slash + 1] === "t");
 }
 
 function isCompoundWord(text: string, end: number): boolean {

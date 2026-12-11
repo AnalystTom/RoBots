@@ -1,0 +1,81 @@
+{
+  "previous": "squashfs-root",
+  "candidate": "linux-unpacked",
+  "configFolders": ["OpenBot", "opencode", "pulse"],
+  "profileFiles": [
+    "Cache",
+    "Code Cache",
+    "Crashpad",
+    "DIPS",
+    "DawnGraphiteCache",
+    "DawnWebGPUCache",
+    "DevToolsActivePort",
+    "Dictionaries",
+    "Extension State",
+    "GPUCache",
+    "GPUPersistentCache",
+    "IndexedDB",
+    "Local State",
+    "Local Storage",
+    "Network Persistent State",
+    "Partitions",
+    "Preferences",
+    "Session Storage",
+    "Shared Dictionary",
+    "Trust Tokens",
+    "Trust Tokens-journal",
+    "WebStorage",
+    "agent-duplications",
+    "agent-profile-creations",
+    "attachment-drafts",
+    "avatars",
+    "blob_storage",
+    "declarative_performance_observer.db",
+    "declarative_performance_observer.db-journal",
+    "logs",
+    "openbot-analytics-install-id-v1.json",
+    "openbot-analytics-preference-v1.json",
+    "openbot-browser-state-v1.json",
+    "openbot-central-auth-v1.bin",
+    "openbot-error-reports-v1.json",
+    "openbot-main-window-state-v1.json",
+    "openbot-remote-servers-v1.json",
+    "openbot-resource-summary-v1.json",
+    "openbot-run-marker-v1.json",
+    "openbot-setup-v2.json",
+    "openbot-start-attempts-v1.json",
+    "openbot.db",
+    "provider-runtimes",
+    "provider-state",
+    "provider-toolsets",
+    "secret-storage.key",
+    "startup-history.json",
+    "themes"
+  ],
+  "steps": [
+    {
+      "name": "previous-first-run",
+      "passed": true,
+      "detail": "signed in, created the agent, first reply arrived",
+      "screenshot": "1-previous-first-run.png"
+    },
+    {
+      "name": "candidate-upgrade",
+      "passed": true,
+      "detail": "\"What's new\" shows \"Updated from 0.79.0 to 0.87.0 · December 8, 2026\"; no onboarding and no sign-in prompt; agent \"Test Agent\" shows 1 sent messages and 2 replies; new reply arrived (2 -> 3 replies)",
+      "screenshot": "2-candidate-upgrade.png"
+    },
+    {
+      "name": "candidate-restart",
+      "passed": true,
+      "detail": "no onboarding and no sign-in prompt; agent \"Test Agent\" shows 2 sent messages and 3 replies",
+      "screenshot": "3-candidate-restart.png"
+    },
+    {
+      "name": "previous-rollback",
+      "passed": false,
+      "detail": "The local service exited with status 1 before http://127.0.0.1:37973/json/list was ready. The app said: RoBots database version 76 is newer than this application supports (70).",
+      "screenshot": "4-previous-rollback.png"
+    }
+  ]
+}

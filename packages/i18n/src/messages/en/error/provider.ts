@@ -89,11 +89,16 @@ export const messages = defineMessages("error.provider", {
   "error.provider.downloadNoData": "Runtime download returned no data.",
   "error.provider.downloadStalled":
     "The download stopped because no data arrived for one minute. Check the internet connection, then try again.",
+  "error.provider.downloadUnreachable":
+    "A runtime file did not download. Check the internet connection, then try again.",
   "error.provider.downloadSize": "The runtime download has an unexpected size.",
   "error.provider.downloadIntegrity": "The runtime download failed its integrity check.",
   "error.provider.runtimeReplacing": "The runtime could not be installed because another instance is replacing it.",
   "error.provider.runtimeFilesInUse":
     "The runtime could not be installed because another program has its files open. Close it and try again.",
+  "error.provider.runtimeInstallFailed":
+    "The download is complete, but RoBots could not install the files. Antivirus software or another program can block them. Try again.",
+  "error.provider.runtimeSetupFailed": "RoBots could not finish the setup. Try again.",
   "error.provider.metadataHttp": "Runtime metadata download failed with HTTP {status}.",
   "error.provider.metadataIntegrity": "Runtime metadata failed its integrity check.",
   "error.provider.diskSpace": "There is not enough free disk space for this provider.",
@@ -178,10 +183,14 @@ export const messages = defineMessages("error.provider", {
     "{provider} did not open a new chat in time, so this message did not start. On the computer that runs RoBots, open Providers, select {provider} and click Restart. Then try again.",
   "error.provider.sessionResumeTimedOut":
     "{provider} did not open this chat in time, so this message did not start. On the computer that runs RoBots, open Providers, select {provider} and click Restart. Then try again.",
+  "error.provider.acpSessionOpenTimedOut":
+    "{provider} did not open this chat in time, so this message did not start. Send the message again.",
   "error.provider.serviceUnreachable":
     "{provider} cannot connect to its service. Check your internet connection. RoBots will try again.",
   "error.provider.serviceUnreachableRefresh":
     "{provider} cannot connect to its service. Check your internet connection, then refresh the providers.",
+  "error.provider.serviceUnreachableTryAgain":
+    "{provider} cannot connect to its service. Check your internet connection, then try again.",
   "error.provider.acpStartTimedOut": "{provider} did not finish starting within {seconds} s. The computer may be busy.",
   "error.provider.acpModelsTimedOut":
     "{provider} did not list its models within {seconds} s. The computer may be busy.",
@@ -222,6 +231,8 @@ export const messages = defineMessages("error.provider", {
     "OpenCode has no sign-in for the provider of this model. Choose a model with the Free label, or connect the provider: paste an OpenCode Go key in the OpenCode settings, or run `opencode auth login` in a terminal. Then try again.",
   "error.provider.opencodeProviderRefused":
     'The model provider "{provider}" refused the request. OpenCode has a key for this provider, so the cause can be your network: some providers block VPNs, proxies or some countries. Turn off the VPN or use a different network, then try again. If the error continues, the key can be incorrect: run `opencode auth login` in a terminal and enter the key again.',
+  "error.provider.opencodeProviderKeyRefused":
+    'The model provider "{provider}" refused the API key that OpenCode has for it. Run `opencode auth login` in a terminal and enter the correct key for this provider. Then try again.',
   "error.provider.opencodeFreeModelRefused":
     "OpenCode refused this free model. Some free models are not available in every country. Choose a different model with the Free label, or paste an OpenCode Go key in the OpenCode settings and choose an OpenCode Go model.",
   "error.provider.customEndpointKeyRefused":
@@ -232,6 +243,14 @@ export const messages = defineMessages("error.provider", {
     'The endpoint "{provider}" needs an API key. Add the key in Server settings → Providers, then try again.',
   "error.provider.customEndpointEffortRefused":
     'The endpoint "{provider}" refused the reasoning effort of this model. In Server settings → Providers, edit "{provider}". Under Efforts, keep only the efforts that this model accepts, or select No reasoning. Then try again.',
+  "error.provider.customEndpointNotFound":
+    'RoBots cannot find {host}, the address of the endpoint "{provider}". Check its Base URL in Server settings → Providers. If the address is correct, check the network connection of the computer that runs RoBots. Then try again.\n{detail}',
+  "error.provider.customEndpointRefused":
+    'The endpoint "{provider}" at {host} did not accept the connection, or closed it. Make sure that its server runs and that a firewall or proxy does not block it. Then try again.\n{detail}',
+  "error.provider.customEndpointCertificate":
+    'The security certificate of the endpoint "{provider}" at {host} is not trusted on the computer that runs RoBots. In Server settings → Providers, use an address with a trusted certificate, or add the certificate to that computer. Then try again.\n{detail}',
+  "error.provider.customEndpointUnreachable":
+    'RoBots could not connect to the endpoint "{provider}" at {host}. Check its Base URL in Server settings → Providers, and the network connection of the computer that runs RoBots. Then try again.\n{detail}',
   "error.provider.opencodeKeyExpired":
     "Your OpenCode API key expired. Create a new key in OpenCode Console, paste it in the OpenCode settings, then try again.",
   "error.provider.opencodeKeyRefused":
@@ -242,6 +261,8 @@ export const messages = defineMessages("error.provider", {
     "OpenCode Go refused the request. A new API key does not fix this. Your OpenCode Go plan may not be active, or OpenCode Go may block your network: some services block VPNs, proxies or some countries. Make sure that your plan is active in OpenCode Console, or turn off the VPN, then try again. You can also choose a different model.",
   "error.provider.opencodeServiceFailure":
     "OpenCode could not complete this turn because its local service failed. Try again. If the error continues, reconnect OpenCode in Settings.",
+  "error.provider.opencodeEventTooLarge":
+    "OpenCode stopped because an agent opened a file that is too large for it. This stopped the work of all OpenCode agents at the same time. Send your message again. Tell your agents not to open files that are larger than about 7 MB.",
   "error.provider.opencodeStillStarting": "OpenCode did not finish loading in time. RoBots will try again.",
   "error.provider.opencodeRateLimited":
     "The model provider refused the request because of its rate limit. Wait a few minutes or choose another model, then try again.\n{detail}",
@@ -277,6 +298,8 @@ export const messages = defineMessages("error.provider", {
     "OpenCode could not connect to the model provider. Check the network connection of the computer that runs RoBots, then try again.\n{detail}",
   "error.provider.codexStateBusy":
     "ChatGPT is still preparing its local history after an earlier start. Wait a few minutes, then try again.",
+  "error.provider.codexWorkspaceMissing":
+    "{provider} did not accept the workspace that you selected. Sign in again and select your personal account or a different workspace.",
   "error.provider.codexThreadInUse":
     "Another Codex app has this chat open, such as the Codex desktop app, the Codex CLI or an IDE extension. Only one app at a time can write to a Codex chat. Close the chat in that app, then send your message again.",
   "error.provider.realtimeLimitZero":
@@ -304,6 +327,8 @@ export const messages = defineMessages("error.provider", {
     "{provider} received the results from its teammates, then ended the turn with no answer. Ask the agent to continue.",
   "error.provider.noAnswerAfterSteps":
     "{provider} did some steps, then ended the turn with no answer. Ask the agent what it did before you send the same request again.",
+  "error.provider.stepsWithoutAnswer":
+    "{provider} did some steps but did not answer. Ask the agent what it did before you try again.",
   "error.provider.acpRefusedNoReason": "{provider} stopped without an answer. Send the message again.",
   "error.provider.channelNoAnswer":
     "{provider} ended the turn with no answer. In the channel, click Continue to run the task again, or Reassign to give it to another member.",
@@ -329,12 +354,16 @@ export const messages = defineMessages("error.provider", {
     "Gemini refused the request because a rate limit or the plan's quota is reached. Wait a few minutes or choose another model, then try again.\n{detail}",
   "error.provider.antigravityQuotaReached":
     "Google says a Gemini usage limit is reached. The limit can be for one model, so the usage page of your plan can show more left. Choose another Gemini model, or wait for the reset.\n{detail}",
+  "error.provider.antigravityQuotaLocked":
+    "Google stopped a group of models on your plan until the limit resets. Another Gemini model can have the same limit. Wait for the reset, or choose a model from a different provider.\n{detail}",
   "error.provider.antigravityModelUnavailable":
     "Gemini cannot use this model now. Choose another model, then try again.\n{detail}",
   "error.provider.antigravityServiceFailure":
     "Google's Gemini service did not complete the request. Try again in a few minutes.\n{detail}",
   "error.provider.antigravitySignInRefused":
     "Google did not accept the Gemini sign-in for this request. Send your message again. If the error continues, reconnect Gemini in Settings.\n{detail}",
+  "error.provider.antigravityToolFormatRefused":
+    "Gemini cannot read the input format of a tool from one of your apps, so this agent did not answer. In Marketplace, Apps, turn off one app at a time and send your message again, or choose a model from another provider.",
   "error.provider.antigravityRequestRejected":
     "Gemini refused this request. Choose another model, then send your message again. If it fails again, start a new chat.\n{detail}",
   "error.provider.antigravityNetwork": "Gemini lost its connection to Google. Send your message again. ({cause})",
@@ -356,6 +385,8 @@ export const messages = defineMessages("error.provider", {
     "The Grok service is busy or has an error. Try again in a few minutes, or choose another model.",
   "error.provider.grokConnectionFailed":
     "Grok cannot connect to its service. Check your internet connection, then send the message again.",
+  "error.provider.grokRefused":
+    "The Grok model refused this request. Change the request, or select a different model for this agent, then try again.\n{detail}",
   "error.provider.antigravityRemoteWindowsSignIn":
     "On a Windows host, Gemini opens the Google page on the host itself. Connect Gemini on the host computer.",
   "error.provider.cursorArchivePath": "The Cursor archive has an unexpected file.",
@@ -367,8 +398,12 @@ export const messages = defineMessages("error.provider", {
   "error.provider.cursorSignIn": "Sign in with Cursor or set CURSOR_API_KEY to use Cursor.",
   "error.provider.cursorSignInUnusable":
     "Cursor could not connect to its server with your sign-in. Check your internet connection, then sign in to Cursor again.",
+  "error.provider.copilotAccountRefused":
+    "GitHub does not let this account use the Copilot CLI. Signing in again does not help. Ask the administrator of your GitHub organization to turn on the Copilot CLI policy, or check your Copilot plan.",
   "error.provider.cursorNoModels":
     "Cursor did not send its list of models. Select Connect to sign in to Cursor again. If this message stays, check that your Cursor plan includes models.",
+  "error.provider.geminiNoModels":
+    "Gemini did not send its list of models. Select Connect to sign in with Google again. If this message stays, check that your Google account can use Gemini.",
   "error.provider.clineArchivePath": "The Cline archive has an unexpected path.",
   "error.provider.clinePackageMismatch": "The Cline package does not match the runtime catalog.",
   "error.provider.clineChecksum": "Cline runtime checksum mismatch.",
@@ -395,6 +430,8 @@ export const messages = defineMessages("error.provider", {
   "error.provider.hermesSignIn": "Sign in with Nous Portal, or run `hermes setup` in a terminal, to use Hermes.",
   "error.provider.hermesTurnFailed":
     "Hermes could not finish this turn. If its reply gives a reason, do what it says. If not, an MCP server of this agent can be unavailable: check it in Marketplace, Apps, then send your message again.",
+  "error.provider.hermesProviderFailed":
+    "Hermes could not finish this turn because its model provider returned an error. Do what the provider's message below says, or select a different model for this agent, then send your message again.\n{detail}",
   "error.provider.hermesRefused":
     "Hermes refused this message before it started. Send it again. If Hermes refuses each message, restart RoBots on the computer that runs this agent.",
   "error.provider.hermesConnectionLost":
@@ -406,10 +443,16 @@ export const messages = defineMessages("error.provider", {
   "error.provider.usageLimitReached": "The account reached its usage limit.",
   "error.provider.claudeContextFull":
     "This chat became too long for Claude. RoBots started a new Claude Code session with the chat history. Try again.",
+  "error.provider.codexContextFull":
+    "This chat became too long for {provider}. RoBots started a new {provider} session with the recent chat history. Send your message again. If this message comes back, open the agent's settings and start a new chat.",
+  "error.provider.codexContextRestarted":
+    "This chat became too long for {provider}. RoBots started a new {provider} session with the recent chat history and sent your message again.",
   "error.provider.claudeApiKeyNoCredit":
     "The credit balance of the Anthropic API key is too low. A Claude plan does not pay for requests with an API key. Add credit in the Anthropic Console, or sign in to Claude in Settings and select the Claude account in the agent's model menu.",
   "error.provider.claudeAccountNoCredit":
     "Your Claude account's credit balance is too low. Some requests, such as fast mode, use usage credits also when your Claude plan has usage left. Add usage credits in your Claude account, or select a different model in the agent's model menu.",
+  "error.provider.claudeExternalApiKeyRefused":
+    "Claude Code uses an Anthropic API key that is not valid, in place of your Claude plan. Remove the key from the Claude Code settings or the environment variables, then restart RoBots.",
   "error.provider.claudeCustomEndpointBilling":
     "Claude Code sends requests to {host}, not to Anthropic: the Claude Code settings or the environment variables set this API address. {host} refused the request because of the account's balance, not because of your Claude plan. Add funds to your {host} account, or select a different model in the agent's model menu.\n{detail}",
   "error.provider.claudeServiceBlocked":
@@ -426,6 +469,10 @@ export const messages = defineMessages("error.provider", {
     "{provider} blocked this message because of its safety rules: {reason} The agent does not see this message now, so it does not stop your next messages. Send your request again with different words.",
   "error.provider.codexSafetyBlockedKept":
     "{provider} blocked this message because of its safety rules: {reason} If {provider} also blocks your next messages, start a new chat.",
+  "error.provider.claudeSafetyBlocked":
+    "{provider} blocked this message because of its safety rules. The agent does not see this message now, so it does not stop your next messages. Send your request again with different words.",
+  "error.provider.claudeSafetyBlockedKept":
+    "{provider} blocked this message because of its safety rules. If {provider} also blocks your next messages, start a new chat.",
   "error.provider.codexAudioRefused":
     "This model cannot listen to audio, so it did not accept the sound in this chat. RoBots started a new Codex session with the chat history. To continue, send your request again and ask the agent to work without the sound. To check sound, select a model that can listen to audio in the agent's model menu.",
   "error.provider.codexAccountSettingsUnreadable":
@@ -436,6 +483,8 @@ export const messages = defineMessages("error.provider", {
     "The model did not accept an image in this chat because the image is too large. RoBots started a new {provider} session with the chat history. Try again.",
   "error.provider.imageCountLimit":
     "The model did not accept this chat because the chat has too many images. RoBots started a new {provider} session with the chat history. Try again.",
+  "error.provider.imageCountLimitRepeated":
+    "The model did not accept this chat again: it has too many images. One task opens more images than this model accepts, so a new session does not help. Select New chat and ask the agent to open fewer images in each step, or select a model that accepts more images.",
   "error.provider.imageUnreadable":
     "The model could not read an image in this chat. RoBots started a new {provider} session with the chat history. Try again. If you sent an image, send a different one.",
   "error.provider.requestTooLarge":
@@ -452,6 +501,8 @@ export const messages = defineMessages("error.provider", {
     "Claude Code could not find the saved session of this chat. RoBots started a new Claude Code session with the chat history. Try again.",
   "error.provider.opencodeSessionMissing":
     "OpenCode could not find the saved session of this chat. RoBots started a new OpenCode session with the chat history. Try again.",
+  "error.provider.sessionTurnLimit":
+    "The model service allows only a set number of turns in one session, and this chat reached it. RoBots started a new {provider} session with the chat history. Try again.",
   "error.provider.grokSignIn": "Run `grok login` or set XAI_API_KEY to use Grok.",
   "error.provider.acpSignInNoStart":
     "The provider did not start, so the sign-in could not begin. Try again, or restart RoBots.",
@@ -522,6 +573,7 @@ export const messages = defineMessages("error.provider", {
     "This computer has no secure storage, so environment values cannot be saved. Remove them and try again.",
   "error.provider.customAgentNotSaved": "This custom agent is not saved. Refresh the list and try again.",
   "error.provider.customAgentWorkspaceOnly": "{reason}. Workspace only blocks this. Try Full access.",
+  "error.provider.customAgentModelsNotListed": "{agent} did not list its models. {reason}",
   "error.provider.customAgentTooMany": "You can save at most {count} custom agents.",
   "error.provider.customAgentEnvValueMissing": "Enter a value for {name}.",
   "error.provider.off": "{provider} is off in RoBots. Turn it on in provider settings first.",
@@ -531,6 +583,8 @@ export const messages = defineMessages("error.provider", {
     "The saved provider settings cannot be read. Update RoBots before you change them.",
   "error.provider.useChangeFailed": "RoBots could not change the provider setting.",
   "error.provider.accountsUnsupported": "{provider} can hold one account only.",
+  "error.provider.accountPoolUnsupported":
+    "{provider} cannot share agents across accounts. Pick the account of each agent.",
   "error.provider.accountNeedsConnection": "Connect {provider} before you add another account.",
   "error.provider.usageResetUnsupported": "{provider} cannot reset usage limits.",
   "error.provider.signOutUnsupported": "RoBots cannot disconnect the {provider} sign-in.",
@@ -571,6 +625,7 @@ export const messages = defineMessages("error.provider", {
   "error.provider.acpModelNotOffered":
     "{provider} does not offer {model} now. Choose another model for this agent, then try again.",
   "error.provider.piStopped": "Pi is not running. Connect Pi and try again.",
+  "error.provider.piStartTimeout": "{provider} took too long to start. Restart {provider} to try again.",
   "error.provider.piSessionMissing": "The Pi session file is not available on this computer.",
   "error.provider.piResumeCancelled": "Pi cancelled the session resume. Try again.",
   "error.provider.piSessionIdentity": "Pi returned a different session. The saved session was not replaced.",

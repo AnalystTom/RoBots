@@ -13,6 +13,7 @@ import type { CreditsHoldAnswer, CreditsHoldCall, CreditsHoldWallet } from "../s
 import {
   CREDIT_MEDIA_TOOL_DEFINITIONS,
   type CreditAsksPerson,
+  type CreditMediaAnswerBefore,
   type CreditMediaReport,
   type CreditMediaShown,
   CreditMediaToolInputFailed,
@@ -154,6 +155,7 @@ const gateway: CreditMediaGateway = {
           { index: 0, mimeType: video ? "video/mp4" : "image/png", width: null, height: null, durationMs: null },
         ],
         failure: null,
+        reason: null,
       };
     }),
   job: (jobId) => {
@@ -168,6 +170,7 @@ const gateway: CreditMediaGateway = {
       pollAfterSeconds: 0,
       outputs: finished ? [{ index: 0, mimeType: "video/mp4", width: null, height: null, durationMs: null }] : [],
       failure: null,
+      reason: null,
     });
   },
   output: (jobId) =>
@@ -178,7 +181,7 @@ const gateway: CreditMediaGateway = {
 };
 
 let approvalCredits = DEFAULT_MEDIA_APPROVAL_CREDITS;
-let defaultModels: Record<CreditMediaGenerationKind, string | null> = { image: null, video: null };
+let defaultModels: Record<CreditMediaGenerationKind, readonly string[]> = { image: [], video: [] };
 let agentsAllowed = true;
 let askWhenBlocked = true;
 const mutedMembers = new Set<string>();
@@ -203,7 +206,7 @@ const tools = new CreditMediaTools({
       else mutedMembers.add(person.id);
     }),
   approvalCredits: () => approvalCredits,
-  defaultModel: (kind) => defaultModels[kind],
+  defaultModels: (kind) => defaultModels[kind],
   fitImage: (bytes) => ({
     dataUrl: `data:image/png;base64,${Buffer.from(bytes).toString("base64")}`,
     width: 1920,
@@ -685,7 +688,7 @@ async function flow() {
     otherModel.submitted?.request,
   );
 
-  defaultModels = { image: "image-edit", video: null };
+  defaultModels = { image: ["image-edit"], video: [] };
   const preferred = await call("generate_image", { prompt: "A tree" });
   const preferredList = await call("list_media_models", {});
   check(
@@ -706,7 +709,17 @@ async function flow() {
     named.result.success && named.submitted?.request.model === "image-text",
     named.submitted?.request,
   );
-  defaultModels = { image: null, video: null };
+  defaultModels = { image: ["image-missing", "image-edit"], video: [] };
+  const fallback = await call("generate_image", { prompt: "A tree" });
+  const fallbackList = await call("list_media_models", {});
+  check(
+    "when the first preferred model is not in the catalog, the next preferred model runs and the list names it",
+    fallback.result.success &&
+      fallback.submitted?.request.model === "image-edit" &&
+      fallbackList.data?.defaultModels?.image === "image-edit",
+    { request: fallback.submitted?.request, defaults: fallbackList.data?.defaultModels },
+  );
+  defaultModels = { image: [], video: [] };
   approvalCredits = DEFAULT_MEDIA_APPROVAL_CREDITS;
 
   signedIn = false;
@@ -808,10 +821,78 @@ async function stoppedCall() {
   );
 }
 
+function answerBeforeCall(turnId: string, answerBefore: CreditMediaAnswerBefore, shown: CreditMediaShown[]) {
+  return tools.handle({
+    agentId: "agent-1",
+    turnId,
+    tool: "generate_video",
+    arguments: { prompt: "Slow waves", duration: 4 },
+    readInputs: (paths) => Effect.succeed(paths.map(() => PNG)),
+    approve: () => Effect.succeed({ accepted: true, choice: null, via: "local" as const }),
+    hold: () => Effect.succeed({ action: "skip" as const }),
+    requesters: ["member-1"],
+    show: (media) =>
+      Effect.sync(() => {
+        shown.push(media);
+        return savedPath(media);
+      }),
+    answerBefore,
+  });
+}
+
+async function answeredBeforeProviderLimit() {
+  const lateResults: string[] = [];
+  const fastShown: CreditMediaShown[] = [];
+  const fast = await Effect.runPromise(
+    answerBeforeCall("turn-3", { at: Date.now() + 60_000, late: (text) => lateResults.push(text) }, fastShown),
+  );
+  const fastText = fast.contentItems[0]?.type === "inputText" ? fast.contentItems[0].text : "";
+  check(
+    "a job that ends before the provider limit answers in the same call and sends no late result",
+    fast.success && toolData(fastText)?.status === "shown" && fastShown.length === 1 && lateResults.length === 0,
+    { text: fastText, late: lateResults },
+  );
+
+  const submitted = Deferred.makeUnsafe<string>();
+  const late = Deferred.makeUnsafe<string>();
+  const shown: CreditMediaShown[] = [];
+  const before = submits.length;
+  heldJob = submitted;
+  const early = await Effect.runPromise(
+    answerBeforeCall(
+      "turn-4",
+      { at: Date.now(), late: (text) => Deferred.doneUnsafe(late, Effect.succeed(text)) },
+      shown,
+    ),
+  );
+  const earlyText = early.contentItems[0]?.type === "inputText" ? early.contentItems[0].text : "";
+  const jobId = await Effect.runPromise(Deferred.await(submitted));
+  check(
+    "a slow job answers before the provider limit and tells the agent not to call again",
+    early.success &&
+      toolData(earlyText)?.status === "making" &&
+      earlyText.includes("Do not call") &&
+      shown.length === 0,
+    { text: earlyText },
+  );
+  runningJobs.set(jobId, true);
+  const lateText = await Effect.runPromise(Deferred.await(late));
+  const file = shown[0] ? savedPath(shown[0]) : "";
+  check(
+    "the slow job shows in the chat once, and its late result is plain text that gives the agent the saved file",
+    shown.length === 1 &&
+      shown[0]?.itemType === "video_generation" &&
+      lateText ===
+        `${sourceText("status.agent.creditVideoLateShown")} ${sourceText("status.agent.creditMediaLateFile", { file })}` &&
+      submits.length === before + 1,
+    { lateText, shown: shown.map((item) => item.name), submits: submits.length - before },
+  );
+}
+
 async function freeFlow() {
   catalogModels = [...MODELS, ...FREE_MODELS];
   activeWorkflows = new CreditMediaWorkflows({ gateway, warn: () => undefined, creditsChanged: () => undefined });
-  defaultModels = { image: null, video: null };
+  defaultModels = { image: [], video: [] };
   approvalCredits = DEFAULT_MEDIA_APPROVAL_CREDITS;
   agentsAllowed = true;
   askWhenBlocked = true;
@@ -858,9 +939,9 @@ async function freeFlow() {
     { data: video.data, request: video.submitted?.request, reports: video.reports },
   );
 
-  defaultModels = { image: null, video: "video-free" };
+  defaultModels = { image: [], video: ["video-free"] };
   const lowered = await call("generate_video", { prompt: "A slow river" });
-  defaultModels = { image: null, video: null };
+  defaultModels = { image: [], video: [] };
   check(
     "a default free model above the free credits keeps the model at lower settings and the note names the settings, not the paid balance",
     lowered.result.success &&
@@ -921,6 +1002,7 @@ let passed = false;
 try {
   await flow();
   await stoppedCall();
+  await answeredBeforeProviderLimit();
   await freeFlow();
   passed = checks.every((item) => item.passed);
 } finally {

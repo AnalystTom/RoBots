@@ -12,6 +12,7 @@ import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import CircleX from "lucide-react-native/icons/circle-x";
 import EyeOff from "lucide-react-native/icons/eye-off";
+import LayoutDashboard from "lucide-react-native/icons/layout-dashboard";
 import ListChecks from "lucide-react-native/icons/list-checks";
 import ListRestart from "lucide-react-native/icons/list-restart";
 import Plus from "lucide-react-native/icons/plus";
@@ -654,7 +655,7 @@ export function HomeSearchBar({ search }: { search: HomeSearch }) {
                     transitionTimingFunction: CSS_EASE_SMOOTH,
                   }}
                 >
-                  <ChevronDown color={String(foreground)} size={22} strokeWidth={2.2} />
+                  <ChevronDown color={String(foreground)} size={22} />
                 </Animated.View>
               </Pressable>
             </GlassCapsule>
@@ -693,7 +694,7 @@ export function HomeSearchBar({ search }: { search: HomeSearch }) {
                   <TargetChip agent={target} onPress={search.clearTarget} />
                 </Animated.View>
               ) : (
-                <Search color={String(muted)} size={18} strokeWidth={2} />
+                <Search color={String(muted)} size={18} />
               )}
               <TextInput
                 ref={search.input}
@@ -735,7 +736,7 @@ export function HomeSearchBar({ search }: { search: HomeSearch }) {
                       search.setQuery("");
                     }}
                   >
-                    <CircleX color={String(background)} fill={String(muted)} size={20} strokeWidth={2} />
+                    <CircleX color={String(background)} fill={String(muted)} size={20} />
                   </Pressable>
                 </Animated.View>
               ) : null}
@@ -758,7 +759,7 @@ export function HomeSearchBar({ search }: { search: HomeSearch }) {
                   {search.sending ? (
                     <Spinner size="sm" color={String(background)} />
                   ) : (
-                    <ArrowUp color={String(background)} size={18} strokeWidth={2.2} />
+                    <ArrowUp color={String(background)} size={18} />
                   )}
                 </Pressable>
               ) : null}
@@ -837,7 +838,7 @@ function TaskResultContent({
         {label}
       </Typography.Paragraph>
       {ok ? (
-        <Check color={color} size={18} strokeWidth={2.4} />
+        <Check color={color} size={18} />
       ) : (
         <Typography.Paragraph className="font-medium" style={[typeScale.caption, { color, opacity: 0.8 }]}>
           {t("mobile.search.thread.tryAgain")}
@@ -895,6 +896,7 @@ function HomeSearchIdle({ onLeave, canUseTasks }: { onLeave: () => void; canUseT
   );
   const agents = useMobileWorkspaceSelector((current) => current.activeAgents);
   const hasHiddenChats = useMobileWorkspaceSelector((current) => current.hiddenAgents.length > 0);
+  const canUseDashboard = useMobileWorkspaceSelector((current) => current.canUseDashboard(current.activeServer.id));
   const shortcuts = useMemo<Shortcut[]>(
     () => [
       ...(hasServer && canUseTasks
@@ -904,6 +906,16 @@ function HomeSearchIdle({ onLeave, canUseTasks }: { onLeave: () => void; canUseT
               label: t("mobile.app.route.threads"),
               icon: ListChecks,
               href: { pathname: "/server-tasks", params: { serverId } } as const,
+            },
+          ]
+        : []),
+      ...(hasServer && canUseDashboard
+        ? [
+            {
+              id: "dashboard",
+              label: t("mobile.app.route.dashboard"),
+              icon: LayoutDashboard,
+              href: { pathname: "/server-dashboard", params: { serverId } } as const,
             },
           ]
         : []),
@@ -941,7 +953,7 @@ function HomeSearchIdle({ onLeave, canUseTasks }: { onLeave: () => void; canUseT
         : []),
       { id: "settings", label: t("mobile.app.route.settings"), icon: Settings, href: "/settings" as const },
     ],
-    [t, hasServer, hasHiddenChats, serverId, canUseTasks],
+    [t, hasServer, hasHiddenChats, serverId, canUseTasks, canUseDashboard],
   );
   const openChat = useCallback(
     (agent: MobileAgent) => {
@@ -1031,7 +1043,7 @@ function TaskEditorPage({ agent, search }: { agent: MobileAgent; search: HomeSea
         </View>
         <View className="flex-row items-start gap-2">
           <View className="pt-0.5">
-            <ListChecks color={muted} size={16} strokeWidth={1.8} />
+            <ListChecks color={muted} size={16} />
           </View>
           <Typography.Paragraph className="min-w-0 flex-1 text-muted" style={typeScale.caption}>
             {t("mobile.search.thread.how", { name: agent.name })}{" "}
@@ -1058,7 +1070,7 @@ function TaskEditorPage({ agent, search }: { agent: MobileAgent; search: HomeSea
               style={({ pressed }) => ({ opacity: pressed ? 0.58 : 1 })}
               onPress={() => search.fillTask(idea)}
             >
-              <ListRestart color={muted} size={18} strokeWidth={1.8} />
+              <ListRestart color={muted} size={18} />
               <Typography.Paragraph className="min-w-0 flex-1" numberOfLines={1} style={typeScale.body}>
                 {idea}
               </Typography.Paragraph>
@@ -1149,7 +1161,7 @@ function ShortcutChip({ shortcut, onPress }: { shortcut: Shortcut; onPress: () =
           className="h-9 flex-row items-center gap-1.5 rounded-full bg-control px-3.5"
           style={[{ transform: [{ scale: pressed ? 0.97 : 1 }] }, PRESS_SCALE]}
         >
-          <Icon color={secondary} size={16} strokeWidth={1.9} />
+          <Icon color={secondary} size={16} />
           <Typography.Paragraph className="font-medium" style={typeScale.preview}>
             {shortcut.label}
           </Typography.Paragraph>

@@ -1,5 +1,6 @@
 import { dirname, join } from "node:path";
 import {
+  type ContextCompactionSize,
   DEFAULT_AGENT_DEFAULTS,
   DEFAULT_MACHINE_ALERT_SETTINGS,
   DEFAULT_MEDIA_APPROVAL_CREDITS_SETTING,
@@ -20,6 +21,7 @@ export function emptyInstanceTransferService(
   uploadDirectory: string,
   exported: readonly AgentSummary[] = [],
   ownerMemberId?: () => string | null,
+  settingsOverrides: Partial<InstanceTransferOptions["settings"]> = {},
 ): InstanceTransferService {
   const forExported =
     <T>(operation: string, value: T) =>
@@ -29,6 +31,7 @@ export function emptyInstanceTransferService(
     };
   const agents: InstanceTransferOptions["agents"] = {
     listAgents: () => [...exported],
+    agentLimit: () => 100,
     listRoutines: forExported("listRoutines", []),
     listRoutineRuns: (_input) => [],
     importRoutineRuns: (_agentId, _routineId, _runs) => {
@@ -146,6 +149,7 @@ export function emptyInstanceTransferService(
     routineFlowLinks: (_agentId) => Effect.fail(unexpected("routineFlowLinks")),
     connectRoutineFlow: (_input) => Effect.fail(unexpected("connectRoutineFlow")),
     signedInProviders: () => [],
+    ...settingsOverrides,
   };
   const preference = <T>(name: string, value: T) => ({
     get: () => value,
@@ -166,6 +170,7 @@ export function emptyInstanceTransferService(
     cacheExpiryCompaction: preference("cacheExpiryCompaction", true),
     mediaApprovalCredits: preference("mediaApprovalCredits", DEFAULT_MEDIA_APPROVAL_CREDITS_SETTING),
     claudeCompactWindow: preference<number | null>("claudeCompactWindow", null),
+    contextCompactionSizes: preference<ContextCompactionSize[]>("contextCompactionSizes", []),
     machineAlerts: preference("machineAlerts", DEFAULT_MACHINE_ALERT_SETTINGS),
     modelVisibility: preference<{ provider: string; hidden: string[] }[]>("modelVisibility", []),
     turnLimits: preference<HostTurnLimitsInput>("turnLimits", { turnLimit: null, agentTaskLimit: null }),

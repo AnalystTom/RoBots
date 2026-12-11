@@ -239,10 +239,10 @@ async function serverJourney(origin: string, round: number) {
   assert.ok(replay.status < 500);
   await replay.body?.cancel();
 
-  const database = await openLocalDatabase("site");
+  const database = await openLocalDatabase("site", "users");
   try {
     database.exec("PRAGMA busy_timeout = 2000");
-    database.prepare("UPDATE email_login_challenges SET created_at = 0 WHERE email = ?").run(email);
+    await expireChallenges("site", email);
     const returning = await apiPost("/v1/auth/email/start", { email }, { "Idempotency-Key": randomUUID() });
     assert.equal(returning.status, 200);
     const second = await returning.json();
@@ -346,14 +346,38 @@ async function serverJourney(origin: string, round: number) {
   await unavailableBillingJourney(origin, sessionToken);
 }
 
-async function openLocalDatabase(instance: string) {
+async function localDatabaseFiles(instance: string): Promise<string[]> {
   const directory = join(profile, instance, "api", "v3", "d1");
   const files = await readdir(directory, { recursive: true, withFileTypes: true });
-  const databaseFile = files.find(
-    (file) => file.isFile() && file.name.endsWith(".sqlite") && file.name !== "metadata.sqlite",
-  );
-  assert.ok(databaseFile, "the isolated D1 database exists");
-  return new DatabaseSync(join(databaseFile.parentPath, databaseFile.name));
+  return files
+    .filter((file) => file.isFile() && file.name.endsWith(".sqlite") && file.name !== "metadata.sqlite")
+    .map((file) => join(file.parentPath, file.name));
+}
+
+function hasTable(database: DatabaseSync, table: string): boolean {
+  return database.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(table) !== undefined;
+}
+
+async function openLocalDatabase(instance: string, table: string): Promise<DatabaseSync> {
+  for (const path of await localDatabaseFiles(instance)) {
+    const database = new DatabaseSync(path);
+    if (hasTable(database, table)) return database;
+    database.close();
+  }
+  assert.fail(`no isolated D1 database has the ${table} table`);
+}
+
+async function expireChallenges(instance: string, email: string): Promise<void> {
+  for (const path of await localDatabaseFiles(instance)) {
+    const database = new DatabaseSync(path);
+    try {
+      database.exec("PRAGMA busy_timeout = 2000");
+      if (hasTable(database, "email_login_challenges"))
+        database.prepare("UPDATE email_login_challenges SET created_at = 0 WHERE email = ?").run(email);
+    } finally {
+      database.close();
+    }
+  }
 }
 
 async function readSessionToken(response: Response): Promise<string> {
@@ -432,7 +456,7 @@ async function hostedCheckoutJourney(origin: string, round: number) {
   assert.equal(signIn.status, 200);
   const token = await readSessionToken(signIn);
   await waitForDeliveries(start + 1);
-  const database = await openLocalDatabase("payments");
+  const database = await openLocalDatabase("payments", "hosted_servers");
   database.exec("PRAGMA busy_timeout = 2000");
   try {
     database.exec("ALTER TABLE hosted_servers RENAME TO fixture_hosted_servers");

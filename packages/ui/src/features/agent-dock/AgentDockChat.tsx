@@ -1,3 +1,4 @@
+import { expandAttachmentReferences } from "@openbot/contracts/attachment-references";
 import { chatVisualReply } from "@openbot/contracts/chat-visual";
 import type {
   AgentApproval,
@@ -6,6 +7,7 @@ import type {
   AgentDockTakeover,
   AgentDockUsageLimit,
   BrowserTab,
+  DraftAttachment,
   LocalBrowserSecretResponse,
 } from "@openbot/contracts/ipc";
 import {
@@ -34,7 +36,7 @@ import { AgentAvatar } from "../agents/AgentAvatar";
 import { ChannelAvatar } from "../channels/ChannelAvatar";
 import { chatBubbleColor } from "../conversation/BackdropBubbles";
 import { UsageLimitAskCard } from "../conversation/BackupModels";
-import { ComposerEditor } from "../conversation/ComposerEditor";
+import { ComposerEditor, type ComposerPasteResult, type ComposerSelection } from "../conversation/ComposerEditor";
 import { ApprovalCard, BrowserTakeoverCard } from "../conversation/ConversationPrompts";
 import { createComposerRowsResize } from "../conversation/createComposerRowsResize";
 import { MarkdownMessageText } from "../conversation/MarkdownMessageText";
@@ -98,10 +100,25 @@ export interface AgentDockChatVoice {
   onSend: () => void;
 }
 
-export function isDockMessage(message: AgentMessage): boolean {
+function isDockRow(message: AgentMessage): boolean {
   if (message.author !== "you" && message.author !== "agent") return false;
-  if (message.kind !== undefined && message.kind !== "text" && message.kind !== "error") return false;
+  return message.kind === undefined || message.kind === "text" || message.kind === "error";
+}
+
+function hasDockText(message: AgentMessage): boolean {
   return message.body.trim().length > 0;
+}
+
+function hasDockAttachments(message: AgentMessage): boolean {
+  return (message.attachments?.length ?? 0) > 0;
+}
+
+export function isDockAnswer(message: AgentMessage): boolean {
+  return isDockRow(message) && hasDockText(message);
+}
+
+export function isDockMessage(message: AgentMessage): boolean {
+  return isDockRow(message) && (hasDockText(message) || hasDockAttachments(message));
 }
 
 export function isDockVisualReply(message: AgentMessage): boolean {
@@ -112,16 +129,44 @@ function isOwn(message: AgentMessage): boolean {
   return message.author === "you" && !message.senderMember;
 }
 
+function AgentDockFileRow(props: { names: readonly string[]; onOpen: () => void }) {
+  const { t, format } = useText();
+  const label = () => format.list(props.names);
+  return (
+    <div class="agent-dock-visual">
+      <p class="agent-dock-text">{label()}</p>
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-label={t("agent.dock.openFile", { name: label() })}
+        onClick={() => props.onOpen()}
+      >
+        {t("common.open")}
+      </Button>
+    </div>
+  );
+}
+
 export function pendingMessageDelivered(pending: AgentDockPendingMessage, messages: readonly AgentMessage[]): boolean {
   if (pending.messageId !== null && messages.some((message) => message.id === pending.messageId)) return true;
   const start = pending.after === null ? 0 : messages.findIndex((message) => message.id === pending.after) + 1;
-  return messages.slice(start).some((message) => isOwn(message) && message.body.trim() === pending.text);
+  const text = expandAttachmentReferences(pending.text);
+  return messages
+    .slice(start)
+    .some((message) => isOwn(message) && expandAttachmentReferences(message.body.trim()) === text);
 }
 
 export function AgentDockChat(props: {
   seat: AgentDockSeat;
   chat: AgentDockChatModel;
   draft: string;
+  attachments: DraftAttachment[];
+  onPasteFiles: (
+    files: File[],
+    selection: ComposerSelection,
+    text?: string,
+  ) => Promise<ComposerPasteResult | undefined>;
+  onDropFiles: (files: File[]) => void;
   pending: readonly AgentDockPendingMessage[];
   error: string | null;
   sending: boolean;
@@ -462,16 +507,26 @@ export function AgentDockChat(props: {
                         <Show
                           when={isDockVisualReply(message)}
                           fallback={
-                            <div class="agent-dock-markdown message-markdown">
-                              <MarkdownMessageText
-                                body={message.body}
-                                agents={props.agents}
-                                attachments={message.attachments}
-                                onSelectAgent={(agentId) => props.onSelectAgent?.(agentId)}
-                                onOpenAttachment={() => props.onOpenInMain()}
-                                onOpenLink={(url) => props.onOpenLink?.(url)}
-                              />
-                            </div>
+                            <Show
+                              when={hasDockText(message)}
+                              fallback={
+                                <AgentDockFileRow
+                                  names={(message.attachments ?? []).map((attachment) => attachment.name)}
+                                  onOpen={() => props.onOpenInMain()}
+                                />
+                              }
+                            >
+                              <div class="agent-dock-markdown message-markdown">
+                                <MarkdownMessageText
+                                  body={message.body}
+                                  agents={props.agents}
+                                  attachments={message.attachments}
+                                  onSelectAgent={(agentId) => props.onSelectAgent?.(agentId)}
+                                  onOpenAttachment={() => props.onOpenInMain()}
+                                  onOpenLink={(url) => props.onOpenLink?.(url)}
+                                />
+                              </div>
+                            </Show>
                           }
                         >
                           <div class="agent-dock-visual">
@@ -495,7 +550,7 @@ export function AgentDockChat(props: {
                 {(message) => (
                   <Bubble align="end" variant="secondary" class="agent-dock-bubble" data-pending="">
                     <BubbleContent>
-                      <p class="agent-dock-text">{message.text}</p>
+                      <p class="agent-dock-text">{expandAttachmentReferences(message.text)}</p>
                     </BubbleContent>
                   </Bubble>
                 )}
@@ -620,6 +675,16 @@ export function AgentDockChat(props: {
             event.preventDefault();
             submit();
           }}
+          onDragOver={(event: DragEvent) => {
+            if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+          }}
+          onDrop={(event: DragEvent) => {
+            const files = [...(event.dataTransfer?.files ?? [])];
+            if (files.length === 0) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (!transcribing()) props.onDropFiles(files);
+          }}
         >
           <div class="composer-input-label" ref={draftRows.label}>
             <ComposerEditor
@@ -631,8 +696,10 @@ export function AgentDockChat(props: {
               disabled={transcribing()}
               focusRequest={props.focusRequest}
               dictation={{ text: props.voice?.liveText ?? "", final: transcribing() }}
+              attachments={props.attachments}
               onValueChange={(value) => props.onDraftChange(value)}
               onSubmit={submit}
+              onPasteFiles={props.onPasteFiles}
             />
           </div>
           <div class="composer-primary-actions">

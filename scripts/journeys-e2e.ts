@@ -7,7 +7,7 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { chromium } from "playwright-core";
 import { writeFakeCodex } from "./dev-automation/bench-fake-codex";
 import { devBrowserPages, verifyBrowserOwnership } from "./dev-automation/cdp-client";
-import { createRoutine, firstChat } from "./e2e-desktop-journeys";
+import { backgroundRuntimeFailureLeavesSetupFree, createRoutine, firstChat } from "./e2e-desktop-journeys";
 import { availablePort, ready, start, startLocalAuthApi } from "./e2e-local-auth-api";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -142,14 +142,20 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
         if (status !== 0) throw new Error("The sample prompt journeys did not pass.");
         return;
       }
-      await firstChat(page);
-      passed.push("desktop onboarding and first agent chat");
-      const runtimeNotices = page.getByRole("listitem").filter({ hasText: "RoBots could not download" });
-      for (const notice of (await runtimeNotices.all()).reverse()) {
-        await notice.getByRole("button", { name: "Close notification", exact: true }).press("Enter");
-      }
-      await createRoutine(page);
-      passed.push("desktop creates a routine");
+      const step = async (name: string, run: () => Promise<void>) => {
+        try {
+          await run();
+          passed.push(name);
+        } catch (error) {
+          await page
+            .screenshot({ path: join(output, `desktop-failed-${passed.length + 1}.png`) })
+            .catch(() => undefined);
+          throw error;
+        }
+      };
+      await step("desktop onboarding and first agent chat", () => firstChat(page));
+      await step("background runtime failure leaves setup free", () => backgroundRuntimeFailureLeavesSetupFree(page));
+      await step("desktop creates a routine", () => createRoutine(page));
     } finally {
       await browser.close();
     }
@@ -159,8 +165,8 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
     process.removeListener("SIGINT", stop);
     process.removeListener("SIGTERM", stop);
     if (!samples) {
-      await writeFile(join(output, "desktop.json"), JSON.stringify({ passed, total: 2 }, null, 2));
-      process.stdout.write(`Desktop journeys: ${passed.length}/2 passed\n`);
+      await writeFile(join(output, "desktop.json"), JSON.stringify({ passed, total: 3 }, null, 2));
+      process.stdout.write(`Desktop journeys: ${passed.length}/3 passed\n`);
     }
   }
 }

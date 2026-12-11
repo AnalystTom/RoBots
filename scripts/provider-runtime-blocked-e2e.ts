@@ -11,8 +11,6 @@ import { parseAgentRuntimeLock } from "./agent-runtime-lock";
 
 const OUT = resolve(import.meta.dirname, "../.openbot-build/provider-runtime-blocked-e2e");
 const WAIT_MS = 15_000;
-const BLOCKED_VERSION = "2.3.2";
-const NOT_BLOCKED_VERSION = "2.3.3";
 const LICENSE = "fake OpenCode license\n";
 
 interface Scenario {
@@ -37,8 +35,11 @@ const root = await mkdtemp(join(tmpdir(), "openbot-provider-runtime-blocked-e2e-
 const report: Report = { passed: false };
 const baseLock = parseAgentRuntimeLock(lockValue);
 const pinnedVersion = baseLock.opencode.version;
+const [pinnedMajor] = pinnedVersion.split(".");
+const BLOCKED_VERSION = `${Number(pinnedMajor) + 1}.0.0`;
+const NOT_BLOCKED_VERSION = `${Number(pinnedMajor) + 1}.0.1`;
+const BLOCKED_VERSIONS = new Map([["opencode" as const, new Set([BLOCKED_VERSION])]]);
 report.pinnedVersion = pinnedVersion;
-assert.notEqual(pinnedVersion, BLOCKED_VERSION, "the pinned OpenCode is not the blocked version");
 
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
 const executableText = (version: string) => `#!/bin/sh\necho ${version}\n`;
@@ -120,6 +121,7 @@ async function startManager(name: string, copyVersion: string) {
       isProviderOn: (provider) => provider === "opencode",
       lock: lockFor(target),
       fetchImpl: offlineFetch,
+      blockedVersions: BLOCKED_VERSIONS,
     });
     managers.push(manager);
     await runCauseEffect(manager.initialize());

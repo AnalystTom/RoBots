@@ -9,6 +9,11 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots zakończył pracę bez odpowiedzi tekstowej.",
   "status.messaging.noAgent": "Żaden agent nie może tu jeszcze odpowiadać. Dodaj Slack Orchestrator w RoBots.",
   "status.messaging.delegated": "Członek zespołu nad tym pracuje. Odpowiedź pojawi się tutaj.",
+  "status.messaging.delegatedBehindOtherWork":
+    "Członek zespołu zajmie się tym po zakończeniu bieżącej pracy. Odpowiedź pojawi się tutaj.",
+  "status.messaging.delegatedTo": "Członek zespołu {agent} nad tym pracuje. Odpowiedź pojawi się tutaj.",
+  "status.messaging.delegatedToBusy":
+    "Członek zespołu {agent} zajmie się tym po zakończeniu bieżącej pracy. Odpowiedź pojawi się tutaj.",
   "status.messaging.stopped": "Zatrzymano.",
   "status.messaging.stop": "Zatrzymaj",
   "status.messaging.approvalTitle": "RoBots prosi o zatwierdzenie, aby kontynuować.",
@@ -39,6 +44,16 @@ export const messages = {
     "RoBots jest połączony z tym czatem. Oznacz {bot} lub odpowiedz na wiadomość RoBots, aby zapytać agentów.",
   "status.messaging.telegramNotLinked":
     "RoBots nie jest połączony z tym czatem. Aby go połączyć, otwórz aplikację RoBots, przejdź do Marketplace → Aplikacje → Telegram i wybierz „Dodaj do grupy” lub „Otwórz czat prywatny”.",
+  "status.messaging.telegramLinkTaken":
+    "Inne konto RoBots jest połączone z tym czatem. Aby połączyć go z Twoim RoBots, najpierw odłącz go na tamtym koncie: Marketplace → Aplikacje → Telegram → „Odłącz”.",
+  "status.messaging.telegramLinkLimit":
+    "Ten serwer RoBots ma maksymalną liczbę czatów Telegram. Aby połączyć ten czat, odłącz inny czat w RoBots: Marketplace → Aplikacje → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "Ten link wygasł lub został już użyty. W RoBots przejdź do Marketplace → Aplikacje → Telegram i ponownie wybierz „Otwórz czat prywatny” lub „Dodaj do grupy”.",
+  "status.messaging.telegramLinkFailed":
+    "RoBots nie mógł połączyć tego czatu. Poczekaj kilka minut. Następnie w RoBots przejdź do Marketplace → Aplikacje → Telegram i ponownie wybierz „Dodaj do grupy” lub „Otwórz czat prywatny”.",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots nie mógł połączyć tej grupy. Możliwe przyczyny: link wygasł, serwer RoBots ma maksymalną liczbę czatów albo inne konto RoBots jest połączone z tą grupą. W RoBots przejdź do Marketplace → Aplikacje → Telegram i ponownie wybierz „Dodaj do grupy”.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Odpowiada w Telegramie i pyta zespół",
   "status.messaging.whatsappNoAgent":

@@ -6,6 +6,8 @@ export const messages = {
   "error.mcp.redirectNotSignIn": "Esta dirección no forma parte de un inicio de sesión.",
   "error.mcp.redirectRefused": "Se rechazó el inicio de sesión. Vuelve a RoBots e inténtalo de nuevo.",
   "error.mcp.redirectNoSignIn": "Este inicio de sesión ya no está activo. Vuelve a RoBots e inicia sesión de nuevo.",
+  "error.mcp.redirectNotWaiting":
+    "RoBots en este equipo no está esperando este inicio de sesión. Si lo iniciaste en la app web de RoBots, en la app del teléfono o en otro equipo, copia la dirección completa de esta página desde la barra de direcciones y pégala allí, en la ventana de inicio de sesión. Si lo iniciaste en este equipo, vuelve a RoBots e inicia sesión de nuevo.",
   "error.mcp.redirectSignedIn": "RoBots ha iniciado sesión. Puedes cerrar esta ventana.",
   "error.mcp.redirectNotSaved": "El inicio de sesión no terminó. Vuelve a RoBots para ver el motivo.",
   "error.mcp.signInFileUnreadable": "El archivo de inicio de sesión de MCP no se puede leer.",

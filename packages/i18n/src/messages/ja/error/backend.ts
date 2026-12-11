@@ -7,6 +7,8 @@ export const messages = {
   "error.backend.creditsHoldAdminOnly":
     "エージェントのクレジット使用を許可できるのは、このサーバーのオーナーまたは管理者のみです。",
   "error.backend.creditsHoldShort": "クレジットがまだ足りません。",
+  "error.backend.creditsHoldAgentsOff":
+    "このサーバーのエージェントはクレジットを使えません。サーバーのオーナーまたは管理者にオンにしてもらってください。",
   "error.backend.webhookRouteLimit": "1 つのホストの Webhook ルーティンは最大 {limit} 個です。",
   "error.backend.webhookSettingsInvalid": "Webhook の設定を確認して、もう一度お試しください。",
   "error.backend.webhookSenderSecretInvalid":
@@ -61,6 +63,8 @@ export const messages = {
   "error.backend.browserSignInLoadFailed":
     "RoBots はサインインウィンドウでページを読み込めませんでした。インターネット接続を確認してから、サインインウィンドウをもう一度開いてください。",
   "error.backend.browserSignInReadFailed": "RoBots はウィンドウからサインインを読み取れませんでした。",
+  "error.backend.browserSignInSitePrompt":
+    "このサイトは独自のユーザー名とパスワードを求めています。RoBots はこの種類のサインインをこのコンピューターから送信できません。",
   "error.backend.browserStopUnsupported": "このリモートホストはページの読み込みを停止できません。",
   "error.backend.browserLocationFailed": "ページの位置情報を設定できませんでした。",
   "error.backend.browserPermissionsUnsupported": "このリモートホストは位置情報のリクエストに応答できません。",
@@ -68,6 +72,7 @@ export const messages = {
   "error.backend.browserHttpSignInInactive":
     "このサイトはもうサインインを求めていません。ページを再読み込みして、もう一度お試しください。",
   "error.backend.browserHttpSignInUnsupported": "このリモートホストはサイトへのサインインを受け取れません。",
+  "error.backend.browserElementNotesUnavailable": "このタブまたはホストでは、ページ要素のメモを使えません。",
   "error.backend.sharedDataLocalOnly": "共有データは、これらのエージェントを実行しているコンピューターで管理されます。",
   "error.backend.browserUrlProtocol": "HTTP(S) のブラウザー URL のみ使用できます。",
   "error.backend.sunshineNotReady": "Sunshine の準備ができませんでした。",
@@ -124,6 +129,8 @@ export const messages = {
     "この依頼はルーティングのコンテキスト上限を超えています。メンバーを選択するか、短い依頼を送信してください。",
   "error.backend.channelTaskMemberRequired": "このタスクのメンバーを選択してください。",
   "error.backend.channelTaskStopped": "停止しました。このタスクを続行するか、再割り当てしてください。",
+  "error.backend.channelSteerUnconfirmed":
+    "エージェントは新しいメッセージを受け取ったことを確認していません。最後の返信を確認してから、このタスクを続行するか再割り当てしてください。",
   "error.backend.channelRoutingUnreadable":
     "リーダーがこのメッセージを振り分けられませんでした。メンバーに再割り当てしてください。",
   "error.backend.channelRoutingFailed": "ルーティングに失敗しました。メンバーを選択するか、もう一度お試しください。",
@@ -141,6 +148,20 @@ export const messages = {
     "チャンネルリードのモデルは利用できません。リードに別のモデルを選ぶか、メンバーを選択してください。",
   "error.backend.channelLeadRefused":
     "チャンネルリードのモデルがこのリクエストを拒否しました。メンバーを選択するか、リードに別のモデルを選んでください。",
+  "error.backend.channelLeadNotPermitted":
+    "チャンネルリードのプロバイダーがこのアカウントのアクセスを拒否しました。アカウントを確認するか、メンバーを選択してください。",
+  "error.backend.channelLeadBilling":
+    "チャンネルリードのアカウントにクレジットがないか、プランにこのモデルが含まれていません。プランを確認するか、メンバーを選択してください。",
+  "error.backend.channelLeadUsageLimit":
+    "チャンネルリードのモデルが利用上限に達しました。メンバーを選択するか、リードに別のモデルを選択してください。",
+  "error.backend.channelLeadBlocked":
+    "チャンネルリードのプロバイダーがこのリクエストをブロックしました。リクエストを変更するか、メンバーを選択してください。",
+  "error.backend.channelLeadNoAnswer":
+    "チャンネルリードのモデルから回答がありませんでした。もう一度お試しいただくか、メンバーを選択してください。",
+  "error.backend.channelLeadProviderError":
+    "チャンネルリードのプロバイダーでエラーが発生しました。数分後にもう一度お試しいただくか、メンバーを選択してください。",
+  "error.backend.channelLeadStopped":
+    "チャンネルリードのモデルが回答する前に停止しました。もう一度お試しいただくか、メンバーを選択してください。",
   "error.backend.channelRequestMemberRequired": "この依頼のメンバーを選択してください。",
   "error.backend.channelDeliveryNotCreated": "チャンネルへの配信を作成できませんでした。",
   "error.backend.channelAssignmentStopped": "このチャンネルの割り当ては停止されたか、置き換えられました。",
@@ -159,6 +180,8 @@ export const messages = {
   "error.backend.memoryOperationFailed": "メモリーの操作に失敗しました。もう一度お試しください。",
   "error.backend.memoryGone": "このメモリーはもう存在しません。",
   "error.backend.routineGone": "このルーティンはもう存在しません。",
+  "error.backend.routineCheckScriptInvalid":
+    "チェックスクリプトは、エージェントの scripts フォルダー内のファイル名である必要があります。",
   "error.backend.routineRunGone": "このルーティンの実行はもう存在しません。",
   "error.backend.routineRunFailedNoReason":
     "実行はエラーで停止しましたが、理由は届いていません。実行を開いて、エージェントが何をしたかを確認してください。",
@@ -186,7 +209,7 @@ export const messages = {
   "error.backend.draftAttachmentLimit": "下書きの添付ファイルは {limit} 個までにしてください。",
   "error.backend.recipientRequired": "受信者が 1 人以上必要です。",
   "error.backend.recipientLimit": "1 つのメッセージの受信者は {limit} 人までです。",
-  "error.backend.attachmentDraftGone": "添付ファイルの下書きはもう存在しません: {id}",
+  "error.backend.attachmentDraftGone": "添付ファイルが利用できなくなりました。削除してから、もう一度添付してください。",
   "error.backend.attachmentInQueueEdit": "添付ファイルがキューの編集に属しています。",
   "error.backend.messageEmpty": "メッセージを空にすることはできません。",
   "error.backend.attachLimit": "添付できるファイルは {limit} 個までです。",
@@ -218,6 +241,8 @@ export const messages = {
   "error.backend.videoGenerationFailed": "動画の生成に失敗しました。",
   "error.backend.videoGenerationNoVideo": "動画の生成で動画が返されませんでした。",
   "error.backend.videoGenerationInterrupted": "動画の生成が中断されました。",
+  "error.backend.grokVideoNoQuota":
+    "この Grok アカウントでは動画を作成できません。代わりにクレジットで動画を生成してください。",
   "error.backend.attachmentNotRegularFile": "添付できるのは通常のファイルだけです: {name}",
   "error.backend.attachmentCopyFailed": "RoBots は {name} をコピーできませんでした。",
   "error.backend.routineNameRequired": "ルーティン名が必要です。",
@@ -298,8 +323,14 @@ export const messages = {
     "サーバーは、サインインに使ったアカウントを拒否しました。このアカウントがサービスを使えるか確認してください。別のアカウントを使うには、サインアウトしてからもう一度サインインしてください。",
   "error.backend.mcpSignInClientRefused":
     "サインインの完了時に、サインインサーバーが RoBots を受け付けませんでした。もう一度サインインしてください。RoBots はサーバーに再登録します。",
+  "error.backend.googleSignInNeedsAccount":
+    "先に RoBots アカウントにサインインしてください。Google へのサインインを完了するために必要です。",
+  "error.backend.googleSignInUnavailable":
+    "RoBots は Google へのサインインを完了できませんでした。後でもう一度お試しください。",
   "error.backend.mcpSignInAppRefused":
     "サインインサーバーがこのサーバーのサインインアプリを受け付けませんでした。サインインアプリのクライアント ID とクライアントシークレットを確認してから、もう一度サインインしてください。",
+  "error.backend.mcpSignInAppSecretMissing":
+    "サインインサーバーにはクライアントシークレットが必要です。このサーバーのサインインアプリにクライアントシークレットを入力してから、もう一度サインインしてください。",
   "error.backend.mcpCommandNotFound": "コマンドが見つかりません: {command}",
   "error.backend.mcpProviderLimit":
     "このエージェントが使える MCP サーバーの数には上限があります。このサーバーを使うには、エージェントに不要な MCP サーバーをオフにしてください。",
@@ -338,6 +369,8 @@ export const messages = {
   "error.backend.mcpServerFailedToStart": "サーバーが起動しませんでした: {reason}",
   "error.backend.mcpServerProgramMissing":
     "MCP サーバー {name} のプログラムが RoBots を実行しているコンピューターにインストールされていないため、RoBots は起動できませんでした。そのコンピューターに {name} を提供するアプリをインストールするか、マーケットプレイス、アプリで {name} をオフにしてください。",
+  "error.backend.mcpServerToolSchemaUnsupported":
+    "{provider} は MCP サーバー {name} を使えません。ツール {tool} の入力形式に {provider} が対応していないためです。{provider} のエージェントは {name} なしで動作します。ほかのプロバイダーのエージェントは引き続き使えます。",
   "error.backend.mcpServerStartAbandoned":
     "サーバーが起動する前に {provider} が待つのをやめたため、{provider} のエージェントはこのサーバーのツールを使えません。",
   "error.backend.mcpServerStoppedDuringCall": "MCP サーバーがこの呼び出しに応答する前に停止しました。",
@@ -359,20 +392,24 @@ export const messages = {
     "{provider} は MCP サーバー {name} に接続できませんでした。マーケットプレイス、アプリで {name} を開き、アドレスが正しいことと、サーバーが動作していることを確認してください。その後、新しいチャットを開始して、もう一度お試しください。",
   "error.backend.githubToolsNotStarted":
     "GitHub が応答しなかったため、{provider} は GitHub のツールを取得できませんでした。マーケットプレイス、アプリで GitHub を開き、求められた場合はもう一度接続してください。その後、新しいチャットを開始して、もう一度お試しください。",
+  "error.backend.computerUseNotStarted":
+    "{provider} が Computer Use を開始できなかったため、エージェントは今ほかのアプリを使えません。新しいチャットを開始してもう一度試してください。再び失敗した場合は、RoBots を再起動し、設定、Computer Use でセットアップを確認してください。",
   "error.backend.mcpOAuthProxyUnavailable":
     "RoBots はこのサーバーのローカルサインイン接続を開始できませんでした。RoBots を再起動してから、もう一度お試しください。",
   "error.backend.mcpOAuthSignInNeeded":
     "この MCP サーバーへのサインインは終了しました。ユーザーは RoBots でもう一度サインインする必要があります。",
-  "error.backend.mcpOAuthRenewalFailed":
-    "RoBots は今この MCP サーバーのサインインを更新できませんでした。サインインは保持され、次のリクエストで再試行します。このエラーが続く場合、ユーザーは RoBots でこのサーバーからサインアウトし、もう一度サインインできます。",
   "error.backend.mcpServerUnreachable":
     "RoBots はサーバーに接続できませんでした。URL とネットワークを確認してください。",
+  "error.backend.mcpServerCertificateUntrusted":
+    "RoBots はこのサーバーのセキュリティ証明書を信頼していません。RoBots を実行しているコンピューターがこの証明書を信頼していることを確認してください。RoBots の起動後に信頼した場合は、そのコンピューターで RoBots を終了してから、もう一度開いてください。",
   "error.backend.mcpLocalServerOff":
     "このコンピューターの {address} で応答するサーバーがありません。サーバーを起動するか、サーバーを実行するアプリでオンにしてから、もう一度お試しください。",
   "error.backend.mcpServerBlocked":
     "このコンピューターがサーバーへの接続をブロックしました。ファイアウォールまたはセキュリティソフトを確認してから、もう一度お試しください。",
   "error.backend.mcpServerIncompatible":
     "このアドレスで応答がありましたが、Streamable HTTP の MCP サーバーではありません。URL を確認し、サーバーを実行するアプリを更新してください。",
+  "error.backend.mcpServerKeyNotAccepted":
+    "サーバーが API キーを受け付けませんでした。キーを確認してから、もう一度お試しください。",
   "error.backend.mcpRemoteBridge":
     "{reason} このコマンドは mcp-remote ブリッジを実行します。代わりに URL {url} で Streamable HTTP を選ぶと、RoBots がサインインします。",
   "error.backend.oauthNotHttps": "OAuth エンドポイント {origin} は https ではないため、認証情報を送信しませんでした。",
@@ -396,6 +433,12 @@ export const messages = {
   "error.backend.libraryFolderGone": "フォルダーが存在しないか、すでに削除されています。",
   "error.backend.libraryFolderOtherAgent": "ファイルは、そのエージェントのフォルダーにのみ入れられます。",
   "error.backend.libraryFolderMoveInvalid": "このフォルダーはそこへ移動できません。",
+  "error.backend.dashboardCardLimit": "ダッシュボードに置けるカードは {limit} 枚までです。",
+  "error.backend.dashboardCardGone": "カードが存在しないか、すでに削除されています。",
+  "error.backend.dashboardCardSize": "カードをこのサイズにすることはできません。",
+  "error.backend.dashboardChart": "カードのグラフが無効です。",
+  "error.backend.dashboardContent": "カードのタイトルまたは内容が空か、長すぎます。",
+  "error.backend.dashboardRefresh": "自動更新には、コマンドと 10 秒から 1 日までの間隔が必要です。",
   "error.backend.workflowFolderLimit": "1 つのサーバーに置けるワークフローのフォルダーは {limit} 個までです。",
   "error.backend.workflowFolderPlacementLimit": "フォルダー内のワークフローが多すぎます。",
   "error.backend.sectionNameDuplicate": "セクション名は重複しないようにしてください。",
@@ -405,6 +448,8 @@ export const messages = {
   "error.backend.readBoundaryUnavailable": "既読の位置はもう使用できません。",
   "error.backend.sharedFileOutside": "共有ファイルは共有ディレクトリ内にある必要があります。",
   "error.backend.sharedPathIsFolder": "共有パスはファイルではなくフォルダーです。",
+  "error.backend.pathIsFolder":
+    "このリンクはファイルではなくフォルダーを指しています。フォルダー内のファイルへのリンクをエージェントに頼んでください。",
   "error.backend.sharedPathNotFile": "共有パスがファイルではありません。",
   "error.backend.workspaceFileOutside":
     "ワークスペースのファイルはエージェントのワークスペース内にある必要があります。",
@@ -463,6 +508,14 @@ export const messages = {
     "サイト、またはこのブラウザープロファイルのプロキシが応答なしで接続を閉じたため、ページを開けませんでした。どのサイトも開けない場合は、プロファイルのプロキシを確認してください。",
   "error.backend.browserProxyComputerUnreachable":
     "このプロファイルが使うコンピューターが応答しないため、ページを開けませんでした。",
+  "error.backend.browserProxyMemberComputerOffline":
+    "{name} のコンピューターがオフラインのため、ページを開けませんでした。そのコンピューターで RoBots を開いてください。オーナーまたは管理者は、このブラウザープロファイルのプロキシを「自動」に変更することもできます。",
+  "error.backend.browserProxyComputerOffline":
+    "このプロファイルが使うコンピューターがオフラインのため、ページを開けませんでした。そのコンピューターで RoBots を開いてください。オーナーまたは管理者は、このブラウザープロファイルのプロキシを「自動」に変更することもできます。",
+  "error.backend.browserProxyComputerSiteNotFound":
+    "このプロファイルが使うコンピューターがこのサイトを見つけられないため、ページを開けませんでした。アドレスを確認してください。どのサイトも開かない場合は、そのコンピューターのインターネット接続を確認してください。",
+  "error.backend.browserProxyComputerSiteNoAnswer":
+    "このサイトがこのプロファイルの使うコンピューターに応答しないため、ページを開けませんでした。あとでもう一度お試しください。どのサイトも開かない場合は、そのコンピューターのインターネット接続を確認してください。",
   "error.backend.browserProxyComputerLocalAddress":
     "このプロファイルが使うコンピューターは公開サイトだけを開きます。ローカルネットワーク上のアドレスは開かないため、ページを開けませんでした。",
   "error.backend.browserCertificateUntrusted":
@@ -494,6 +547,7 @@ export const messages = {
     "サーバーは {status} を返しました。API キーまたはその他の認証情報を確認してください。",
   "error.backend.mcpServerHttpUrl":
     "サーバーは {status} を返しました。URL を確認してください。リンクが間違っているか、期限切れか、削除されている可能性があります。",
+  "error.backend.mcpServerTemporaryFailure": "{host} で現在問題が発生しています。数分後にもう一度お試しください。",
   "error.backend.mcpServerBearerKey":
     "このサーバーはサインインではなく API キーを使います。ヘッダーで、キーに Authorization、値に Bearer とスペースのあとに API キーを入力してください。",
   "error.backend.mcpSignInAppUrl": "サインインアプリには有効なサーバー URL が必要です。",
@@ -533,4 +587,15 @@ export const messages = {
   "error.backend.taskRemoteUnsupported": "タスクは、このコンピューター上のエージェントでのみ利用できます。",
   "error.backend.taskMessageFailed": "RoBots はタスクにメッセージを送信できませんでした。後でもう一度お試しください。",
   "error.backend.taskStartFailed": "RoBots はタスクを開始できませんでした。代わりにこのターンで作業してください。",
+  "error.backend.uiBlockActionRunning": "RoBots はまだ処理中です。完了するまでお待ちください。",
+  "error.backend.gmailDraftChanged":
+    "RoBots が表示した後に下書きが変更されたため、送信されませんでした。もう一度表示するようエージェントに依頼してください。",
+  "error.backend.gmailSendFailed": "Gmail は下書きを送信しませんでした: {reason}",
+  "error.backend.memorySourceSignedOut":
+    "このエージェントは {name} にサインインしていません。あなたの設定でもう一度サインインするようユーザーに依頼してください。",
+  "error.backend.webhookDomainInvalid": "ドメイン名を入力してください。例: hooks.example.com。",
+  "error.backend.webhookDomainUnreachable":
+    "RoBots は https://{domain} に接続できませんでした。DNS レコードと TLS 証明書を確認して、もう一度お試しください。",
+  "error.backend.webhookDomainNotForwarded":
+    "{domain} は Webhook リクエストを変更せずに hooks.openbot.run へ送っていません。プロキシを確認して、もう一度お試しください。",
 } as const satisfies PartialTranslation<typeof source>;

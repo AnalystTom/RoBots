@@ -9,6 +9,11 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots סיים בלי תשובה כתובה.",
   "status.messaging.noAgent": "עדיין אין סוכן שיכול לענות כאן. יש להוסיף את Slack Orchestrator ב-RoBots.",
   "status.messaging.delegated": "חבר צוות עובד על זה. התשובה תגיע לכאן.",
+  "status.messaging.delegatedBehindOtherWork":
+    "חבר צוות יתחיל לעבוד על זה אחרי שיסיים את העבודה הנוכחית. התשובה תגיע לכאן.",
+  "status.messaging.delegatedTo": "חבר הצוות {agent} עובד על זה. התשובה תגיע לכאן.",
+  "status.messaging.delegatedToBusy":
+    "חבר הצוות {agent} יתחיל לעבוד על זה אחרי שיסיים את העבודה הנוכחית. התשובה תגיע לכאן.",
   "status.messaging.stopped": "נעצר.",
   "status.messaging.stop": "עצירה",
   "status.messaging.approvalTitle": "RoBots מבקש אישור כדי להמשיך.",
@@ -39,6 +44,16 @@ export const messages = {
     "RoBots מחובר לצ'אט הזה. אפשר לתייג את {bot} או להשיב להודעה של RoBots כדי לשאול את הסוכנים.",
   "status.messaging.telegramNotLinked":
     "RoBots לא מחובר לצ'אט הזה. כדי לחבר אותו, יש לפתוח את אפליקציית RoBots, לעבור אל חנות ← אפליקציות ← Telegram ולבחור „הוספה לקבוצה” או „פתיחת צ'אט ישיר”.",
+  "status.messaging.telegramLinkTaken":
+    "חשבון RoBots אחר מחובר לצ'אט הזה. כדי לחבר אותו ל-RoBots שלך, קודם יש לנתק אותו בחשבון האחר: חנות ← אפליקציות ← Telegram ← „ניתוק”.",
+  "status.messaging.telegramLinkLimit":
+    "בשרת RoBots הזה יש את המספר המרבי של צ'אטים ב-Telegram. כדי לחבר את הצ'אט הזה, יש לנתק צ'אט אחר ב-RoBots: חנות ← אפליקציות ← Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "תוקף הקישור הזה פג או שכבר השתמשו בו. ב-RoBots יש לעבור אל חנות ← אפליקציות ← Telegram ולבחור שוב „פתיחת צ'אט ישיר” או „הוספה לקבוצה”.",
+  "status.messaging.telegramLinkFailed":
+    "ל-RoBots לא הצליח לחבר את הצ'אט הזה. יש להמתין כמה דקות, ואז ב-RoBots לעבור אל חנות ← אפליקציות ← Telegram ולבחור שוב „הוספה לקבוצה” או „פתיחת צ'אט ישיר”.",
+  "status.messaging.telegramLinkRefusedGroup":
+    "ל-RoBots לא הצליח לחבר את הקבוצה הזו. סיבות אפשריות: תוקף הקישור פג, בשרת RoBots יש את המספר המרבי של צ'אטים, או שחשבון RoBots אחר מחובר לקבוצה הזו. ב-RoBots יש לעבור אל חנות ← אפליקציות ← Telegram ולבחור שוב „הוספה לקבוצה”.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "עונה ב-Telegram ושואל את הצוות",
   "status.messaging.whatsappNoAgent": "עדיין אין סוכן שיכול לענות כאן. יש להוסיף את WhatsApp Orchestrator ב-RoBots.",

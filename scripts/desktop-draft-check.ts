@@ -37,7 +37,7 @@ type Scenario = {
   expectedGh: string[];
 };
 
-const repo = "AnalystTom/robots-openbot";
+const repo = "AnalystTom/RoBots";
 const platforms: Platform[] = ["windows", "mac"];
 const workflowFiles: Record<Platform, string> = {
   windows: ".github/workflows/desktop-draft-windows.yml",
@@ -55,7 +55,7 @@ const publishOverrides = [
   "--publish never",
   "--config.publish.provider=github",
   "--config.publish.owner=AnalystTom",
-  "--config.publish.repo=robots-openbot",
+  "--config.publish.repo=RoBots",
   "--config.publish.releaseType=draft",
 ];
 const scriptPath = "scripts/desktop-draft-release.sh";

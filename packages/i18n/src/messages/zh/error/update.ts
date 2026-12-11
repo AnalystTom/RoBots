@@ -6,11 +6,15 @@ export const messages = {
   "error.update.notReady": "更新尚未准备好安装。",
   "error.update.restartFailed": "RoBots 无法重启以安装更新。",
   "error.update.downloadStalled": "更新下载停止响应，请重试。",
+  "error.update.downloadStopped": "更新下载已停止。请检查网络连接，然后重试。",
   "error.update.installFailed": "无法安装更新。请退出并重新打开 RoBots 后重试。",
   "error.update.notInstalled": "上次重启未能安装更新。请重启以重试。",
+  "error.update.notInstalledAgain": "更新再次未能安装。请重启以打开下载页面，并从那里安装 RoBots。",
+  "error.update.needsAdministrator":
+    "RoBots 无法自行安装更新，因为 macOS 需要管理员密码才能替换 RoBots。请在这台电脑上点击“重启”，然后输入密码。",
   "error.update.downloadFailed": "无法下载更新，请重试。",
   "error.update.signatureNotConfirmed":
-    "RoBots 无法验证此更新，请重试。如果仍然出错，请从 github.com/AnalystTom/robots-openbot/releases 下载 RoBots。",
+    "RoBots 无法验证此更新，请重试。如果仍然出错，请从 github.com/AnalystTom/RoBots/releases 下载 RoBots。",
   "error.update.checkFailed": "无法检查更新，请重试。",
   "error.update.checkStalled": "更新检查停止响应，请重试。",
   "error.update.checkOffline": "无法连接更新服务，请检查网络后重试。",

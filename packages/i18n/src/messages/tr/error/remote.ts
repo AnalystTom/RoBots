@@ -16,6 +16,8 @@ export const messages = {
   "error.remote.testPanelFailed": "Ana makine test panelini açamadı.",
   "error.remote.sessionCapacity": "Ana makinede zaten dört etkin oturum var.",
   "error.remote.linuxNeedsX11": "Linux'ta uzak masaüstü bir X11 oturumuna ihtiyaç duyar. Wayland desteklenmez.",
+  "error.remote.macosUpdateRequired":
+    "Uzak masaüstü için ana bilgisayarda macOS {version} veya sonrası gerekir. Ana bilgisayarda macOS'i güncelleyin, sonra yeniden deneyin.",
   "error.remote.runtimeMissing":
     "Sunshine ve Moonlight Web çalışma zamanı eksik veya bu ana makinede desteklenmiyor. Mac, Windows x64 veya Linux x64 ana makinesine tam RoBots sürümünü yükleyin, ardından RoBots'u yeniden başlatın.",
   "error.remote.testActive": "Bir uzak masaüstü testi etkin. Bittiğinde tekrar deneyin.",
@@ -96,6 +98,8 @@ export const messages = {
     "RoBots bu sunucuyla bağlantıyı başlatamadı. Sorun devam ederse RoBots'tan çıkın ve yeniden açın.",
   "error.remote.connectionServiceUnreachable":
     "Bu bilgisayar RoBots bağlantı hizmetine ulaşamıyor. İnternet bağlantısını kontrol edin. RoBots otomatik olarak yeniden bağlanır.",
+  "error.remote.deviceConnectionServiceUnreachable":
+    "Bu cihaz RoBots bağlantı hizmetine ulaşamıyor. İnternet bağlantısını ve VPN'i kontrol edin. RoBots otomatik olarak yeniden bağlanır.",
   "error.remote.serverAnswerTimeout": "Sunucu zamanında yanıt vermedi. RoBots otomatik olarak yeniden bağlanır.",
   "error.remote.signInConnectionClosed":
     "Oturum açılırken sunucu bağlantısı kapandı. Bu devam ederse sunucuda ve bu cihazda tarih ve saatin doğru olduğundan emin olun.",
@@ -107,6 +111,8 @@ export const messages = {
   "error.remote.fileTransportIsStopped": "WebRTC dosya iletimi durduruldu.",
   "error.remote.fileTooLarge": "Dosya 100 MB'tan daha büyük.",
   "error.remote.fileSetTooLarge": "Etkin dosya kümesi 250 MB'tan daha büyük.",
+  "error.remote.fileSetBusy":
+    "Aynı anda çok fazla büyük dosya aktarılıyor. Bitmelerini bekleyin, ardından tekrar deneyin.",
   "error.remote.fileTransferTimeout": "WebRTC dosya aktarımı zaman aşımına uğradı.",
   "error.remote.fileTransferFailed": "WebRTC dosya aktarımı başarısız oldu.",
   "error.remote.fileResumeFailed": "WebRTC dosya aktarımı son tarihinden önce sürdürülemedi.",

@@ -8,6 +8,11 @@ export const messages = defineMessages("status.messaging", {
   "status.messaging.noAnswer": "RoBots finished without a written answer.",
   "status.messaging.noAgent": "No agent can answer here yet. Add the Slack Orchestrator in RoBots.",
   "status.messaging.delegated": "A teammate is working on it. The answer comes here.",
+  "status.messaging.delegatedBehindOtherWork":
+    "A teammate starts on it after it finishes its current work. The answer comes here.",
+  "status.messaging.delegatedTo": "Teammate {agent} is working on it. The answer comes here.",
+  "status.messaging.delegatedToBusy":
+    "Teammate {agent} starts on it after it finishes its current work. The answer comes here.",
   "status.messaging.stopped": "Stopped.",
   "status.messaging.stop": "Stop",
   "status.messaging.approvalTitle": "RoBots asks for approval to continue.",
@@ -38,6 +43,16 @@ export const messages = defineMessages("status.messaging", {
     "RoBots is connected to this chat. Mention {bot} or reply to a message of RoBots to ask the agents.",
   "status.messaging.telegramNotLinked":
     "RoBots is not connected to this chat. To connect it, open the RoBots app, go to Marketplace → Apps → Telegram, and select Add to a group or Open a direct chat.",
+  "status.messaging.telegramLinkTaken":
+    "Another RoBots account is connected to this chat. To connect it to your RoBots, first disconnect it in the other account: Marketplace → Apps → Telegram → Disconnect.",
+  "status.messaging.telegramLinkLimit":
+    "This RoBots server has the maximum number of Telegram chats. To connect this chat, disconnect a different chat in RoBots: Marketplace → Apps → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "This link expired or was already used. In RoBots, go to Marketplace → Apps → Telegram and select Open a direct chat or Add to a group again.",
+  "status.messaging.telegramLinkFailed":
+    "RoBots could not connect this chat. Wait a few minutes. Then, in RoBots, go to Marketplace → Apps → Telegram and select Add to a group or Open a direct chat again.",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots could not connect this group. Possible causes: the link expired, the RoBots server has the maximum number of chats, or a different RoBots account is connected to this group. In RoBots, go to Marketplace → Apps → Telegram and select Add to a group again.",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Answers in Telegram and asks the team",
   "status.messaging.whatsappNoAgent": "No agent can answer here yet. Add the WhatsApp Orchestrator in RoBots.",

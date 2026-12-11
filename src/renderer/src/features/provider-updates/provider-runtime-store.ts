@@ -90,6 +90,7 @@ export function createProviderRuntimeStore(
   const updating = new Set<AgentProviderId>();
   const failed = new Set<AgentProviderId>();
   const installing = new Set<AgentProviderId>();
+  const automatic = new Set<AgentProviderId>();
   let announced: ProviderUpdate[] = [];
   let disposed = false;
   let hostReconnected = false;
@@ -232,6 +233,7 @@ export function createProviderRuntimeStore(
       if (update.runtime.version !== null) continue;
       installing.add(provider);
       updating.add(provider);
+      automatic.add(provider);
       failed.delete(provider);
       showProviderUpdateToast({ ...update, install: true }, () => retryDownload(provider));
     }
@@ -244,16 +246,18 @@ export function createProviderRuntimeStore(
       if (!update || stopped) {
         updating.delete(provider);
         installing.delete(provider);
+        automatic.delete(provider);
         dismissProviderUpdateToast(provider);
         continue;
       }
       if (update.runtime.phase === "not-downloaded" || (update.runtime.phase === "ready" && update.availableVersion))
         continue;
-      reportProviderUpdateToast(update, () => retryDownload(provider));
+      reportProviderUpdateToast(update, () => retryDownload(provider), { automatic: automatic.has(provider) });
       if (update.runtime.phase === "download-error") failed.add(provider);
       else failed.delete(provider);
       if (update.runtime.phase !== "downloading" && update.runtime.phase !== "finishing") {
         updating.delete(provider);
+        automatic.delete(provider);
         if (update.runtime.phase !== "download-error") installing.delete(provider);
       }
     }
@@ -286,10 +290,20 @@ export function createProviderRuntimeStore(
     void downloadProviderRuntime(provider).catch(() => undefined);
   }
 
-  async function downloadProviderRuntime(provider: AgentProviderId): Promise<void> {
+  function downloadProviderRuntime(provider: AgentProviderId): Promise<void> {
+    return runProviderDownload(provider, false);
+  }
+
+  function prefetchProviderRuntime(provider: AgentProviderId): Promise<void> {
+    return runProviderDownload(provider, true);
+  }
+
+  async function runProviderDownload(provider: AgentProviderId, background: boolean): Promise<void> {
     if (!isManagedRuntimeProvider(provider) && !isInstallerProvider(provider)) return;
     const source = api();
     if (!source) throw new Error(currentText().t("update.provider.downloadsUnavailable"));
+    if (background) automatic.add(provider);
+    else automatic.delete(provider);
     if (downloadUpdate(provider)?.runtime.version === null) installing.add(provider);
     else installing.delete(provider);
     const update = downloadUpdate(provider);
@@ -328,7 +342,9 @@ export function createProviderRuntimeStore(
               },
             },
             () => retryDownload(provider),
+            { automatic: automatic.has(provider) },
           );
+        automatic.delete(provider);
         failed.add(provider);
         if (update.install) throw error;
         return;
@@ -344,6 +360,7 @@ export function createProviderRuntimeStore(
     const snapshot = await source.cancel(provider);
     updating.delete(provider);
     installing.delete(provider);
+    automatic.delete(provider);
     dismissProviderUpdateToast(provider);
     applyFrom(source, snapshot);
     desktopAnalytics.scope().track("provider_action", {
@@ -377,6 +394,7 @@ export function createProviderRuntimeStore(
       updating.clear();
       failed.clear();
       installing.clear();
+      automatic.clear();
       for (const provider of DOWNLOADABLE_PROVIDERS) hideProviderUpdateToast(provider);
       setProviderRuntimeSnapshot(FALLBACK_PROVIDER_RUNTIMES);
     }
@@ -405,6 +423,7 @@ export function createProviderRuntimeStore(
     return () => {
       disposed = true;
       updating.clear();
+      automatic.clear();
       for (const provider of DOWNLOADABLE_PROVIDERS) hideProviderUpdateToast(provider);
     };
   });
@@ -418,6 +437,7 @@ export function createProviderRuntimeStore(
     refreshProviderRuntimes,
     startProviderUpdate,
     downloadProviderRuntime,
+    prefetchProviderRuntime,
     cancelProviderRuntimeDownload,
   };
 }

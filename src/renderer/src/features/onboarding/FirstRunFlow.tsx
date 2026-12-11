@@ -111,7 +111,8 @@ export function FirstRunFlow(props: FirstRunFlowProps) {
     (missing) => {
       if (!missing || freeDownloadRequested) return;
       freeDownloadRequested = true;
-      untrack(() => void Promise.resolve(props.onDownloadProvider?.(FREE_PROVIDER)).catch(() => undefined));
+      const download = props.onPrefetchProvider ?? props.onDownloadProvider;
+      untrack(() => void Promise.resolve(download?.(FREE_PROVIDER)).catch(() => undefined));
     },
   );
 

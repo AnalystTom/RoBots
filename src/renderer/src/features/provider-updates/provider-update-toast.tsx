@@ -257,7 +257,11 @@ export function hideProviderUpdateToast(provider: AgentProviderId): void {
   releaseProviderUpdateToast(provider);
 }
 
-export function reportProviderUpdateToast(update: ProviderUpdate, onRetry: () => void): void {
+export function reportProviderUpdateToast(
+  update: ProviderUpdate,
+  onRetry: () => void,
+  options: { automatic?: boolean } = {},
+): void {
   const live = liveToasts.get(update.provider);
   if (!live) return;
   const presentation = presentProviderUpdate(update);
@@ -268,7 +272,7 @@ export function reportProviderUpdateToast(update: ProviderUpdate, onRetry: () =>
   const timer = dismissTimers.get(update.provider);
   if (timer !== undefined) window.clearTimeout(timer);
   dismissTimers.delete(update.provider);
-  if (presentation.busy || presentation.failed) return;
+  if (presentation.busy || (presentation.failed && !options.automatic)) return;
 
   dismissTimers.set(
     update.provider,

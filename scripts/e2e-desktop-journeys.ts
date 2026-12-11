@@ -33,6 +33,23 @@ export async function firstChat(page: Page): Promise<void> {
   await reply.nth(repliesBeforeSend).waitFor();
 }
 
+const RUNTIME_FAILURE_NOTICE = /RoBots could not download| setup failed/u;
+const NOTICE_SELF_CLOSE_MS = 20_000;
+
+export async function backgroundRuntimeFailureLeavesSetupFree(page: Page): Promise<void> {
+  await page.waitForFunction(
+    async () => {
+      const snapshot = await window.openbot.providerRuntimes.getStatus();
+      return Object.values(snapshot.providers).some((runtime) => runtime?.phase === "download-error");
+    },
+    undefined,
+    { polling: 500 },
+  );
+  const notice = page.getByRole("listitem").filter({ hasText: RUNTIME_FAILURE_NOTICE }).first();
+  await notice.waitFor({ state: "visible" });
+  await notice.waitFor({ state: "hidden", timeout: NOTICE_SELF_CLOSE_MS });
+}
+
 export async function createRoutine(page: Page): Promise<void> {
   const name = "Morning brief";
   await page.getByRole("button", { name: "More", exact: true }).click();

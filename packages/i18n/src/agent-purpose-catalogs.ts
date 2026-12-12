@@ -148,6 +148,14 @@ export const agentSetupPurposes = {
     writingPartner: "Помогать писать и улучшать сообщения и документы, чтобы текст был понятным и естественным.",
     learningCoach: "Понятно объяснять сложные темы и составлять планы обучения под мой темп и мои цели.",
   },
+  th: {
+    inboxHelper: "ร่างคำตอบอีเมลที่ชัดเจนในสไตล์ของฉัน สรุปเธรดยาวๆ และติดตามงานที่ต้องตามต่อ",
+    tripPlanner: "เปรียบเทียบตัวเลือกการเดินทาง และเปลี่ยนไอเดียคร่าวๆ ของฉันให้เป็นแผนการเดินทางรายวันที่ใช้ได้จริง",
+    personalOrganizer: "จัดระเบียบโน้ต ธุระ และงานที่กระจัดกระจายของฉันให้เป็นลำดับความสำคัญที่ชัดเจนและขั้นตอนถัดไปที่ง่าย",
+    shoppingScout: "เปรียบเทียบสินค้า ราคา และรีวิว เพื่อให้ฉันตัดสินใจซื้อได้อย่างเหมาะสมโดยค้นคว้าน้อยลง",
+    writingPartner: "ช่วยฉันร่างและปรับปรุงข้อความและเอกสาร โดยให้งานเขียนชัดเจนและเป็นธรรมชาติ",
+    learningCoach: "อธิบายหัวข้อที่ยากให้ชัดเจน และจัดแผนการเรียนที่ตรงกับจังหวะและเป้าหมายของฉัน",
+  },
   tr: {
     inboxHelper:
       "E-postalara benim üslubumla net yanıt taslakları hazırlamak, uzun yazışmaları özetlemek ve takip edilmesi gerekenleri izlemek.",
@@ -167,6 +175,14 @@ export const agentSetupPurposes = {
     shoppingScout: "比较商品、价格和评价，让我少花功夫研究，也能做出实用的购买决定。",
     writingPartner: "帮我起草并润色消息和文档，让文字保持清晰自然。",
     learningCoach: "把难懂的主题讲清楚，并制定符合我的节奏和目标的学习计划。",
+  },
+  "zh-Hant": {
+    inboxHelper: "用我的口吻起草清晰的郵件回覆，總結冗長的郵件往來，並跟進待辦事項。",
+    tripPlanner: "比較出行方案，把我的初步想法整理成切實可行、逐日安排的行程。",
+    personalOrganizer: "把我的筆記、雜事和零散任務整理成清晰的優先順序和簡單的下一步。",
+    shoppingScout: "比較商品、價格和評價，讓我少花功夫研究，也能做出實用的購買決定。",
+    writingPartner: "幫我起草並潤色訊息和文件，讓文字保持清晰自然。",
+    learningCoach: "把難懂的主題講清楚，並制定符合我的節奏和目標的學習計劃。",
   },
 } as const satisfies Record<TranslatedLocale, Record<AgentSetupRole, string>>;
 

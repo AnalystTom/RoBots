@@ -3,6 +3,7 @@ import {
   type AgentProviderId,
   type ClientAgentModelOption,
   DEFAULT_PROVIDER_ACCOUNT_ID,
+  type ProviderAccountPoolStrategy,
   type ProviderAccountStatus,
   type ProviderUsageResetOutcome,
   type ProviderUsageResets,
@@ -26,15 +27,24 @@ export interface ProviderAccountActions {
   usageResets?: ((provider: AgentProviderId) => Promise<readonly ProviderUsageResets[]>) | undefined;
   resetUsage?: ((provider: AgentProviderId, accountId: string) => Promise<ProviderUsageResetOutcome>) | undefined;
   signOut?: ((provider: AgentProviderId) => Promise<void>) | undefined;
-  setPool?: ((provider: AgentProviderId, enabled: boolean, leftOut: readonly string[]) => Promise<void>) | undefined;
+  setPool?:
+    | ((
+        provider: AgentProviderId,
+        enabled: boolean,
+        leftOut: readonly string[],
+        strategy?: ProviderAccountPoolStrategy,
+      ) => Promise<void>)
+    | undefined;
+  poolStrategy?: boolean | undefined;
   setLiveVoiceAccount?: ((accountId: string | null) => Promise<void>) | undefined;
   maxAccounts?: number | undefined;
   local?: boolean | undefined;
+  apiKeyAccounts?: boolean | undefined;
 }
 
 export function providerAccountName(
   t: AppTranslate,
-  accounts: readonly Pick<ProviderAccountStatus, "id" | "label" | "email">[],
+  accounts: readonly Pick<ProviderAccountStatus, "id" | "label" | "email" | "usesApiKey">[],
   accountId: string,
 ): string {
   const index = Math.max(
@@ -46,9 +56,24 @@ export function providerAccountName(
   return (
     account?.label ||
     (sharesEmail ? null : account?.email) ||
-    (account && isApiKeyAccount(account.id) ? t("provider.account.apiKey") : null) ||
+    (account && usesKey(account) ? keyAccountName(t, accounts, account) : null) ||
     t("provider.account.numbered", { number: index + 1 })
   );
+}
+
+function usesKey(account: Pick<ProviderAccountStatus, "id" | "usesApiKey">): boolean {
+  return Boolean(account.usesApiKey) || isApiKeyAccount(account.id);
+}
+
+function keyAccountName(
+  t: AppTranslate,
+  accounts: readonly Pick<ProviderAccountStatus, "id" | "usesApiKey">[],
+  account: Pick<ProviderAccountStatus, "id" | "usesApiKey">,
+): string {
+  const keyAccounts = accounts.filter(usesKey);
+  return keyAccounts.length > 1
+    ? t("provider.account.apiKeyNumbered", { number: keyAccounts.indexOf(account) + 1 })
+    : t("provider.account.apiKey");
 }
 
 export function earlierAccountWithSameEmail<Account extends Pick<ProviderAccountStatus, "id" | "email">>(
@@ -86,7 +111,16 @@ export function accountCodeSignInOffered(provider: string, actions: ProviderAcco
   return (
     codeSignIn === "device" ||
     (codeSignIn === "paste" && actions.pasteCodeSignIn === true) ||
-    (descriptor.windowsCodeSignIn === "paste" && actions.windowsCodeSignIn === true)
+    (descriptor.windowsCodeSignIn === "paste" && actions.windowsCodeSignIn === true) ||
+    (descriptor.localCodeSignIn === "paste" && actions.local === true && actions.pasteCodeSignIn === true)
+  );
+}
+
+export function accountApiKeySignInOffered(provider: string, actions: ProviderAccountActions | undefined): boolean {
+  return (
+    Boolean(actions?.connectKey && actions.apiKeyAccounts) &&
+    isAgentProvider(provider) &&
+    agentProviderDescriptor(provider).accountApiKeySignIn === true
   );
 }
 

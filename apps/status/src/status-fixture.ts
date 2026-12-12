@@ -2,7 +2,7 @@ import { HISTORY_DAYS, type Incident, SERVICE_IDS, type ServiceId, type StatusFi
 
 export const FIXTURE_NOW = "2026-10-16T10:05:00Z";
 
-const ISSUES = "https://github.com/AnalystTom/robots-openbot/issues";
+const ISSUES = "https://github.com/AnalystTom/RoBots/issues";
 
 const INCIDENTS: readonly Incident[] = [
   {

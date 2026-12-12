@@ -1,6 +1,6 @@
 services:
   openbot:
-    image: ghcr.io/analysttom/robots-openbot:${OPENBOT_TAG:-latest}
+    image: ghcr.io/analysttom/robots:${OPENBOT_TAG:-latest}
     container_name: openbot-${OPENBOT_NAME:?}
     restart: unless-stopped
     security_opt:

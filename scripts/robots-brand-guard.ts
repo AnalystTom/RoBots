@@ -4,7 +4,7 @@ import { dirname, join } from "node:path";
 import { BRAND_ALLOWLIST, BRAND_EXCLUSIONS, type BrandAllowance, USER_VISIBLE_ROOTS } from "./robots-brand-allowlist";
 import { ROOT, UPSTREAM_REPOSITORY } from "./robots-brand-overlay";
 
-const UPSTREAM_MENTION = /\bOpenBot\b|\bOPENBOT\b|\bOpenbot\b/;
+const UPSTREAM_MENTION = /(?:\b|(?<=\\[nt]))(?:Open[Bb]ot|OPENBOT)\b/;
 const BINARY_FILE = /\.(png|jpe?g|gif|ico|icns|webp|mp4|mov|woff2?|ttf|otf|pdf|lock|wasm|zip|gz|bin|node|a|so|dylib)$/;
 const COMMENT_LINE = /^\s*(\/\/|\/\*|\*|;|<!--|\{\/\*)/;
 const HASH_COMMENT_LINE = /^\s*#/;

@@ -33,6 +33,26 @@ import {
 import { planSiteAssets, SITE_EXPLICIT_EDITS, SITE_TEXT_SCOPES } from "./robots-brand-site";
 
 const CATALOG_DIRECTORY = "packages/i18n/src/messages";
+const CATALOG_LOCALES = [
+  "ar",
+  "de",
+  "en",
+  "es",
+  "fr",
+  "he",
+  "it",
+  "ja",
+  "ko",
+  "nl",
+  "pl",
+  "pt",
+  "ru",
+  "th",
+  "tr",
+  "zh",
+  "zh-Hant",
+];
+const WEAR_SOURCE = "apps/mobile/wear/src/main/java/run/openbot/mobile/wear";
 const logger = createOpenBotLogger("robots-brand");
 
 const DEV_HOST_NAME = "RoBots Dev Host";
@@ -146,7 +166,7 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   replaced(
     "electron-builder.yml",
     "publish:\n  provider: github\n  owner: nightly-labs\n  repo: openbot\n",
-    "publish:\n  provider: github\n  owner: AnalystTom\n  repo: robots-openbot\n  releaseType: draft\n",
+    "publish:\n  provider: github\n  owner: AnalystTom\n  repo: RoBots\n  releaseType: draft\n",
   ),
   replaced(
     "scripts/install-server.sh",
@@ -181,6 +201,36 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
     from: "const EYES_WIDTH = 0.72;\nconst EYES_ASPECT = 1584 / 3480;",
     to: "const EYES_WIDTH = 0.62;\nconst EYES_ASPECT = 1;",
   },
+  ...CATALOG_LOCALES.map((locale) => renamed(`${CATALOG_DIRECTORY}/${locale}/error/app.ts`, "OpenBot.exe")),
+  ...["`OpenBot.exe` yet", "add `OpenBot.exe` from", "Add `OpenBot.exe`, and"].map((text) =>
+    renamed("docs/TROUBLESHOOTING.md", text),
+  ),
+  renamed("apps/mobile/release-announcement.json", `"OpenBot now speaks`),
+  renamed("src/backend/agent/openbot-personality.ts", `cleanAgentName(name) || "OpenBot"`),
+  renamed("src/backend/messaging/telegram/telegram-driver.ts", `authorName: "OpenBot",`),
+  renamed("src/backend/messaging/whatsapp-agent/whatsapp-agent-driver.ts", `authorName: "OpenBot", text`),
+  renamed("src/main/agent-terminals.ts", `TERM_PROGRAM = "OpenBot"`),
+  renamed("apps/mobile/modules/car-play/android/src/main/java/run/openbot/car/HomeScreen.kt", `APP_NAME = "OpenBot"`),
+  ...["watch", "watch-complication"].map((target) =>
+    renamed(`apps/mobile/targets/${target}/expo-target.config.js`, `displayName: "OpenBot",`),
+  ),
+  ...[
+    "apps/mobile/targets/watch/StatusViews.swift",
+    "apps/mobile/targets/watch-complication/ComplicationView.swift",
+    "apps/mobile/targets/watch-complication/OpenBotComplication.swift",
+    "apps/mobile/targets/watch-complication/ServerIntent.swift",
+  ].map((file) => renamed(file, `Text(verbatim: "OpenBot`)),
+  renamed("apps/mobile/targets/watch-complication/ComplicationView.swift", `label ?? "OpenBot"`),
+  renamed("apps/mobile/targets/watch-complication/ServerIntent.swift", `TypeDisplayRepresentation(name: "OpenBot")`),
+  renamed("apps/mobile/targets/watch-complication/ServerIntent.swift", `LocalizedStringResource = "OpenBot"`),
+  renamed("apps/mobile/targets/watch-complication/ServerIntent.swift", `@Parameter(title: "OpenBot")`),
+  ...[
+    "complication/ComplicationServerActivity.kt",
+    "complication/OpenBotComplicationService.kt",
+    "tile/TileContent.kt",
+  ].map((file) => renamed(`${WEAR_SOURCE}/${file}`, `const val BRAND = "OpenBot"`)),
+  renamed(`${WEAR_SOURCE}/ui/StatusScreens.kt`, `Text("OpenBot", style`),
+  renamed("apps/mobile/wear/src/main/res/values/strings.xml", `translatable="false">OpenBot</string>`),
 ];
 
 const TEXT_SCOPES: readonly TextScope[] = [
@@ -226,6 +276,7 @@ const TEXT_SCOPES: readonly TextScope[] = [
       "scripts/robots-brand-site.ts",
       "scripts/robots-brand-e2e.ts",
       "scripts/robots-brand-allowlist.ts",
+      "scripts/robots-brand-guard.ts",
       "scripts/deploy-auth-api.ts",
       "scripts/build-production-catalog.ts",
       "scripts/build-remote-desktop-runtime.ts",
@@ -267,6 +318,11 @@ const REMOVED_SURFACES: readonly RemovedSurface[] = [
     file: "src/renderer/src/features/sidebar/WorkspaceSidebar.tsx",
     text: "<SidebarCommunityCard",
     surface: "the OpenBot Discord and X card",
+  },
+  {
+    file: "src/renderer/src/features/sidebar/WorkspaceSidebar.tsx",
+    text: "<SidebarChromeExtensionCard",
+    surface: "the card that links to the OpenBot Chrome Web Store listing",
   },
   {
     file: "src/renderer/src/features/conversation/conversation-context.tsx",

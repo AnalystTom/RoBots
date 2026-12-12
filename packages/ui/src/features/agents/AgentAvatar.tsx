@@ -14,6 +14,7 @@ interface AgentAvatarProps {
   url?: string | null | undefined;
   motion?: AvatarMotion;
   mood?: AvatarMood;
+  paused?: boolean;
   class?: string;
   style?: Record<string, string>;
 }
@@ -32,7 +33,8 @@ export function AgentAvatar(props: AgentAvatarProps) {
   };
   const robot = createMemo(() => robotAvatarDataUri(seed(), hue(), color()));
   const ambientMotion = useAmbientMotion();
-  const breathe = () => (avatarMoodIsBusy(mood()) && ambientMotion() ? String(AVATAR_BUSY_BREATHE) : undefined);
+  const breathe = () =>
+    avatarMoodIsBusy(mood()) && ambientMotion() && props.paused !== true ? String(AVATAR_BUSY_BREATHE) : undefined;
   const style = (): Record<string, string> | undefined => {
     const amount = breathe();
     return amount ? { ...props.style, "--agent-avatar-breathe": amount } : props.style;

@@ -21,7 +21,7 @@ display_size() {
 [ "$(id -u)" -ne 0 ] || fail "Run the RoBots image as its own user, not as root."
 [ -w "$HOME" ] || fail "User $(id -u) cannot write to $HOME. Give the data volume to that user: chown -R $(id -u):$(id -g) <folder>"
 unshare --user --map-root-user true 2>/dev/null ||
-  fail "RoBots cannot make a user namespace for the Electron sandbox. Start the container with --security-opt seccomp=seccomp.json. See https://github.com/AnalystTom/robots-openbot/blob/main/docs/docker.md"
+  fail "RoBots cannot make a user namespace for the Electron sandbox. Start the container with --security-opt seccomp=seccomp.json. See https://github.com/AnalystTom/RoBots/blob/main/docs/docker.md"
 mkdir -p "$XDG_RUNTIME_DIR"
 chmod 0700 "$XDG_RUNTIME_DIR"
 rm -f "$XDG_RUNTIME_DIR/control.sock"
@@ -65,4 +65,7 @@ shm=$(df --output=size -k /dev/shm 2>/dev/null | tail -n 1 | tr -d ' ') || shm=0
 [ "${shm:-0}" -ge 1048576 ] 2>/dev/null || chromium+=(--disable-dev-shm-usage)
 
 export OPENBOT_SERVER=1
+(bash /opt/OpenBot/app/resources/hosting/openbot-hosted-server --watchdog "$XDG_RUNTIME_DIR/openbot.pid" \
+  "${XDG_CONFIG_HOME:-$HOME/.config}/OpenBot" 30 20 </dev/null &)
+echo "$$" >"$XDG_RUNTIME_DIR/openbot.pid"
 exec /opt/OpenBot/app/openbot --password-store=gnome-libsecret "${chromium[@]}"

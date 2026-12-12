@@ -34,6 +34,9 @@ export function useSetupProviderProps(local: () => boolean = () => true): SetupP
     get onDownloadProvider() {
       return downloads() ? providers.downloadProviderRuntime : undefined;
     },
+    get onPrefetchProvider() {
+      return downloads() ? providers.prefetchProviderRuntime : undefined;
+    },
     get onCancelProviderDownload() {
       return downloads() ? providers.cancelProviderRuntimeDownload : undefined;
     },

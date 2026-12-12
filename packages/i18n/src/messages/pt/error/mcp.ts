@@ -6,6 +6,8 @@ export const messages = {
   "error.mcp.redirectNotSignIn": "Este endereço não faz parte de um login.",
   "error.mcp.redirectRefused": "O login foi recusado. Volte ao RoBots e tente novamente.",
   "error.mcp.redirectNoSignIn": "Este login não está mais ativo. Volte ao RoBots e inicie o login novamente.",
+  "error.mcp.redirectNotWaiting":
+    "O RoBots neste computador não está aguardando este login. Se você o iniciou no app web do RoBots, no app do celular ou em outro computador, copie o endereço completo desta página na barra de endereços e cole-o na janela de login de lá. Se você o iniciou neste computador, volte ao RoBots e inicie o login novamente.",
   "error.mcp.redirectSignedIn": "O RoBots está conectado. Você pode fechar esta janela.",
   "error.mcp.redirectNotSaved": "O login não foi concluído. Volte ao RoBots para ver o motivo.",
   "error.mcp.signInFileUnreadable": "O arquivo de login MCP não pode ser lido.",

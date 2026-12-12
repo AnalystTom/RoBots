@@ -9,6 +9,11 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots terminó sin una respuesta escrita.",
   "status.messaging.noAgent": "Aún no puede responder ningún agente aquí. Añade el Orquestador de Slack en RoBots.",
   "status.messaging.delegated": "Un compañero está trabajando en ello. La respuesta llegará aquí.",
+  "status.messaging.delegatedBehindOtherWork":
+    "Un compañero empezará en cuanto termine su trabajo actual. La respuesta llegará aquí.",
+  "status.messaging.delegatedTo": "El compañero {agent} está trabajando en ello. La respuesta llegará aquí.",
+  "status.messaging.delegatedToBusy":
+    "El compañero {agent} empezará en cuanto termine su trabajo actual. La respuesta llegará aquí.",
   "status.messaging.stopped": "Detenido.",
   "status.messaging.stop": "Detener",
   "status.messaging.approvalTitle": "RoBots pide aprobación para continuar.",
@@ -40,6 +45,16 @@ export const messages = {
     "RoBots está conectado a este chat. Menciona a {bot} o responde a un mensaje de RoBots para consultar a los agentes.",
   "status.messaging.telegramNotLinked":
     "RoBots no está conectado a este chat. Para conectarlo, abre la app de RoBots, ve a Marketplace → Apps → Telegram y selecciona «Añadir a un grupo» o «Abrir un chat directo».",
+  "status.messaging.telegramLinkTaken":
+    "Otra cuenta de RoBots está conectada a este chat. Para conectarlo a tu RoBots, primero desconéctalo en la otra cuenta: Marketplace → Apps → Telegram → «Desconectar».",
+  "status.messaging.telegramLinkLimit":
+    "Este servidor de RoBots tiene el número máximo de chats de Telegram. Para conectar este chat, desconecta otro chat en RoBots: Marketplace → Apps → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "Este enlace caducó o ya se usó. En RoBots, ve a Marketplace → Apps → Telegram y selecciona otra vez «Abrir un chat directo» o «Añadir a un grupo».",
+  "status.messaging.telegramLinkFailed":
+    "RoBots no pudo conectar este chat. Espera unos minutos. Después, en RoBots, ve a Marketplace → Apps → Telegram y selecciona otra vez «Añadir a un grupo» o «Abrir un chat directo».",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots no pudo conectar este grupo. Causas posibles: el enlace caducó, el servidor de RoBots tiene el número máximo de chats u otra cuenta de RoBots está conectada a este grupo. En RoBots, ve a Marketplace → Apps → Telegram y selecciona otra vez «Añadir a un grupo».",
   "status.messaging.telegramOrchestratorName": "Orquestador de Telegram",
   "status.messaging.telegramOrchestratorTitle": "Responde en Telegram y consulta al equipo",
   "status.messaging.whatsappNoAgent":

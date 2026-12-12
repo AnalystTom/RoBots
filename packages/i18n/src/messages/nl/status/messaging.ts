@@ -9,6 +9,11 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots is klaar zonder geschreven antwoord.",
   "status.messaging.noAgent": "Er kan hier nog geen agent antwoorden. Voeg de Slack-orchestrator toe in RoBots.",
   "status.messaging.delegated": "Een teamgenoot is ermee bezig. Het antwoord komt hier.",
+  "status.messaging.delegatedBehindOtherWork":
+    "Een teamgenoot begint eraan zodra het huidige werk klaar is. Het antwoord komt hier.",
+  "status.messaging.delegatedTo": "Teamgenoot {agent} is ermee bezig. Het antwoord komt hier.",
+  "status.messaging.delegatedToBusy":
+    "Teamgenoot {agent} begint eraan zodra het huidige werk klaar is. Het antwoord komt hier.",
   "status.messaging.stopped": "Gestopt.",
   "status.messaging.stop": "Stop",
   "status.messaging.approvalTitle": "RoBots vraagt om goedkeuring om door te gaan.",
@@ -40,6 +45,16 @@ export const messages = {
     "RoBots is verbonden met deze chat. Noem {bot} of reageer op een bericht van RoBots om de agents iets te vragen.",
   "status.messaging.telegramNotLinked":
     "RoBots is niet verbonden met deze chat. Open de RoBots-app, ga naar Marktplaats → Apps → Telegram en kies 'Toevoegen aan een groep' of 'Open een directe chat' om te verbinden.",
+  "status.messaging.telegramLinkTaken":
+    "Een ander RoBots-account is verbonden met deze chat. Om hem met jouw RoBots te verbinden, verbreek je eerst de verbinding in het andere account: Marktplaats → Apps → Telegram → 'Verbreken'.",
+  "status.messaging.telegramLinkLimit":
+    "Deze RoBots-server heeft het maximale aantal Telegram-chats. Om deze chat te verbinden, verbreek je in RoBots de verbinding met een andere chat: Marktplaats → Apps → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "Deze link is verlopen of al gebruikt. Ga in RoBots naar Marktplaats → Apps → Telegram en kies opnieuw 'Open een directe chat' of 'Toevoegen aan een groep'.",
+  "status.messaging.telegramLinkFailed":
+    "RoBots kon deze chat niet verbinden. Wacht een paar minuten. Ga dan in RoBots naar Marktplaats → Apps → Telegram en kies opnieuw 'Toevoegen aan een groep' of 'Open een directe chat'.",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots kon deze groep niet verbinden. Mogelijke oorzaken: de link is verlopen, de RoBots-server heeft het maximale aantal chats, of een ander RoBots-account is verbonden met deze groep. Ga in RoBots naar Marktplaats → Apps → Telegram en kies opnieuw 'Toevoegen aan een groep'.",
   "status.messaging.telegramOrchestratorName": "Telegram-orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Antwoordt in Telegram en vraagt het team",
   "status.messaging.whatsappNoAgent":

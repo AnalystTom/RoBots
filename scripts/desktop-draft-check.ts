@@ -37,15 +37,15 @@ type Scenario = {
   expectedGh: string[];
 };
 
-const repo = "AnalystTom/robots-openbot";
+const repo = "AnalystTom/RoBots";
 const platforms: Platform[] = ["windows", "mac"];
 const workflowFiles: Record<Platform, string> = {
   windows: ".github/workflows/desktop-draft-windows.yml",
   mac: ".github/workflows/desktop-draft-macos.yml",
 };
-const runnerLabels: Record<Platform, string[]> = {
+const runnerLabels: Record<Platform, string | string[]> = {
   windows: ["self-hosted", "ci-linux"],
-  mac: ["self-hosted", "macOS", "ARM64", "ci-macos"],
+  mac: "macos-15",
 };
 const installers: Record<Platform, string[]> = {
   windows: ["setup-x64.exe"],
@@ -55,7 +55,7 @@ const publishOverrides = [
   "--publish never",
   "--config.publish.provider=github",
   "--config.publish.owner=AnalystTom",
-  "--config.publish.repo=robots-openbot",
+  "--config.publish.repo=RoBots",
   "--config.publish.releaseType=draft",
 ];
 const scriptPath = "scripts/desktop-draft-release.sh";
@@ -167,9 +167,10 @@ const workflowProblems = (platform: Platform) => {
   const workflow: Workflow = parse(readFileSync(workflowFiles[platform], "utf8"));
   check(workflow.env?.GH_TOKEN === undefined, `${platform} workflow must not set GH_TOKEN for every job`);
   for (const job of Object.values(workflow.jobs)) {
+    const expectedRunner = runnerLabels[platform];
     check(
-      JSON.stringify(job["runs-on"]) === JSON.stringify(runnerLabels[platform]),
-      `${platform} workflow must run only on ${runnerLabels[platform].join(", ")}`,
+      JSON.stringify(job["runs-on"]) === JSON.stringify(expectedRunner),
+      `${platform} workflow must run only on ${Array.isArray(expectedRunner) ? expectedRunner.join(", ") : expectedRunner}`,
     );
     check(job.env?.GH_TOKEN === undefined, `${platform} job must not set GH_TOKEN for every step`);
     const releaseSteps = job.steps

@@ -35,7 +35,7 @@ export const messages = {
   "sitePage.connect.failure.exchange": "{name} が接続を確認しませんでした。もう一度お試しください。",
   "sitePage.connect.failure.enterprise": "組織全体ではなく、Slack ワークスペースを 1 つ接続してください。",
   "sitePage.connect.failure.takenSlack":
-    "別の RoBots サーバーがすでにこの Slack ワークスペースで応答しています。そのサーバーで接続を解除してから、もう一度お試しください。",
+    "別の RoBots サーバーがすでにこの Slack ワークスペースで応答しています。そのサーバーで接続を解除するか、Slack の管理者にワークスペースから RoBots アプリを削除するよう依頼してください。その後、もう一度お試しください。",
   "sitePage.connect.failure.takenDiscord":
     "別の RoBots サーバーがすでにこの Discord サーバーで応答しています。そのサーバーで接続を解除してから、もう一度お試しください。",
   "sitePage.connect.failure.unavailable":
@@ -65,6 +65,7 @@ export const messages = {
   "sitePage.nearSign.action.freeze": "支払いを一時停止",
   "sitePage.nearSign.action.unfreeze": "支払いを再開",
   "sitePage.nearSign.action.autoPay": "自動支払いをオンにする",
+  "sitePage.nearSign.action.manualPay": "自動支払いをオフにする",
   "sitePage.nearSign.action.approvePayment": "支払いを承認",
   "sitePage.nearSign.action.checkBackup": "パスキーのバックアップを確認",
   "sitePage.nearSign.createPasskey": "パスキーを作成",
@@ -355,6 +356,8 @@ export const messages = {
   "sitePage.landing.pricing.yourPlans": "契約中の AI プランをそのまま利用",
   "sitePage.landing.pricing.download": "ダウンロード",
   "sitePage.landing.pricing.license": "業務用ライセンス",
+  "sitePage.landing.pricing.eggs.smallPrint": "小さな注意書きはありません。本当に。",
+  "sitePage.landing.pricing.eggs.forever": "ずっと",
   "sitePage.landing.teams.title": "チーム向け RoBots",
   "sitePage.landing.teams.statement": "会社全体に AI の同僚を。",
   "sitePage.landing.teams.description":
@@ -415,6 +418,8 @@ export const messages = {
   "sitePage.landing.download.googlePlay": "Google Play で手に入れよう",
   "sitePage.landing.download.pages": "システム要件とインストール手順:",
   "sitePage.landing.download.apk": "APK を入手",
+  "sitePage.landing.download.chromeDescription": "Chrome ウェブストア · どのページの横でもエージェントと",
+  "sitePage.landing.download.chromeAction": "Chrome に追加",
   "sitePage.referral.invitedBy": "{name} さんから RoBots に招待されました",
   "sitePage.referral.invited": "RoBots への招待が届いています",
   "sitePage.referral.offer": "{percent} オフ",
@@ -463,7 +468,7 @@ export const messages = {
   "sitePage.site.plugins.summary": "エージェントが使えるアプリとスキル。",
   "sitePage.site.plugins.index": "プラグインを見る",
   "sitePage.site.resources": "リソース",
-  "sitePage.site.resources.summary": "RoBots のソースコードは公開されています。",
+  "sitePage.site.resources.summary": "RoBots のソースコードは GitHub で公開されています。",
   "sitePage.site.sourceCode": "ソースコード",
   "sitePage.site.download.description": "macOS、Windows、Linux",
   "sitePage.site.changelog": "変更履歴",

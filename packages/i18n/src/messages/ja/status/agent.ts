@@ -2,6 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.mcpToolApproval": "{app} アプリを使用: {tool}",
   "status.agent.claudeWriteOutside":
     "{path} に書き込みます。これはエージェントのワークスペース、共有フォルダー、一時フォルダーの外です。",
   "status.agent.contextCleared": "コンテキストを消去しました。ここから新しいチャットが始まります。",
@@ -13,7 +14,10 @@ export const messages = {
   "status.agent.modelSwitchedForError": "プロバイダーのエラーが発生しました。{model} に切り替えました。",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} のクレジットがなくなりました。{model} に切り替えました。再び使うには、クレジットを追加してから選択してください。",
+  "status.agent.modelSwitchedForNoLicense":
+    "Google によると、このアカウントでは {previous} を使えません。{model} に切り替えました。もう一度試すには、選択してください。",
   "status.agent.modelReturnedAfterError": "プロバイダーのエラーの後、{model} に戻しました。",
+  "status.agent.modelReturnedWhenListed": "{model} が再び利用できます。このモデルに戻しました。",
   "status.agent.modelSwitchedForRemovedModel": "{previous} は利用できなくなりました。{model} に切り替えました。",
   "status.agent.marketplaceSuggested": "マーケットプレイスのアプリを提案しました: {app}。",
   "status.agent.settingShown": "設定を表示しました: {setting}。",
@@ -66,6 +70,8 @@ export const messages = {
     "{agents} を共有のブラウザープロファイルに移動します。そのログイン情報と Cookie を使えるようになります。開いているタブは閉じます。",
   "status.agent.browserProfileOwn":
     "{agents} にそれぞれ専用のブラウザープロファイルを与えます。開いているタブは閉じます。",
+  "status.agent.addFolders": "{agent} が {folders} 内のファイルを変更できるようにします。",
+  "status.agent.newAgentFolders": "エージェント {agent} を作成し、{folders} 内のファイルを変更できるようにします。",
   "status.agent.feedbackSending": "フィードバックを RoBots チームに送信しています…",
   "status.agent.workflowDelete":
     "ワークフロー {title} を実行履歴とバージョンごと削除します。実行中のステップは停止します。",
@@ -74,6 +80,10 @@ export const messages = {
   "status.agent.nearSignatureUnknown": "RoBots はこの署名を待っていません。RoBots でもう一度始めてください。",
   "status.agent.nearPayment":
     "{domain} のため、暗号資産ウォレットから {recipient} に {amount} {symbol} を支払います: {reason}",
+  "status.agent.nearPaymentSending": "{domain} に {amount} を支払い中: {reason}",
+  "status.agent.nearPaymentPaid": "{domain} に {amount} を支払いました: {reason}",
+  "status.agent.nearPaymentNotPaid": "未払い: {domain} への {amount}: {reason}",
+  "status.agent.nearPaymentUncertain": "未確認: {domain} への {amount}: {reason}",
   "status.agent.nearSummaryCreate":
     "すべてのエージェントが 1 日あたり最大 {amount} USD まで支払えます。あとで RoBots で変更できます。",
   "status.agent.nearSummaryGrant":
@@ -81,6 +91,8 @@ export const messages = {
   "status.agent.nearSummaryBudget": "ウォレットの 1 日の予算を {amount} USD に変更します。",
   "status.agent.nearSummaryAutoPay":
     "支払いルールで許可されている場合は、RoBots があなたの署名なしで支払えるようにします。その他の支払いは引き続きチャットで確認します。",
+  "status.agent.nearSummaryManualPay":
+    "支払いルールがなくなりました。RoBots は支払いごとに再びあなたの署名を求めます。",
   "status.agent.nearSummaryPayment": "{recipient} への {amount} の支払いを承認します。",
   "status.agent.nearSummaryFreeze": "支払いを再開するまで、エージェントはこのウォレットから支払えません。",
   "status.agent.nearSummaryUnfreeze":
@@ -100,6 +112,7 @@ export const messages = {
   "status.agent.memoriesUpdating": "メモリーを更新しています…",
   "status.agent.skillUsing": "スキル {name} を使用しています…",
   "status.agent.backdropSetting": "背景を変更しています…",
+  "status.agent.dashboardUpdating": "ダッシュボードを更新しています…",
   "status.agent.skillReading": "スキルを読み込んでいます…",
   "status.agent.toolStepFailed": "ツールのステップが失敗しました。結果を確認し、次に試すことを判断しています…",
   "status.agent.toolResultReviewing": "最新のツール結果を確認しています…",
@@ -137,14 +150,33 @@ export const messages = {
   "status.agent.location.placeholder": "市区町村、住所、場所",
   "status.agent.location.submit": "共有",
   "status.agent.location.shared": "位置情報を共有しました",
+  "status.agent.health.field": "ヘルスケア",
+  "status.agent.health.readPlaceholder": "共有するには、iPhone でこのチャットを開いてください",
+  "status.agent.health.writePlaceholder": "保存するには、iPhone でこのチャットを開いてください",
+  "status.agent.health.submit": "送信",
+  "status.agent.health.shared": "ヘルスケアデータを共有しました",
+  "status.agent.health.saved": "ヘルスケアに保存しました",
   "status.agent.nextStepContinues": "エージェントが次のステップの前で止まりました。続けます（{current}/{limit}）。",
   "status.agent.planContinues": "プランに未完了のステップがあります。エージェントが続けます（{current}/{limit}）。",
   "status.agent.planStopped":
     "プランに未完了のステップを残してエージェントが停止しました。続けるにはメッセージを送信してください。",
+  "status.agent.turnStopped": "エージェントが停止しました。",
   "status.agent.continuationLimitReached":
     "リクエストが完了する前にエージェントが停止しました。エージェントはこれ以上自動で続けられません。続けるにはメッセージを送信してください。",
   "status.agent.compactionContinues":
     "エージェントがコンテキストを圧縮している間に接続が切れました。エージェントは続行します。",
   "status.agent.providerExitContinues": "エージェントは回答を終える前に停止しました。エージェントは続行します。",
   "status.agent.branchTitle": "分岐したチャット",
+  "status.agent.gmailSend.title": "このメールを送信しますか？",
+  "status.agent.gmailSend.from": "差出人",
+  "status.agent.gmailSend.to": "宛先",
+  "status.agent.gmailSend.cc": "Cc",
+  "status.agent.gmailSend.bcc": "Bcc",
+  "status.agent.gmailSend.subject": "件名",
+  "status.agent.gmailSend.attachments": "添付ファイル",
+  "status.agent.gmailSend.noSubject": "(件名なし)",
+  "status.agent.gmailSend.bodyCut": "メールはもっと長いです。全文は Gmail で下書きを開いて確認してください。",
+  "status.agent.gmailSend.textVersion": "プレーンテキストだけを表示するメールアプリでは、この版が表示されます:",
+  "status.agent.gmailSend.send": "メールを送信",
+  "status.agent.gmailSend.cancel": "送信しない",
 } as const satisfies PartialTranslation<typeof source>;

@@ -38,7 +38,7 @@ export const messages = {
   "sitePage.connect.failure.exchange": "{name} heeft de verbinding niet bevestigd. Probeer het opnieuw.",
   "sitePage.connect.failure.enterprise": "Verbind één Slack-werkruimte, niet een hele organisatie.",
   "sitePage.connect.failure.takenSlack":
-    "Een andere RoBots-server beantwoordt deze Slack-werkruimte al. Verbreek daar de verbinding en probeer het opnieuw.",
+    "Een andere RoBots-server beantwoordt deze Slack-werkruimte al. Verbreek daar de verbinding, of vraag een Slack-beheerder om de RoBots-app uit de werkruimte te verwijderen. Probeer het daarna opnieuw.",
   "sitePage.connect.failure.takenDiscord":
     "Een andere RoBots-server beantwoordt deze Discord-server al. Verbreek daar de verbinding en probeer het opnieuw.",
   "sitePage.connect.failure.unavailable": "RoBots kan nu geen verbinding maken met {name}. Probeer het later opnieuw.",
@@ -67,6 +67,7 @@ export const messages = {
   "sitePage.nearSign.action.freeze": "Betalingen pauzeren",
   "sitePage.nearSign.action.unfreeze": "Betalingen hervatten",
   "sitePage.nearSign.action.autoPay": "Automatische betalingen aanzetten",
+  "sitePage.nearSign.action.manualPay": "Automatische betalingen uitzetten",
   "sitePage.nearSign.action.approvePayment": "Een betaling goedkeuren",
   "sitePage.nearSign.action.checkBackup": "De back-up van de toegangssleutel controleren",
   "sitePage.nearSign.createPasskey": "Toegangssleutel maken",
@@ -361,6 +362,8 @@ export const messages = {
   "sitePage.landing.pricing.yourPlans": "Gebruikt de AI-abonnementen die je al betaalt",
   "sitePage.landing.pricing.download": "Downloaden",
   "sitePage.landing.pricing.license": "Licentie voor werk",
+  "sitePage.landing.pricing.eggs.smallPrint": "geen kleine lettertjes. echt.",
+  "sitePage.landing.pricing.eggs.forever": "voor altijd",
   "sitePage.landing.teams.title": "RoBots voor Teams",
   "sitePage.landing.teams.statement": "AI-collega’s voor je hele bedrijf.",
   "sitePage.landing.teams.description":
@@ -420,6 +423,8 @@ export const messages = {
   "sitePage.landing.download.googlePlay": "Ontdek het op Google Play",
   "sitePage.landing.download.pages": "Systeemvereisten en installatiestappen:",
   "sitePage.landing.download.apk": "APK downloaden",
+  "sitePage.landing.download.chromeDescription": "Chrome Web Store · Je agents naast elke pagina",
+  "sitePage.landing.download.chromeAction": "Toevoegen aan Chrome",
   "sitePage.referral.invitedBy": "{name} heeft je uitgenodigd voor RoBots",
   "sitePage.referral.invited": "Je hebt een uitnodiging voor RoBots",
   "sitePage.referral.offer": "{percent} korting",
@@ -470,7 +475,7 @@ export const messages = {
   "sitePage.site.plugins.summary": "Apps en vaardigheden die een agent kan gebruiken.",
   "sitePage.site.plugins.index": "Plugins bekijken",
   "sitePage.site.resources": "Bronnen",
-  "sitePage.site.resources.summary": "De broncode van RoBots is open.",
+  "sitePage.site.resources.summary": "De broncode van RoBots is beschikbaar op GitHub.",
   "sitePage.site.sourceCode": "Broncode",
   "sitePage.site.download.description": "macOS, Windows en Linux",
   "sitePage.site.changelog": "Changelog",

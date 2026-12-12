@@ -17,7 +17,7 @@ mode=$2
 case "$platform" in windows | mac) ;; *) usage ;; esac
 case "$mode" in build | upload) ;; *) usage ;; esac
 
-repo=AnalystTom/robots-openbot
+repo=AnalystTom/RoBots
 source_root=$(git rev-parse --show-toplevel)
 sha=$(git -C "$source_root" rev-parse --verify 'HEAD^{commit}')
 build_root="$source_root/.openbot-build/desktop-draft/$platform-${sha:0:12}"
@@ -45,7 +45,7 @@ build_installers() (
     --publish never
     --config.publish.provider=github
     --config.publish.owner=AnalystTom
-    --config.publish.repo=robots-openbot
+    --config.publish.repo=RoBots
     --config.publish.releaseType=draft
   )
   case "$platform" in

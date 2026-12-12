@@ -6,12 +6,18 @@ export const messages = {
   "error.update.notReady": "No hay ninguna actualización lista para instalar.",
   "error.update.restartFailed": "RoBots no pudo reiniciarse para instalar la actualización.",
   "error.update.downloadStalled": "La descarga de la actualización dejó de responder. Inténtalo de nuevo.",
+  "error.update.downloadStopped":
+    "La descarga de la actualización se detuvo. Comprueba la conexión a internet y vuelve a intentarlo.",
   "error.update.installFailed":
     "No se pudo instalar la actualización. Cierra y vuelve a abrir RoBots e inténtalo de nuevo.",
   "error.update.notInstalled": "El último reinicio no instaló la actualización. Reinicia para intentarlo de nuevo.",
+  "error.update.notInstalledAgain":
+    "La actualización volvió a no instalarse. Reinicia para abrir la página de descarga e instala RoBots desde allí.",
+  "error.update.needsAdministrator":
+    "RoBots no pudo instalar la actualización por sí solo, porque macOS pide una contraseña de administrador para reemplazar RoBots. Haz clic en Reiniciar en este ordenador y luego introduce la contraseña.",
   "error.update.downloadFailed": "No se pudo descargar la actualización. Inténtalo de nuevo.",
   "error.update.signatureNotConfirmed":
-    "RoBots no pudo verificar la actualización. Inténtalo de nuevo. Si el error continúa, descarga RoBots desde github.com/AnalystTom/robots-openbot/releases.",
+    "RoBots no pudo verificar la actualización. Inténtalo de nuevo. Si el error continúa, descarga RoBots desde github.com/AnalystTom/RoBots/releases.",
   "error.update.checkFailed": "No se pudieron buscar actualizaciones. Inténtalo de nuevo.",
   "error.update.checkStalled": "La búsqueda de actualizaciones dejó de responder. Inténtalo de nuevo.",
   "error.update.checkOffline":

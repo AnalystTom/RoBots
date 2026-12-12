@@ -6,6 +6,8 @@ export const messages = {
   "error.mcp.redirectNotSignIn": "Questo indirizzo non fa parte di un accesso.",
   "error.mcp.redirectRefused": "L'accesso è stato rifiutato. Torna a RoBots e riprova.",
   "error.mcp.redirectNoSignIn": "Questo accesso non è più attivo. Torna su RoBots e avvia di nuovo l'accesso.",
+  "error.mcp.redirectNotWaiting":
+    "RoBots su questo computer non sta aspettando questo accesso. Se l'hai avviato nell'app web di RoBots, nell'app per telefono o su un altro computer, copia l'indirizzo completo di questa pagina dalla barra degli indirizzi e incollalo lì, nella finestra di accesso. Se l'hai avviato su questo computer, torna su RoBots e avvia di nuovo l'accesso.",
   "error.mcp.redirectSignedIn": "RoBots ha effettuato l'accesso. Puoi chiudere questa finestra.",
   "error.mcp.redirectNotSaved": "L'accesso non è stato completato. Torna su RoBots per vedere il motivo.",
   "error.mcp.signInFileUnreadable": "Il file di accesso MCP non è leggibile.",

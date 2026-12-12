@@ -112,6 +112,7 @@ import {
 import { useText } from "../../text";
 import { avatarColorChoiceLabel } from "../agents/avatar-hue-label";
 import { SERVER_NOTIFICATION_LEVEL_LABELS } from "../servers/ServerActionItems";
+import { AgentVoiceRows } from "../settings/AgentVoiceSelect";
 import { AgentChatColorRow } from "../settings/ChatColorSetting";
 import { AgentDeleteDialog } from "./AgentDeleteDialog";
 import { AgentDeleteHistoryDialog } from "./AgentDeleteHistoryDialog";
@@ -125,7 +126,7 @@ import {
   revealSettingRow,
   waitForSettingRow,
 } from "./agent-setting-links";
-import { BackupModelsPage } from "./BackupModels";
+import { type BackupModelPicker, BackupModelsPage } from "./BackupModels";
 
 export interface AgentRuntimeSettings {
   provider: AgentProviderId;
@@ -150,6 +151,7 @@ export interface AgentSettingsPanelProps {
   newChatEditable?: boolean;
   quickAcknowledgementEditable?: boolean;
   builtinMemoryEditable?: boolean;
+  voiceEditable?: boolean;
   fastMode?: boolean | undefined;
   ultrafast?: boolean | undefined;
   onFastModeChange?: ((fastMode: boolean, ultrafast: boolean) => void) | undefined;
@@ -158,6 +160,7 @@ export interface AgentSettingsPanelProps {
   busyMessageModeEditable?: boolean;
   busyMessageDefaultIsHost?: boolean;
   backupModelsEditable?: boolean;
+  backupModelEffortEditable?: boolean;
   folders?: AgentFolderCalls | undefined;
   usageLimited?: ((choice: AgentModelChoice) => boolean) | undefined;
   providerFailed?: ((choice: AgentModelChoice) => boolean) | undefined;
@@ -823,6 +826,19 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
     }
   }
 
+  const backupModelPicker = (): BackupModelPicker | undefined => {
+    if (!props.backupModelEffortEditable) return undefined;
+    return {
+      agentStatus: props.agentStatus,
+      modelOptions: props.modelOptions,
+      followedEffort: props.agent.usageLimitReturn?.reasoningEffort ?? draft.runtime.reasoningEffort,
+      runtimeStatuses: props.providerRuntimeStatuses,
+      customProviders: props.customProviders,
+      customAgents: props.customAgents,
+      workspaceOnly: workspaceAccessEnforced(props.agent),
+    };
+  };
+
   const ownModel = (): AgentModelChoice =>
     props.agent.usageLimitReturn ?? {
       provider: draft.runtime.provider,
@@ -1270,6 +1286,15 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                   />
                 )}
               </Show>
+              <Show when={props.voiceEditable && props.agent.id} keyed>
+                {(agentId) => (
+                  <AgentVoiceRows
+                    value={props.agent}
+                    onLiveChange={(liveVoice) => void saveAgentPatch({ liveVoice }, agentId)}
+                    onSpokenChange={(spokenVoice) => void saveAgentPatch({ spokenVoice }, agentId)}
+                  />
+                )}
+              </Show>
               {props.links}
               <SettingsLinkGroup inset title={t("agentSettings.groups.rules")}>
                 <SettingsLinkRow
@@ -1411,7 +1436,9 @@ export default function AgentSettingsPanel(props: AgentSettingsPanelProps) {
                   providers: props.agentStatus.providers,
                   limited: props.usageLimited,
                   failed: props.providerFailed,
+                  workspaceOnly: workspaceAccessEnforced(props.agent),
                 }}
+                picker={backupModelPicker()}
                 onChange={(next) => void saveBackupModels(next)}
               />
             </Show>

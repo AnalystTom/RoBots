@@ -6,13 +6,19 @@ export const messages = {
   "error.update.notReady": "Aktualizacja nie jest gotowa do instalacji.",
   "error.update.restartFailed": "RoBots nie mógł uruchomić się ponownie, aby zainstalować aktualizację.",
   "error.update.downloadStalled": "Pobieranie aktualizacji przestało odpowiadać. Spróbuj ponownie.",
+  "error.update.downloadStopped":
+    "Pobieranie aktualizacji zostało przerwane. Sprawdź połączenie z internetem, a potem spróbuj ponownie.",
   "error.update.installFailed":
     "Nie udało się zainstalować aktualizacji. Zamknij i otwórz ponownie RoBots, a potem spróbuj ponownie.",
   "error.update.notInstalled":
     "Ostatnie ponowne uruchomienie nie zainstalowało aktualizacji. Uruchom ponownie, aby spróbować jeszcze raz.",
+  "error.update.notInstalledAgain":
+    "Aktualizacja znowu się nie zainstalowała. Uruchom ponownie, aby otworzyć stronę pobierania, i zainstaluj RoBots z tej strony.",
+  "error.update.needsAdministrator":
+    "RoBots nie mógł sam zainstalować aktualizacji, ponieważ macOS prosi o hasło administratora, aby zastąpić RoBots. Kliknij Restart na tym komputerze, a potem wpisz hasło.",
   "error.update.downloadFailed": "Nie udało się pobrać aktualizacji. Spróbuj ponownie.",
   "error.update.signatureNotConfirmed":
-    "RoBots nie mógł zweryfikować aktualizacji. Spróbuj ponownie. Jeśli błąd się powtarza, pobierz RoBots ze strony github.com/AnalystTom/robots-openbot/releases.",
+    "RoBots nie mógł zweryfikować aktualizacji. Spróbuj ponownie. Jeśli błąd się powtarza, pobierz RoBots ze strony github.com/AnalystTom/RoBots/releases.",
   "error.update.checkFailed": "Nie udało się sprawdzić aktualizacji. Spróbuj ponownie.",
   "error.update.checkStalled": "Sprawdzanie aktualizacji przestało odpowiadać. Spróbuj ponownie.",
   "error.update.checkOffline":

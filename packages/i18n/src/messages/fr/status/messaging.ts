@@ -9,6 +9,11 @@ export const messages = {
   "status.messaging.noAnswer": "RoBots a terminé sans réponse écrite.",
   "status.messaging.noAgent": "Aucun agent ne peut encore répondre ici. Ajoutez l’Orchestrateur Slack dans RoBots.",
   "status.messaging.delegated": "Un coéquipier s’en occupe. La réponse arrivera ici.",
+  "status.messaging.delegatedBehindOtherWork":
+    "Un coéquipier s’en occupera dès qu’il aura fini sa tâche en cours. La réponse arrivera ici.",
+  "status.messaging.delegatedTo": "Le coéquipier {agent} s’en occupe. La réponse arrivera ici.",
+  "status.messaging.delegatedToBusy":
+    "Le coéquipier {agent} s’en occupera dès la fin de sa tâche en cours. La réponse arrivera ici.",
   "status.messaging.stopped": "Arrêté.",
   "status.messaging.stop": "Arrêter",
   "status.messaging.approvalTitle": "RoBots demande une approbation pour continuer.",
@@ -40,6 +45,16 @@ export const messages = {
     "RoBots est connecté à cette discussion. Mentionnez {bot} ou répondez à un message d’RoBots pour solliciter les agents.",
   "status.messaging.telegramNotLinked":
     "RoBots n’est pas connecté à cette discussion. Pour le connecter, ouvrez l’app RoBots, allez dans Marketplace → Apps → Telegram et sélectionnez « Ajouter à un groupe » ou « Discuter en privé ».",
+  "status.messaging.telegramLinkTaken":
+    "Un autre compte RoBots est connecté à cette discussion. Pour la connecter à votre RoBots, déconnectez-la d’abord dans l’autre compte : Marketplace → Apps → Telegram → « Déconnecter ».",
+  "status.messaging.telegramLinkLimit":
+    "Ce serveur RoBots a atteint le nombre maximal de discussions Telegram. Pour connecter cette discussion, déconnectez-en une autre dans RoBots : Marketplace → Apps → Telegram.",
+  "status.messaging.telegramLinkExpired":
+    "Ce lien a expiré ou a déjà été utilisé. Dans RoBots, allez dans Marketplace → Apps → Telegram et sélectionnez à nouveau « Discuter en privé » ou « Ajouter à un groupe ».",
+  "status.messaging.telegramLinkFailed":
+    "RoBots n’a pas pu connecter cette discussion. Attendez quelques minutes. Ensuite, dans RoBots, allez dans Marketplace → Apps → Telegram et sélectionnez à nouveau « Ajouter à un groupe » ou « Discuter en privé ».",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots n’a pas pu connecter ce groupe. Causes possibles : le lien a expiré, le serveur RoBots a atteint le nombre maximal de discussions, ou un autre compte RoBots est connecté à ce groupe. Dans RoBots, allez dans Marketplace → Apps → Telegram et sélectionnez à nouveau « Ajouter à un groupe ».",
   "status.messaging.telegramOrchestratorName": "Orchestrateur Telegram",
   "status.messaging.telegramOrchestratorTitle": "Répond dans Telegram et consulte l’équipe",
   "status.messaging.whatsappNoAgent":

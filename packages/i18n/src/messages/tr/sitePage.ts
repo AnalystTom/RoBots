@@ -36,7 +36,7 @@ export const messages = {
   "sitePage.connect.failure.exchange": "{name} bağlantıyı onaylamadı. Tekrar deneyin.",
   "sitePage.connect.failure.enterprise": "Tüm kuruluşu değil, tek bir Slack çalışma alanını bağlayın.",
   "sitePage.connect.failure.takenSlack":
-    "Başka bir RoBots sunucusu bu Slack çalışma alanında zaten yanıt veriyor. O sunucuda bağlantısını kesin, sonra tekrar deneyin.",
+    "Başka bir RoBots sunucusu bu Slack çalışma alanında zaten yanıt veriyor. O sunucuda bağlantısını kesin veya bir Slack yöneticisinden RoBots uygulamasını çalışma alanından kaldırmasını isteyin. Sonra tekrar deneyin.",
   "sitePage.connect.failure.takenDiscord":
     "Başka bir RoBots sunucusu bu Discord sunucusunda zaten yanıt veriyor. O sunucuda bağlantısını kesin, sonra tekrar deneyin.",
   "sitePage.connect.failure.unavailable": "RoBots şu anda {name} ile bağlantı kuramıyor. Daha sonra tekrar deneyin.",
@@ -66,6 +66,7 @@ export const messages = {
   "sitePage.nearSign.action.freeze": "Ödemeleri duraklatın",
   "sitePage.nearSign.action.unfreeze": "Ödemeleri sürdürün",
   "sitePage.nearSign.action.autoPay": "Otomatik ödemeleri açın",
+  "sitePage.nearSign.action.manualPay": "Otomatik ödemeleri kapatın",
   "sitePage.nearSign.action.approvePayment": "Bir ödemeyi onaylayın",
   "sitePage.nearSign.action.checkBackup": "Geçiş anahtarı yedeğini kontrol edin",
   "sitePage.nearSign.createPasskey": "Geçiş anahtarı oluştur",
@@ -353,6 +354,8 @@ export const messages = {
   "sitePage.landing.pricing.yourPlans": "Zaten ödediğiniz yapay zekâ planlarını kullanır",
   "sitePage.landing.pricing.download": "İndir",
   "sitePage.landing.pricing.license": "İş için lisans",
+  "sitePage.landing.pricing.eggs.smallPrint": "küçük harfli şart yok. gerçekten.",
+  "sitePage.landing.pricing.eggs.forever": "sonsuza dek",
   "sitePage.landing.teams.title": "Ekipler için RoBots",
   "sitePage.landing.teams.statement": "Tüm şirketiniz için yapay zekâ iş arkadaşları.",
   "sitePage.landing.teams.description":
@@ -415,6 +418,8 @@ export const messages = {
   "sitePage.landing.download.googlePlay": "Google Play'den alın",
   "sitePage.landing.download.pages": "Sistem gereksinimleri ve kurulum adımları:",
   "sitePage.landing.download.apk": "APK'yı indirin",
+  "sitePage.landing.download.chromeDescription": "Chrome Web Mağazası · Ajanlarınız her sayfanın yanında",
+  "sitePage.landing.download.chromeAction": "Chrome'a ekle",
   "sitePage.referral.invitedBy": "{name} sizi RoBots'a davet etti",
   "sitePage.referral.invited": "RoBots'a davetiniz var",
   "sitePage.referral.offer": "{percent} indirim",
@@ -465,7 +470,7 @@ export const messages = {
   "sitePage.site.plugins.summary": "Bir ajanın kullanabileceği uygulamalar ve beceriler.",
   "sitePage.site.plugins.index": "Eklentilere göz at",
   "sitePage.site.resources": "Kaynaklar",
-  "sitePage.site.resources.summary": "RoBots'un kaynak kodu açıktır.",
+  "sitePage.site.resources.summary": "RoBots'un kaynak koduna GitHub üzerinden erişebilirsiniz.",
   "sitePage.site.sourceCode": "Kaynak kod",
   "sitePage.site.download.description": "macOS, Windows ve Linux",
   "sitePage.site.changelog": "Değişiklik günlüğü",

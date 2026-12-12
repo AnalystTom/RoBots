@@ -7,12 +7,15 @@ export const messages = {
   "server.connection.startTimeout": "{name} לא עלה בזמן",
   "server.connection.sleeping": "{name} במצב שינה",
   "server.connection.waking": "מפעיל את {name}",
+  "server.connection.moving": "מעביר את {name} ל-{plan}",
   "server.connection.startProgress": "{step} · {time}",
   "server.connection.providerLimit": "ספק הענן מגביל כרגע הפעלות חדשות. RoBots ינסה שוב בקרוב.",
   "server.connection.updating": "מעדכן את {name}",
   "server.connection.loading": "טוען את {name}",
   "server.connection.connecting": "מתחבר אל {name}",
   "server.connection.reconnecting": "מתחבר מחדש אל {name}",
+  "server.connection.unreachable": "אין גישה אל {name}",
+  "server.connection.unreachableHint": "יש לוודא שהמחשב שלו פועל וש-RoBots פתוח. אם כן, כדאי לנסות רשת אחרת.",
   "server.connection.blocked": "{name} דורש את תשומת לבך",
   "server.connection.nextRetry": "הניסיון הבא בעוד {seconds} שניות.",
   "server.connection.wakeHint": "אפשר להשתמש בסביבת העבודה הזו או לבחור ניסיון חוזר כדי להפעיל את השרת.",
@@ -184,6 +187,8 @@ export const messages = {
   "server.hosted.detail.create.key": "מוסיף מפתח התחברות חד-פעמי",
   "server.hosted.detail.start.boot": "מדליק את המכונה",
   "server.hosted.detail.start.restore": "משחזר נתונים",
+  "server.hosted.detail.start.moveSave": "שומר את הנתונים שלך",
+  "server.hosted.detail.start.moveCopy": "מעתיק נתונים למכונה החדשה",
   "server.hosted.detail.start.app": "מפעיל את RoBots",
   "server.hosted.detail.start.wait": "ממתין ש-RoBots יענה",
   "server.hosted.detail.connect.signIn": "מתחבר בשמך",
@@ -364,6 +369,13 @@ export const messages = {
   "server.settings.experimentalCrm": "CRM",
   "server.settings.experimentalCrmDescription":
     "הצג את דף ה-CRM לבעלים ולמנהלים, אפשר לסוכנים לקרוא את ה-CRM וסנכרן את Stripe. כשמכבים אותו, הנתונים נשארים.",
+  "server.settings.experimentalEmail": "דואר",
+  "server.settings.experimentalEmailDescription":
+    "הצג את דף הדואר לכל החברים, ובדוק אם יש דואר חדש בתיבות. כשמכבים אותו, החשבונות נשארים.",
+  "server.settings.experimentalEmailDefault": "תיבת דואר ברירת מחדל",
+  "server.settings.experimentalEmailDefaultDescription":
+    "דף האימייל נפתח בתיבה זו. אפליקציות מגרסה קודמת מציגות רק את התיבה הזו.",
+  "server.settings.experimentalMailboxEmpty": "חבר תיבת דואר תחילה.",
   "server.settings.agentDefaultsTitle": "ברירות מחדל של סוכנים",
   "server.settings.threadsCard": "שרשורים ואזור זמן",
   "server.settings.creditsCard": "קרדיטים",
@@ -458,9 +470,12 @@ export const messages = {
   "server.settings.signalHomeNoAnswer": "אין תשובה",
   "server.settings.signalHomePlaceHelsinki1": "הלסינקי 1",
   "server.settings.signalHomePlaceHelsinki2": "הלסינקי 2",
-  "server.settings.signalHomePlaceSanJose": "סן חוזה",
+  "server.settings.signalHomePlaceSanJose1": "סן חוזה 1",
+  "server.settings.signalHomePlaceSanJose2": "סן חוזה 2",
   "server.settings.signalHomePlaceSydney": "סידני",
   "server.settings.signalHomePlaceSingapore": "סינגפור",
+  "server.settings.signalHomePlaceTokyo": "טוקיו",
+  "server.settings.signalHomePlaceSaoPaulo": "סאו פאולו",
   "server.settings.voiceModel.section": "זיהוי דיבור",
   "server.settings.voiceModel.description":
     "הסוכנים בשרת הזה משתמשים במודל הזה כדי לתמלל את הקול של סרטונים שאין להם כתוביות.",
@@ -477,6 +492,16 @@ export const messages = {
   "server.settings.agentTaskLimit": "שרשורים במקביל לכל סוכן",
   "server.settings.agentTaskLimitDescription": "כמה שרשורים כל סוכן ללא מגבלה משלו יכול להריץ בו־זמנית.",
   "server.settings.agentTaskLimitDefault": "ברירת מחדל ({count})",
+  "server.settings.agentLimit": "סוכנים בשרת הזה",
+  "server.settings.agentLimitDescription": {
+    one: "כמה סוכנים יכולים להיות בשרת הזה. יש בו סוכן אחד כרגע.",
+    two: "כמה סוכנים יכולים להיות בשרת הזה. יש בו שני סוכנים כרגע.",
+    other: "כמה סוכנים יכולים להיות בשרת הזה. יש בו {count} סוכנים כרגע.",
+  },
+  "server.settings.agentLimitDefault": "ברירת מחדל ({count})",
+  "server.settings.agentLimitOldApps":
+    "כשיש בשרת הזה יותר מ־{count} סוכנים, אפליקציות RoBots שאינן מעודכנות לא יכולות להתחבר אליו עד שיתעדכנו.",
+  "server.settings.agentLimitLoadFailed": "לא ניתן לטעון את מגבלת הסוכנים של השרת הזה.",
   "server.settings.mediaApprovalCredits": "לשאול לפני הוצאה של יותר מ־",
   "server.settings.mediaApprovalCreditsUnit": "קרדיטים",
   "server.settings.mediaApprovalCreditsLoadFailed": "לא ניתן לטעון את סף אישור הקרדיטים של השרת הזה.",
@@ -745,7 +770,7 @@ export const messages = {
   "server.update.path.container":
     "במארח Docker, יש למשוך את תמונת RoBots החדשה וליצור את הקונטיינר מחדש עם אותם כרכי נתונים. יש להמתין קודם לסיום עבודה פעילה. יש לשמור את הכרכים הקיימים כדי לשמור על הנתונים.",
   "server.update.path.manual":
-    "ההתקנה הזו אינה יכולה להחליף את עצמה. יש לבקש ממנהל המארח להתקין את הגרסה התואמת מ-github.com/AnalystTom/robots-openbot/releases. יש לשמור על נתוני RoBots הקיימים.",
+    "ההתקנה הזו אינה יכולה להחליף את עצמה. יש לבקש ממנהל המארח להתקין את הגרסה התואמת מ-github.com/AnalystTom/RoBots/releases. יש לשמור על נתוני RoBots הקיימים.",
   "server.update.path.unavailable": "זוהי מהדורת פיתוח. יש להשתמש במהדורה מותקנת של RoBots כדי לבדוק עדכונים.",
   "server.update.check": "בדיקת עדכונים",
   "server.update.start": "עדכון כשאין פעילות",
@@ -760,6 +785,9 @@ export const messages = {
   "server.update.autoInstallTitle": "התקנת עדכונים אוטומטית",
   "server.update.autoInstallDescription":
     "{name} מופעל מחדש לתוך עדכון שהורד כשהסוכנים שלו לא פעילים. חברים מתנתקים לזמן קצר ומתחברים שוב אוטומטית.",
+  "server.update.earlyAccessTitle": "גישה מוקדמת",
+  "server.update.earlyAccessDescription": "{name} מקבל כל גרסה בזמן ההפצה שלה, לפני רוב השרתים.",
+  "server.update.earlyAccessUnstable": "עלול להיות לא יציב",
   "server.update.waitingFor": "ממתין: {reasons}.",
   "server.update.disabledTitle": "עדכונים מרחוק כבויים",
   "server.update.disabledDescription":
@@ -821,6 +849,7 @@ export const messages = {
   "server.update.reason.browserControl": "שליטה בדפדפן על ידי סוכן",
   "server.update.reason.updateOperation": "שלב עדכון אחר",
   "server.update.reason.initialization": "הפעלת RoBots",
+  "server.update.reason.openQuestion": "תשובה לשאלה של סוכן",
   "server.update.reason.other": "עבודה אחרת",
   "server.restartNotice.waitingTitle": "{name} יופעל מחדש כדי להתקין עדכון",
   "server.restartNotice.waitingVersionTitle": "{name} יופעל מחדש כדי להתקין את RoBots {version}",
@@ -869,4 +898,8 @@ export const messages = {
   "server.ownerTransfer.accepted": "הבעלות על {server} עברה אליך",
   "server.ownerTransfer.acceptFailed": "לא ניתן לאשר את העברת הבעלות.",
   "server.ownerTransfer.declineFailed": "לא ניתן לדחות את העברת הבעלות.",
+  "server.settings.privacyTitle": "פרטיות",
+  "server.settings.remoteChatContent": "טעינת תוכן מרוחק בצ'אטים",
+  "server.settings.remoteChatContentDescription":
+    "הצגת תמונות, סמלי אתרים, תרשימים ודפים שטוענים תוכן מאתרים אחרים בצ'אטים. כשהאפשרות כבויה, התוכן נטען רק אחרי לחיצה, כך שאתרים אחרים לא יודעים מתי צ'אט נפתח. ההגדרה חלה על כל מי שבשרת הזה.",
 } as const satisfies PartialTranslation<typeof source>;

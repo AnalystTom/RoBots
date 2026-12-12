@@ -1,4 +1,6 @@
+import { hasImageSignature } from "@openbot/contracts/avatar-images";
 import {
+  CREDIT_MEDIA_FAILURE_REASONS,
   CREDIT_MEDIA_INPUT_LIMIT_BYTES,
   CREDIT_MEDIA_INPUT_TYPES,
   CREDIT_MEDIA_INPUTS_LIMIT_BYTES,
@@ -7,6 +9,7 @@ import {
   type CreditMediaBalance,
   type CreditMediaCatalog,
   type CreditMediaFailure,
+  type CreditMediaFailureReason,
   type CreditMediaInputRole,
   type CreditMediaJob,
   type CreditMediaJobRequest,
@@ -33,7 +36,7 @@ import {
   creditAuditTrace,
   upstreamDetail,
 } from "./credit-audit";
-import { CreditGrants, welcomeTenthsSql } from "./credit-grants";
+import { CreditGrants, serverOwnerStatement, welcomeTenthsSql } from "./credit-grants";
 import {
   availableTenthsSql,
   type CreditHold,
@@ -41,6 +44,7 @@ import {
   type CreditHoldOutcome,
   type CreditJobCheck,
   type CreditJobChecker,
+  type CreditJobRelease,
   CreditSpending,
   type CreditSubmitTarget,
   type CreditWallet,
@@ -53,8 +57,10 @@ import {
   type MediaGatewayError,
   type MediaGatewayGeneration,
   type MediaGatewayInput,
+  type MediaGatewayJob,
   type MediaGatewayModel,
 } from "./media-gateway";
+import { replicaFirstRow } from "./token-owner-reads";
 
 type Failure = BillingError | BillingOperationError;
 
@@ -74,9 +80,11 @@ export interface CreditMediaSubmission {
 
 export interface CreditMediaServiceOptions {
   database: D1Database;
+  billing: D1Database;
   gateway: MediaGateway | null;
   now: () => number;
   analytics?: AccountAnalytics;
+  replicaOwnerReads?: boolean;
 }
 
 interface ModelRow {
@@ -183,6 +191,20 @@ function failureOf(outcome: CreditHoldOutcome | null): CreditMediaFailure {
   return "failed";
 }
 
+const [CONTENT_POLICY_FAILURE] = CREDIT_MEDIA_FAILURE_REASONS;
+const NOT_FOUND_REASON = "not_found";
+const NO_OUTPUT_REASON = "no_output";
+
+function releasedResult(state: MediaGatewayJob): CreditJobRelease {
+  if (state.status === "canceled") return { outcome: "canceled" };
+  const reason = state.failure ?? "unknown";
+  return { outcome: reason === CONTENT_POLICY_FAILURE ? "refused" : "failed", reason };
+}
+
+function failureReasonOf(reason: string | null): CreditMediaFailureReason | null {
+  return isOneOf(CREDIT_MEDIA_FAILURE_REASONS, reason) ? reason : null;
+}
+
 function outputsOf(artifacts: readonly MediaGatewayArtifact[]): CreditMediaOutput[] {
   return artifacts.map((artifact, index) => ({
     index,
@@ -231,7 +253,8 @@ function inputsProblem(model: CreditMediaModel, inputs: readonly CreditMediaInpu
       (input) =>
         input.bytes.byteLength === 0 ||
         input.bytes.byteLength > CREDIT_MEDIA_INPUT_LIMIT_BYTES ||
-        !isOneOf(CREDIT_MEDIA_INPUT_TYPES, input.mimeType),
+        !isOneOf(CREDIT_MEDIA_INPUT_TYPES, input.mimeType) ||
+        !hasImageSignature(input.mimeType, input.bytes),
     )
   );
 }
@@ -294,25 +317,32 @@ export const readCreditMediaSubmission = Effect.fn("CreditMedia.readSubmission")
 
 export class CreditMediaService {
   readonly #database: D1Database;
+  readonly #billing: D1Database;
   readonly #gateway: MediaGateway | null;
   readonly #spending: CreditSpending;
   readonly #audit: CreditAudit;
   readonly #grants: CreditGrants;
+  readonly #replicaOwnerReads: boolean;
 
   constructor(options: CreditMediaServiceOptions) {
     this.#database = options.database;
+    this.#billing = options.billing;
     this.#gateway = options.gateway;
     this.#spending = new CreditSpending({
       database: options.database,
+      billing: options.billing,
       now: options.now,
       ...(options.analytics ? { analytics: options.analytics } : {}),
     });
-    this.#audit = new CreditAudit(options.database, options.now);
+    this.#audit = new CreditAudit(options.database, options.billing, options.now);
     this.#grants = new CreditGrants({
       database: options.database,
+      billing: options.billing,
       now: options.now,
       ...(options.analytics ? { analytics: options.analytics } : {}),
+      replicaOwnerReads: options.replicaOwnerReads === true,
     });
+    this.#replicaOwnerReads = options.replicaOwnerReads === true;
   }
 
   #audited<A>(
@@ -347,7 +377,7 @@ export class CreditMediaService {
     routesDown: "unrouted" | "busy",
   ): Effect.Effect<StoredModel[], Failure> {
     const rows = billingCall(() =>
-      this.#database
+      this.#billing
         .prepare(
           `SELECT m.model_id, m.kind, m.name, m.maker, m.variant, m.specs,
                   p.resolution, p.unit, p.credits, p.silent_credits
@@ -379,12 +409,19 @@ export class CreditMediaService {
   }
 
   #serverOwner(serverId: string): Effect.Effect<string | null, Failure> {
-    return billingCall(() =>
-      this.#database
-        .prepare("SELECT owner_user_id FROM remote_hosts WHERE host_id = ?1")
-        .bind(serverId)
-        .first<{ owner_user_id: string }>(),
-    ).pipe(Effect.map((row) => row?.owner_user_id ?? null));
+    return billingCall(() => serverOwnerStatement(this.#database, serverId).first<{ owner_user_id: string }>()).pipe(
+      Effect.map((row) => row?.owner_user_id ?? null),
+    );
+  }
+
+  #displayServerOwner(serverId: string): Effect.Effect<string | null, Failure> {
+    if (!this.#replicaOwnerReads) return this.#serverOwner(serverId);
+    return replicaFirstRow<{ owner_user_id: string }>(this.#database, (database) =>
+      serverOwnerStatement(database, serverId),
+    ).pipe(
+      Effect.mapError(() => new BillingOperationError({})),
+      Effect.map((row) => row?.owner_user_id ?? null),
+    );
   }
 
   #gatewayOrFail(): Effect.Effect<MediaGateway, BillingError> {
@@ -419,10 +456,10 @@ export class CreditMediaService {
     yield* this.#issueWelcome(payer);
     const column = payer.wallet === "personal" ? "user_id" : "server_id";
     const id = payer.wallet === "personal" ? payer.userId : payer.serverId;
-    const owner = payer.wallet === "server" ? yield* this.#serverOwner(payer.serverId) : null;
+    const owner = payer.wallet === "server" ? yield* this.#displayServerOwner(payer.serverId) : null;
     if (owner) yield* this.#issueWelcome({ wallet: "personal", userId: owner });
     const row = yield* billingCall(() =>
-      this.#database
+      this.#billing
         .prepare(
           `SELECT ${availableTenthsSql(column, "?1")} AS available_tenths,
                   ${welcomeTenthsSql(column, "?1")} AS welcome_tenths,
@@ -455,6 +492,7 @@ export class CreditMediaService {
       pollAfterSeconds: finished ? 0 : pollAfterSeconds,
       outputs,
       failure: hold.status === "released" ? failureOf(hold.outcome) : null,
+      reason: hold.status === "released" ? failureReasonOf(hold.failureReason) : null,
     };
   }
 
@@ -525,11 +563,17 @@ export class CreditMediaService {
       const error = submitted.failure;
       logUpstream("submit", error, trace);
       if (REFUSED_STATUSES.has(error.status)) {
-        yield* this.#settle(hold, { outcome: "refused" });
-        return yield* new BillingError(400, "media_request_refused", sourceText("error.billing.mediaRequestRefused"));
+        yield* this.#settle(hold, { outcome: "refused", reason: error.code });
+        return yield* new BillingError(
+          400,
+          "media_request_refused",
+          error.code === CONTENT_POLICY_FAILURE
+            ? sourceText("error.billing.mediaContentRefused")
+            : sourceText("error.billing.mediaRequestRefused"),
+        );
       }
       if (NOT_ACCEPTED_STATUSES.has(error.status)) {
-        yield* this.#settle(hold, { outcome: "refused" });
+        yield* this.#settle(hold, { outcome: "refused", reason: error.code });
         return yield* error.status === 429 ? busy() : unavailable();
       }
       yield* this.#spending.endSubmit(hold.jobId);
@@ -623,15 +667,17 @@ export class CreditMediaService {
     const checked = yield* Effect.result(gateway.status(upstream, hold.providerJobId));
     if (Result.isFailure(checked)) {
       logUpstream("status", checked.failure, trace);
-      if (checked.failure.status === 404) return this.#releasedView(yield* this.#settle(hold, { outcome: "failed" }));
+      if (checked.failure.status === 404)
+        return this.#releasedView(yield* this.#settle(hold, { outcome: "failed", reason: NOT_FOUND_REASON }));
       return yield* busy();
     }
     const state = checked.success;
     if (state.status === "failed" || state.status === "canceled")
-      return this.#releasedView(yield* this.#settle(hold, { outcome: state.status }));
+      return this.#releasedView(yield* this.#settle(hold, releasedResult(state)));
     if (state.status !== "completed") return this.#view(hold, state.status, state.pollAfterSeconds, []);
     const artifacts = yield* this.#artifacts(gateway, upstream, hold.providerJobId, trace);
-    if (artifacts.length === 0) return this.#releasedView(yield* this.#settle(hold, { outcome: "failed" }));
+    if (artifacts.length === 0)
+      return this.#releasedView(yield* this.#settle(hold, { outcome: "failed", reason: NO_OUTPUT_REASON }));
     const charged = yield* this.#settle(hold, { outcome: "completed" });
     return this.#view(charged, "completed", 0, outputsOf(artifacts));
   }).bind(this);
@@ -686,16 +732,18 @@ export class CreditMediaService {
               .pipe(
                 Effect.map(
                   (artifacts): CreditJobCheck =>
-                    artifacts.length > 0 ? { status: "completed" } : { status: "failed" },
+                    artifacts.length > 0 ? { status: "completed" } : { status: "failed", reason: NO_OUTPUT_REASON },
                 ),
               );
-          if (state.status === "failed" || state.status === "canceled")
-            return Effect.succeed<CreditJobCheck>({ status: state.status });
+          if (state.status === "failed" || state.status === "canceled") {
+            const { outcome, ...reason } = releasedResult(state);
+            return Effect.succeed<CreditJobCheck>({ status: outcome, ...reason });
+          }
           return Effect.succeed<CreditJobCheck>({ status: "running" });
         }),
         Effect.catchIf(
           (error) => error.status === 404,
-          () => Effect.succeed<CreditJobCheck>({ status: "failed" }),
+          () => Effect.succeed<CreditJobCheck>({ status: "failed", reason: NOT_FOUND_REASON }),
         ),
         Effect.tapError((error) =>
           Effect.sync(() => logUpstream("check", error, trace)).pipe(

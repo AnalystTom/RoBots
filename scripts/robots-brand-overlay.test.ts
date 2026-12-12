@@ -13,6 +13,8 @@ describe("rebrandProse", () => {
     ["OpenBot Dev profile", "OpenBot Dev profile"],
     ["OpenBot.app", "OpenBot.app"],
     ["OpenBotError and openbot://join", "OpenBotError and openbot://join"],
+    ["Connected.\\n\\nOpenBot lets people write.", "Connected.\\n\\nRoBots lets people write."],
+    ["Credits come from OpenBot\\nAgents use them", "Credits come from RoBots\\nAgents use them"],
   ])("rewrites prose %j", (input, output) => {
     expect(rebrandProse(input)).toBe(output);
   });

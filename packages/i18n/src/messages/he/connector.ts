@@ -268,7 +268,7 @@ export const messages = {
   "connector.telegram.chatsTitle": "צ'אטים",
   "connector.telegram.groupDescription": "אפשר לתייג את הבוט או להשיב להודעות שלו.",
   "connector.telegram.directDescription": "כל הודעה בצ'אט הזה עוברת למתזמר Telegram.",
-  "connector.telegram.helpRemoved": "הבוט של RoBots כבר לא נמצא בצ'אט הזה. יש לנתק את הצ'אט ולהוסיף את הבוט שוב.",
+  "connector.telegram.helpRemoved": "הבוט הוסר, או שהקבוצה הפכה לקבוצת־על. יש לקשר אותה שוב דרך “קישור צ'אט”.",
   "connector.telegram.helpRelayUnavailable":
     "RoBots לא יכול לקבל הודעות Telegram במחשב הזה. יש להתחבר, לתת למחשב הזה שם בהגדרות השרת ולהשאיר את RoBots פתוח.",
   "connector.telegram.helpRelayUnavailableHost":
@@ -446,6 +446,8 @@ export const messages = {
   "connector.whatsapp.senderAccess": "גישה עבור {name}",
   "connector.whatsapp.senderReplies": "יכול לתת משימות",
   "connector.whatsapp.senderReadOnly": "קריאה בלבד",
+  "connector.whatsapp.senderMentions": "אזכורים בלבד",
+  "connector.whatsapp.senderEveryMessage": "כל הודעה",
   "connector.whatsapp.addContact": "הוספת איש קשר",
   "connector.whatsapp.addGroup": "הוספת קבוצה",
   "connector.whatsapp.contactTitle": "הוספת איש קשר",

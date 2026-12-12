@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     name: Build unsigned mac installers and attach them to the draft release
-    runs-on: [self-hosted, macOS, ARM64, ci-macos]
+    runs-on: macos-15
     timeout-minutes: 120
     steps:
       - name: Check out repository

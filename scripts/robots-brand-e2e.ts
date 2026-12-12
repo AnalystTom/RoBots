@@ -133,6 +133,15 @@ assert.ok(
   "A visible OpenBot word in a native module must fail the check.",
 );
 
+const escapedBreak = await scanVisibleBrand({
+  "packages/i18n/src/messages/en/Probe.ts":
+    'export const messages = { "probe.text": "Connected.\\n\\nOpenBot lets people write." };\n',
+});
+assert.ok(
+  brandProblems(escapedBreak).some((problem) => problem.includes("packages/i18n/src/messages/en/Probe.ts:1")),
+  "An OpenBot word right after an escaped line break must fail the check.",
+);
+
 const docsPath = await scanVisibleBrand({
   "docs/Probe.md": "The agents live in ~/OpenBot/Agents on Linux and %APPDATA%\\OpenBot on Windows.\n",
 });

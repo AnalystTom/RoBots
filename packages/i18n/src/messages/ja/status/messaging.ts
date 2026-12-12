@@ -10,6 +10,9 @@ export const messages = {
   "status.messaging.noAgent":
     "ここで回答できるエージェントはまだいません。RoBots で Slack Orchestrator を追加してください。",
   "status.messaging.delegated": "チームメイトが対応しています。回答はここに届きます。",
+  "status.messaging.delegatedBehindOtherWork": "チームメイトが今の作業を終えたら対応します。回答はここに届きます。",
+  "status.messaging.delegatedTo": "チームメイトの {agent} が対応しています。回答はここに届きます。",
+  "status.messaging.delegatedToBusy": "チームメイトの {agent} が今の作業を終えたら対応します。回答はここに届きます。",
   "status.messaging.stopped": "停止しました。",
   "status.messaging.stop": "停止",
   "status.messaging.approvalTitle": "RoBots が続行の承認を求めています。",
@@ -42,6 +45,16 @@ export const messages = {
     "RoBots はこのチャットに接続されています。エージェントに依頼するには、{bot} をメンションするか、RoBots のメッセージに返信してください。",
   "status.messaging.telegramNotLinked":
     "RoBots はこのチャットに接続されていません。接続するには、RoBots アプリを開き、マーケットプレイス → アプリ → Telegram で「グループに追加」または「ダイレクトチャットを開く」を選択してください。",
+  "status.messaging.telegramLinkTaken":
+    "別の RoBots アカウントがこのチャットに接続されています。あなたの RoBots に接続するには、まず別のアカウントで切断してください: マーケットプレイス → アプリ → Telegram →「切断」。",
+  "status.messaging.telegramLinkLimit":
+    "この RoBots サーバーの Telegram チャット数は上限に達しています。このチャットを接続するには、RoBots で別のチャットを切断してください: マーケットプレイス → アプリ → Telegram。",
+  "status.messaging.telegramLinkExpired":
+    "このリンクは期限切れか、すでに使用されています。RoBots でマーケットプレイス → アプリ → Telegram を開き、もう一度「ダイレクトチャットを開く」または「グループに追加」を選択してください。",
+  "status.messaging.telegramLinkFailed":
+    "RoBots はこのチャットを接続できませんでした。数分待ってから、RoBots でマーケットプレイス → アプリ → Telegram を開き、もう一度「グループに追加」または「ダイレクトチャットを開く」を選択してください。",
+  "status.messaging.telegramLinkRefusedGroup":
+    "RoBots はこのグループを接続できませんでした。考えられる原因: リンクの期限切れ、RoBots サーバーのチャット数が上限に達している、または別の RoBots アカウントがこのグループに接続されている。RoBots でマーケットプレイス → アプリ → Telegram を開き、もう一度「グループに追加」を選択してください。",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
   "status.messaging.telegramOrchestratorTitle": "Telegram で回答し、チームに依頼します",
   "status.messaging.whatsappNoAgent":
@@ -55,7 +68,7 @@ export const messages = {
   "status.messaging.whatsappWelcomeOwn":
     "👋 *RoBots が接続しました*\n\nここに書いてエージェントに依頼できます。WhatsApp Orchestrator が答えるか、適切なエージェントに仕事を渡します。\n\n依頼を止めるには *stop* と送ってください。",
   "status.messaging.whatsappWelcomeDedicated":
-    "👋 *RoBots が接続しました*\n\nOpenBot で許可した人がこの番号に書けるようになりました。新しい人にはコードが届きます。RoBots の「リクエスト」で承認してください。\n\n依頼を止めるには *stop* と送ってください。",
+    "👋 *RoBots が接続しました*\n\nRoBots で許可した人がこの番号に書けるようになりました。新しい人にはコードが届きます。RoBots の「リクエスト」で承認してください。\n\n依頼を止めるには *stop* と送ってください。",
   "status.messaging.whatsappOtherOpenBot":
     "この WhatsApp 番号には別の RoBots もリンクされているため、回答が 2 件届くことがあります。直すには、スマートフォンの WhatsApp で「リンク済みデバイス」を開き、使っていない RoBots をログアウトしてください。",
   "status.messaging.whatsappPaused":

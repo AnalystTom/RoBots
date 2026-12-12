@@ -91,15 +91,15 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
   {
     id: "wire-headers",
     reason:
-      "HTTP header names of the Team API, the account service and the browser client. Hosts and clients in the 60 day support window read them, so a rename breaks the wire protocol.",
+      "HTTP header names of the Team API, the account service, Signal, the site router and the browser client. Hosts and clients in the 60 day support window and the deployed services read them, so a rename breaks the wire protocol.",
     files: /./,
-    text: /(?:X-|")OpenBot-(Logo-Version|Host-Token|Host-Id|Host|Hosting-Developer-Key|Protocol-Version|App-Version|Capabilities|Absent-Capabilities|Timestamp|Signature|Delivery-Id|Browser|Picture-Source|WebRTC-Session|Remote)\b/,
+    text: /(?:X-|")OpenBot-(Logo-Version|Host-Token|Host-Id|Host|Hosting-Developer-Key|Protocol-Version|App-Version|Capabilities|Absent-Capabilities|Timestamp|Signature|Delivery-Id|Browser|Picture-Source|WebRTC-Session|Remote|Client-Kind|D1-Bookmark|Auth-Event-Stored?|Signal-Forward(?:-[A-Za-z]+)?|Handoff(?:-[A-Za-z]+)?|Page-Cache-(?:Control|Vary)|Cached-At|Block|Route|Reconnect)\b/,
   },
   {
     id: "user-agent",
     reason: "User-Agent strings that third-party services receive. No user reads them.",
     files: /./,
-    text: /"User-Agent"\s*:\s*"OpenBot[\w.-]*"/,
+    text: /"User-Agent"\s*:\s*"OpenBot[\w./-]*(?: \([^"]*\))?"/,
   },
   {
     id: "data-paths",
@@ -120,7 +120,7 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "The Slack and Discord apps keep the registered name @OpenBot until RoBots registers its own apps. The text names the handle that people type.",
     files:
-      /^src\/backend\/messaging\/(slack|discord)\/|^remote\/api\/src\/discord-|^packages\/i18n\/src\/messages\/[a-z]{2}\/(connector|mobile\/server)\.ts$/,
+      /^src\/backend\/messaging\/(slack|discord)\/|^remote\/api\/src\/discord-|^packages\/i18n\/src\/messages\/[a-z]{2}(?:-Hant)?\/(connector|mobile\/server)\.ts$/,
     text: /@OpenBot|"OpenBot"/,
   },
   {
@@ -162,7 +162,7 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "Names that the installed app and its files keep. The release artifacts are RoBots-*. This allowance covers the app bundle (OpenBot.app), the host installer named OpenBot-Host-*, the data folders under the user, system and Windows roots, the user-agent token, the development profiles named in backticks, the wire headers and the OpenPanel analytics project. The host manager and the install scripts find them by these names until RoBots changes them.",
     files: /^(README\.md|CONTRIBUTING\.md|docs\/.*\.md)$/,
-    text: /OpenBot\.app\b|OpenBot-Host-|OpenBot\/(?=[`<])|(?<![\w.:/-])\/(?:opt|data)\/(?:\.config\/)?OpenBot\b|~\/OpenBot\b|\.config\/OpenBot\b|appData\/OpenBot\b|Application Support\/OpenBot\b|Caches\/OpenBot\b|Contents\/MacOS\/OpenBot\b|(?:%[A-Z]+%|\$env:[A-Z]+|[A-Z]:)\\+(?:Programs\\+)?OpenBot(?:\\+OpenBot)?\b|`OpenBot Dev[^`]*`|`X-OpenBot-\*`|Openbot OpenPanel\b/,
+    text: /OpenBot\.app\b|OpenBot-Host-|__system__\/opt\/OpenBot\b|OpenBot\/(?=[`<])|(?<![\w.:/-])\/(?:opt|data)\/(?:\.config\/)?OpenBot\b|~\/OpenBot\b|\.config\/OpenBot\b|appData\/OpenBot\b|Application Support\/OpenBot\b|Caches\/OpenBot\b|Contents\/MacOS\/OpenBot\b|(?:%[A-Z]+%|\$env:[A-Z]+|[A-Z]:)\\+(?:Programs\\+)?OpenBot(?:\\+OpenBot)?\b|`OpenBot Dev[^`]*`|`X-OpenBot-\*`|Openbot OpenPanel\b/,
   },
   {
     id: "messaging-handles",
@@ -170,6 +170,13 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
       "The Slack and Discord app handle that people type. The registered apps keep the name @OpenBot until RoBots registers its own apps.",
     files: /^docs\/(messaging|architecture\/channels-and-messaging)\.md$/,
     text: /@OpenBot\b/,
+  },
+  {
+    id: "install-script-variable",
+    reason:
+      "The shell variable that holds the path of the installed command-line tool in the server install script. No user reads it.",
+    files: /^scripts\/install-server\.sh$/,
+    text: /(?:^|\$)OPENBOT\b/,
   },
   {
     id: "firewall-chain",

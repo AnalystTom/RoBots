@@ -83,24 +83,53 @@ ignores these files when RoBots 0.75.0 or earlier wrote them: those versions cou
 mistake after a reboot or a GPU reset. A GPU process restart after a lost GPU context, for example
 after suspend, does not count. A GPU process that stops while RoBots quits or the computer shuts down
 or restarts does not count either. A server (`OPENBOT_SERVER=1` or a hosted server) always renders on the
-CPU, and its browser runs WebGL on the CPU (SwiftShader) for sites such as the Figma editor. A GPU
+CPU, and its browser runs WebGL on the CPU (SwiftShader) for sites such as the Figma editor. Its GPU
+process starts on SwiftShader at once and does not try a GPU first: a virtual display has none. If the
+GPU process stops 10 times in a minute, not counting lost GPU contexts, a server quits, and its
+service starts it again. A GPU
 process crash on a server writes `gpu-crash.json` and turns off WebGL at the next start. Chromium
 also renders on the CPU when it blocks the GPU driver, for example in a remote desktop.
 
 When RoBots renders on the CPU, dialogs and panels do not blur what is behind them, agent
-avatars do not move, and a theme change does not show its sweep. These effects used the most CPU time.
+avatars do not move, a theme change does not show its sweep, and the chat does not fade its top and
+bottom edges. These effects used the most CPU time.
 The agents' browser keeps WebGL on the CPU (SwiftShader), so sites such as CapCut and the Figma editor
 still open.
 
 On a Wayland session, a start that renders on the CPU opens RoBots again on XWayland: on Wayland,
 Chromium can leave the window empty, and KDE then shows only a 1x1 taskbar entry. The log then shows
 "Software rendering is on, so RoBots uses XWayland". Without XWayland (no `DISPLAY`), RoBots stays
-on Wayland. To stay on Wayland, start RoBots with `--ozone-platform=wayland`.
+on Wayland. To stay on Wayland, start RoBots with `--ozone-platform=wayland`. The Dynamic Island and the
+agent dock above other apps can still move RoBots to XWayland (see below).
 
 - To try the GPU again, for example after a driver update, remove the file. The log names it.
 - To always use the GPU, start RoBots with `OPENBOT_DISABLE_GPU=0`. A server ignores this value.
 - If RoBots stops at each start, start it with `OPENBOT_DISABLE_GPU=1` to always render on the CPU.
   This value also turns off WebGL.
+
+## RoBots stops after a GPU driver reset on Windows
+
+On Windows, a GPU driver reset (for example a LiveKernelEvent 141 in Reliability Monitor) stops the
+RoBots GPU process. RoBots starts it again, and the agents and routines continue. The window can be
+empty or flicker for a moment. Earlier versions closed all of RoBots after a few of these stops
+("GPU process isn't usable. Goodbye." in the log).
+
+When the GPU process stops 6 times in 30 minutes, or 10 times in 60 seconds, RoBots shows "RoBots
+restarts when the agents are idle". When no work runs, it restarts and renders on the CPU until the
+next start. RoBots saves no file for this: the next start uses the GPU again. Click "Restart now" to
+restart at once, or "Cancel restart" to stay on the GPU. If the GPU process still stops 10 times in 60
+seconds after that, RoBots restarts on the CPU at once. If it also stops 10 times in 60 seconds on the
+CPU, RoBots quits. A GPU process that stops while RoBots quits or Windows shuts down
+does not count.
+
+## Black spots on the Dynamic Island or the agent dock on Windows
+
+On some Windows computers, the GPU draws the transparent windows of the Dynamic Island and the agent dock
+"Above other apps" with black or old pixels while they grow or shrink (electron/electron#40515). To
+render on the CPU, turn off "Use the graphics card" in Settings > App behavior and click "Restart
+RoBots". RoBots restarts when the agents are idle. Animations are less smooth on the CPU, and the
+browser of the agents runs WebGL on the CPU. The choice is saved in
+`openbot-app-behavior-preference-v1.json` in the user data folder. A server ignores it.
 
 ## RoBots does not start on Linux when the monitor is off
 
@@ -111,6 +140,18 @@ when a monitor comes on, and the next start uses Wayland again.
 
 - If the session has no XWayland (no `DISPLAY`), RoBots starts when a monitor is on.
 - To always use XWayland, start RoBots with `--ozone-platform=x11`.
+
+## The Dynamic Island or the agent dock on Wayland
+
+On Wayland, the Dynamic Island and the agent dock "Above other apps" show only through XWayland. Settings then
+shows "Restart needed" with a Restart button. After Restart, RoBots starts on XWayland at each start while the
+island is on or the dock is "Above other apps". This is also true when the launcher starts RoBots with
+`--ozone-platform=wayland`, but only after you click Restart. To stay on Wayland, turn off the island and set the
+dock to "In the RoBots window". Without XWayland (no `DISPLAY`), RoBots stays on Wayland and Settings has no
+Restart button.
+
+On Hyprland, RoBots pins the island and the dock, so they show on each workspace, and turns off blur and shadow
+for them. When Hyprland refuses this, the log shows "Hyprland refused", and a window rule can do the same.
 
 ## Computer Use is unavailable
 
@@ -228,6 +269,24 @@ the last version that opened. When that version cannot open the data, or when Ro
 the window offers the latest version instead. An older version would only stop again with the
 message below.
 
+## Security software stops RoBots on Windows
+
+When security software stops the RoBots window as it starts, RoBots says "Security software on
+this computer probably stopped the RoBots window." Older versions show
+`ERR_FAILED (-2) loading 'openbot-app://app/index.html'`. A new version can be blocked although an
+earlier version worked, because the security software does not know the new `RoBots.exe` yet. The
+same can occur after an update of the security software. Your local data was not reset or
+overwritten.
+
+1. To find the RoBots folder, right-click the RoBots shortcut and click **Open file location**.
+2. In your security software, add `RoBots.exe` from that folder as a trusted application. In
+   Kaspersky, open **Exclusions and actions on object detection** in the security settings, then
+   **Specify trusted applications**. Add `RoBots.exe`, and select **Do not monitor application
+   activity** and **Do not monitor child application activity** (apply recursively).
+3. Start RoBots again.
+
+Do not start RoBots with `--no-sandbox`. It is not a supported workaround.
+
 ## RoBots says a newer version saved your data
 
 An older RoBots started after a newer one opened your data, for example from an old shortcut or a
@@ -236,12 +295,12 @@ it writes anything. Your data is intact.
 
 Do not follow the reset steps below, and do not move the folder. When in-app updates and automatic
 downloads are on, RoBots installs the latest version and opens again. Otherwise, or when the
-update fails, install the latest version from [github.com/AnalystTom/robots-openbot/releases](https://github.com/AnalystTom/robots-openbot/releases).
+update fails, install the latest version from [github.com/AnalystTom/RoBots/releases](https://github.com/AnalystTom/RoBots/releases).
 
 When the latest version is the one that did not open several times in a row, RoBots does not install
 it again. It says that the latest RoBots did not open, and it keeps your data as it is. Install a
 version newer than the one it names when one is available on the
-[releases page](https://github.com/AnalystTom/robots-openbot/releases) (the releases are drafts and not yet public), and report the problem with the
+[releases page](https://github.com/AnalystTom/RoBots/releases) (the releases are drafts and not yet public), and report the problem with the
 details below.
 
 Then remove the older copy. On Windows, look for a second RoBots in Settings → Apps, and pin the
@@ -345,20 +404,21 @@ remove `~/.codex` or `~/.claude` unless you intentionally want to manage CLI log
 
 Quit RoBots. On macOS remove `OpenBot.app` from Applications; on Windows use the installer's
 uninstaller; on Linux delete the AppImage, `~/.local/share/applications/openbot.desktop`,
-`~/.local/share/icons/openbot.png`, and `/etc/apparmor.d/openbot` if you installed the profile. If
+`~/.local/share/icons/hicolor/256x256/apps/openbot.png`, `~/.local/share/icons/openbot.png`, and
+`/etc/apparmor.d/openbot` if you installed the profile. If
 you also want to remove local RoBots data, follow the reset steps above. Agent CLIs and their data
 are independent and are not removed with RoBots.
 
 ## Report a problem
 
-Use the [bug report form](https://github.com/AnalystTom/robots-openbot/issues/new?template=bug_report.yml)
+Use the [bug report form](https://github.com/AnalystTom/RoBots/issues/new?template=bug_report.yml)
 for reproducible bugs. It asks for the platform, the RoBots version (Settings → Updates on the
 desktop), the operating system and hardware, the provider and its CLI version, the steps, and the
 expected and actual results. When a provider row shows an error, select **Copy diagnostics** in its
 menu and paste the result into the form.
 
 For a problem in the iPhone or Android app, use the
-[mobile app bug report form](https://github.com/AnalystTom/robots-openbot/issues/new?template=mobile_bug_report.yml).
+[mobile app bug report form](https://github.com/AnalystTom/RoBots/issues/new?template=mobile_bug_report.yml).
 It asks for the full app version line from Settings → About. Settings → Support → **Save log file**
 makes a log that you can attach. Attach it for a connection or network problem: we will most
 probably close such a report without it.
@@ -378,6 +438,10 @@ When RoBots or a server freezes again and again, `stall-profiles.ndjson` in the 
 for a minute in which the main process stopped for 2 seconds or more, twice in a row. The line names
 the RoBots functions that used the time (`top`) and their callers (`stack`). It holds no paths and
 none of your data, so you can attach it to a report.
+
+When a server uses all its memory, `main-stall-stacks.ndjson` in the same folder has a line with the
+stacks of the main process while it stopped or while its memory was high. The first frame of each
+stack names the RoBots function that ran. It also holds no paths and none of your data.
 
 A dump in the `Crashpad` folder next to `logs` means a process crashed. Tell us that a dump exists,
 but do not attach it publicly: it can hold secrets. When neither file has a reason and there is no

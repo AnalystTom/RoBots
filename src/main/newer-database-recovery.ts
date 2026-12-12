@@ -23,7 +23,7 @@ import { listSiblingOpenBotInstances } from "./update-sibling-instances";
 const logger = createOpenBotLogger("update");
 const STALLED_INSTALL_DIALOG_MS = 10 * 60_000;
 const GUIDE_URL =
-  "https://github.com/AnalystTom/robots-openbot/blob/main/docs/TROUBLESHOOTING.md#openbot-says-a-newer-version-saved-your-data";
+  "https://github.com/AnalystTom/RoBots/blob/main/docs/TROUBLESHOOTING.md#openbot-says-a-newer-version-saved-your-data";
 
 interface NewerDatabaseRecoveryOptions {
   window: BrowserWindow | null;
@@ -77,6 +77,7 @@ async function createRecoveryUpdater(
     currentVersion,
     enabled: true,
     autoDownload: true,
+    earlyAccess: preference.earlyAccess,
     beforeInstall: () => beforeInstall(UPDATE_INSTALL_TIMEOUT_MS + STALLED_INSTALL_DIALOG_MS),
     checkSiblingInstances: () =>
       listSiblingOpenBotInstances({

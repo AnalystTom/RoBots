@@ -17,6 +17,8 @@ export const messages = {
     "RoBots не может связаться с Telegram на этом компьютере. Войдите в аккаунт, задайте компьютеру имя и повторите попытку.",
   "error.messaging.telegramRelayUnreachable":
     "RoBots не может подключиться к своему сервису с этого компьютера. Проверьте подключение к интернету, VPN, прокси или брандмауэр и повторите попытку.",
+  "error.messaging.telegramRelayCertificate":
+    "RoBots не может установить защищённое соединение со своим сервисом с этого компьютера. Причиной может быть защитная программа, которая проверяет HTTPS-трафик, или неверные дата и время на этом компьютере. Проверьте их и повторите попытку.",
   "error.messaging.telegramServiceUnavailable": "RoBots сейчас не может подключить Telegram. Повторите попытку позже.",
   "error.messaging.whatsappNotConnected": "Этот номер WhatsApp не подключён.",
   "error.messaging.whatsappUnsupported": "Этот компьютер не может подключиться к WhatsApp.",

@@ -42,4 +42,7 @@ export const messages = defineMessages("startup", {
   "startup.recoveryQuit": "Quit",
   "startup.recoveryDiagnosticsSaved": "The diagnostics file is saved.",
   "startup.recoveryActionFailed": "RoBots could not do this action.",
+  "startup.databaseCheckTitle": "Checking the database",
+  "startup.databaseCheckBody":
+    "RoBots checks your data before it opens. With a large database, this can take a few minutes.",
 });

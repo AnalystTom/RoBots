@@ -2,6 +2,7 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/agent";
 
 export const messages = {
+  "status.agent.mcpToolApproval": "Użyj aplikacji {app}: {tool}",
   "status.agent.claudeWriteOutside":
     "Zapis {path} poza obszarem roboczym agenta, folderem współdzielonym i folderami tymczasowymi.",
   "status.agent.contextCleared": "Kontekst wyczyszczony. Tutaj zaczyna się nowy czat.",
@@ -13,7 +14,10 @@ export const messages = {
   "status.agent.modelSwitchedForError": "Błąd dostawcy. Przełączono na {model}.",
   "status.agent.modelSwitchedForSpentBalance":
     "{previous} nie ma już kredytów. Przełączono na {model}. Aby znowu go używać, dodaj kredyty, a potem go wybierz.",
+  "status.agent.modelSwitchedForNoLicense":
+    "Google podaje, że Twoje konto nie może używać {previous}. Przełączono na {model}. Aby spróbować ponownie, wybierz go.",
   "status.agent.modelReturnedAfterError": "Po błędzie dostawcy przełączono z powrotem na {model}.",
+  "status.agent.modelReturnedWhenListed": "{model} jest znowu dostępny. Przełączono z powrotem na ten model.",
   "status.agent.modelSwitchedForRemovedModel": "Model {previous} nie jest już dostępny. Przełączono na {model}.",
   "status.agent.marketplaceSuggested": "Zaproponowano aplikację z Marketplace: {app}.",
   "status.agent.settingShown": "Pokazano ustawienie: {setting}.",
@@ -65,6 +69,8 @@ export const messages = {
     "Przenieś {agents} do wspólnego profilu przeglądarki. Otrzymają jego logowania i pliki cookie. Ich otwarte karty zostaną zamknięte.",
   "status.agent.browserProfileOwn":
     "Daj każdemu z {agents} własny profil przeglądarki. Ich otwarte karty zostaną zamknięte.",
+  "status.agent.addFolders": "Pozwól agentowi {agent} zmieniać pliki w {folders}.",
+  "status.agent.newAgentFolders": "Utwórz agenta {agent} i pozwól mu zmieniać pliki w {folders}.",
   "status.agent.feedbackSending": "Wysyłanie opinii do zespołu RoBots…",
   "status.agent.workflowDelete":
     "Usuń przepływ pracy {title} razem z jego uruchomieniami i wersjami. Jego otwarte kroki zostaną zatrzymane.",
@@ -73,6 +79,10 @@ export const messages = {
   "status.agent.nearSignatureUnknown": "RoBots nie czeka na ten podpis. Rozpocznij go ponownie w RoBots.",
   "status.agent.nearPayment":
     "Zapłać {amount} {symbol} odbiorcy {recipient} z portfela kryptowalut, dla {domain}: {reason}",
+  "status.agent.nearPaymentSending": "Płacę {amount} dla {domain}: {reason}",
+  "status.agent.nearPaymentPaid": "Zapłacono {amount} dla {domain}: {reason}",
+  "status.agent.nearPaymentNotPaid": "Nie zapłacono: {amount} dla {domain}: {reason}",
+  "status.agent.nearPaymentUncertain": "Niepotwierdzone: {amount} dla {domain}: {reason}",
   "status.agent.nearSummaryCreate":
     "Wszyscy agenci mogą płacić do {amount} USD dziennie. Możesz to później zmienić w RoBots.",
   "status.agent.nearSummaryGrant":
@@ -80,6 +90,8 @@ export const messages = {
   "status.agent.nearSummaryBudget": "Zmień budżet dzienny portfela na {amount} USD.",
   "status.agent.nearSummaryAutoPay":
     "Pozwól RoBots płacić bez twojego podpisu, gdy pozwala na to reguła płatności. O inne płatności nadal zapytamy cię na czacie.",
+  "status.agent.nearSummaryManualPay":
+    "Nie ma już żadnej reguły płatności. RoBots znów poprosi o twój podpis przy każdej płatności.",
   "status.agent.nearSummaryPayment": "Zatwierdź płatność {amount} dla odbiorcy {recipient}.",
   "status.agent.nearSummaryFreeze": "Agenci nie mogą płacić z tego portfela, dopóki nie wznowisz płatności.",
   "status.agent.nearSummaryUnfreeze": "Agenci znów mogą płacić z tego portfela, zgodnie z twoimi regułami.",
@@ -103,6 +115,7 @@ export const messages = {
   "status.agent.memoriesUpdating": "Aktualizowanie wspomnień…",
   "status.agent.skillUsing": "Używanie umiejętności {name}…",
   "status.agent.backdropSetting": "Zmienianie tła…",
+  "status.agent.dashboardUpdating": "Aktualizowanie Pulpitu…",
   "status.agent.skillReading": "Czytanie umiejętności…",
   "status.agent.toolStepFailed": "Krok narzędzia nie powiódł się; sprawdzam wynik i decyduję, co spróbuję dalej…",
   "status.agent.toolResultReviewing": "Sprawdzanie najnowszego wyniku narzędzia…",
@@ -140,12 +153,31 @@ export const messages = {
   "status.agent.location.placeholder": "Miasto, adres lub miejsce",
   "status.agent.location.submit": "Udostępnij",
   "status.agent.location.shared": "Lokalizacja udostępniona",
+  "status.agent.health.field": "Zdrowie",
+  "status.agent.health.readPlaceholder": "Otwórz ten czat na iPhonie, aby udostępnić",
+  "status.agent.health.writePlaceholder": "Otwórz ten czat na iPhonie, aby zapisać",
+  "status.agent.health.submit": "Wyślij",
+  "status.agent.health.shared": "Dane zdrowotne udostępnione",
+  "status.agent.health.saved": "Zapisano w aplikacji Zdrowie",
   "status.agent.nextStepContinues": "Agent zatrzymał się przed następnym krokiem. Kontynuuje ({current} z {limit}).",
   "status.agent.planContinues": "Plan ma otwarte kroki. Agent kontynuuje ({current} z {limit}).",
   "status.agent.planStopped": "Agent zatrzymał się z otwartymi krokami w planie. Wyślij wiadomość, aby kontynuować.",
+  "status.agent.turnStopped": "Agent się zatrzymał.",
   "status.agent.continuationLimitReached":
     "Agent zatrzymał się przed ukończeniem prośby. Nie może ponownie kontynuować sam. Wyślij wiadomość, aby kontynuować.",
   "status.agent.compactionContinues": "Połączenie przerwało się, gdy agent kompaktował kontekst. Agent kontynuuje.",
   "status.agent.providerExitContinues": "Agent zatrzymał się, zanim skończył odpowiedź. Agent kontynuuje.",
   "status.agent.branchTitle": "Odgałęziony czat",
+  "status.agent.gmailSend.title": "Wysłać ten e-mail?",
+  "status.agent.gmailSend.from": "Od",
+  "status.agent.gmailSend.to": "Do",
+  "status.agent.gmailSend.cc": "DW",
+  "status.agent.gmailSend.bcc": "UDW",
+  "status.agent.gmailSend.subject": "Temat",
+  "status.agent.gmailSend.attachments": "Załączniki",
+  "status.agent.gmailSend.noSubject": "(bez tematu)",
+  "status.agent.gmailSend.bodyCut": "E-mail jest dłuższy. Otwórz wersję roboczą w Gmailu, aby przeczytać całość.",
+  "status.agent.gmailSend.textVersion": "Aplikacje pocztowe, które pokazują tylko zwykły tekst, pokażą tę wersję:",
+  "status.agent.gmailSend.send": "Wyślij e-mail",
+  "status.agent.gmailSend.cancel": "Nie wysyłaj",
 } as const satisfies PartialTranslation<typeof source>;

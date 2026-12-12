@@ -1,6 +1,12 @@
 import { isAgentTemplateId } from "@openbot/contracts/agent-template-links";
-import { type BillingState, parseBillingState } from "@openbot/contracts/billing";
+import {
+  type BillingPlanChangePreview,
+  type BillingState,
+  parseBillingPlanChangePreview,
+  parseBillingState,
+} from "@openbot/contracts/billing";
 import { type BillingDetails, parseBillingDetails } from "@openbot/contracts/billing-details";
+import { type CreditMediaCatalog, parseCreditMediaCatalog } from "@openbot/contracts/credit-media";
 import {
   type CreditActivity,
   type CreditRedeemResult,
@@ -98,6 +104,7 @@ import {
   isDiscoverModelsResult,
   isElevenLabsSpeechVoice,
   isPlanStartAfterMs,
+  isPreferredVoiceLanguages,
   isProviderDetectionSettings,
   isRemoteDesktopSetupStatus,
   isRemoteDesktopTestStatus,
@@ -508,6 +515,7 @@ export function decodeUpdatePreference(value: unknown): UpdatePreference {
     autoDownload: requiredBoolean(preference, "autoDownload"),
     allowRemoteUpdates: requiredBoolean(preference, "allowRemoteUpdates"),
     autoInstall: requiredBoolean(preference, "autoInstall"),
+    earlyAccess: requiredBoolean(preference, "earlyAccess"),
   };
 }
 
@@ -519,6 +527,8 @@ export function decodeAppBehaviorPreference(value: unknown): AppBehaviorPreferen
     keepAwake: nullableBoolean(preference, "keepAwake"),
     keepAwakeOnBattery: nullableBoolean(preference, "keepAwakeOnBattery"),
     quitGuard: decodeQuitGuard(preference.quitGuard),
+    useGpu: nullableBoolean(preference, "useGpu"),
+    useGpuAtStart: nullableBoolean(preference, "useGpuAtStart"),
   };
 }
 
@@ -607,9 +617,12 @@ export function decodeVoiceModelStatuses(value: unknown): VoiceModelStatus[] {
 }
 
 export function decodeVoiceSettings(value: unknown): VoiceSettings {
-  const { modelId, language } = decodeRecord(value, "voice settings");
+  const { modelId, language, preferredLanguages } = decodeRecord(value, "voice settings");
   if (!isVoiceModelId(modelId) || !isVoiceLanguage(language)) throw new Error("Invalid voice settings.");
-  return { modelId, language };
+  if (preferredLanguages === undefined || preferredLanguages === null)
+    return { modelId, language, preferredLanguages: null };
+  if (!isPreferredVoiceLanguages(preferredLanguages)) throw new Error("Invalid voice settings.");
+  return { modelId, language, preferredLanguages: [...preferredLanguages] };
 }
 
 export function decodeVoiceSettingsState(value: unknown): VoiceSettingsState {
@@ -789,6 +802,12 @@ export function decodeBillingState(value: unknown): BillingState {
   return state;
 }
 
+export function decodeBillingPlanChangePreview(value: unknown): BillingPlanChangePreview {
+  const preview = parseBillingPlanChangePreview(value);
+  if (!preview) throw new Error("Invalid plan change response.");
+  return preview;
+}
+
 export function decodeBillingDetails(value: unknown): BillingDetails {
   const details = parseBillingDetails(value);
   if (!details) throw new Error("Invalid billing details response.");
@@ -817,6 +836,12 @@ export function decodeCreditActivity(value: unknown): CreditActivity {
   const activity = parseCreditActivity(value);
   if (!activity) throw new Error("Invalid credit activity response.");
   return activity;
+}
+
+export function decodeCreditMediaCatalog(value: unknown): CreditMediaCatalog {
+  const catalog = parseCreditMediaCatalog(value);
+  if (!catalog) throw new Error("Invalid credit media catalog response.");
+  return catalog;
 }
 
 export function decodeLicenseState(value: unknown): LicenseState {

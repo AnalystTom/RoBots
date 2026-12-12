@@ -38,7 +38,7 @@ export const messages = {
   "sitePage.connect.failure.exchange": "{name} no confirmó la conexión. Inténtalo de nuevo.",
   "sitePage.connect.failure.enterprise": "Conecta un espacio de trabajo de Slack, no una organización completa.",
   "sitePage.connect.failure.takenSlack":
-    "Otro servidor de RoBots ya responde en este espacio de trabajo de Slack. Desconéctalo en ese servidor y vuelve a intentarlo.",
+    "Otro servidor de RoBots ya responde en este espacio de trabajo de Slack. Desconéctalo en ese servidor o pide a un administrador de Slack que quite la app de RoBots del espacio de trabajo. Después, vuelve a intentarlo.",
   "sitePage.connect.failure.takenDiscord":
     "Otro servidor de RoBots ya responde en este servidor de Discord. Desconéctalo en ese servidor y vuelve a intentarlo.",
   "sitePage.connect.failure.unavailable": "RoBots no puede conectarse a {name} ahora. Inténtalo más tarde.",
@@ -67,6 +67,7 @@ export const messages = {
   "sitePage.nearSign.action.freeze": "Pausar los pagos",
   "sitePage.nearSign.action.unfreeze": "Reanudar los pagos",
   "sitePage.nearSign.action.autoPay": "Activar los pagos automáticos",
+  "sitePage.nearSign.action.manualPay": "Desactivar los pagos automáticos",
   "sitePage.nearSign.action.approvePayment": "Aprobar un pago",
   "sitePage.nearSign.action.checkBackup": "Comprobar la copia de seguridad de la llave de acceso",
   "sitePage.nearSign.createPasskey": "Crear llave de acceso",
@@ -358,6 +359,8 @@ export const messages = {
   "sitePage.landing.pricing.yourPlans": "Usa los planes de IA que ya pagas",
   "sitePage.landing.pricing.download": "Descargar",
   "sitePage.landing.pricing.license": "Licencia profesional",
+  "sitePage.landing.pricing.eggs.smallPrint": "sin letra pequeña. de verdad.",
+  "sitePage.landing.pricing.eggs.forever": "para siempre",
   "sitePage.landing.teams.title": "RoBots para equipos",
   "sitePage.landing.teams.statement": "Compañeros de IA para toda tu empresa.",
   "sitePage.landing.teams.description":
@@ -418,6 +421,8 @@ export const messages = {
   "sitePage.landing.download.googlePlay": "Disponible en Google Play",
   "sitePage.landing.download.pages": "Requisitos del sistema y pasos de instalación:",
   "sitePage.landing.download.apk": "Descargar el APK",
+  "sitePage.landing.download.chromeDescription": "Chrome Web Store · Tus agentes junto a cualquier página",
+  "sitePage.landing.download.chromeAction": "Añadir a Chrome",
   "sitePage.referral.invitedBy": "{name} te ha invitado a RoBots",
   "sitePage.referral.invited": "Tienes una invitación a RoBots",
   "sitePage.referral.offer": "{percent} de descuento",
@@ -467,7 +472,7 @@ export const messages = {
   "sitePage.site.plugins.summary": "Apps y habilidades que un agente puede usar.",
   "sitePage.site.plugins.index": "Explorar plugins",
   "sitePage.site.resources": "Recursos",
-  "sitePage.site.resources.summary": "El código fuente de RoBots es abierto.",
+  "sitePage.site.resources.summary": "El código fuente de RoBots está disponible en GitHub.",
   "sitePage.site.sourceCode": "Código fuente",
   "sitePage.site.download.description": "macOS, Windows y Linux",
   "sitePage.site.changelog": "Registro de cambios",

@@ -80,6 +80,22 @@ export const SITE_EXPLICIT_EDITS: readonly ExplicitEdit[] = [
       `imageEyebrow: "ROBOTS · ${collection.toUpperCase()}",`,
     ),
   ),
+  renamed(site("server/extension-link.ts"), `metaTag("property", "og:site_name", "OpenBot")`),
+  replaced(site("server/kamil-emails.ts"), `, "OpenBot", "#`, `, "RoBots", "#`),
+  replaced(site("server/kamil-emails.ts"), `alt="OpenBot"`, `alt="RoBots"`),
+  replaced(site("lib/guides.ts"), `topic: "OPENBOT `, `topic: "ROBOTS `),
+  replaced(site("lib/guides.ts"), ` → OPENBOT"`, ` → ROBOTS"`),
+  replaced(
+    site("server/contabo-pool-user-data.ts"),
+    `[ "$path" = "OpenBot-$version-x86_64.AppImage" ]`,
+    `[ "$path" = "RoBots-$version-x86_64.AppImage" ]`,
+  ),
+  replaced(site("server/contabo-pool-user-data.ts"), `$work/OpenBot.AppImage`, `$work/RoBots.AppImage`),
+  replaced(
+    site("server/contabo-pool-user-data.ts"),
+    `./OpenBot.AppImage --appimage-extract`,
+    `./RoBots.AppImage --appimage-extract`,
+  ),
   replaced(
     site("lib/site-metadata.ts"),
     `"Meet OpenBot on a dark grid background"`,

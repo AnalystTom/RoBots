@@ -50,16 +50,19 @@ build_installers() (
   )
   case "$platform" in
     windows)
+      edit_flag=()
+      case "$(uname -s)" in
+        MINGW* | MSYS* | CYGWIN*)
+          win_sys32=$(cygpath -u "${SYSTEMROOT:-C:\\Windows}/System32" 2>/dev/null || true)
+          [ -n "$win_sys32" ] && export PATH="$win_sys32:$PATH"
+          ;;
+        *) command -v wine >/dev/null || edit_flag=(--config.win.signAndEditExecutable=false) ;;
+      esac
       bun run voice:prepare-runtime --platform=win32 --arch=x64
       bun scripts/prepare-remote-desktop-runtime.ts win32 x64
       bun run verify:remote-desktop-runtime --windows
       bun scripts/install-cua-driver.ts win32 x64
       bun run build
-      edit_flag=()
-      case "$(uname -s)" in
-        MINGW* | MSYS* | CYGWIN*) ;;
-        *) command -v wine >/dev/null || edit_flag=(--config.win.signAndEditExecutable=false) ;;
-      esac
       bunx electron-builder --win nsis --x64 "${publish_flags[@]}" ${edit_flag[@]+"${edit_flag[@]}"}
       ;;
     mac)
@@ -111,7 +114,12 @@ ensure_tag_for_sha() {
   state=$(draft_state "$1") || fail "cannot read the releases of $repo"
   if [ -z "$state" ]; then
     gh release create "$1" -R "$repo" --draft --latest=false --target "$sha" --title "$product $version (${sha:0:7}, unsigned, draft)" --notes "$notes" || true
-    state=$(draft_state "$1") || fail "cannot read the releases of $repo"
+    local attempt
+    for attempt in 1 2 3 4 5; do
+      state=$(draft_state "$1") || fail "cannot read the releases of $repo"
+      [ -n "$state" ] && break
+      sleep "$attempt"
+    done
     [ -n "$state" ] || fail "cannot create draft $1"
   fi
   draft_of_sha "$state"

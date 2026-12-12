@@ -56,7 +56,10 @@ build_installers() (
       bun scripts/install-cua-driver.ts win32 x64
       bun run build
       edit_flag=()
-      command -v wine >/dev/null || edit_flag=(--config.win.signAndEditExecutable=false)
+      case "$(uname -s)" in
+        MINGW* | MSYS* | CYGWIN*) ;;
+        *) command -v wine >/dev/null || edit_flag=(--config.win.signAndEditExecutable=false) ;;
+      esac
       bunx electron-builder --win nsis --x64 "${publish_flags[@]}" ${edit_flag[@]+"${edit_flag[@]}"}
       ;;
     mac)

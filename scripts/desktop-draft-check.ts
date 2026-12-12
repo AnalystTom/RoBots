@@ -44,7 +44,7 @@ const workflowFiles: Record<Platform, string> = {
   mac: ".github/workflows/desktop-draft-macos.yml",
 };
 const runnerLabels: Record<Platform, string | string[]> = {
-  windows: ["self-hosted", "ci-linux"],
+  windows: "windows-2025",
   mac: "macos-15",
 };
 const installers: Record<Platform, string[]> = {

@@ -1,0 +1,50 @@
+[
+  {
+    "variant": "worker",
+    "group": "Analytics routing",
+    "case": "no-url",
+    "side": "base",
+    "ok": false,
+    "observation": "4 analytics requests with no API URL"
+  },
+  {
+    "variant": "worker",
+    "group": "Analytics routing",
+    "case": "no-url",
+    "side": "head",
+    "ok": true,
+    "observation": "0 analytics requests with no API URL"
+  },
+  {
+    "variant": "worker",
+    "group": "Analytics routing",
+    "case": "configured-url",
+    "side": "base",
+    "ok": false,
+    "observation": "0 of 8 analytics requests used the configured collector"
+  },
+  {
+    "variant": "worker",
+    "group": "Analytics routing",
+    "case": "configured-url",
+    "side": "head",
+    "ok": true,
+    "observation": "4 of 4 analytics requests used the configured collector"
+  },
+  {
+    "variant": "worker",
+    "group": "Cron control",
+    "case": "one-minute-control",
+    "side": "base",
+    "ok": true,
+    "observation": "0 pool snapshots on the one-minute cron"
+  },
+  {
+    "variant": "worker",
+    "group": "Cron control",
+    "case": "one-minute-control",
+    "side": "head",
+    "ok": true,
+    "observation": "0 pool snapshots on the one-minute cron"
+  }
+]

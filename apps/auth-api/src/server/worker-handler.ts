@@ -75,6 +75,7 @@ type WorkerFetchBindings = Pick<WorkerBindings, "MARKETPLACE_INGRESS_RATE_LIMITE
       | "SITES"
       | "SITE_LOCAL_ORIGIN"
       | "DB"
+      | "OPENPANEL_API_URL"
       | "OPENPANEL_CLIENT_ID"
       | "OPENPANEL_CLIENT_SECRET"
       | "SITE_REPORT_HASH_SECRET"
@@ -452,7 +453,11 @@ type SalesBindings = Pick<WorkerBindings, "DB"> &
   Partial<
     Pick<
       WorkerBindings,
-      "STRIPE_SECRET_KEY" | "OPENPANEL_CLIENT_ID" | "OPENPANEL_CLIENT_SECRET" | "HOSTED_POOL_ALERT_WEBHOOK_URL"
+      | "STRIPE_SECRET_KEY"
+      | "OPENPANEL_API_URL"
+      | "OPENPANEL_CLIENT_ID"
+      | "OPENPANEL_CLIENT_SECRET"
+      | "HOSTED_POOL_ALERT_WEBHOOK_URL"
     >
   >;
 
@@ -460,6 +465,7 @@ const tickSalesAnalytics = Effect.fn("SalesAnalytics.tick")(function* (bindings:
   if (!bindings.OPENPANEL_CLIENT_ID?.trim() || !bindings.OPENPANEL_CLIENT_SECRET?.trim()) return;
   const options = {
     database: bindings.DB,
+    apiUrl: bindings.OPENPANEL_API_URL,
     clientId: bindings.OPENPANEL_CLIENT_ID,
     clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
     fetch: (input: string, init: RequestInit) => fetch(input, init),
@@ -488,7 +494,7 @@ const tickReferralCredit = Effect.fn("ReferralCredit.tick")(function* (bindings:
 
 type AnalyticsBindings = Pick<
   WorkerBindings,
-  "DB" | "OPENPANEL_CLIENT_ID" | "OPENPANEL_CLIENT_SECRET" | "ACCOUNT_LIVE"
+  "DB" | "OPENPANEL_API_URL" | "OPENPANEL_CLIENT_ID" | "OPENPANEL_CLIENT_SECRET" | "ACCOUNT_LIVE"
 >;
 
 function tickAnalytics(bindings: AnalyticsBindings) {
@@ -497,6 +503,7 @@ function tickAnalytics(bindings: AnalyticsBindings) {
     sends.push(send);
   };
   const tracked = createAccountAnalytics({
+    apiUrl: bindings.OPENPANEL_API_URL,
     clientId: bindings.OPENPANEL_CLIENT_ID,
     clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
     fetch: (input, init) => fetch(input, init),
@@ -553,6 +560,7 @@ const tickCreditBalanceSnapshots = Effect.fn("CreditBalanceSnapshots.tick")(func
 
 const tickAccountActivity = Effect.fn("AccountActivity.tick")(function* (bindings: AnalyticsBindings, now: number) {
   const deliver = createAccountEventDelivery({
+    apiUrl: bindings.OPENPANEL_API_URL,
     clientId: bindings.OPENPANEL_CLIENT_ID,
     clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
     fetch: (input, init) => fetch(input, init),
@@ -623,6 +631,7 @@ const checkoutReturnResponse = Effect.fn("BillingSales.returnResponse")(function
   if (token && bindings.DB && bindings.OPENPANEL_CLIENT_ID && bindings.OPENPANEL_CLIENT_SECRET) {
     const sales = new BillingSales({
       database: bindings.DB,
+      apiUrl: bindings.OPENPANEL_API_URL,
       clientId: bindings.OPENPANEL_CLIENT_ID,
       clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
       fetch: (input, init) => fetch(input, init),
@@ -656,6 +665,7 @@ type HostedServerTickBindingKey =
   | "REMOTE_TICKET_KEY_ID"
   | "STRIPE_SECRET_KEY"
   | "STRIPE_WEBHOOK_SECRET"
+  | "OPENPANEL_API_URL"
   | "OPENPANEL_CLIENT_ID"
   | "OPENPANEL_CLIENT_SECRET";
 

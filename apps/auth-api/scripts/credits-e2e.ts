@@ -297,6 +297,7 @@ async function harness(welcome: WelcomeStart = "used", now?: () => number) {
       DB: sqliteD1(database),
       STRIPE_SECRET_KEY: "sk_test_credits",
       STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+      OPENPANEL_API_URL: "https://analytics.robots.example/api",
       OPENPANEL_CLIENT_ID: "openpanel-test",
       OPENPANEL_CLIENT_SECRET: "openpanel-test-secret",
     },
@@ -337,6 +338,7 @@ async function harness(welcome: WelcomeStart = "used", now?: () => number) {
   const purchaseStatus = (id: string) =>
     database.prepare("SELECT status FROM credit_purchases WHERE checkout_session_id = ?").get(id)?.status;
   const analytics = createAccountAnalytics({
+    apiUrl: "https://analytics.robots.example/api",
     clientId: "openpanel-test",
     clientSecret: "openpanel-test-secret",
     fetch: stripe.fetch,
@@ -651,6 +653,7 @@ async function walletsAndTransfers() {
   await deliver("invoice.paid", { ...creditInvoice("in_credits_free", "US", "none"), amount_paid: 0 });
   const salesOptions = {
     database: sqliteD1(database),
+    apiUrl: "https://analytics.robots.example/api",
     clientId: "openpanel-test",
     clientSecret: "openpanel-test-secret",
     fetch: stripe.fetch,

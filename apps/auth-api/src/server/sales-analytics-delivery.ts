@@ -1,4 +1,5 @@
 import { HOSTED_SERVER_ENTRY_POINTS } from "@openbot/contracts/hosted-servers";
+import { type OpenPanelConfig, readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { isDynamicRecord, isOneOf } from "@openbot/contracts/runtime-values";
 import { Effect, Schema } from "effect";
 import {
@@ -20,7 +21,6 @@ import {
   STRIPE_TRANSACTION_ID_PATTERN,
 } from "./billing-history";
 
-const OPENPANEL_API_URL = "https://analytics.openbot.run/api";
 const SEND_TIMEOUT_MS = 5_000;
 const CLAIM_TIMEOUT_MS = 5 * 60_000;
 const MAX_BATCH_SIZE = 50;
@@ -196,6 +196,7 @@ export class SalesAnalyticsDeliveryError extends Schema.TaggedError<SalesAnalyti
 
 export interface SalesAnalyticsDeliveryOptions {
   database: D1Database;
+  apiUrl?: string | undefined;
   clientId: string | undefined;
   clientSecret: string | undefined;
   fetch: (input: string, init: RequestInit) => Promise<Response>;
@@ -221,14 +222,14 @@ interface DeliveryOutcome {
 
 export class SalesAnalyticsDelivery {
   readonly #database: D1Database;
-  readonly #clientId: string | undefined;
+  readonly #config: OpenPanelConfig | null;
   readonly #clientSecret: string | undefined;
   readonly #fetch: (input: string, init: RequestInit) => Promise<Response>;
   readonly #now: () => number;
 
   constructor(options: SalesAnalyticsDeliveryOptions) {
     this.#database = options.database;
-    this.#clientId = options.clientId?.trim() || undefined;
+    this.#config = readOpenPanelConfig(options.apiUrl, options.clientId);
     this.#clientSecret = options.clientSecret?.trim() || undefined;
     this.#fetch = options.fetch;
     this.#now = options.now ?? Date.now;
@@ -273,7 +274,7 @@ export class SalesAnalyticsDelivery {
           uncertain: 0,
           pending: rows.length,
         };
-        if (!this.#clientId || !this.#clientSecret) return summary;
+        if (!this.#config || !this.#clientSecret) return summary;
 
         const identified = new Set<string>();
         for (const row of rows) {
@@ -296,17 +297,18 @@ export class SalesAnalyticsDelivery {
   }
 
   async #identify(profileId: string): Promise<void> {
-    const clientId = this.#clientId;
+    const config = this.#config;
     const clientSecret = this.#clientSecret;
-    if (!clientId || !clientSecret) return;
+    if (!config || !clientSecret) return;
     try {
       const email = await readAccountEmail(this.#database, profileId);
       if (!email) return;
-      const response = await this.#fetch(`${OPENPANEL_API_URL}/track`, {
+      const response = await this.#fetch(`${config.apiUrl}/track`, {
         method: "POST",
+        redirect: "error",
         headers: {
           "content-type": "application/json",
-          "openpanel-client-id": clientId,
+          "openpanel-client-id": config.clientId,
           "openpanel-client-secret": clientSecret,
           "openpanel-sdk-name": "openbot-account-api",
         },
@@ -337,16 +339,17 @@ export class SalesAnalyticsDelivery {
 
     let response: Response;
     try {
-      const clientId = this.#clientId;
+      const config = this.#config;
       const clientSecret = this.#clientSecret;
-      if (!clientId || !clientSecret) {
+      if (!config || !clientSecret) {
         return { status: "uncertain", httpStatus: null, retryAt: null, error: "credentials_unavailable" };
       }
-      response = await this.#fetch(`${OPENPANEL_API_URL}/track`, {
+      response = await this.#fetch(`${config.apiUrl}/track`, {
         method: "POST",
+        redirect: "error",
         headers: {
           "content-type": "application/json",
-          "openpanel-client-id": clientId,
+          "openpanel-client-id": config.clientId,
           "openpanel-client-secret": clientSecret,
           "openpanel-sdk-name": "openbot-account-api",
         },

@@ -101,6 +101,7 @@ import { WatchSessionStoreError, WatchSessions } from "./watch-sessions";
 
 function accountAnalytics(bindings: WorkerBindings): AccountAnalytics {
   const analytics = createAccountAnalytics({
+    apiUrl: bindings.OPENPANEL_API_URL,
     clientId: bindings.OPENPANEL_CLIENT_ID,
     clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
     fetch: (input, init) => fetch(input, init),

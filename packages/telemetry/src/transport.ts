@@ -1,3 +1,4 @@
+import type { OpenPanelConfig } from "@openbot/contracts/openpanel";
 import { type ReportTransport, telemetryIO } from "./queue";
 
 const MAX_RETRY_AFTER_MS = 60 * 60 * 1_000;
@@ -16,18 +17,19 @@ function parseRetryAfterMs(header: string | null): number | undefined {
   return Math.min(MAX_RETRY_AFTER_MS, Math.max(0, timestamp - Date.now()));
 }
 
-export function openPanelTransport(options: {
-  clientId: string;
-  clientSecret?: string;
-  origin?: string;
-  endpoint?: string;
-  fetch?: typeof globalThis.fetch;
-}): ReportTransport {
+export function openPanelTransport(
+  options: OpenPanelConfig & {
+    clientSecret?: string;
+    origin?: string;
+    fetch?: typeof globalThis.fetch;
+  },
+): ReportTransport {
   const send = options.fetch ?? globalThis.fetch;
   return (report, signal) =>
     telemetryIO(async () => {
-      const response = await send(options.endpoint ?? "https://analytics.openbot.run/api/track", {
+      const response = await send(`${options.apiUrl}/track`, {
         method: "POST",
+        redirect: "error",
         signal,
         credentials: "omit",
         referrerPolicy: "no-referrer",

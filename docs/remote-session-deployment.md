@@ -83,7 +83,7 @@ variables, resume tokens, tickets, or raw connection logs.
 
 The capacity reporter (`capacity-report`) uses the Signal image and sends `signal_capacity`
 (ANALYTICS.md) every 5 minutes. It reads the coturn metrics on `127.0.0.1:9641` and the Signal metrics
-on `127.0.0.1:9642`. It needs `OPENPANEL_CLIENT_ID` and `OPENPANEL_CLIENT_SECRET` in the host
+on `127.0.0.1:9642`. It needs the RoBots `OPENPANEL_API_URL`, `OPENPANEL_CLIENT_ID`, and `OPENPANEL_CLIENT_SECRET` in the host
 `.env.production`, the server client of `apps/auth-api/.env.production`; without them it exits at start
 and stays stopped. Build and start it after `remote-api`, with the same `--build-arg`:
 

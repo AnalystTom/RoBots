@@ -5,6 +5,7 @@ import { nativeApplication, nativeApplicationVersion, nativeBuildVersion } from 
 import { MobileAnalytics } from "./analytics-core";
 import { MOBILE_EVENTS, type MobileEventName, sanitizeMobileEvent } from "./events";
 import { mobileReportQueue } from "./failure-reports";
+import { mobileOpenPanelConfig } from "./openpanel-config";
 
 const metadata = {
   surface: "mobile",
@@ -43,28 +44,18 @@ function filterMobilePayload(event: TrackHandlerPayload): boolean {
 }
 
 export const mobileAnalytics = new MobileAnalytics(() => {
-  const clientId = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_ID;
-  const clientSecret = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_SECRET;
-  if (
-    __DEV__ ||
-    process.env.EXPO_PUBLIC_APP_ENV !== "production" ||
-    !clientId ||
-    !clientSecret ||
-    (Platform.OS !== "ios" && Platform.OS !== "android") ||
-    !nativeApplication
-  )
-    return null;
+  const config = mobileOpenPanelConfig();
+  if (!config || !nativeApplication) return null;
   const { OpenPanel }: typeof import("@openpanel/react-native") = require("@openpanel/react-native");
   const client = new OpenPanel({
-    apiUrl: "https://analytics.openbot.run/api",
-    clientId,
-    clientSecret,
+    ...config.options,
     filter: filterMobilePayload,
     debug: false,
   });
   let transport = new AbortController();
   const send = client.api.fetch.bind(client.api);
-  client.api.fetch = (path, data, options) => send(path, data, { ...options, signal: transport.signal });
+  client.api.fetch = (path, data, options) =>
+    send(path, data, { ...options, signal: transport.signal, redirect: "error" });
   return {
     track: (name, properties, timestamp, profileId) =>
       client.track(name, {

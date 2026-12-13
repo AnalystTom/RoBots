@@ -362,8 +362,7 @@ on the sign-in screen; the app sends only the code. The account service uses a c
 the language code, and nothing else, in the `openbot_lang` cookie for one year, so that the next
 pages open in that language. The browser sends this cookie only to openbot.run. OpenPanel can also derive
 session, device, browser, operating-system, network, and approximate geographic metadata from a
-request. The analytics service runs on OpenBot's self-hosted infrastructure and receives events
-through `analytics.openbot.run`.
+request. RoBots analytics is off by default. If RoBots configures an OpenPanel project, it sends events to that project.
 Desktop installs from before the first-run analytics box keep analytics on, and a browser keeps a choice
 that it saved before. On a new desktop
 install, on a new phone install, in the Chrome extension, and at web sign-in, with no saved choice and no

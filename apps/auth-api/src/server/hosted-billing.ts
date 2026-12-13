@@ -40,6 +40,7 @@ export type HostedBillingBindings = HostedServerBindings &
       | "VIES_REQUESTER_VAT_ID"
       | "LICENSE_TRIAL_END"
       | "BILLING_COUNTRY_REQUIRED"
+      | "OPENPANEL_API_URL"
       | "OPENPANEL_CLIENT_ID"
       | "OPENPANEL_CLIENT_SECRET"
       | "SITE_ALERT_HUB_URL"
@@ -71,6 +72,7 @@ export function createHostedBilling(
   const operatorAlert = createHostedPoolAlert(bindings.HOSTED_POOL_ALERT_WEBHOOK_URL, send);
   const analytics = withAccountLiveCredits(
     createAccountAnalytics({
+      apiUrl: bindings.OPENPANEL_API_URL,
       clientId: bindings.OPENPANEL_CLIENT_ID,
       clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
       fetch: send,
@@ -85,6 +87,7 @@ export function createHostedBilling(
     bindings.OPENPANEL_CLIENT_ID?.trim() && bindings.OPENPANEL_CLIENT_SECRET?.trim()
       ? new BillingSales({
           database: bindings.DB,
+          apiUrl: bindings.OPENPANEL_API_URL,
           clientId: bindings.OPENPANEL_CLIENT_ID,
           clientSecret: bindings.OPENPANEL_CLIENT_SECRET,
           fetch: send,

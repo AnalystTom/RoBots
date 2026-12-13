@@ -47,6 +47,7 @@ import {
 } from "@openbot/contracts/ipc";
 import { decodeRecord, requiredString } from "@openbot/contracts/ipc-decoding";
 import type { LiveActivityRelayPush } from "@openbot/contracts/live-activity-relay";
+import type { OpenPanelConfig } from "@openbot/contracts/openpanel";
 import { isValidSemver } from "@openbot/contracts/release-version";
 import { AGENT_TASKS_ROUTES } from "@openbot/contracts/team-protocol/agent-tasks-v1";
 import { AGENT_THREAD_FILES_ROUTES } from "@openbot/contracts/team-protocol/agent-thread-files-v1";
@@ -745,7 +746,7 @@ export interface ApplicationServiceContext {
   windows: MainWindowController;
   appIconPath: string;
   appVariant: AppVariant;
-  analyticsCaptureUrl: string | null;
+  desktopOpenPanel: OpenPanelConfig | null;
   developmentRemoteRole: DevelopmentRemoteRole | null;
   developmentTestClientEnabled: boolean;
   hostedServer: HostedServerEnvironment | null;
@@ -1141,7 +1142,7 @@ export async function createApplicationServices({
   windows,
   appIconPath,
   appVariant,
-  analyticsCaptureUrl,
+  desktopOpenPanel,
   developmentRemoteRole,
   developmentTestClientEnabled,
   hostedServer,
@@ -4202,19 +4203,17 @@ export async function createApplicationServices({
     throw new Error(`Unsupported analytics platform: ${analyticsPlatform}`);
   }
   performance.mark("openbot:services.remote-desktop");
-  const analyticsEnabled = (app.isPackaged && appVariant === "production") || analyticsCaptureUrl !== null;
-  const analyticsInstallId = analyticsEnabled
+  const analyticsInstallId = desktopOpenPanel
     ? await Effect.runPromise(
         readAnalyticsInstallId(join(app.getPath("userData"), ANALYTICS_INSTALL_ID_FILE), Date.now()),
       )
     : null;
-  const failureReports = analyticsEnabled
+  const failureReports = desktopOpenPanel
     ? new ReportQueue(
         fileReportStorage(join(app.getPath("userData"), "openbot-error-reports-v1.json")),
         openPanelTransport({
-          clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2",
+          ...desktopOpenPanel,
           origin: "openbot-app://app",
-          ...(analyticsCaptureUrl ? { endpoint: `${analyticsCaptureUrl}/track` } : {}),
         }),
         {
           surface: "desktop_host",
@@ -4253,8 +4252,7 @@ export async function createApplicationServices({
   service.on("event", (event) => resourceMonitor.observeAgentEvent(event));
   const analytics = new HostAnalytics({
     ...(failureReports ? { reports: failureReports } : {}),
-    enabled: analyticsEnabled,
-    ...(analyticsCaptureUrl ? { apiUrl: analyticsCaptureUrl } : {}),
+    openPanel: desktopOpenPanel,
     trackingEnabled: analyticsPreference.enabled,
     installId: analyticsInstallId,
     appVersion: app.getVersion(),

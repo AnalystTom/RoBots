@@ -3,6 +3,7 @@ interface ImportMetaEnv {
   readonly VITE_OPENBOT_WEB_URL: string;
   readonly VITE_OPENBOT_X_RULES_URL: string;
   readonly VITE_OPENBOT_ANALYTICS_URL: string;
+  readonly VITE_ROBOTS_OPENPANEL_CLIENT_ID: string;
 }
 
 declare const __OPENBOT_X_NOTES__: boolean;

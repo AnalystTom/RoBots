@@ -24,6 +24,7 @@ import {
   type HostedServerError,
   type HostedServerSize,
 } from "@openbot/contracts/hosted-servers";
+import { type OpenPanelConfig, readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { isOneOf } from "@openbot/contracts/runtime-values";
 import { TEAM_CLIENT_KINDS, type TeamClientUseKind } from "@openbot/contracts/team-protocol/client-kind-v1";
 import { normalizeEmailAddress } from "@openbot/contracts/validation";
@@ -38,7 +39,6 @@ import {
 } from "./credit-codes";
 import type { HostedPoolGroup } from "./hosted-pool-snapshot";
 
-const OPENPANEL_API_URL = "https://analytics.openbot.run/api";
 export const ACCOUNT_ANALYTICS_SCHEMA_VERSION = 28;
 const SEND_TIMEOUT_MS = 5_000;
 const ACCOUNT_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/u;
@@ -227,6 +227,7 @@ export interface AccountAnalytics {
 export const NO_ACCOUNT_ANALYTICS: AccountAnalytics = { track: () => undefined };
 
 export interface AccountAnalyticsOptions {
+  apiUrl?: string | undefined;
   clientId: string | undefined;
   clientSecret: string | undefined;
   fetch: (input: string, init: RequestInit) => Promise<Response>;
@@ -248,19 +249,20 @@ export async function readAccountEmail(database: D1Database, accountId: string):
   return typeof row?.email === "string" ? normalizeEmailAddress(row.email) : null;
 }
 
-type OpenPanelTarget = Pick<AccountAnalyticsOptions, "fetch"> & { clientId: string; clientSecret: string };
+type OpenPanelTarget = Pick<AccountAnalyticsOptions, "fetch"> & OpenPanelConfig & { clientSecret: string };
 
-function openPanelTarget(options: Pick<AccountAnalyticsOptions, "clientId" | "clientSecret" | "fetch">) {
-  const clientId = options.clientId?.trim();
+function openPanelTarget(options: Pick<AccountAnalyticsOptions, "apiUrl" | "clientId" | "clientSecret" | "fetch">) {
+  const config = readOpenPanelConfig(options.apiUrl, options.clientId);
   const clientSecret = options.clientSecret?.trim();
-  return clientId && clientSecret ? { fetch: options.fetch, clientId, clientSecret } : null;
+  return config && clientSecret ? { ...config, fetch: options.fetch, clientSecret } : null;
 }
 
 const postToOpenPanel = Effect.fn("AccountAnalytics.post")(function* (target: OpenPanelTarget, body: OpenPanelBody) {
   const response = yield* Effect.tryPromise({
     try: (signal) =>
-      target.fetch(`${OPENPANEL_API_URL}/track`, {
+      target.fetch(`${target.apiUrl}/track`, {
         method: "POST",
+        redirect: "error",
         headers: {
           "content-type": "application/json",
           "openpanel-client-id": target.clientId,
@@ -282,7 +284,7 @@ const postToOpenPanel = Effect.fn("AccountAnalytics.post")(function* (target: Op
 export type AccountEventDelivery = (event: AccountAnalyticsEvent) => Effect.Effect<boolean>;
 
 export function createAccountEventDelivery(
-  options: Pick<AccountAnalyticsOptions, "clientId" | "clientSecret" | "fetch">,
+  options: Pick<AccountAnalyticsOptions, "apiUrl" | "clientId" | "clientSecret" | "fetch">,
 ): AccountEventDelivery {
   const target = openPanelTarget(options);
   return (event) => {

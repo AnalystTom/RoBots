@@ -3,32 +3,29 @@ import tailwindcss from "@tailwindcss/vite";
 import { build, defineConfig, type Plugin } from "vite";
 import rootPackage from "../../package.json" with { type: "json" };
 import { X_PAGE_RULES_ROUTE } from "../../packages/contracts/src/browser-extension-x";
+import { localOpenPanelCapture, readRobotsOpenPanel } from "../../packages/contracts/src/openpanel";
 import { lazyLanguageCatalogs } from "../../packages/i18n/src/vite-plugin";
 
 const PRODUCTION_API_URL = "https://api.openbot.run";
 const PRODUCTION_WEB_URL = "https://openbot.run";
-const PRODUCTION_ANALYTICS_URL = "https://analytics.openbot.run/api";
-
 function loopbackCaptureUrl(value: string | undefined): string | null {
   if (!value || !URL.canParse(value)) return null;
   const url = new URL(value);
   return url.protocol === "http:" && (url.hostname === "127.0.0.1" || url.hostname === "localhost") ? url.origin : null;
 }
 
-function analyticsUrl(apiUrl: string, development: boolean): string {
-  const capture = loopbackCaptureUrl(process.env.OPENBOT_ANALYTICS_CAPTURE_URL);
-  if (capture) return capture;
-  return !development && apiUrl === PRODUCTION_API_URL ? PRODUCTION_ANALYTICS_URL : "";
-}
-
 const X_CONTENT_SCRIPT = "x-content.js";
 
-function extensionManifest(apiUrl: string, webUrl: string, development: boolean): Plugin {
+function extensionManifest(apiUrl: string, webUrl: string, development: boolean, analyticsOrigin?: string): Plugin {
   return {
     name: "openbot-extension-manifest",
     generateBundle() {
-      const hostPermissions = [`${new URL(apiUrl).origin}/*`];
-      if (development) hostPermissions.push("http://localhost/*", "http://127.0.0.1/*");
+      const hostPermissions = new Set([`${new URL(apiUrl).origin}/*`]);
+      if (analyticsOrigin) hostPermissions.add(`${analyticsOrigin}/*`);
+      if (development) {
+        hostPermissions.add("http://localhost/*");
+        hostPermissions.add("http://127.0.0.1/*");
+      }
       const manifest = {
         manifest_version: 3,
         name: development ? "RoBots (Dev)" : "RoBots",
@@ -50,7 +47,7 @@ function extensionManifest(apiUrl: string, webUrl: string, development: boolean)
           "debugger",
           "downloads",
         ],
-        host_permissions: hostPermissions,
+        host_permissions: [...hostPermissions],
         externally_connectable: {
           matches: [
             `${new URL(webUrl).origin}/*`,
@@ -100,12 +97,16 @@ export default defineConfig(({ mode }) => {
   const development = mode === "development";
   const apiUrl = process.env.VITE_OPENBOT_API_URL ?? PRODUCTION_API_URL;
   const webUrl = process.env.VITE_OPENBOT_WEB_URL ?? (process.env.VITE_OPENBOT_API_URL ? apiUrl : PRODUCTION_WEB_URL);
+  const analytics =
+    localOpenPanelCapture(loopbackCaptureUrl(process.env.OPENBOT_ANALYTICS_CAPTURE_URL)) ??
+    (!development ? readRobotsOpenPanel(process.env) : null);
   return {
     base: "./",
     define: {
       "import.meta.env.VITE_OPENBOT_API_URL": JSON.stringify(apiUrl),
       "import.meta.env.VITE_OPENBOT_WEB_URL": JSON.stringify(webUrl),
-      "import.meta.env.VITE_OPENBOT_ANALYTICS_URL": JSON.stringify(analyticsUrl(apiUrl, development)),
+      "import.meta.env.VITE_OPENBOT_ANALYTICS_URL": JSON.stringify(analytics?.apiUrl ?? ""),
+      "import.meta.env.VITE_ROBOTS_OPENPANEL_CLIENT_ID": JSON.stringify(analytics?.clientId ?? ""),
       "import.meta.env.VITE_OPENBOT_X_RULES_URL": JSON.stringify(
         (development && process.env.VITE_OPENBOT_X_RULES_URL) || `${apiUrl}${X_PAGE_RULES_ROUTE}`,
       ),
@@ -132,7 +133,7 @@ export default defineConfig(({ mode }) => {
       lazyLanguageCatalogs(),
       tailwindcss(),
       solidPlugin(),
-      extensionManifest(apiUrl, webUrl, development),
+      extensionManifest(apiUrl, webUrl, development, analytics ? new URL(analytics.apiUrl).origin : undefined),
       xContentScript(development),
     ],
   };

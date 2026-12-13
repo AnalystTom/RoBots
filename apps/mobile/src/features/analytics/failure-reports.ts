@@ -11,10 +11,10 @@ import { errorReference } from "@openbot/user-errors";
 import { Effect } from "effect";
 import { randomUUID } from "expo-crypto";
 import type { Alert } from "react-native";
-import { Platform } from "react-native";
 import { MobileSessionExpiredError } from "@/features/auth/api/mobile-auth";
 import { nativeApplicationVersion } from "@/shared/lib/native-application";
 import { presentFailureSheet } from "@/shared/lib/state-feedback";
+import { mobileOpenPanelConfig } from "./openpanel-config";
 
 const storage: ReportStorage = {
   read: () =>
@@ -42,22 +42,14 @@ const storage: ReportStorage = {
 let reports: ReportQueue | undefined;
 export function mobileReportQueue(): ReportQueue | undefined {
   if (reports) return reports;
-  const clientId = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_ID;
-  const clientSecret = process.env.EXPO_PUBLIC_OPENPANEL_CLIENT_SECRET;
-  if (
-    __DEV__ ||
-    process.env.EXPO_PUBLIC_APP_ENV !== "production" ||
-    !clientId ||
-    !clientSecret ||
-    (Platform.OS !== "ios" && Platform.OS !== "android")
-  )
-    return undefined;
+  const config = mobileOpenPanelConfig();
+  if (!config) return undefined;
   reports = new ReportQueue(
     storage,
-    openPanelTransport({ clientId, clientSecret }),
+    openPanelTransport(config.options),
     {
       surface: "mobile",
-      platform: Platform.OS,
+      platform: config.platform,
       app_version: nativeApplicationVersion() ?? "unknown",
       event_schema_version: ANALYTICS_GENERATIONS.mobile,
     },

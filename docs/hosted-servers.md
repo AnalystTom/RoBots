@@ -473,11 +473,10 @@ servers, their webhooks and the cron continue.
 4. **Stripe Dashboard.** In live mode, in the failed-payment settings for subscriptions (Revenue
    recovery → Retries), set "If all retries for a payment fail" to cancel the subscription or to
    mark it unpaid. Both stop the server.
-5. **OpenPanel.** In the production project, make a server client. Its ID and secret send the
-   billing and server events in [ANALYTICS.md](../ANALYTICS.md). Only production gets them.
+5. **OpenPanel.** To send billing and server events, set the RoBots API URL and the credentials of a write-only server client. See [ANALYTICS.md](../ANALYTICS.md).
 6. **Secrets.** The `Deploy Cloudflare production` job in `.github/workflows/ci.yml` sends these
    from the `cloudflare-production` GitHub Environment. It refuses a set with only some values and a
-   Stripe key that is not live. OpenPanel credentials are required before any remote change.
+   Stripe key that is not live. If you set the OpenPanel API URL, set both client credentials.
    An optional value that is not set keeps the value that the Worker has; to turn
    a feature off, run `wrangler secret delete <name>`.
 
@@ -485,7 +484,8 @@ servers, their webhooks and the cron continue.
    | --- | --- | --- |
    | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | secrets, a pair | Step 3 writes them |
    | `BOAT_API_KEY`, `BOAT_WEBHOOK_SECRET` | secrets, a pair | Step 3 writes them |
-   | `OPENPANEL_CLIENT_ID`, `OPENPANEL_CLIENT_SECRET` | required secrets, a pair | The client from step 5 |
+   | `OPENPANEL_API_URL` | optional variable | The API URL from step 5 |
+   | `OPENPANEL_CLIENT_ID`, `OPENPANEL_CLIENT_SECRET` | secrets, a pair | The client from step 5 |
 
    The release job sets `HOSTED_SERVER_TEMPLATE` directly on the production Worker. Normal
    deployments preserve it. A GitHub variable with that name is no longer used.

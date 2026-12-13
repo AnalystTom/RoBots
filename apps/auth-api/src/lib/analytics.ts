@@ -7,6 +7,7 @@ import {
   firstTouchDay,
   rememberFirstTouch,
 } from "@openbot/contracts/first-touch";
+import { readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { isBoolean, isOneOf } from "@openbot/contracts/runtime-values";
 import { OpenPanel, OpenPanelBase, type OpenPanelOptions, type TrackProperties } from "@openpanel/web";
 import { BRAND_ROUTE } from "./brand-page";
@@ -33,8 +34,6 @@ import { localizedPagePath, TRANSLATED_SITE_LOCALES } from "./site-paths";
 import { TEAMS_ROUTE } from "./teams-page";
 import { TERMS_ROUTE } from "./terms";
 
-const OPENPANEL_API_URL = "https://analytics.openbot.run/api";
-const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";
 const ANALYTICS_SCHEMA_VERSION = 10;
 
 type LandingAcquisitionSource = FirstTouchAcquisitionSource;
@@ -203,6 +202,8 @@ type ClientFactory = (options: OpenPanelOptions) => OpenPanelClient;
 
 function createOpenPanelClient(options: OpenPanelOptions): OpenPanelClient {
   const client = new OpenPanel(options);
+  const send = client.api.fetch.bind(client.api);
+  client.api.fetch = (path, data, options) => send(path, data, { ...options, redirect: "error" });
   return {
     setGlobalProperties: (properties) => client.setGlobalProperties(properties),
     track: (name, properties, path) =>
@@ -392,12 +393,15 @@ class LandingAnalytics {
   }
 
   #ensureClient(hostname: string): boolean {
-    if (!shouldEnableLandingAnalytics(hostname, this.#productionBuild)) return false;
+    const config = readOpenPanelConfig(
+      import.meta.env.ROBOTS_OPENPANEL_API_URL,
+      import.meta.env.ROBOTS_OPENPANEL_CLIENT_ID,
+    );
+    if (!config || !shouldEnableLandingAnalytics(hostname, this.#productionBuild)) return false;
     if (this.#client) return true;
     try {
       const client = this.#createClient({
-        apiUrl: OPENPANEL_API_URL,
-        clientId: OPENPANEL_CLIENT_ID,
+        ...config,
         trackScreenViews: false,
         trackOutgoingLinks: false,
         trackAttributes: false,

@@ -80,6 +80,7 @@ async function main() {
   const sent: SentBody[] = [];
   const scheduled: Effect.Effect<void>[] = [];
   const analytics = createAccountAnalytics({
+    apiUrl: "https://analytics.robots.example/api",
     clientId: "client",
     clientSecret: "secret",
     database,

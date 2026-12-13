@@ -50,7 +50,6 @@ const RUNTIME_INPUTS = [
   "patches",
   "bun.lock",
 ];
-const PRODUCTION_PUBLIC_ENV = ["EXPO_PUBLIC_OPENPANEL_CLIENT_ID", "EXPO_PUBLIC_OPENPANEL_CLIENT_SECRET"];
 
 class UsageError extends Error {}
 
@@ -235,17 +234,6 @@ function signingKeys(config: AppConfig): SigningKeys {
   return { privateKeyPem, certificatePem: readFileSync(config.certificatePath, "utf8") };
 }
 
-function missingPublicEnv(names: string[]): string[] {
-  const files = [".env.production.local", ".env.local", ".env.production", ".env"]
-    .map((name) => join(MOBILE, name))
-    .filter((path) => existsSync(path))
-    .map((path) => readFileSync(path, "utf8"));
-  return names.filter((name) => {
-    if (process.env[name]) return false;
-    return !files.some((text) => new RegExp(`^${name}=.+$`, "mu").test(text));
-  });
-}
-
 async function publicConfig(): Promise<object> {
   const { stdout } = await run(join(BIN, "expo"), ["config", "--type", "public", "--json"], {
     cwd: MOBILE,
@@ -305,12 +293,6 @@ async function commandPublish(options: Options) {
       "The commit has native changes, so it needs a store build. Nothing was published.",
     ]);
     return 1;
-  }
-  if (channel === "production") {
-    const missing = missingPublicEnv(PRODUCTION_PUBLIC_ENV);
-    if (missing.length > 0) {
-      throw new UsageError(`A production bundle needs ${missing.join(" and ")}. Nothing was published.`);
-    }
   }
   if (dryRun) {
     summarize(["## Mobile OTA update: dry run", "The guard passed. Nothing was exported or published."]);

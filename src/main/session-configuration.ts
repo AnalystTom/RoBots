@@ -3,6 +3,7 @@ import { isAbsolute, relative, resolve } from "node:path";
 import { playableMediaKind } from "@openbot/contracts/attachment-files";
 import { CHAT_VISUAL_PAGE_LIMIT, isChatVisualMimeType } from "@openbot/contracts/chat-visual";
 import { LOCAL_SERVER_ID } from "@openbot/contracts/ipc";
+import type { OpenPanelConfig } from "@openbot/contracts/openpanel";
 import type { AppTranslate } from "@openbot/i18n";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { app, session } from "electron";
@@ -33,11 +34,12 @@ import { canCheckRendererPermission, canRequestRendererPermission } from "./rend
 import type { TeamStore } from "./team-store";
 import { isTrustedRendererUrl } from "./trusted-renderer";
 
-export function configureContentSecurityPolicy(): void {
+export function configureContentSecurityPolicy(analytics: OpenPanelConfig | null): void {
   const policy = buildContentSecurityPolicy(
     app.isPackaged,
     process.env.REMOTE_SIGNAL_URL,
     readSelfHostedSignalOrigin(process.env.OPENBOT_AUTH_API_URL, process.env.OPENBOT_REMOTE_SIGNAL_URL),
+    analytics,
   );
 
   session.defaultSession.webRequest.onHeadersReceived((details, callback) => {

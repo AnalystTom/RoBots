@@ -1,4 +1,5 @@
 import { licensePeriodAmount, licensePlanFromPrice } from "@openbot/contracts/license";
+import { readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { Effect, Schema } from "effect";
 import { readBillingCohortCounts } from "./billing-cohorts";
 import { BillingUsd, type BillingUsdCurrency } from "./billing-usd";
@@ -86,6 +87,7 @@ export class BillingSnapshotError extends Schema.TaggedError<BillingSnapshotErro
 export interface BillingSnapshotBindings {
   DB: D1Database;
   STRIPE_SECRET_KEY?: string;
+  OPENPANEL_API_URL?: string;
   OPENPANEL_CLIENT_ID?: string;
   OPENPANEL_CLIENT_SECRET?: string;
 }
@@ -183,9 +185,9 @@ export const captureBillingSnapshot = Effect.fn("captureBillingSnapshot")(functi
   }
 
   const secretKey = bindings.STRIPE_SECRET_KEY?.trim();
-  const clientId = bindings.OPENPANEL_CLIENT_ID?.trim();
+  const config = readOpenPanelConfig(bindings.OPENPANEL_API_URL, bindings.OPENPANEL_CLIENT_ID);
   const clientSecret = bindings.OPENPANEL_CLIENT_SECRET?.trim();
-  if (!secretKey || !clientId || !clientSecret) return;
+  if (!secretKey || !config || !clientSecret) return;
 
   const day = utcDay(timestamp);
   const sourceKey = billingSnapshotSourceKey(timestamp);
@@ -310,7 +312,7 @@ export const captureBillingSnapshot = Effect.fn("captureBillingSnapshot")(functi
 
   const delivery = new SalesAnalyticsDelivery({
     database: bindings.DB,
-    clientId,
+    ...config,
     clientSecret,
     fetch: fetcher,
     now: () => timestamp,

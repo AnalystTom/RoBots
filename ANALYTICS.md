@@ -1,5 +1,13 @@
 # Product analytics
 
+RoBots sends no OpenPanel events by default. Set `ROBOTS_OPENPANEL_API_URL` and
+`ROBOTS_OPENPANEL_CLIENT_ID` together to enable the RoBots project on a packaged desktop.
+Use the same public settings at build time for web and the browser extension. Use a write-only
+client with the account and Signal services. See the [account service](apps/auth-api/README.md),
+[Signal](docs/remote-session-deployment.md), and [mobile](apps/mobile/README.md#openpanel-product-analytics)
+settings.
+
+
 OpenBot uses a self-hosted OpenPanel project for production product analytics. This document is the
 contract for event meaning, attribution, privacy, and reporting. Changes to an event name, property,
 or success definition require an analytics schema version bump and corresponding test updates.

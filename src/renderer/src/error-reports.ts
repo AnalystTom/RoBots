@@ -1,4 +1,5 @@
 import type { AppInfo, CentralAuthUser } from "@openbot/contracts/ipc";
+import { readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { isBoolean, isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
 import {
   ANALYTICS_GENERATIONS,
@@ -17,6 +18,11 @@ import { version } from "../../../package.json";
 
 export const ANALYTICS_SCHEMA_VERSION = ANALYTICS_GENERATIONS.desktop;
 
+export const webOpenPanel = readOpenPanelConfig(
+  import.meta.env.ROBOTS_OPENPANEL_API_URL,
+  import.meta.env.ROBOTS_OPENPANEL_CLIENT_ID,
+);
+
 let queue: ReportQueue | undefined;
 let enabled = false;
 let configured = false;
@@ -34,21 +40,15 @@ export function configureDesktopReports(
   tracking: boolean,
   user: Pick<CentralAuthUser, "id" | "email"> | null,
 ): void {
-  const capture = info.analyticsCaptureUrl;
-  if (capture === undefined && (!import.meta.env.PROD || info.variant !== "production")) return;
-  queue ??= new ReportQueue(
-    indexedReportStorage("openbot-desktop-error-reports-v1"),
-    openPanelTransport({
-      clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2",
-      ...(capture === undefined ? {} : { endpoint: `${capture}/track` }),
-    }),
-    {
-      surface: "desktop",
-      platform: info.platform,
-      app_version: info.version,
-      event_schema_version: ANALYTICS_SCHEMA_VERSION,
-    },
-  );
+  const config = info.analyticsConfig;
+  if (!config || (info.analyticsCaptureUrl === undefined && (!import.meta.env.PROD || info.variant !== "production")))
+    return;
+  queue ??= new ReportQueue(indexedReportStorage("openbot-desktop-error-reports-v1"), openPanelTransport(config), {
+    surface: "desktop",
+    platform: info.platform,
+    app_version: info.version,
+    event_schema_version: ANALYTICS_SCHEMA_VERSION,
+  });
   installId = info.analyticsInstallId ?? null;
   configureErrorReports(tracking, user?.id ?? null);
 }
@@ -110,12 +110,13 @@ export function webAnalyticsDefault(): boolean {
 }
 
 export function configureWebReports(user: Pick<CentralAuthUser, "id" | "email"> | null): void {
-  if (!import.meta.env.PROD || window.location.origin !== "https://openbot.run") return;
-  queue ??= new ReportQueue(
-    indexedReportStorage("openbot-web-error-reports-v1"),
-    openPanelTransport({ clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2" }),
-    { surface: "web", platform: "web", app_version: version, event_schema_version: ANALYTICS_GENERATIONS.web },
-  );
+  if (!webOpenPanel || !import.meta.env.PROD || window.location.origin !== "https://openbot.run") return;
+  queue ??= new ReportQueue(indexedReportStorage("openbot-web-error-reports-v1"), openPanelTransport(webOpenPanel), {
+    surface: "web",
+    platform: "web",
+    app_version: version,
+    event_schema_version: ANALYTICS_GENERATIONS.web,
+  });
   installId = webAnalyticsInstallId();
   configureErrorReports(webReportsEnabled(), user?.id ?? null);
 }

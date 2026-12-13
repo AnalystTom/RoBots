@@ -20,9 +20,12 @@ const environmentArgs = cloudflareEnvironment ? ["--env", cloudflareEnvironment]
 
 async function main(): Promise<void> {
   if (!cloudflareEnvironment) {
+    assertLandingBeam();
+  }
+  const analyticsConfigured = Boolean(process.env.OPENPANEL_API_URL?.trim());
+  if (analyticsConfigured) {
     requiredSecret("OPENPANEL_CLIENT_ID");
     requiredSecret("OPENPANEL_CLIENT_SECRET");
-    assertLandingBeam();
   }
   assertFcmServiceAccount();
   await putRequiredSecret("EMAIL_SMTP_PASSWORD");
@@ -53,9 +56,8 @@ async function main(): Promise<void> {
     await putTestAllowList();
     await putOptionalSecret("HOSTED_SERVERS_DEVELOPER_KEY");
   }
-  if (!cloudflareEnvironment) {
-    await putRequiredSecret("OPENPANEL_CLIENT_ID");
-    await putRequiredSecret("OPENPANEL_CLIENT_SECRET");
+  if (analyticsConfigured) {
+    await putOptionalSecretSet("OPENPANEL_API_URL", "OPENPANEL_CLIENT_ID", "OPENPANEL_CLIENT_SECRET");
   }
   await putOptionalSecretSet("APNS_PRIVATE_KEY", "APNS_KEY_ID");
   await putOptionalSecret("FCM_SERVICE_ACCOUNT");

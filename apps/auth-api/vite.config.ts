@@ -4,6 +4,7 @@ import solidPlugin from "@solidjs/vite-plugin";
 import tailwindcss from "@tailwindcss/vite";
 import { tanstackStart } from "@tanstack/solid-start/plugin/vite";
 import { defineConfig, type Plugin } from "vite";
+import { readRobotsOpenPanel } from "../../packages/contracts/src/openpanel";
 import { lazyLanguageCatalogs } from "../../packages/i18n/src/vite-plugin";
 import { contentImages } from "./content-images";
 import { DEVELOPMENT_APNS_PATH, developmentApnsProxy } from "./dev-apns-proxy";
@@ -12,6 +13,7 @@ import { rendererPreviewAlias, rendererWebAlias } from "./renderer-preview-alias
 import { readLocalRuntimeVars } from "./src/server/runtime-env";
 
 export default defineConfig(({ command }) => {
+  const analytics = readRobotsOpenPanel(process.env);
   const port = readApiPort(process.env.OPENBOT_API_PORT);
   const localRuntimeVars: Record<string, string> =
     command === "serve"
@@ -22,6 +24,10 @@ export default defineConfig(({ command }) => {
     localRuntimeVars.APNS_ORIGIN = `http://127.0.0.1:${port}${DEVELOPMENT_APNS_PATH}`;
   }
   return {
+    define: {
+      "import.meta.env.ROBOTS_OPENPANEL_API_URL": JSON.stringify(analytics?.apiUrl ?? ""),
+      "import.meta.env.ROBOTS_OPENPANEL_CLIENT_ID": JSON.stringify(analytics?.clientId ?? ""),
+    },
     resolve: {
       dedupe: ["solid-js", "@solidjs/web", "@solidjs/signals"],
       alias: {

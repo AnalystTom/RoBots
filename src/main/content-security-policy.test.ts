@@ -2,13 +2,23 @@ import { describe, expect, it } from "vitest";
 import { buildContentSecurityPolicy, readSelfHostedSignalOrigin } from "./content-security-policy";
 
 describe("buildContentSecurityPolicy", () => {
-  it("allows the production analytics endpoint", () => {
+  it("omits analytics origins by default", () => {
     const policy = buildContentSecurityPolicy(true);
 
-    expect(policy).toContain(
-      "connect-src 'self' openbot-attachment: openbot-remote-attachment: https://analytics.openbot.run ws://127.0.0.1:* wss://*.openbot.run",
+    expect(policy.split("; ").find((directive) => directive.startsWith("connect-src "))).toBe(
+      "connect-src 'self' openbot-attachment: openbot-remote-attachment: ws://127.0.0.1:* wss://*.openbot.run",
     );
-    expect(policy.split("; ").find((directive) => directive.startsWith("connect-src "))).not.toContain("localhost");
+  });
+
+  it("adds the configured analytics origin to connect-src", () => {
+    const connect = buildContentSecurityPolicy(true, undefined, null, {
+      apiUrl: "https://analytics.robots.example:8443/api",
+      clientId: "test-client",
+    })
+      .split("; ")
+      .find((directive) => directive.startsWith("connect-src "));
+
+    expect(connect?.split(" ")).toContain("https://analytics.robots.example:8443");
   });
 
   it.each([true, false])("allows loopback viewer frames when packaged=%s", (packaged) => {

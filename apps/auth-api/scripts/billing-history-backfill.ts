@@ -3,6 +3,7 @@ import { appendFile, mkdir, readFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { BILLING_CURRENCIES, BILLING_INTERVALS, BILLING_PLAN_IDS } from "@openbot/contracts/billing";
 import { LICENSE_TIERS, licensePeriodAmount } from "@openbot/contracts/license";
+import { type OpenPanelConfig, readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { type DynamicRecord, isDynamicRecord, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import { isAnalyticsLicenseUsers } from "../src/server/account-analytics";
 import {
@@ -22,7 +23,6 @@ const AUTH_API_ROOT = resolve(import.meta.dirname, "..");
 const REPOSITORY_ROOT = resolve(AUTH_API_ROOT, "..", "..");
 const WRANGLER = join(REPOSITORY_ROOT, "node_modules", ".bin", "wrangler");
 const STATE_DIRECTORY = join(REPOSITORY_ROOT, ".openbot-build", "billing-history-backfill");
-const OPENPANEL_API_URL = process.env.OPENPANEL_API_URL?.trim() || "https://analytics.openbot.run/api";
 const PAGE_SIZE = 500;
 const MAX_RETRIES = 5;
 const INITIAL_RETRY_DELAY_MS = 500;
@@ -333,15 +333,15 @@ function sleep(milliseconds: number): Promise<void> {
   return new Promise((resolvePromise) => setTimeout(resolvePromise, milliseconds));
 }
 
-async function send(body: string, clientId: string, clientSecret: string): Promise<void> {
+async function send(body: string, config: OpenPanelConfig, clientSecret: string): Promise<void> {
   for (let attempt = 0; attempt <= MAX_RETRIES; attempt += 1) {
     let response: Response;
     try {
-      response = await fetch(`${OPENPANEL_API_URL}/track`, {
+      response = await fetch(`${config.apiUrl}/track`, {
         method: "POST",
         headers: {
           "content-type": "application/json",
-          "openpanel-client-id": clientId,
+          "openpanel-client-id": config.clientId,
           "openpanel-client-secret": clientSecret,
           "openpanel-sdk-name": "openbot-backfill",
         },
@@ -363,10 +363,10 @@ async function send(body: string, clientId: string, clientSecret: string): Promi
 
 async function main(): Promise<void> {
   const options = readOptions(process.argv.slice(2));
-  const clientId = process.env.OPENPANEL_CLIENT_ID?.trim();
+  const config = readOpenPanelConfig(process.env.OPENPANEL_API_URL, process.env.OPENPANEL_CLIENT_ID);
   const clientSecret = process.env.OPENPANEL_CLIENT_SECRET?.trim();
-  if (options.apply && (!clientId || !clientSecret)) {
-    process.stderr.write("OPENPANEL_CLIENT_ID and OPENPANEL_CLIENT_SECRET are required with --apply.\n");
+  if (options.apply && (!config || !clientSecret)) {
+    process.stderr.write("The RoBots OpenPanel API URL, client ID, and client secret are required with --apply.\n");
     process.exit(1);
   }
   const runDate = new Date().toISOString().slice(0, 10);
@@ -427,7 +427,7 @@ async function main(): Promise<void> {
     });
   }
 
-  if (options.apply && clientId && clientSecret) {
+  if (options.apply && config && clientSecret) {
     await mkdir(STATE_DIRECTORY, { recursive: true });
     const stateFile = join(STATE_DIRECTORY, `${options.target}.sent`);
     const sentKeys = await readSentKeys(stateFile);
@@ -436,7 +436,7 @@ async function main(): Promise<void> {
         summary.alreadySent += 1;
         continue;
       }
-      await send(event.body, clientId, clientSecret);
+      await send(event.body, config, clientSecret);
       await appendFile(stateFile, `${event.eventKey}\n`);
       summary.sent += 1;
     }

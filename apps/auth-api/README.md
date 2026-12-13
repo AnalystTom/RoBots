@@ -342,10 +342,12 @@ For a deployed Worker, `bun run api:deploy` decrypts `.env.production`. It sends
 builds and deploys the Worker. Production deployment preserves `HOSTED_SERVER_TEMPLATE`; the
 desktop release workflow owns that setting. Test deployment can still set its own template.
 
-Production also requires `OPENPANEL_CLIENT_ID` and `OPENPANEL_CLIENT_SECRET` from an OpenPanel
-write-only server client. Keep both in the encrypted `.env.production` for local deployment and in
-the `cloudflare-production` GitHub Environment for CI. Both deployment paths check these values
-before remote changes. Test deployments do not send account analytics.
+Account analytics is off by default. To enable it, set `OPENPANEL_API_URL` to the RoBots OpenPanel
+API URL. Set `OPENPANEL_CLIENT_ID` and `OPENPANEL_CLIENT_SECRET` to the write-only server client for
+that project. For CI, use the `cloudflare-production` environment variable for the API URL and
+environment secrets for the client credentials. For a local production deployment, use the encrypted
+`.env.production` settings. Use `ROBOTS_OPENPANEL_API_URL` and `ROBOTS_OPENPANEL_CLIENT_ID` at build
+time for landing-page and web-client analytics. Use a public client for these two settings.
 
 `GITHUB_APP_PRIVATE_KEY` is the OpenBot GitHub App's private key as a PKCS #8 PEM. GitHub gives a
 PKCS #1 key; convert it with `openssl pkcs8 -topk8 -nocrypt -in <key>.pem`. With the key, the

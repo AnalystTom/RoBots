@@ -13,6 +13,7 @@ import {
   type QuitGuard,
   type ServerSummary,
 } from "@openbot/contracts/ipc";
+import { localOpenPanelCapture, readRobotsOpenPanel } from "@openbot/contracts/openpanel";
 import { createFormat, localeDirection, resolveLocale, translateFor, withHourCycle } from "@openbot/i18n";
 import { localizeSourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
@@ -460,6 +461,9 @@ const windowsGpu = configureWindowsGpu({
   server: hostedServer !== null || serverMode !== null || localServerChild !== null,
 });
 const appVariant = readAppVariant(process.env.OPENBOT_APP_VARIANT, app.isPackaged);
+const desktopOpenPanel =
+  localOpenPanelCapture(analyticsCaptureUrl) ??
+  (app.isPackaged && appVariant === "production" ? readRobotsOpenPanel(process.env) : null);
 const appIconPath = resolveAppIconPath({
   variant: appVariant,
   platform: process.platform,
@@ -914,6 +918,7 @@ function registerIpcHandlers({
       initializeAgent: () => runCauseEffect(agentInitialization.start()),
       appVariant,
       analyticsCaptureUrl,
+      desktopOpenPanel,
       analyticsInstallId,
       dynamicIslandAvailable: dynamicIsland.available,
       getMainWindow: getDialogParent,
@@ -1601,14 +1606,14 @@ if (!hasSingleInstanceLock) {
         return;
       }
       if (recovery && "halt" in recovery) {
-        configureContentSecurityPolicy();
+        configureContentSecurityPolicy(desktopOpenPanel);
         configureRendererPermissions();
         await enterServerSafeMode(recovery.halt);
         return;
       }
       if (forcedStartFailure === "crash") process.crash();
       if (forcedStartFailure === "hang") await new Promise<never>(() => {});
-      configureContentSecurityPolicy();
+      configureContentSecurityPolicy(desktopOpenPanel);
       configureRendererPermissions();
       if (!localServerChild) await Effect.runPromise(windows.restoreMainWindowBounds());
       if (process.platform === "darwin" && !localServerChild)
@@ -1627,7 +1632,7 @@ if (!hasSingleInstanceLock) {
         windows,
         appIconPath,
         appVariant,
-        analyticsCaptureUrl,
+        desktopOpenPanel,
         developmentRemoteRole,
         developmentTestClientEnabled,
         hostedServer,

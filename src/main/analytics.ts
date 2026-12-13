@@ -15,6 +15,7 @@ import {
   type UsageTokens,
   WORKFLOW_RUN_SOURCES,
 } from "@openbot/contracts/ipc";
+import type { OpenPanelConfig } from "@openbot/contracts/openpanel";
 import { isBoolean, isDynamicRecord, isFunction, isNumber, isOneOf, isString } from "@openbot/contracts/runtime-values";
 import { normalizeEmailAddress } from "@openbot/contracts/validation";
 import {
@@ -52,8 +53,6 @@ import { localDay, RESOURCE_ENUMS, RESOURCE_PROPERTY_NAMES, type ResourcePropert
 import { UNCLEAN_EXIT_ENUMS, type UncleanExitProperties } from "./run-marker";
 import { SERVICE_STEP_PROPERTY_NAMES, SERVICE_STEPS, START_KINDS, type StartupProperties } from "./startup-timing";
 
-const OPENPANEL_API_URL = "https://analytics.openbot.run/api";
-const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";
 const OPENPANEL_ORIGIN = "openbot-app://app";
 const PROVIDER_EVENT_PATTERN = new RegExp(`^(?:${AGENT_PROVIDERS.join("|")})_(?:diagnostic|exited|start_failed)$`, "u");
 
@@ -258,14 +257,15 @@ type ClientFactory = (options: OpenPanelOptions) => HostOpenPanelClient;
 
 function createOpenPanelClient(options: OpenPanelOptions): HostOpenPanelClient {
   const client = new OpenPanelBase(options);
+  const send = client.api.fetch.bind(client.api);
+  client.api.fetch = (path, data, options) => send(path, data, { ...options, redirect: "error" });
   client.api.addHeader("origin", OPENPANEL_ORIGIN);
   return client;
 }
 
 export interface HostAnalyticsOptions {
   reports?: ReportQueue;
-  enabled: boolean;
-  apiUrl?: string;
+  openPanel: OpenPanelConfig | null;
   trackingEnabled?: boolean;
   installId?: string | null;
   appVersion: string;
@@ -562,12 +562,12 @@ export class HostAnalytics {
     this.#uncleanExit = options.uncleanExit ?? null;
     this.#trackingEnabled = options.trackingEnabled ?? true;
     this.#install = options.installId ? { id: options.installId, email: null } : null;
-    if (!options.enabled) {
+    if (!options.openPanel) {
       this.#client = null;
       return;
     }
     try {
-      const client = createClient({ apiUrl: options.apiUrl ?? OPENPANEL_API_URL, clientId: OPENPANEL_CLIENT_ID });
+      const client = createClient(options.openPanel);
       client.setGlobalProperties({
         surface: "desktop_host",
         environment: "production",

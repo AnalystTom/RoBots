@@ -32,11 +32,10 @@ import {
   configureDesktopReports,
   configureErrorReports,
   webAnalyticsInstallId,
+  webOpenPanel,
 } from "./error-reports";
 import { marketplacePlugins } from "./features/settings/marketplace-plugin-source";
 
-const OPENPANEL_API_URL = "https://analytics.openbot.run/api";
-const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";
 const MAX_PENDING_EVENTS = 100;
 const CURATED_LISTING_PATTERN = /^openbot-curated-(?:skill|agent)-([a-z0-9][a-z0-9-]{0,63})$/u;
 
@@ -382,6 +381,13 @@ export type DesktopAnalyticsProperties<Name extends AnalyticsEventName> = Deskto
 type OpenPanelClient = Pick<OpenPanelBase, "setGlobalProperties" | "track" | "identify" | "clear">;
 
 type ClientFactory = (options: OpenPanelOptions) => OpenPanelClient;
+function createOpenPanelClient(options: OpenPanelOptions): OpenPanelClient {
+  const client = new OpenPanelBase(options);
+  const send = client.api.fetch.bind(client.api);
+  client.api.fetch = (path, data, options) => send(path, data, { ...options, redirect: "error" });
+  return client;
+}
+
 type AnalyticsIdentity = Pick<CentralAuthUser, "id" | "email">;
 type AnalyticsOperationKind = "clear" | "identify" | "track";
 type AnalyticsOperation = { kind: AnalyticsOperationKind; run: () => unknown };
@@ -869,10 +875,7 @@ class DesktopAnalytics {
   readonly #clientQueue: AnalyticsOperationQueue = { active: false, operations: [] };
   readonly #anonymousQueue: AnalyticsOperationQueue = { active: false, operations: [] };
 
-  constructor(
-    createClient: ClientFactory = (options) => new OpenPanelBase(options),
-    productionBuild = import.meta.env.PROD,
-  ) {
+  constructor(createClient: ClientFactory = createOpenPanelClient, productionBuild = import.meta.env.PROD) {
     this.#createClient = createClient;
     this.#productionBuild = productionBuild;
   }
@@ -880,16 +883,13 @@ class DesktopAnalytics {
   configure(appInfo: AppInfo): boolean {
     configureDesktopReports(appInfo, this.#trackingEnabled, this.#identity);
     if (this.#client) return true;
-    if (!shouldEnableDesktopAnalytics(appInfo, this.#productionBuild)) {
+    const clientOptions = appInfo.analyticsConfig;
+    if (!clientOptions || !shouldEnableDesktopAnalytics(appInfo, this.#productionBuild)) {
       this.#disabled = true;
       this.#pending = [];
       return false;
     }
     try {
-      const clientOptions = {
-        apiUrl: appInfo.analyticsCaptureUrl ?? OPENPANEL_API_URL,
-        clientId: OPENPANEL_CLIENT_ID,
-      };
       const client = this.#createClient(clientOptions);
       const anonymousClient = this.#createClient(clientOptions);
       this.#installId = appInfo.analyticsInstallId ?? null;
@@ -914,7 +914,11 @@ class DesktopAnalytics {
   }
 
   configureWeb(options: { version: string; user: AnalyticsIdentity | null; enabled: boolean }): boolean {
-    if (!this.#client && (!this.#productionBuild || window.location.origin !== "https://openbot.run")) {
+    const clientOptions = webOpenPanel;
+    if (
+      !clientOptions ||
+      (!this.#client && (!this.#productionBuild || window.location.origin !== "https://openbot.run"))
+    ) {
       this.#disabled = true;
       this.#pending = [];
       return false;
@@ -922,7 +926,6 @@ class DesktopAnalytics {
     this.setTrackingEnabled(options.enabled);
     if (!this.#client) {
       try {
-        const clientOptions = { apiUrl: OPENPANEL_API_URL, clientId: OPENPANEL_CLIENT_ID };
         const client = this.#createClient(clientOptions);
         const anonymousClient = this.#createClient(clientOptions);
         this.#installId = webAnalyticsInstallId();

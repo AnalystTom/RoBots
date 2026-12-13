@@ -79,7 +79,7 @@ function report(overrides: Partial<CreditMediaReport>): CreditMediaReport {
 async function run() {
   const analytics = new HostAnalytics(
     {
-      enabled: true,
+      openPanel: { apiUrl: "https://analytics.robots.example/api", clientId: "test-client" },
       trackingEnabled: true,
       appVersion: "0.0.0",
       platform: "darwin",

@@ -16,6 +16,7 @@ const OUT = join(ROOT, ".openbot-build", "hosted-operator-pool-e2e");
 const MIGRATIONS = join(ROOT, "apps", "auth-api", "migrations");
 const OWNER = { id: "owner", email: "owner@example.test" };
 const MINUTE = 60_000;
+const ANALYTICS_API_URL = "https://analytics.robots.example/api";
 const FIVE_MINUTE_CRON = "*/5 * * * *";
 const DAY = 24 * 60 * MINUTE;
 const FAR = 400 * DAY;
@@ -415,6 +416,7 @@ async function run() {
   const bodies: unknown[] = [];
   const sends: Effect.Effect<void>[] = [];
   const analytics = createAccountAnalytics({
+    apiUrl: ANALYTICS_API_URL,
     clientId: "client",
     clientSecret: "secret",
     fetch: async (_input, init) => {
@@ -446,7 +448,9 @@ async function run() {
   );
 
   const scheduledAt = t0 + OPERATOR_HOST_DATA_KEPT_MS + 5 * MINUTE;
-  const snapshots = await scheduledSnapshots(database, scheduledAt, FIVE_MINUTE_CRON);
+  const disabled = await scheduledSnapshots(database, scheduledAt, FIVE_MINUTE_CRON, undefined);
+  check("the cron makes zero analytics requests without an API URL", disabled.length === 0, disabled.length);
+  const snapshots = await scheduledSnapshots(database, scheduledAt, FIVE_MINUTE_CRON, ANALYTICS_API_URL);
   const expected = await pool(scheduledAt);
   check(
     "the five-minute cron sends one snapshot for each group at a minute that is not on the hour",
@@ -458,7 +462,7 @@ async function run() {
       ),
     { snapshots, expected: expected.groups },
   );
-  const minuteRun = await scheduledSnapshots(database, scheduledAt + 3 * MINUTE, SIGNAL_ENTRY_CRON);
+  const minuteRun = await scheduledSnapshots(database, scheduledAt + 3 * MINUTE, SIGNAL_ENTRY_CRON, ANALYTICS_API_URL);
   check("the each-minute cron sends no snapshot", minuteRun.length === 0, minuteRun);
 
   const late = t0 + 40 * DAY;
@@ -484,12 +488,18 @@ async function run() {
   );
 }
 
-async function scheduledSnapshots(database: DatabaseSync, at: number, cron: string): Promise<string[]> {
+async function scheduledSnapshots(
+  database: DatabaseSync,
+  at: number,
+  cron: string,
+  apiUrl: string | undefined,
+): Promise<string[]> {
   const snapshots: string[] = [];
   const originalFetch = globalThis.fetch;
   const routedFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input instanceof Request ? input.url : input);
-    if (url !== "https://analytics.openbot.run/api/track") return new Response(null, { status: 404 });
+    if (new Headers(init?.headers).get("openpanel-client-id") === null) return new Response(null, { status: 404 });
+    check("analytics targets only the configured collector", url === `${ANALYTICS_API_URL}/track`, url);
     const body = String(init?.body);
     if (body.includes('"name":"hosted_pool_snapshot"')) snapshots.push(body);
     return new Response(null, { status: 202 });
@@ -498,7 +508,12 @@ async function scheduledSnapshots(database: DatabaseSync, at: number, cron: stri
   try {
     await createWorkerHandler(() => new Response(null, { status: 404 })).scheduled(
       { scheduledTime: at, cron },
-      { DB: sqliteD1(database), OPENPANEL_CLIENT_ID: "client", OPENPANEL_CLIENT_SECRET: "secret" },
+      {
+        DB: sqliteD1(database),
+        ...(apiUrl ? { OPENPANEL_API_URL: apiUrl } : {}),
+        OPENPANEL_CLIENT_ID: "client",
+        OPENPANEL_CLIENT_SECRET: "secret",
+      },
     );
   } finally {
     globalThis.fetch = originalFetch;

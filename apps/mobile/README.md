@@ -1165,19 +1165,17 @@ of the first version that uses this server, and after a change to `updates` in `
 
 The app uses the official [`@openpanel/react-native` SDK](https://openpanel.dev/docs/sdks/react-native)
 and `expo-application`, following the [React Native guide](https://openpanel.dev/guides/react-native-analytics).
-The endpoint is fixed to `https://analytics.openbot.run/api`. No analytics credentials are committed.
+Analytics is off by default. A production build sends events only when the RoBots API URL and client are set.
 
 ### Production configuration
 
-1. In the self-hosted OpenPanel dashboard, open the existing **Openbot** project used by desktop and the website.
-   Do not create or select a separate **Openbot Mobile** project.
-   Create a separate client for OpenBot Mobile with **write** access only. Copy its Client ID and
-   Client Secret. Do not use an organization/root client or a client with read access.
+1. In the RoBots OpenPanel project, create a mobile client with write access only.
 2. In the Expo dashboard, open the **openbot** project → **Environment variables**, select the
    **production** environment, and add:
 
    | Variable | Value |
    | --- | --- |
+   | `EXPO_PUBLIC_OPENPANEL_API_URL` | The RoBots OpenPanel API URL, including its API path |
    | `EXPO_PUBLIC_OPENPANEL_CLIENT_ID` | The mobile client's Client ID |
    | `EXPO_PUBLIC_OPENPANEL_CLIENT_SECRET` | The mobile client's write-only Client Secret |
    | `EXPO_PUBLIC_APP_ENV` | `production` |

@@ -194,6 +194,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     platform,
     variant,
     analyticsCaptureUrl,
+    analyticsConfig,
     analyticsInstallId,
     softwareRendering,
     hourCycle,
@@ -222,6 +223,7 @@ export function decodeAppInfo(value: unknown): AppInfo {
     platform,
     variant,
     ...(analyticsCaptureUrl === undefined ? {} : { analyticsCaptureUrl }),
+    ...(analyticsConfig === undefined ? {} : { analyticsConfig: decodeAnalyticsConfig(analyticsConfig) }),
     ...(analyticsInstallId === undefined ? {} : { analyticsInstallId }),
     ...(softwareRendering === undefined ? {} : { softwareRendering }),
     ...(hourCycle === undefined ? {} : { hourCycle }),
@@ -969,4 +971,9 @@ export function decodeBitwardenConnectorStatus(value: unknown): BitwardenConnect
   )
     throw new Error("Invalid Bitwarden connector response.");
   return { connected: value.connected, connecting: value.connecting, serverUrl: value.serverUrl, error: value.error };
+}
+
+function decodeAnalyticsConfig(value: unknown) {
+  const config = decodeRecord(value, "analytics config");
+  return { apiUrl: requiredString(config, "apiUrl"), clientId: requiredString(config, "clientId") };
 }

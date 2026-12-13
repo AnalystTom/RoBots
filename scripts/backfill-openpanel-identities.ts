@@ -1,12 +1,12 @@
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { isDynamicRecord, isString } from "@openbot/contracts/runtime-values";
 import { normalizeEmailAddress } from "@openbot/contracts/validation";
 import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 
 const logger = createOpenBotLogger("backfill-openpanel-identities");
 
-const DEFAULT_OPENPANEL_API_URL = "https://analytics.openbot.run/api";
 const MAX_RETRIES = 3;
 const INITIAL_RETRY_DELAY_MS = 250;
 const DEFAULT_REQUEST_TIMEOUT_MS = 10_000;
@@ -98,9 +98,10 @@ export async function applyBackfill(
   updates: readonly BackfillIdentity[],
   options: Pick<BackfillOptions, "apiUrl" | "clientId" | "clientSecret" | "requestTimeoutMs" | "fetcher" | "sleep">,
 ) {
-  const clientId = requiredSecret(options.clientId, "OPENPANEL_CLIENT_ID");
+  const config = readOpenPanelConfig(options.apiUrl, options.clientId);
+  if (!config) throw new Error("Set OPENPANEL_API_URL and OPENPANEL_CLIENT_ID for the RoBots project.");
   const clientSecret = requiredSecret(options.clientSecret, "OPENPANEL_CLIENT_SECRET");
-  const endpoint = trackEndpoint(options.apiUrl ?? DEFAULT_OPENPANEL_API_URL);
+  const endpoint = `${config.apiUrl}/track`;
   const fetcher = options.fetcher ?? fetch;
   const sleep = options.sleep ?? ((milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)));
 
@@ -109,7 +110,7 @@ export async function applyBackfill(
     await identifyProfile(
       endpoint,
       identity,
-      clientId,
+      config.clientId,
       clientSecret,
       options.requestTimeoutMs ?? DEFAULT_REQUEST_TIMEOUT_MS,
       fetcher,
@@ -211,7 +212,7 @@ function parseOptions(args: string[]): BackfillOptions {
     authUsersPath,
     openPanelProfilesPath,
     apply,
-    apiUrl: apiUrl ?? process.env.OPENPANEL_API_URL ?? DEFAULT_OPENPANEL_API_URL,
+    apiUrl: apiUrl ?? process.env.OPENPANEL_API_URL,
     clientId: process.env.OPENPANEL_CLIENT_ID,
     clientSecret: process.env.OPENPANEL_CLIENT_SECRET,
   };
@@ -238,20 +239,6 @@ async function readStdin(): Promise<string> {
   const chunks: Buffer[] = [];
   for await (const chunk of process.stdin) chunks.push(Buffer.from(chunk));
   return Buffer.concat(chunks).toString("utf8");
-}
-
-function trackEndpoint(apiUrl: string): string {
-  let base: URL;
-  try {
-    base = new URL(apiUrl);
-  } catch {
-    throw new Error("OPENPANEL_API_URL is invalid.");
-  }
-  const loopbackHttp = base.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]", "::1"].includes(base.hostname);
-  if (base.protocol !== "https:" && !loopbackHttp) {
-    throw new Error("OpenPanel backfill requires an HTTPS API URL (HTTP is allowed only for loopback hosts).");
-  }
-  return new URL("track", `${base.toString().replace(/\/+$/u, "")}/`).toString();
 }
 
 function requiredIdentifier(value: string, label: string): string {

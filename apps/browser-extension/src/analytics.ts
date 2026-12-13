@@ -6,7 +6,7 @@ import { type ExtensionSession, readSession, saveSession } from "./extension-sto
 
 const EXTENSION_ANALYTICS_GENERATION = 1;
 const ANALYTICS_URL = import.meta.env.VITE_OPENBOT_ANALYTICS_URL;
-const OPENPANEL_CLIENT_ID = "6c989975-87ef-4f0c-857e-ab449a65b5c2";
+const OPENPANEL_CLIENT_ID = import.meta.env.VITE_ROBOTS_OPENPANEL_CLIENT_ID;
 const CHOICE_KEY = "openbot.analytics.v1";
 const INSTALL_ID_KEY = "openbot.analytics-install.v1";
 const VERSION_PATTERN = /^\d{1,4}\.\d{1,4}\.\d{1,4}$/u;
@@ -132,6 +132,7 @@ type OpenPanelBody =
 async function post(body: OpenPanelBody): Promise<void> {
   const response = await fetch(`${ANALYTICS_URL}/track`, {
     method: "POST",
+    redirect: "error",
     credentials: "omit",
     referrerPolicy: "no-referrer",
     keepalive: true,

@@ -1,4 +1,5 @@
 import { readFile } from "node:fs/promises";
+import { readOpenPanelConfig } from "@openbot/contracts/openpanel";
 import { Effect, Option, Schedule, Schema } from "effect";
 
 const SCHEMA_VERSION = 3;
@@ -219,14 +220,15 @@ function readWorkers(list: string, healthPortBase: number): SignalWorker[] {
 }
 
 function readConfig(environment: Record<string, string | undefined>): ReporterConfig | null {
-  const clientId = environment.OPENPANEL_CLIENT_ID?.trim();
+  const trackUrl = environment.OPENPANEL_TRACK_URL?.trim();
+  const analytics = readOpenPanelConfig(trackUrl || environment.OPENPANEL_API_URL, environment.OPENPANEL_CLIENT_ID);
   const clientSecret = environment.OPENPANEL_CLIENT_SECRET?.trim();
   const signalMetricsToken = environment.REMOTE_METRICS_TOKEN?.trim();
   const turnHost = environment.TURN_DOMAIN?.trim();
-  if (!clientId || !clientSecret || !signalMetricsToken || !turnHost) return null;
+  if (!analytics || !clientSecret || !signalMetricsToken || !turnHost) return null;
   return {
-    trackUrl: environment.OPENPANEL_TRACK_URL ?? "https://analytics.openbot.run/api/track",
-    clientId,
+    trackUrl: trackUrl ? analytics.apiUrl : `${analytics.apiUrl}/track`,
+    clientId: analytics.clientId,
     clientSecret,
     turnMetricsUrl: environment.TURN_METRICS_URL ?? "http://127.0.0.1:9641/metrics",
     signalMetricsUrls: urlList(environment.SIGNAL_METRICS_URL?.trim() || "http://127.0.0.1:9642/metrics"),
@@ -317,6 +319,7 @@ const report = Effect.fn("CapacityReport.report")(function* (config: ReporterCon
   }
   yield* request(config.trackUrl, "openpanel", {
     method: "POST",
+    redirect: "error",
     headers: {
       "content-type": "application/json",
       "openpanel-client-id": config.clientId,
@@ -329,9 +332,7 @@ const report = Effect.fn("CapacityReport.report")(function* (config: ReporterCon
 const main = Effect.gen(function* () {
   const config = readConfig(process.env);
   if (!config) {
-    console.info(
-      "Capacity report off: OPENPANEL_CLIENT_ID, OPENPANEL_CLIENT_SECRET, REMOTE_METRICS_TOKEN or TURN_DOMAIN is missing.",
-    );
+    console.info("Capacity report off. Set the OpenPanel endpoint and client, REMOTE_METRICS_TOKEN, and TURN_DOMAIN.");
     return;
   }
   const base: CapacityBase = { webhook: null, network: null, cpu: null, workerCpu: new Map() };

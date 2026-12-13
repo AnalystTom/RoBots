@@ -623,6 +623,7 @@ async function openPanelBodyHasTheMachine() {
   const bodies: unknown[] = [];
   const work: Promise<void>[] = [];
   const analytics = createAccountAnalytics({
+    apiUrl: "https://analytics.robots.example/api",
     clientId: "client",
     clientSecret: "secret",
     fetch: async (_input, init) => {

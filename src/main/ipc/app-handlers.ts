@@ -15,6 +15,7 @@ import {
   externalLinkAppName,
   GROK_BOT_EXPORT_URL,
 } from "@openbot/contracts/ipc";
+import type { OpenPanelConfig } from "@openbot/contracts/openpanel";
 import type { AppTranslate } from "@openbot/i18n";
 import { analyticsOnByDefault } from "@openbot/telemetry";
 import { Effect } from "effect";
@@ -140,6 +141,7 @@ export interface AppIpcDependencies {
   initializeAgent: () => Promise<void>;
   appVariant: AppVariant;
   analyticsCaptureUrl: string | null;
+  desktopOpenPanel: OpenPanelConfig | null;
   analyticsInstallId: string | null;
   dynamicIslandAvailable: boolean;
   getMainWindow: () => BrowserWindow | null;
@@ -179,6 +181,7 @@ export function appIpcHandlers({
   initializeAgent,
   appVariant,
   analyticsCaptureUrl,
+  desktopOpenPanel,
   analyticsInstallId,
   dynamicIslandAvailable,
   getMainWindow,
@@ -208,6 +211,7 @@ export function appIpcHandlers({
           platform,
           variant: appVariant,
           ...(analyticsCaptureUrl ? { analyticsCaptureUrl } : {}),
+          ...(desktopOpenPanel ? { analyticsConfig: desktopOpenPanel } : {}),
           ...(analyticsInstallId ? { analyticsInstallId } : {}),
           ...(softwareRendering ? { softwareRendering } : {}),
           ...(hourCycle ? { hourCycle } : {}),

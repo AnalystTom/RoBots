@@ -242,4 +242,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "터미널",
   "conversation.terminal.exited": "셸이 코드 {code}(으)로 종료되었습니다.",
   "conversation.terminal.restart": "다시 시작",
+  "conversation.header.call": "{name}에게 전화",
+  "conversation.header.endCall": "통화 종료",
 } as const satisfies PartialTranslation<typeof source>;

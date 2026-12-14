@@ -616,4 +616,11 @@ export const messages = {
   "chat.remoteContent.pageStatic":
     "Getoond zonder scripts en externe inhoud, omdat externe inhoud uit staat op deze server.",
   "chat.remoteContent.runPage": "Pagina starten",
+  "chat.samplePrompt.inboxHelper": "Sorteer deze e-mails op prioriteit. Vraag me ze te plakken.",
+  "chat.samplePrompt.tripPlanner": "Plan een reis van 3 dagen naar Lissabon, met één idee per dag.",
+  "chat.samplePrompt.shoppingScout": "Vergelijk drie lampen voor een klein bureau.",
+  "chat.samplePrompt.personalOrganizer": "Plan mijn week. Vraag me wat ik moet doen.",
+  "chat.samplePrompt.writingPartner": "Help me een e-mail te schrijven om een vrije dag te vragen.",
+  "chat.samplePrompt.learningCoach": "Leg in eenvoudige woorden uit hoe zonnepanelen werken.",
+  "chat.samplePrompt.general": "Vertel me wat je voor me kunt doen.",
 } as const satisfies PartialTranslation<typeof source>;

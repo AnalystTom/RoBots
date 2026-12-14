@@ -706,4 +706,11 @@ export const messages = {
   "chat.remoteContent.pageStatic":
     "Pokazano bez skryptów i treści zdalnych, bo treści zdalne są wyłączone na tym serwerze.",
   "chat.remoteContent.runPage": "Uruchom stronę",
+  "chat.samplePrompt.inboxHelper": "Uporządkuj te e-maile według ważności. Poproś mnie o ich wklejenie.",
+  "chat.samplePrompt.tripPlanner": "Zaplanuj 3-dniową podróż do Lizbony, po jednym pomyśle na każdy dzień.",
+  "chat.samplePrompt.shoppingScout": "Porównaj trzy lampy na małe biurko.",
+  "chat.samplePrompt.personalOrganizer": "Zaplanuj mój tydzień. Zapytaj mnie, co muszę zrobić.",
+  "chat.samplePrompt.writingPartner": "Pomóż mi napisać e-mail z prośbą o dzień wolny.",
+  "chat.samplePrompt.learningCoach": "Wyjaśnij prostymi słowami, jak działają panele słoneczne.",
+  "chat.samplePrompt.general": "Powiedz mi, co możesz dla mnie zrobić.",
 } as const satisfies PartialTranslation<typeof source>;

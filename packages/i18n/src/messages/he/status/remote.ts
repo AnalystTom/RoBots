@@ -53,4 +53,7 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} MB מההודעה הזו אינם מוצגים במכשיר הזה. יש לפתוח אותה במחשב שמריץ את השרת כדי לקרוא את כולה.]",
+  "status.remote.setupLinuxNeedsX11": "המארח הזה פועל בהפעלת Wayland. שולחן עבודה מרוחק ב-Linux לוכד רק הפעלת X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "לא ניתן היה להפעיל את שירות שולחן העבודה המרוחק. ודא שתצוגת X11 שב-DISPLAY זמינה.",
 } as const satisfies PartialTranslation<typeof source>;

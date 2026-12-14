@@ -48,4 +48,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} MB di questo messaggio non sono mostrati su questo dispositivo. Aprilo sul computer che esegue il server per leggerlo tutto.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Questo host usa una sessione Wayland. Il desktop remoto su Linux acquisisce solo una sessione X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Impossibile avviare il servizio desktop remoto. Verifica che il display X11 in DISPLAY sia raggiungibile.",
 } as const satisfies PartialTranslation<typeof source>;

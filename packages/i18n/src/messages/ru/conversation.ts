@@ -245,4 +245,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "Терминал",
   "conversation.terminal.exited": "Оболочка завершилась с кодом {code}.",
   "conversation.terminal.restart": "Перезапустить",
+  "conversation.header.call": "Позвонить {name}",
+  "conversation.header.endCall": "Завершить звонок",
 } as const satisfies PartialTranslation<typeof source>;

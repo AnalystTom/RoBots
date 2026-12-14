@@ -60,4 +60,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} MB tej wiadomości nie jest widoczne na tym urządzeniu. Otwórz ją na komputerze, na którym działa serwer, aby przeczytać całość.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Ten host działa w sesji Wayland. Pulpit zdalny w systemie Linux przechwytuje tylko sesję X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Nie udało się uruchomić usługi pulpitu zdalnego. Sprawdź, czy ekran X11 z DISPLAY jest dostępny.",
 } as const satisfies PartialTranslation<typeof source>;

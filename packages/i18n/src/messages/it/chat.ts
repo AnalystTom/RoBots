@@ -647,4 +647,11 @@ export const messages = {
   "chat.remoteContent.pageStatic":
     "Mostrata senza script e contenuti remoti, perché i contenuti remoti sono disattivati su questo server.",
   "chat.remoteContent.runPage": "Avvia pagina",
+  "chat.samplePrompt.inboxHelper": "Ordina queste email per priorità. Chiedimi di incollarle.",
+  "chat.samplePrompt.tripPlanner": "Organizza un viaggio di 3 giorni a Lisbona, con un’idea per ogni giorno.",
+  "chat.samplePrompt.shoppingScout": "Confronta tre lampade per una scrivania piccola.",
+  "chat.samplePrompt.personalOrganizer": "Pianifica la mia settimana. Chiedimi cosa devo fare.",
+  "chat.samplePrompt.writingPartner": "Aiutami a scrivere un'email per chiedere un giorno libero.",
+  "chat.samplePrompt.learningCoach": "Spiegami in parole semplici come funzionano i pannelli solari.",
+  "chat.samplePrompt.general": "Dimmi cosa puoi fare per me.",
 } as const satisfies PartialTranslation<typeof source>;

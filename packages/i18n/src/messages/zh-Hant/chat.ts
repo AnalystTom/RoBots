@@ -627,4 +627,11 @@ export const messages = {
   "chat.remoteContent.loadDiagram": "載入圖表",
   "chat.remoteContent.pageStatic": "此伺服器關閉了遠端內容，因此在不執行指令碼和遠端內容的情況下顯示。",
   "chat.remoteContent.runPage": "執行頁面",
+  "chat.samplePrompt.inboxHelper": "按優先順序整理這些郵件。請先讓我貼上郵件內容。",
+  "chat.samplePrompt.tripPlanner": "規劃一次為期 3 天的里斯本之旅，每天給出一個建議。",
+  "chat.samplePrompt.shoppingScout": "比較三款適合小書桌的檯燈。",
+  "chat.samplePrompt.personalOrganizer": "幫我規劃這一週，先問問我必須做什麼。",
+  "chat.samplePrompt.writingPartner": "幫我寫封郵件請一天假。",
+  "chat.samplePrompt.learningCoach": "用簡單的語言講講太陽能板是怎麼工作的。",
+  "chat.samplePrompt.general": "告訴我你能幫我做什麼。",
 } as const satisfies PartialTranslation<typeof source>;

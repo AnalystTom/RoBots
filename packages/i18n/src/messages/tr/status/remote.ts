@@ -49,4 +49,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[Bu mesajın {size} MB'lık kısmı bu cihazda gösterilmiyor. Tamamını okumak için sunucuyu çalıştıran bilgisayarda açın.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Bu ana makine bir Wayland oturumu çalıştırıyor. Linux'ta uzak masaüstü yalnızca X11 oturumunu yakalar.",
+  "status.remote.setupLinuxServiceFailed":
+    "Uzak masaüstü hizmeti başlatılamadı. DISPLAY içindeki X11 ekranına erişilebildiğini kontrol edin.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -26,4 +26,6 @@ export const messages = {
   "status.remote.reconnectingDetail": { other: "กำลังเชื่อมต่อใหม่ {attempt}/{count}\n{detail}" },
   "status.remote.reconnecting": { other: "กำลังเชื่อมต่อใหม่ {attempt}/{count}" },
   "status.remote.messageCut": "[ข้อความนี้ส่วนขนาด {size} MB ไม่แสดงบนอุปกรณ์นี้ เปิดในคอมพิวเตอร์ที่รันเซิร์ฟเวอร์เพื่ออ่านทั้งหมด]",
+  "status.remote.setupLinuxNeedsX11": "โฮสต์นี้ใช้เซสชัน Wayland รีโมตเดสก์ท็อปบน Linux จับภาพได้เฉพาะเซสชัน X11",
+  "status.remote.setupLinuxServiceFailed": "บริการรีโมตเดสก์ท็อปเริ่มทำงานไม่ได้ ตรวจสอบว่าเข้าถึงจอแสดงผล X11 ใน DISPLAY ได้",
 } as const satisfies PartialTranslation<typeof source>;

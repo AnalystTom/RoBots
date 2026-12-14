@@ -581,4 +581,11 @@ export const messages = {
   "chat.remoteContent.loadDiagram": "โหลดไดอะแกรม",
   "chat.remoteContent.pageStatic": "แสดงโดยไม่มีสคริปต์และเนื้อหาระยะไกล เนื่องจากปิดเนื้อหาระยะไกลบนเซิร์ฟเวอร์นี้",
   "chat.remoteContent.runPage": "เรียกใช้หน้า",
+  "chat.samplePrompt.inboxHelper": "จัดเรียงอีเมลเหล่านี้ตามลำดับความสำคัญ ขอให้ฉันวางอีเมลก่อน",
+  "chat.samplePrompt.tripPlanner": "วางแผนเที่ยวลิสบอน 3 วัน ให้ไอเดียวันละหนึ่งอย่าง",
+  "chat.samplePrompt.shoppingScout": "เปรียบเทียบโคมไฟสามรุ่นสำหรับโต๊ะทำงานขนาดเล็ก",
+  "chat.samplePrompt.personalOrganizer": "วางแผนสัปดาห์ของฉัน ถามฉันก่อนว่าต้องทำอะไรบ้าง",
+  "chat.samplePrompt.writingPartner": "ช่วยฉันเขียนอีเมลขอลางานหนึ่งวัน",
+  "chat.samplePrompt.learningCoach": "อธิบายว่าแผงโซลาร์เซลล์ทำงานอย่างไร ด้วยคำง่ายๆ",
+  "chat.samplePrompt.general": "บอกฉันหน่อยว่าคุณช่วยอะไรฉันได้บ้าง",
 } as const satisfies PartialTranslation<typeof source>;

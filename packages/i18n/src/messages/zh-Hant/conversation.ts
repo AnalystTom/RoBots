@@ -240,4 +240,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "終端",
   "conversation.terminal.exited": "Shell 已退出，程式碼為 {code}。",
   "conversation.terminal.restart": "重新啟動",
+  "conversation.header.call": "呼叫 {name}",
+  "conversation.header.endCall": "結束通話",
 } as const satisfies PartialTranslation<typeof source>;

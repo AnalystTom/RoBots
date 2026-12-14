@@ -626,4 +626,11 @@ export const messages = {
   "chat.remoteContent.loadDiagram": "加载图表",
   "chat.remoteContent.pageStatic": "此服务器关闭了远程内容，因此在不运行脚本和远程内容的情况下显示。",
   "chat.remoteContent.runPage": "运行页面",
+  "chat.samplePrompt.inboxHelper": "按优先级整理这些邮件。请先让我粘贴邮件内容。",
+  "chat.samplePrompt.tripPlanner": "规划一次为期 3 天的里斯本之旅，每天给出一个建议。",
+  "chat.samplePrompt.shoppingScout": "比较三款适合小书桌的台灯。",
+  "chat.samplePrompt.personalOrganizer": "帮我规划这一周，先问问我必须做什么。",
+  "chat.samplePrompt.writingPartner": "帮我写封邮件请一天假。",
+  "chat.samplePrompt.learningCoach": "用简单的语言讲讲太阳能板是怎么工作的。",
+  "chat.samplePrompt.general": "告诉我你能帮我做什么。",
 } as const satisfies PartialTranslation<typeof source>;

@@ -241,4 +241,6 @@ export const messages = defineMessages("conversation", {
   "conversation.sidePanel.pane.terminal": "Terminal",
   "conversation.terminal.exited": "The shell stopped with code {code}.",
   "conversation.terminal.restart": "Restart",
+  "conversation.header.call": "Call {name}",
+  "conversation.header.endCall": "End call",
 });

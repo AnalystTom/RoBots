@@ -596,4 +596,11 @@ export const messages = {
   "chat.remoteContent.loadDiagram": "다이어그램 불러오기",
   "chat.remoteContent.pageStatic": "이 서버에서 원격 콘텐츠가 꺼져 있어 스크립트와 원격 콘텐츠 없이 표시합니다.",
   "chat.remoteContent.runPage": "페이지 실행",
+  "chat.samplePrompt.inboxHelper": "이 이메일을 우선순위순으로 정리해 주세요. 먼저 붙여 넣으라고 해 주세요.",
+  "chat.samplePrompt.tripPlanner": "리스본 3일 여행을 계획해 주세요. 하루에 한 가지 아이디어를 제안해 주세요.",
+  "chat.samplePrompt.shoppingScout": "작은 책상에 놓을 조명 세 가지를 비교해 주세요.",
+  "chat.samplePrompt.personalOrganizer": "내 한 주를 계획해 줘. 해야 할 일을 나한테 물어봐 줘.",
+  "chat.samplePrompt.writingPartner": "휴가를 요청하는 이메일 쓰는 것을 도와줘.",
+  "chat.samplePrompt.learningCoach": "태양광 패널이 어떻게 작동하는지 쉬운 말로 설명해 줘.",
+  "chat.samplePrompt.general": "나를 위해 무엇을 할 수 있는지 알려 줘.",
 } as const satisfies PartialTranslation<typeof source>;

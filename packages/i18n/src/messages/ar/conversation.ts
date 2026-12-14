@@ -253,4 +253,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "الطرفية",
   "conversation.terminal.exited": "توقفت الصدفة بالرمز {code}.",
   "conversation.terminal.restart": "إعادة التشغيل",
+  "conversation.header.call": "الاتصال بـ {name}",
+  "conversation.header.endCall": "إنهاء المكالمة",
 } as const satisfies PartialTranslation<typeof source>;

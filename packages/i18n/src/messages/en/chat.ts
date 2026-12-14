@@ -601,4 +601,11 @@ export const messages = defineMessages("chat", {
   "chat.remoteContent.pageStatic":
     "Shown without scripts and remote content, because remote content is off on this server.",
   "chat.remoteContent.runPage": "Run page",
+  "chat.samplePrompt.inboxHelper": "Sort these emails by priority. Ask me to paste them.",
+  "chat.samplePrompt.tripPlanner": "Plan a 3-day trip to Lisbon, one idea for each day.",
+  "chat.samplePrompt.shoppingScout": "Compare three lamps for a small desk.",
+  "chat.samplePrompt.personalOrganizer": "Plan my week. Ask me what I must do.",
+  "chat.samplePrompt.writingPartner": "Help me write an email to ask for a day off.",
+  "chat.samplePrompt.learningCoach": "Explain how solar panels work, in simple words.",
+  "chat.samplePrompt.general": "Tell me what you can do for me.",
 });

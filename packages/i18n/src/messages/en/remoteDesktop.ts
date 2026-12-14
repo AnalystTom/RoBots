@@ -80,4 +80,5 @@ export const messages = defineMessages("remoteDesktop", {
   "remoteDesktop.host.trayTooltip": "RoBots: remote control is on",
   "remoteDesktop.host.trayControlledBy": "{name} controls this computer",
   "remoteDesktop.host.stopAll": "Stop all remote control",
+  "remoteDesktop.setup.check.x11Session": "X11 desktop session",
 });

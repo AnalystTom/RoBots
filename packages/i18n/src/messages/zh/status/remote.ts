@@ -38,4 +38,6 @@ export const messages = {
     other: "正在重新连接 {attempt}/{count}",
   },
   "status.remote.messageCut": "[此消息有 {size} MB 未在此设备上显示。请在运行服务器的电脑上打开以阅读全文。]",
+  "status.remote.setupLinuxNeedsX11": "此主机运行的是 Wayland 会话。Linux 上的远程桌面只能捕获 X11 会话。",
+  "status.remote.setupLinuxServiceFailed": "远程桌面服务无法启动。请检查 DISPLAY 中的 X11 显示是否可访问。",
 } as const satisfies PartialTranslation<typeof source>;

@@ -84,4 +84,5 @@ export const messages = {
   "remoteDesktop.host.trayTooltip": "RoBots: リモート操作中",
   "remoteDesktop.host.trayControlledBy": "{name} がこのコンピューターを操作中",
   "remoteDesktop.host.stopAll": "すべてのリモート操作を停止",
+  "remoteDesktop.setup.check.x11Session": "X11 デスクトップセッション",
 } as const satisfies PartialTranslation<typeof source>;

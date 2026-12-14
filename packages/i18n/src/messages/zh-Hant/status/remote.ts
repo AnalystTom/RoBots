@@ -39,4 +39,6 @@ export const messages = {
     other: "正在重新連線 {attempt}/{count}",
   },
   "status.remote.messageCut": "[此訊息有 {size} MB 未在此裝置上顯示。請在執行伺服器的電腦上開啟以閱讀全文。]",
+  "status.remote.setupLinuxNeedsX11": "此主機執行的是 Wayland 會話。Linux 上的遠端桌面只能捕獲 X11 會話。",
+  "status.remote.setupLinuxServiceFailed": "遠端桌面服務無法啟動。請檢查 DISPLAY 中的 X11 顯示是否可訪問。",
 } as const satisfies PartialTranslation<typeof source>;

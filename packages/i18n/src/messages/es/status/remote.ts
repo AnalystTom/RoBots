@@ -50,4 +50,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} MB de este mensaje no se muestran en este dispositivo. Ábrelo en el ordenador que ejecuta el servidor para leerlo completo.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Este host usa una sesión Wayland. El escritorio remoto en Linux solo captura una sesión X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "No se pudo iniciar el servicio de escritorio remoto. Comprueba que la pantalla X11 de DISPLAY esté disponible.",
 } as const satisfies PartialTranslation<typeof source>;

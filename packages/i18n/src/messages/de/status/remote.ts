@@ -50,4 +50,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} MB dieser Nachricht werden auf diesem Gerät nicht angezeigt. Öffnen Sie sie auf dem Computer, auf dem der Server läuft, um sie ganz zu lesen.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Dieser Host läuft in einer Wayland-Sitzung. Der Remote-Desktop unter Linux erfasst nur eine X11-Sitzung.",
+  "status.remote.setupLinuxServiceFailed":
+    "Der Remote-Desktop-Dienst konnte nicht starten. Prüfe, ob die X11-Anzeige in DISPLAY erreichbar ist.",
 } as const satisfies PartialTranslation<typeof source>;

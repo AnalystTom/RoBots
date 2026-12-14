@@ -245,4 +245,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "Terminal",
   "conversation.terminal.exited": "Le shell s’est arrêté avec le code {code}.",
   "conversation.terminal.restart": "Redémarrer",
+  "conversation.header.call": "Appeler {name}",
+  "conversation.header.endCall": "Terminer l’appel",
 } as const satisfies PartialTranslation<typeof source>;

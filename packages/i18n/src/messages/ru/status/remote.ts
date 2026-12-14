@@ -63,4 +63,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} МБ этого сообщения не показаны на этом устройстве. Откройте его на компьютере, где работает сервер, чтобы прочитать полностью.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Этот хост работает в сеансе Wayland. Удалённый рабочий стол в Linux захватывает только сеанс X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Не удалось запустить службу удалённого рабочего стола. Проверьте, что дисплей X11 из DISPLAY доступен.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -701,4 +701,11 @@ export const messages = {
   "chat.remoteContent.pageStatic":
     "Показано без скриптов и внешнего контента, потому что внешний контент на этом сервере выключен.",
   "chat.remoteContent.runPage": "Запустить",
+  "chat.samplePrompt.inboxHelper": "Расположи эти письма по важности. Попроси меня вставить их.",
+  "chat.samplePrompt.tripPlanner": "Спланируй поездку в Лиссабон на 3 дня, по одной идее на каждый день.",
+  "chat.samplePrompt.shoppingScout": "Сравни три лампы для небольшого письменного стола.",
+  "chat.samplePrompt.personalOrganizer": "Спланируйте мою неделю. Спросите, что мне нужно сделать.",
+  "chat.samplePrompt.writingPartner": "Помогите написать письмо с просьбой о выходном дне.",
+  "chat.samplePrompt.learningCoach": "Объясните простыми словами, как работают солнечные панели.",
+  "chat.samplePrompt.general": "Расскажите, что вы можете для меня сделать.",
 } as const satisfies PartialTranslation<typeof source>;

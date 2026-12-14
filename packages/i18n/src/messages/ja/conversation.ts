@@ -241,4 +241,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "ターミナル",
   "conversation.terminal.exited": "シェルがコード {code} で終了しました。",
   "conversation.terminal.restart": "再起動",
+  "conversation.header.call": "{name} に電話",
+  "conversation.header.endCall": "通話を終了",
 } as const satisfies PartialTranslation<typeof source>;

@@ -244,4 +244,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "Terminal",
   "conversation.terminal.exited": "Kabuk {code} koduyla durdu.",
   "conversation.terminal.restart": "Yeniden başlat",
+  "conversation.header.call": "{name} ara",
+  "conversation.header.endCall": "Aramayı bitir",
 } as const satisfies PartialTranslation<typeof source>;

@@ -762,4 +762,11 @@ export const messages = {
   "chat.remoteContent.loadDiagram": "تحميل المخطط",
   "chat.remoteContent.pageStatic": "معروضة بدون نصوص برمجية ومحتوى بعيد لأن المحتوى البعيد متوقف على هذا الخادم.",
   "chat.remoteContent.runPage": "تشغيل الصفحة",
+  "chat.samplePrompt.inboxHelper": "رتّب رسائل البريد هذه حسب الأولوية. اطلب مني لصقها.",
+  "chat.samplePrompt.tripPlanner": "خطّط لرحلة إلى لشبونة لمدة 3 أيام، واقترح فكرة لكل يوم.",
+  "chat.samplePrompt.shoppingScout": "قارن بين ثلاثة مصابيح لمكتب صغير.",
+  "chat.samplePrompt.personalOrganizer": "خطّط لأسبوعي. اسألني عمّا يجب أن أفعله.",
+  "chat.samplePrompt.writingPartner": "ساعدني في كتابة بريد إلكتروني لطلب يوم إجازة.",
+  "chat.samplePrompt.learningCoach": "اشرح كيف تعمل الألواح الشمسية بكلمات بسيطة.",
+  "chat.samplePrompt.general": "أخبرني بما يمكنك فعله لي.",
 } as const satisfies PartialTranslation<typeof source>;

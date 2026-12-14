@@ -49,4 +49,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} MB van dit bericht wordt niet getoond op dit apparaat. Open het op de computer waarop de server draait om alles te lezen.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Deze host draait een Wayland-sessie. Extern bureaublad op Linux legt alleen een X11-sessie vast.",
+  "status.remote.setupLinuxServiceFailed":
+    "De service voor extern bureaublad kon niet starten. Controleer of het X11-scherm in DISPLAY bereikbaar is.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -49,4 +49,8 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[{size} MB desta mensagem não aparecem neste dispositivo. Abra-a no computador que executa o servidor para ler tudo.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Este host executa uma sessão Wayland. A área de trabalho remota no Linux captura apenas uma sessão X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Não foi possível iniciar o serviço de área de trabalho remota. Verifique se a tela X11 em DISPLAY está acessível.",
 } as const satisfies PartialTranslation<typeof source>;

@@ -241,4 +241,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "เทอร์มินัล",
   "conversation.terminal.exited": "เชลล์หยุดทำงานด้วยรหัส {code}",
   "conversation.terminal.restart": "เริ่มใหม่",
+  "conversation.header.call": "โทรหา {name}",
+  "conversation.header.endCall": "วางสาย",
 } as const satisfies PartialTranslation<typeof source>;

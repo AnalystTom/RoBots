@@ -590,4 +590,11 @@ export const messages = {
   "chat.remoteContent.pageStatic":
     "このサーバーではリモートコンテンツがオフのため、スクリプトとリモートコンテンツなしで表示しています。",
   "chat.remoteContent.runPage": "ページを実行",
+  "chat.samplePrompt.inboxHelper": "メールを優先度順に並べて。メールを貼り付けるように言って。",
+  "chat.samplePrompt.tripPlanner": "リスボンへの3日間の旅行を計画して。1日につき案を1つ出して。",
+  "chat.samplePrompt.shoppingScout": "小さな机に合うランプを3つ比較して。",
+  "chat.samplePrompt.personalOrganizer": "今週の予定を立ててください。やるべきことを私に質問してください。",
+  "chat.samplePrompt.writingPartner": "1 日休みをもらうためのメールを書くのを手伝ってください。",
+  "chat.samplePrompt.learningCoach": "ソーラーパネルの仕組みを、わかりやすい言葉で説明してください。",
+  "chat.samplePrompt.general": "あなたにできることを教えてください。",
 } as const satisfies PartialTranslation<typeof source>;

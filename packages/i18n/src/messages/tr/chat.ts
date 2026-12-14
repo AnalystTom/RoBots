@@ -613,4 +613,11 @@ export const messages = {
   "chat.remoteContent.pageStatic":
     "Bu sunucuda uzak içerik kapalı olduğu için betikler ve uzak içerik olmadan gösteriliyor.",
   "chat.remoteContent.runPage": "Sayfayı çalıştır",
+  "chat.samplePrompt.inboxHelper": "Bu e-postaları önceliğe göre sırala. Bunları yapıştırmamı iste.",
+  "chat.samplePrompt.tripPlanner": "Lizbon’a 3 günlük bir gezi planla. Her gün için bir fikir öner.",
+  "chat.samplePrompt.shoppingScout": "Küçük bir çalışma masası için üç lambayı karşılaştır.",
+  "chat.samplePrompt.personalOrganizer": "Haftamı planlayın. Neler yapmam gerektiğini bana sorun.",
+  "chat.samplePrompt.writingPartner": "İzin günü istemek için bir e-posta yazmama yardım edin.",
+  "chat.samplePrompt.learningCoach": "Güneş panellerinin nasıl çalıştığını basit bir dille açıklayın.",
+  "chat.samplePrompt.general": "Benim için neler yapabileceğinizi söyleyin.",
 } as const satisfies PartialTranslation<typeof source>;

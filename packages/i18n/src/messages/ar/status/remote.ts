@@ -70,4 +70,7 @@ export const messages = {
   },
   "status.remote.messageCut":
     "[لا يظهر {size} ميغابايت من هذه الرسالة على هذا الجهاز. افتحها على الكمبيوتر الذي يشغّل الخادم لقراءتها كاملة.]",
+  "status.remote.setupLinuxNeedsX11": "يعمل هذا المضيف بجلسة Wayland. يلتقط سطح المكتب البعيد على Linux جلسة X11 فقط.",
+  "status.remote.setupLinuxServiceFailed":
+    "تعذّر تشغيل خدمة سطح المكتب البعيد. تحقّق من إمكانية الوصول إلى شاشة X11 المحددة في DISPLAY.",
 } as const satisfies PartialTranslation<typeof source>;

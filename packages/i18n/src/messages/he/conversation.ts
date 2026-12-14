@@ -247,4 +247,6 @@ export const messages = {
   "conversation.sidePanel.pane.terminal": "מסוף",
   "conversation.terminal.exited": "ה-Shell נעצר עם הקוד {code}.",
   "conversation.terminal.restart": "הפעלה מחדש",
+  "conversation.header.call": "להתקשר אל {name}",
+  "conversation.header.endCall": "סיום השיחה",
 } as const satisfies PartialTranslation<typeof source>;

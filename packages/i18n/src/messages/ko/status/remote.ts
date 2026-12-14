@@ -30,4 +30,8 @@ export const messages = {
   "status.remote.reconnecting": { other: "다시 연결 중 {attempt}/{count}" },
   "status.remote.messageCut":
     "[이 메시지의 {size}MB는 이 기기에 표시되지 않습니다. 전체를 읽으려면 서버를 실행하는 컴퓨터에서 여세요.]",
+  "status.remote.setupLinuxNeedsX11":
+    "이 호스트는 Wayland 세션에서 실행 중입니다. Linux 원격 데스크톱은 X11 세션만 캡처합니다.",
+  "status.remote.setupLinuxServiceFailed":
+    "원격 데스크톱 서비스를 시작할 수 없습니다. DISPLAY의 X11 디스플레이에 연결할 수 있는지 확인하세요.",
 } as const satisfies PartialTranslation<typeof source>;

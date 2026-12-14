@@ -2719,6 +2719,7 @@ export class OpenBotToolRouter {
           onSaved: (saved) => this.#postDashboardPageCard(senderAgentId, executionThreadId, params.turnId, saved),
           mayPublish,
           visible,
+          redact: (text) => this.#hooks.redactMcp(redactText(text)),
         },
       );
     }

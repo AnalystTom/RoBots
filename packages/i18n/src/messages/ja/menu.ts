@@ -22,6 +22,7 @@ export const messages = {
     "RoBots を終了すると、エージェントは止まります。終わるまで RoBots を実行したままにしてください。ウィンドウをもう一度表示するには、RoBots を開きます。",
   "menu.closeKeepRunning": "実行を続ける",
   "menu.trayOpen": "RoBots を開く",
+  "menu.trayToggle": "RoBotsの表示を切り替える",
   "menu.trayQuit": "RoBots を終了",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "Computer Use",

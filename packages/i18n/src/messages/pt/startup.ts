@@ -2,9 +2,11 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/startup";
 
 export const messages = {
-  "startup.failedTitle": "O RoBots não conseguiu iniciar",
+  "startup.failedTitle": "Não foi possível iniciar o RoBots",
   "startup.failedBody":
-    "{message}\n\nSeus dados locais não foram redefinidos nem sobrescritos. Consulte o guia de solução de problemas para ver os passos de recuperação.",
+    "{message}\n\nSeus dados locais não foram redefinidos nem sobrescritos. Consulte o guia de solução de problemas para ver as etapas de recuperação.",
+  "startup.damagedDataBody":
+    "Os dados do RoBots neste computador estão danificados, e o RoBots não consegue abri-los. Seus dados locais não foram redefinidos nem substituídos.\n\nNão exclua a pasta de dados do RoBots. Faça uma cópia dela antes de tentar novamente. Se o RoBots não abrir após várias tentativas, ele mostra uma janela de recuperação. Lá você pode exportar o diagnóstico e enviar o arquivo com seu relato.",
   "startup.archiveChangedTitle": "Arquivos do RoBots foram alterados",
   "startup.archiveChangedBody":
     "Outro programa alterou o arquivo app.asar do RoBots. O RoBots funciona agora, mas não vai abrir depois que você fechá-lo.\n\nPara reparar, instale o RoBots novamente. Seus dados locais são mantidos.",
@@ -35,6 +37,8 @@ export const messages = {
     "Tente novamente ou instale a última versão que abriu. Para obter ajuda, exporte o diagnóstico e envie o arquivo com seu relato.",
   "startup.recoveryHintLatest":
     "O RoBots não encontrou uma versão anterior que consiga abrir seus dados. Tente novamente ou instale a versão mais recente. Para obter ajuda, exporte o diagnóstico e envie o arquivo com seu relato.",
+  "startup.recoveryHintDamagedData":
+    "Os dados do RoBots neste computador estão danificados. Outra versão do RoBots também não consegue abri-los. Não exclua a pasta de dados: abra-a e faça uma cópia. Depois exporte o diagnóstico e envie o arquivo com seu relato.",
   "startup.recoveryRetry": "Tentar de novo",
   "startup.recoveryPreviousVersion": "Baixar versão anterior",
   "startup.recoveryLatestVersion": "Baixar versão mais recente",

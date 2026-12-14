@@ -1,4 +1,3 @@
-import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/agent";
 
@@ -27,24 +26,46 @@ export const messages = {
   "agent.setup.suggestion.label": "{name}. {description}",
   "agent.setup.suggestion.inboxHelper.name": "Assistant e-mail",
   "agent.setup.suggestion.inboxHelper.description": "Rédige des réponses et n’oublie aucune relance.",
-  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.fr.inboxHelper,
+  "agent.setup.suggestion.inboxHelper.purpose":
+    "Rédiger des réponses claires à mes e-mails dans mon style, résumer les longs fils et suivre les relances.",
   "agent.setup.suggestion.tripPlanner.name": "Organisateur de voyages",
   "agent.setup.suggestion.tripPlanner.description": "Compare les options et prépare des itinéraires pratiques.",
-  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.fr.tripPlanner,
+  "agent.setup.suggestion.tripPlanner.purpose":
+    "Comparer les options de voyage et transformer mes idées vagues en itinéraires pratiques, jour par jour.",
   "agent.setup.suggestion.personalOrganizer.name": "Organisateur personnel",
   "agent.setup.suggestion.personalOrganizer.description": "Transforme notes, courses et tâches en un plan simple.",
-  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.fr.personalOrganizer,
+  "agent.setup.suggestion.personalOrganizer.purpose":
+    "Organiser mes notes, mes courses et mes tâches en vrac en priorités claires et en prochaines étapes simples.",
   "agent.setup.suggestion.shoppingScout.name": "Conseiller d’achat",
   "agent.setup.suggestion.shoppingScout.description": "Compare produits, prix et avis avant l’achat.",
-  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.fr.shoppingScout,
+  "agent.setup.suggestion.shoppingScout.purpose":
+    "Comparer les produits, les prix et les avis pour que je fasse des achats judicieux avec moins de recherches.",
   "agent.setup.suggestion.writingPartner.name": "Partenaire d’écriture",
   "agent.setup.suggestion.writingPartner.description": "Rédige des messages et des documents au ton naturel.",
-  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.fr.writingPartner,
+  "agent.setup.suggestion.writingPartner.purpose":
+    "M’aider à rédiger et à améliorer des messages et des documents, avec une écriture claire et naturelle.",
   "agent.setup.suggestion.learningCoach.name": "Coach d’apprentissage",
   "agent.setup.suggestion.learningCoach.description": "Explique les sujets difficiles et crée des plans d’étude.",
-  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.fr.learningCoach,
+  "agent.setup.suggestion.learningCoach.purpose":
+    "Expliquer clairement les sujets difficiles et créer des plans d’étude adaptés à mon rythme et à mes objectifs.",
   "agent.deleteUndo.title": "{name} supprimé",
   "agent.deleteUndo.action": "Annuler",
+  "agent.screenAsk.title": "Poser une question sur l’écran",
+  "agent.screenAsk.select":
+    "Cliquez sur une zone en surbrillance ou faites glisser le pointeur pour sélectionner une zone",
+  "agent.screenAsk.question": "Posez une question sur cette sélection…",
+  "agent.screenAsk.reselect": "Sélectionner une autre zone",
+  "agent.screenAsk.preview": "Zone sélectionnée",
+  "agent.screenAsk.markup": "Annoter la sélection",
+  "agent.screenAsk.arrow": "Flèche",
+  "agent.screenAsk.box": "Rectangle",
+  "agent.screenAsk.pen": "Dessiner",
+  "agent.screenAsk.highlight": "Surligner",
+  "agent.screenAsk.cover": "Masquer des détails",
+  "agent.screenAsk.shortcut": "Cliquez sur les touches pour définir un raccourci utilisable dans toutes les apps.",
+  "agent.screenAsk.taken": "{shortcut} est indisponible. Essayez un autre raccourci.",
+  "agent.screenAsk.permission":
+    "Dans Réglages Système, autorisez RoBots à enregistrer l’écran. Quittez RoBots, puis rouvrez-le.",
   "agent.dock.label": "Dock des agents",
   "agent.dock.chatWith": "Discuter avec {name}",
   "agent.dock.add": "Ajouter au dock",

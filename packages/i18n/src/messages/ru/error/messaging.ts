@@ -2,14 +2,14 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/messaging";
 
 export const messages = {
-  "error.messaging.notConnected": "Это рабочее пространство Slack не подключено.",
-  "error.messaging.unsupported": "Этот компьютер не может подключиться к Slack.",
+  "error.messaging.notConnected": "Эта рабочая область Slack не подключена.",
+  "error.messaging.unsupported": "Подключить Slack на этом компьютере нельзя.",
   "error.messaging.relayUnavailable":
-    "RoBots не может получать события Slack на этом компьютере. Войдите, дайте компьютеру имя и повторите попытку.",
-  "error.messaging.discordNotConnected": "Этот сервер Discord не подключён.",
-  "error.messaging.discordUnsupported": "Этот компьютер не может подключиться к Discord.",
+    "RoBots не может получать события Slack на этом компьютере. Войдите в аккаунт, дайте компьютеру имя и повторите попытку.",
+  "error.messaging.discordNotConnected": "Сервер Discord ещё не подключён.",
+  "error.messaging.discordUnsupported": "Подключить Discord на этом компьютере нельзя.",
   "error.messaging.discordRelayUnavailable":
-    "RoBots не может получать события Discord на этом компьютере. Войдите, дайте компьютеру имя и повторите попытку.",
+    "RoBots не может получать события Discord на этом компьютере. Войдите в аккаунт, дайте компьютеру имя и повторите попытку.",
   "error.messaging.discordRolesUnsupported": "RoBots пока не может показать роли Discord. Повторите попытку позже.",
   "error.messaging.telegramNotConnected": "Этот чат Telegram не подключён.",
   "error.messaging.telegramUnsupported": "Этот компьютер не может подключиться к Telegram.",

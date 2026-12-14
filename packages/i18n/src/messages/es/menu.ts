@@ -22,6 +22,7 @@ export const messages = {
     "Si sales de RoBots, los agentes se detienen. Déjalo abierto para que terminen. Para ver la ventana de nuevo, abre RoBots.",
   "menu.closeKeepRunning": "Seguir",
   "menu.trayOpen": "Abrir RoBots",
+  "menu.trayToggle": "Mostrar u ocultar RoBots",
   "menu.trayQuit": "Salir de RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "Uso del equipo",

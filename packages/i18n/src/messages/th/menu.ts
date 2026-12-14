@@ -22,6 +22,7 @@ export const messages = {
     "หากคุณออกจาก RoBots เอเจนต์จะหยุดทำงาน ให้ RoBots ทำงานต่อเพื่อให้เอเจนต์ทำงานเสร็จ หากต้องการแสดงหน้าต่างอีกครั้ง ให้เปิด RoBots",
   "menu.closeKeepRunning": "ให้ทำงานต่อ",
   "menu.trayOpen": "เปิด RoBots",
+  "menu.trayToggle": "แสดงหรือซ่อน RoBots",
   "menu.trayQuit": "ออกจาก RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "ควบคุมคอมพิวเตอร์",

@@ -25,7 +25,6 @@ export const messages = {
   "remoteDesktop.setup.check.service": "שירות Sunshine",
   "remoteDesktop.setup.check.displays": "זמינות מסכים",
   "remoteDesktop.setup.check.guiSession": "סשן משתמש ב-macOS",
-  "remoteDesktop.setup.check.x11Session": "הפעלת שולחן עבודה X11",
   "remoteDesktop.setup.state.notChecked": "לא נבדק",
   "remoteDesktop.setup.state.checking": "בודק…",
   "remoteDesktop.setup.state.allowed": "מותר",

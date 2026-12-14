@@ -5,7 +5,11 @@ export const messages = {
   "status.messaging.working": "Trabajando en ello…",
   "status.messaging.queued": "En espera hasta que termine una solicitud anterior. La respuesta llegará aquí.",
   "status.messaging.busy": "Hay demasiadas solicitudes en espera. Inténtalo más tarde.",
+  "status.messaging.requestRefused":
+    "Un mensaje de {name} no llegó al agente porque había demasiadas solicitudes en espera. Envíalo de nuevo cuando el agente esté libre.",
   "status.messaging.failed": "RoBots no pudo completar esta solicitud. El host de RoBots tiene los detalles.",
+  "status.messaging.stalled":
+    "El agente no mostró progreso durante mucho tiempo, así que RoBots terminó esta solicitud. Envía el mensaje de nuevo.",
   "status.messaging.noAnswer": "RoBots terminó sin una respuesta escrita.",
   "status.messaging.noAgent": "Aún no puede responder ningún agente aquí. Añade el Orquestador de Slack en RoBots.",
   "status.messaging.delegated": "Un compañero está trabajando en ello. La respuesta llegará aquí.",

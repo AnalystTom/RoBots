@@ -202,6 +202,33 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
     to: "const EYES_WIDTH = 0.62;\nconst EYES_ASPECT = 1;",
   },
   ...CATALOG_LOCALES.map((locale) => renamed(`${CATALOG_DIRECTORY}/${locale}/error/app.ts`, "OpenBot.exe")),
+  ...CATALOG_LOCALES.map((locale) =>
+    replaced(
+      `${CATALOG_DIRECTORY}/${locale}/error/update.ts`,
+      "openbot.run/download",
+      "github.com/AnalystTom/RoBots/releases",
+    ),
+  ),
+  ...CATALOG_LOCALES.flatMap((locale) => [
+    replaced(
+      `${CATALOG_DIRECTORY}/${locale}/settings.ts`,
+      locale === "nl" ? "openbot-activiteit.png" : "openbot-activity.png",
+      locale === "nl" ? "robots-activiteit.png" : "robots-activity.png",
+    ),
+    replaced(
+      `${CATALOG_DIRECTORY}/${locale}/mobile/settings.ts`,
+      locale === "nl" ? "openbot-activiteit.png" : "openbot-activity.png",
+      locale === "nl" ? "robots-activiteit.png" : "robots-activity.png",
+    ),
+  ]),
+  renamed("apps/web/app.html", `<meta name="application-name" content="OpenBot" />`),
+  renamed("apps/web/metadata.ts", `export const WEB_TITLE = "OpenBot web";`),
+  renamed("src/main/windows-taskbar-icon.ts", `relaunchDisplayName: "OpenBot",`),
+  replaced(
+    "docs/TROUBLESHOOTING.md",
+    "[openbot.run/download](https://openbot.run/download)",
+    "[github.com/AnalystTom/RoBots/releases](https://github.com/AnalystTom/RoBots/releases)",
+  ),
   ...["`OpenBot.exe` yet", "add `OpenBot.exe` from", "Add `OpenBot.exe`, and"].map((text) =>
     renamed("docs/TROUBLESHOOTING.md", text),
   ),

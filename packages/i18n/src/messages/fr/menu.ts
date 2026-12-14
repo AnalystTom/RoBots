@@ -22,6 +22,7 @@ export const messages = {
     "Si vous quittez RoBots, les agents s’arrêtent. Laissez-le tourner pour qu’ils terminent. Pour revoir la fenêtre, ouvrez RoBots.",
   "menu.closeKeepRunning": "Continuer",
   "menu.trayOpen": "Ouvrir RoBots",
+  "menu.trayToggle": "Afficher ou masquer RoBots",
   "menu.trayQuit": "Quitter RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "Computer Use",

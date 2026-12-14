@@ -45,8 +45,6 @@ export const messages = {
   "conversation.header.mainChat": "เปิดแชทหลัก",
   "conversation.header.resumeRemote": "กลับไปควบคุมระยะไกลต่อ",
   "conversation.header.openRemote": "เปิดการควบคุมระยะไกล",
-  "conversation.header.call": "โทรหา {name}",
-  "conversation.header.endCall": "วางสาย",
   "conversation.header.publish": "เผยแพร่เอเจนต์",
   "conversation.header.browserActing": "{name} กำลังควบคุมเบราว์เซอร์",
   "conversation.header.agentFallback": "เอเจนต์",

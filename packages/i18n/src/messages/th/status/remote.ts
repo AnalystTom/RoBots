@@ -3,8 +3,6 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "การตั้งค่าสิทธิ์ใช้ได้บน macOS",
-  "status.remote.setupLinuxNeedsX11": "โฮสต์นี้ใช้เซสชัน Wayland รีโมตเดสก์ท็อปบน Linux จับภาพได้เฉพาะเซสชัน X11",
-  "status.remote.setupLinuxServiceFailed": "บริการรีโมตเดสก์ท็อปเริ่มทำงานไม่ได้ ตรวจสอบว่าเข้าถึงจอแสดงผล X11 ใน DISPLAY ได้",
   "status.remote.setupInstallHost": "ติดตั้งส่วนโฮสต์ของรีโมตเดสก์ท็อป แล้วตรวจสอบอีกครั้ง",
   "status.remote.setupUpdateRuntime": "อัปเดตรันไทม์ของรีโมตเดสก์ท็อปเพื่อตรวจสอบสิทธิ์ของ macOS",
   "status.remote.setupCheckFailed": "Sunshine ตรวจสอบสิทธิ์ไม่สำเร็จ ตรวจสอบเซสชันของโฮสต์ แล้วลองอีกครั้ง",

@@ -3,8 +3,10 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/startup";
 
 export const messages = {
-  "startup.failedTitle": "RoBots 無法啟動",
-  "startup.failedBody": "{message}\n\n你的本機資料沒有被重置或覆蓋。請檢視故障排查指南瞭解恢復步驟。",
+  "startup.failedTitle": "RoBots 沒能啟動",
+  "startup.failedBody": "{message}\n\n你的本機資料沒有被重置或覆蓋。有關恢復步驟，請檢視故障排除指南。",
+  "startup.damagedDataBody":
+    "這台電腦上的 RoBots 資料已損壞，RoBots 無法開啟它。你的本機資料沒有被重置或覆蓋。\n\n請不要刪除 RoBots 資料資料夾。再次嘗試之前，請先複製一份。如果多次嘗試後 RoBots 仍無法開啟，它會顯示恢復視窗。你可以在那裡匯出診斷資訊，並將檔案隨報告一起傳送。",
   "startup.archiveChangedTitle": "RoBots 檔案已被更改",
   "startup.archiveChangedBody":
     "另一個程式更改了 RoBots 的檔案 app.asar。RoBots 現在仍在執行，但退出後將無法再次開啟。\n\n要修復 RoBots，請重新安裝。你的本機資料會保留。",
@@ -31,6 +33,8 @@ export const messages = {
   "startup.recoveryHint": "請重試，或安裝上一個能開啟的版本。如需幫助，請匯出診斷資訊，並將檔案隨報告一起傳送。",
   "startup.recoveryHintLatest":
     "RoBots 未找到能開啟你資料的早期版本。請重試，或安裝最新版本。如需幫助，請匯出診斷資訊，並將檔案隨報告一起傳送。",
+  "startup.recoveryHintDamagedData":
+    "這台電腦上的 RoBots 資料已損壞。其他版本的 RoBots 也無法開啟它。請不要刪除資料資料夾：開啟它並複製一份。然後匯出診斷資訊，並將檔案隨報告一起傳送。",
   "startup.recoveryRetry": "重試",
   "startup.recoveryPreviousVersion": "下載上一個版本",
   "startup.recoveryLatestVersion": "下載最新版本",

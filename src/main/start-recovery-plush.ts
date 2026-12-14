@@ -5,10 +5,10 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 
 const logger = createOpenBotLogger("start-recovery");
 const CHARACTER = "cloe";
-const require = createRequire(import.meta.url);
 
 export function recoveryPlushSvg(): string | null {
   try {
+    const require = createRequire(import.meta.url);
     const assets = join(dirname(require.resolve("@norbert_bodziony/bloub/plush")), "assets");
     const body = webpDataUrl(join(assets, `${CHARACTER}-corps.webp`));
     const eye = webpDataUrl(join(assets, `${CHARACTER}-oeil0-x.webp`));

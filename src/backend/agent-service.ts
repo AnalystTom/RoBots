@@ -250,6 +250,7 @@ import { BootRecovery } from "./agent/boot-recovery";
 import type { AgentBrowserProfiles } from "./agent/browser-profile-tool";
 import { BrowserUploads } from "./agent/browser-uploads";
 import type { ChatVisualPreviewHost } from "./agent/chat-visual-preview";
+import type { AgentChiefOfStaff } from "./agent/chief-of-staff-tools";
 import type { ClientBrowser } from "./agent/client-browser-tools";
 import { CodexIdleSessions } from "./agent/codex-idle-sessions";
 import type { SetCommitCoAuthor } from "./agent/commit-co-author-tool";
@@ -590,6 +591,7 @@ export interface AgentServiceOptions {
   libraryFolders?: AgentLibraryFolders | null;
   dashboard?: AgentDashboard | null;
   dashboardPages?: AgentDashboardPages | null;
+  chiefOfStaff?: AgentChiefOfStaff | null;
   credentials?: ProviderClientContext;
   offProviders?: readonly AgentProvider[];
   providerAccounts?: ProviderAccountStore;
@@ -785,6 +787,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
   readonly #libraryFolders: AgentLibraryFolders | null;
   readonly #dashboard: AgentDashboard | null;
   readonly #dashboardPages: AgentDashboardPages | null;
+  readonly #chiefOfStaff: AgentChiefOfStaff | null;
   readonly #localSkillTools: (() => LocalSkillTools) | undefined;
   readonly #routineFlowTools: (() => RoutineFlowTools) | undefined;
   readonly #workflowTools: (() => WorkflowTools) | undefined;
@@ -831,6 +834,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       libraryFolders = null,
       dashboard = null,
       dashboardPages = null,
+      chiefOfStaff = null,
       credentials = NO_PROVIDER_CREDENTIALS,
       localSkillTools,
       routineFlowTools,
@@ -879,6 +883,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
     this.#libraryFolders = libraryFolders;
     this.#dashboard = dashboard;
     this.#dashboardPages = dashboardPages;
+    this.#chiefOfStaff = chiefOfStaff;
     this.#profileSave = new ProfileSave(store, {
       create: (input, configure, sender) =>
         this.createAgent(
@@ -2502,6 +2507,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
       libraryFolders: this.#libraryFolders,
       dashboard: this.#dashboard,
       dashboardPages: this.#dashboardPages,
+      chiefOfStaff: this.#chiefOfStaff,
       ...(this.#localSkillTools === undefined ? {} : { localSkillTools: this.#localSkillTools }),
       ...(this.#routineFlowTools === undefined ? {} : { routineFlowTools: this.#routineFlowTools }),
       ...(this.#workflowTools === undefined ? {} : { workflowTools: this.#workflowTools }),
@@ -3470,6 +3476,10 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
 
   notifyDashboardPagesChanged(): void {
     this.#emit({ type: "dashboard-pages-changed" });
+  }
+
+  notifyChiefOfStaffChanged(needsYou: number): void {
+    this.#emit({ type: "chief-of-staff-changed", needsYou });
   }
 
   notifyWorkflowFoldersChanged(): void {
@@ -6267,6 +6277,7 @@ export class AgentService extends EventEmitter<AgentServiceEvents> {
           this.#libraryFolders?.removeAgent(agentId) ?? Effect.void,
           this.#dashboard?.removeAgent(agentId) ?? Effect.void,
           this.#dashboardPages?.removeAgent(agentId) ?? Effect.void,
+          this.#chiefOfStaff?.removeAgent(agentId) ?? Effect.void,
         ]).pipe(
           Effect.catch((failure) =>
             Effect.sync(() =>

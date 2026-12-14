@@ -108,6 +108,7 @@ import { CHANNEL_COMPACT_AVAILABILITY_CAPABILITY } from "@openbot/contracts/team
 import { CHANNEL_FOLDERS_CAPABILITY } from "@openbot/contracts/team-protocol/channel-folders-v1";
 import { CHANNEL_TASK_STARTS_CAPABILITY } from "@openbot/contracts/team-protocol/channel-task-starts-v1";
 import { CHAT_COLORS_CAPABILITY } from "@openbot/contracts/team-protocol/chat-colors-v1";
+import { CHIEF_OF_STAFF_CAPABILITY } from "@openbot/contracts/team-protocol/chief-of-staff-v1";
 import { CLAUDE_API_KEY_CAPABILITY } from "@openbot/contracts/team-protocol/claude-api-key-v1";
 import { CLAUDE_COMPACT_WINDOW_CAPABILITY } from "@openbot/contracts/team-protocol/claude-compact-window-v1";
 import { CLAUDE_USER_SETUP_CAPABILITY } from "@openbot/contracts/team-protocol/claude-user-setup-v1";
@@ -591,6 +592,7 @@ import { routeChannelFolders } from "./team-api/route-channel-folders";
 import { routeChannels, visiblePeerChannels } from "./team-api/route-channels";
 import { chatColorsOf, routeChatColors, visibleChatColors } from "./team-api/route-chat-colors";
 import { routeChannelCompactAvailability, routeChatHistory } from "./team-api/route-chat-history";
+import { routeChiefOfStaff } from "./team-api/route-chief-of-staff";
 import { routeClaudeCompactWindow } from "./team-api/route-claude-compact-window";
 import { routeClaudeUserSetup } from "./team-api/route-claude-user-setup";
 import { routeClientBrowser } from "./team-api/route-client-browser";
@@ -1808,6 +1810,15 @@ export class TeamApiServer {
       )
         return;
       if (
+        (await routeChiefOfStaff(
+          context,
+          this.#options.chiefOfStaff,
+          hidden,
+          () => new Set(this.#options.agents.listAgents().map((agent) => agent.id)),
+        )) === "handled"
+      )
+        return;
+      if (
         (await routeAgentNotificationLevels(
           context,
           this.#options.agentNotificationLevels,
@@ -2110,6 +2121,7 @@ export class TeamApiServer {
       libraryFolders: this.#options.libraryFolders,
       dashboard: this.#options.dashboard,
       dashboardPages: this.#options.dashboardPages,
+      chiefOfStaff: this.#options.chiefOfStaff,
       duplicateAgent: (agentId, operationId) => this.#duplicateAgent(agentId, operationId),
       ...(this.#options.admin?.modelVisibility ? { visibleModels: this.#options.admin.modelVisibility } : {}),
     });
@@ -2589,7 +2601,17 @@ export class TeamApiServer {
                         type: optional.type,
                         cards: this.#memberDashboardCards(agents(), protocol, connection.capabilities, member),
                       }
-                    : optional,
+                    : optional.type === "chief-of-staff-changed"
+                      ? {
+                          type: optional.type,
+                          needsYou: this.#memberChiefOfStaffNeedsYou(
+                            agents(),
+                            protocol,
+                            connection.capabilities,
+                            member,
+                          ),
+                        }
+                      : optional,
         );
         if (connection.capabilities.has(TEAM_ATTACHMENT_DIMENSIONS_CAPABILITY))
           outgoing = withAttachmentDimensions(
@@ -3556,6 +3578,20 @@ export class TeamApiServer {
     );
   }
 
+  #memberChiefOfStaffNeedsYou(
+    agents: readonly AgentSummary[],
+    protocol: number,
+    capabilities: ReadonlySet<string>,
+    member: AccessMember,
+  ): number {
+    const chiefOfStaff = this.#options.chiefOfStaff;
+    if (!chiefOfStaff) return 0;
+    const hidden = this.#hiddenAgentIdsOf(agents, protocol, capabilities, member);
+    return chiefOfStaff.needsYouCount(
+      dashboardAgentShown(member.role, hidden, () => new Set(agents.map((agent) => agent.id))),
+    );
+  }
+
   #blockedAgentIds(
     member: AccessMember | string,
     agents: readonly AgentSummary[] = this.#options.agents.listAgents(),
@@ -3891,6 +3927,7 @@ export class TeamApiServer {
         if (capability === DASHBOARD_CAPABILITY || capability === DASHBOARD_NUMBER_FORMS_CAPABILITY)
           return this.#options.dashboard !== undefined;
         if (capability === DASHBOARD_PAGES_CAPABILITY) return this.#options.dashboardPages !== undefined;
+        if (capability === CHIEF_OF_STAFF_CAPABILITY) return this.#options.chiefOfStaff !== undefined;
         if (capability === STORAGE_CHANNEL_CAPABILITY)
           return this.#options.storage !== undefined && this.#options.channels !== undefined;
         if (capability === MACHINE_RESOURCES_CAPABILITY) return this.#options.machine !== undefined;
@@ -4476,6 +4513,7 @@ function eventCapability(event: AgentEvent): TeamCurrentCapability | null {
   if (event.type === "library-folders-changed") return LIBRARY_FOLDERS_EVENTS_CAPABILITY;
   if (event.type === "dashboard-changed") return DASHBOARD_CAPABILITY;
   if (event.type === "dashboard-pages-changed") return DASHBOARD_PAGES_CAPABILITY;
+  if (event.type === "chief-of-staff-changed") return CHIEF_OF_STAFF_CAPABILITY;
   if (event.type === "usage-credits-changed") return USAGE_CREDITS_CAPABILITY;
   if (event.type === "openbot-credits-changed") return OPENBOT_CREDITS_EVENTS_CAPABILITY;
   if (event.type === "turn-progress") return TEAM_AGENT_ACTIVITY_CAPABILITY;

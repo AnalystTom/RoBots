@@ -70,6 +70,7 @@ import { CHANNEL_FOLDERS_CAPABILITY } from "@openbot/contracts/team-protocol/cha
 import { CHANNEL_ISOLATION_CAPABILITY } from "@openbot/contracts/team-protocol/channel-isolation-v1";
 import { CHANNEL_PICTURE_CAPABILITY } from "@openbot/contracts/team-protocol/channel-picture-v1";
 import { CHAT_HISTORY_CAPABILITY } from "@openbot/contracts/team-protocol/chat-history-v1";
+import { CHIEF_OF_STAFF_CAPABILITY } from "@openbot/contracts/team-protocol/chief-of-staff-v1";
 import {
   CLAUDE_USER_SETUP_ROUTES,
   decodeClaudeUserSetupResponse,
@@ -285,6 +286,7 @@ import { ProviderSignInDialogs } from "../../components/ProviderSignInDialogs";
 import { LayoutProvider, useLayout } from "../../layout";
 import {
   AgentUsagePanel,
+  ChiefOfStaffScreen,
   CrmScreen,
   DashboardScreen,
   EmailScreen,
@@ -339,6 +341,8 @@ import { readChannelSelection, writeChannelSelection } from "../channels/channel
 import { ChannelsControllerProvider } from "../channels/channels-context";
 import { createChannelsController } from "../channels/channels-controller";
 import { globalSearchChannels } from "../channels/global-search-channels";
+import { createChiefOfStaffNeedsYouCount } from "../chief-of-staff/chief-of-staff-count";
+import type { ChiefOfStaffPort } from "../chief-of-staff/chief-of-staff-port";
 import { createConnectorRegistry, createConnectorSet } from "../connectors/connector-registry";
 import { hostMessagingApi } from "../connectors/host-messaging-port";
 import { hostWhatsAppAgentPort, hostWhatsAppPort } from "../connectors/whatsapp-connector";
@@ -533,7 +537,16 @@ async function reportedFailure(send: () => Promise<unknown>, options: PromptAnsw
   }
 }
 
-type HostPageView = "usage" | "schedule" | "tasks" | "workflows" | "library" | "crm" | "email" | "dashboard";
+type HostPageView =
+  | "usage"
+  | "schedule"
+  | "tasks"
+  | "workflows"
+  | "library"
+  | "crm"
+  | "email"
+  | "dashboard"
+  | "chief-of-staff";
 
 type WebWorkspaceProps = {
   accountId: string;
@@ -1620,6 +1633,36 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     };
   }
   const dashboardAllowed = () => workspace.state.capabilities.includes(DASHBOARD_CAPABILITY);
+  const chiefOfStaffAllowed = () => workspace.state.capabilities.includes(CHIEF_OF_STAFF_CAPABILITY);
+  createEffect(
+    () => page() === "chief-of-staff" && workspace.state.status === "online" && !chiefOfStaffAllowed(),
+    (unsupported) => {
+      if (unsupported) setHostPage(null);
+    },
+  );
+  function chiefOfStaffRailAction(): ((button: HTMLElement) => void) | undefined {
+    if (!chiefOfStaffAllowed()) return undefined;
+    return (button) => {
+      const id = server()?.id;
+      if (id) void openHostPage(id, "chief-of-staff", button);
+    };
+  }
+  const chiefOfStaffCalls = (): ChiefOfStaffPort => ({
+    storage: machineCalls.storage,
+    onChiefOfStaffChanged: (_serverId, listener) =>
+      workspace.onHostEvent((event) => {
+        if (event.type === "chief-of-staff-changed") listener(event.needsYou);
+        if (event.type === "agent-access-changed" || event.type === "agents-changed") listener(null);
+      }),
+    sendMessage: async (_serverId, agentId, text) => {
+      const sent = await workspace.send(agentId, text, [], undefined, crypto.randomUUID());
+      if ("error" in sent) throw new Error(sent.error);
+    },
+  });
+  const chiefOfStaffNeedsYou = createChiefOfStaffNeedsYouCount(() => {
+    const id = server()?.id;
+    return id !== undefined && chiefOfStaffAllowed() ? id : null;
+  }, chiefOfStaffCalls);
   createEffect(
     () => page() === "dashboard" && workspace.state.status === "online" && !dashboardAllowed(),
     (unsupported) => {
@@ -3433,9 +3476,12 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
     if (current === "server-settings") return serverSettingsShownSection() === "providers" ? "providers" : null;
     return current === "pricing" ? null : current;
   };
-  const railPinned = createMemo(() =>
-    layout.railPinnedWithContent(dashboardCards() > 0 || railPage() === "dashboard" ? ["dashboard"] : []),
-  );
+  const railPinned = createMemo(() => {
+    const dynamic: ("chief-of-staff" | "dashboard")[] = [];
+    if (chiefOfStaffNeedsYou() > 0 || railPage() === "chief-of-staff") dynamic.push("chief-of-staff");
+    if (dashboardCards() > 0 || railPage() === "dashboard") dynamic.push("dashboard");
+    return layout.railPinnedWithContent(dynamic);
+  });
   const settingsKind = (): SettingsKind | null =>
     page() === "settings" ? "personal" : page() === "server-settings" ? "server" : null;
   function openRoutine(routine: ScheduleRoutine): void {
@@ -3572,6 +3618,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
               onCrm={crmRailAction()}
               onCrmConnectors={crmConnectorsAction()}
               onEmail={emailRailAction()}
+              onChiefOfStaff={chiefOfStaffRailAction()}
+              chiefOfStaffNeedsYou={chiefOfStaffNeedsYou()}
               onDashboard={dashboardRailAction()}
               onUsage={(button) => {
                 const id = server()?.id;
@@ -3685,7 +3733,8 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                     page() === "library" ||
                     page() === "crm" ||
                     page() === "email" ||
-                    page() === "dashboard"
+                    page() === "dashboard" ||
+                    page() === "chief-of-staff"
                       ? server()
                       : undefined
                   }
@@ -3892,6 +3941,20 @@ function WebWorkspaceFrame(props: WebWorkspaceProps) {
                                 pagesEnabled={dashboardPagesAllowed()}
                                 onOpenAgentChat={openDashboardAgentChat}
                                 modelPicker={dashboardModelChoice}
+                              />
+                            </Loading>
+                          )}
+                        </Show>
+                      </Match>
+                      <Match when={page() === "chief-of-staff"}>
+                        <Show when={target().id} keyed>
+                          {(serverId) => (
+                            <Loading>
+                              <ChiefOfStaffScreen
+                                serverId={serverId}
+                                port={chiefOfStaffCalls}
+                                agents={workspace.profiles}
+                                onOpenAgentChat={openDashboardAgentChat}
                               />
                             </Loading>
                           )}

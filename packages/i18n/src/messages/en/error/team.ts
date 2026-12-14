@@ -93,6 +93,7 @@ export const messages = defineMessages("error.team", {
   "error.team.routineFlowStopUnsupported": "This connection cannot stop a routine run.",
   "error.team.sidebarFoldersUnsupported": "Folders in folders are not supported by this connection.",
   "error.team.libraryFoldersUnsupported": "Library folders are not supported by this connection.",
+  "error.team.chiefOfStaffUnsupported": "Chief of Staff is not supported by this connection.",
   "error.team.dashboardUnsupported": "The Dashboard is not supported by this connection.",
   "error.team.dashboardPagesUnsupported": "Dashboard pages are not supported by this connection.",
   "error.team.workflowFoldersUnsupported": "Workflow folders are not supported by this connection.",

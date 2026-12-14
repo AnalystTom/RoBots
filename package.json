@@ -2,7 +2,7 @@
   "name": "openbot",
   "productName": "RoBots",
   "desktopName": "openbot.desktop",
-  "version": "0.89.0",
+  "version": "0.89.1",
   "description": "A local-first multi-agent desktop workspace for Codex, Claude, and Grok.",
   "author": {
     "name": "Norbert Bodziony",
@@ -741,6 +741,8 @@
     "test:robots-brand": "bun scripts/robots-brand-e2e.ts",
     "test:robots-brand-live": "bun scripts/robots-brand-live-e2e.ts",
     "test:robots-upgrade": "bun scripts/robots-upgrade-e2e.ts",
+    "test:chief-of-staff": "bun scripts/chief-of-staff-e2e.ts",
+    "test:chief-of-staff-ui": "bun scripts/chief-of-staff-ui-e2e.ts",
     "check:doc-links": "bun scripts/check-doc-links.ts",
     "check:ci-shards": "bun scripts/check-ci-shards.ts",
     "check:app-minimum-version": "bun scripts/check-app-minimum-version.ts",

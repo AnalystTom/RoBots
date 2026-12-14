@@ -100,6 +100,7 @@ import { AgentThreadStore } from "../backend/agent-threads/agent-thread-store";
 import { type BrowserAgentChat, BrowserHost } from "../backend/browser-host";
 import { BrowserProfileStore } from "../backend/browser-profiles/browser-profile-store";
 import { BrowserProxyStore } from "../backend/browser-profiles/browser-proxy-store";
+import { CHIEF_OF_STAFF_FILE, ChiefOfStaffStore } from "../backend/chief-of-staff-store";
 import { agentLaunchPath } from "../backend/cli";
 import { createConversationSearch } from "../backend/conversation-search";
 import { type CrmHandle, createCrm } from "../backend/crm/crm";
@@ -226,6 +227,7 @@ import {
 } from "./central-auth-manager";
 import { type ChannelFolders, createChannelFolders } from "./channel-folders";
 import { ChatVisualPreviewer } from "./chat-visual-preview";
+import { ChiefOfStaffService } from "./chief-of-staff-service";
 import {
   claudeCompactWindowControl,
   createClaudeCompactWindowPreferenceStore,
@@ -741,6 +743,7 @@ const TEARDOWN_ORDER = {
   email: 103.8,
   dashboardRefresh: 103.9,
   dashboardPagePublisher: 103.95,
+  chiefOfStaff: 103.98,
   routineFeed: 104,
   mcpOAuthRedirect: 105,
   onePasswordConnector: 106,
@@ -828,6 +831,7 @@ export interface ApplicationServices {
   libraryFoldersService: LibraryFoldersService;
   dashboardService: DashboardService;
   dashboardPagesService: DashboardPagesService;
+  chiefOfStaffService: ChiefOfStaffService;
   workflowFoldersService: WorkflowFoldersService;
   browser: BrowserHost;
   browserPictureInPicture: BrowserPictureInPicture;
@@ -1646,6 +1650,9 @@ export async function createApplicationServices({
       ),
   });
   const dashboardService = new DashboardService({ store: dashboard, refresher: dashboardRefresher });
+  const chiefOfStaff = new ChiefOfStaffStore(join(workspaceData, CHIEF_OF_STAFF_FILE));
+  await runCauseEffect(chiefOfStaff.initialize());
+  const chiefOfStaffService = new ChiefOfStaffService({ store: chiefOfStaff });
   await runCauseEffect(dashboardPages.initialize());
   const dashboardPagesService = new DashboardPagesService(dashboardPages);
   const dashboardPagePublisher = new DashboardPagePublisher({
@@ -2725,6 +2732,7 @@ export async function createApplicationServices({
     libraryFolders: libraryFoldersService.forAgents(),
     dashboard: dashboardService.forAgents(),
     dashboardPages: dashboardPagesService.forAgents(),
+    chiefOfStaff: chiefOfStaffService.forAgents(),
     preferredModel: setupState.preferredModel,
     developmentDefaults: appVariant === "dev",
     credentials: {
@@ -3241,11 +3249,13 @@ export async function createApplicationServices({
   workflowFolders.onChanged(() => service.notifyWorkflowFoldersChanged());
   dashboard.onChanged(() => service.notifyDashboardChanged(dashboard.cardCount()));
   dashboardPages.onChanged(() => service.notifyDashboardPagesChanged());
+  chiefOfStaff.onChanged(() => service.notifyChiefOfStaffChanged(chiefOfStaff.needsYouCount()));
   dashboardPagesService.bindRoutines((agentId) => service.listRoutines(agentId));
   const livingAgentIds = new Set(service.listAgents().map((agent) => agent.id));
   await runCauseEffect(libraryFolders.reconcileAgents(livingAgentIds));
   await runCauseEffect(dashboard.reconcileAgents(livingAgentIds));
   await runCauseEffect(dashboardPages.reconcileAgents(livingAgentIds));
+  await runCauseEffect(chiefOfStaff.reconcileAgents(livingAgentIds));
   dashboardRefresher.start();
   teardown.push(TEARDOWN_ORDER.dashboardRefresh, "the Dashboard updates", () =>
     Effect.runPromise(dashboardRefresher.dispose()),
@@ -3988,6 +3998,7 @@ export async function createApplicationServices({
     libraryFolders: libraryFoldersService,
     dashboard: dashboardService,
     dashboardPages: dashboardPagesService,
+    chiefOfStaff: chiefOfStaffService,
     workflowFolders: workflowFoldersService,
     machine: machineAlerts,
     backgroundProcesses: {
@@ -4357,6 +4368,18 @@ export async function createApplicationServices({
       }),
   });
   teardown.push(TEARDOWN_ORDER.host, "the local host", () => runCauseEffect(host.shutdown()));
+  chiefOfStaffService.bindRuntime({
+    listAgents: () => service.listAgents(),
+    runtimeSnapshot: () => service.getRuntimeSnapshot(),
+    listConversationReads: () => host.listAgentConversationReads(),
+    sendToAgent: async (agentId, text) => {
+      await runCauseEffect(service.sendMessage({ agentId, text }));
+    },
+  });
+  chiefOfStaffService.start();
+  teardown.push(TEARDOWN_ORDER.chiefOfStaff, "Chief of Staff", () => {
+    chiefOfStaffService.stop();
+  });
   providerAccountsHost.watchChanges(service, () => host.providerAccountsListening());
   const hostLive = ManagedRuntime.make(
     HostLiveConnection.layer({
@@ -5368,6 +5391,7 @@ export async function createApplicationServices({
     libraryFoldersService,
     dashboardService,
     dashboardPagesService,
+    chiefOfStaffService,
     workflowFoldersService,
     browser,
     browserPictureInPicture,

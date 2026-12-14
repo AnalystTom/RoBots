@@ -102,6 +102,7 @@ export type AgentEvent =
   | { type: "host-turn-limits-changed" }
   | { type: "provider-accounts-changed"; parts: ProviderAccountsReload }
   | { type: "library-folders-changed" }
+  | { type: "chief-of-staff-changed"; needsYou: number }
   | { type: "dashboard-changed"; cards: number }
   | { type: "dashboard-pages-changed" }
   | { type: "workflow-folders-changed" }
@@ -266,6 +267,8 @@ export function isAgentEvent(value: unknown): value is AgentEvent {
       return isWorkflowSpotEvent(value);
     case "email-sync-changed":
       return isEmailSyncStatusList(value.accounts);
+    case "chief-of-staff-changed":
+      return isNumber(value.needsYou) && Number.isSafeInteger(value.needsYou) && value.needsYou >= 0;
     case "dashboard-changed":
       return isNumber(value.cards) && Number.isSafeInteger(value.cards) && value.cards >= 0;
     case "crm-changed":

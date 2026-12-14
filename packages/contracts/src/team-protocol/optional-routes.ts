@@ -63,6 +63,7 @@ import { CHANNEL_COMPACT_AVAILABILITY_CODECS } from "./channel-compact-availabil
 import { CHANNEL_FOLDERS_CODECS } from "./channel-folders-v1";
 import { CHAT_COLORS_CODECS } from "./chat-colors-v1";
 import { CHAT_HISTORY_CODECS } from "./chat-history-v1";
+import { CHIEF_OF_STAFF_CODECS } from "./chief-of-staff-v1";
 import { CLAUDE_COMPACT_WINDOW_CODECS } from "./claude-compact-window-v1";
 import { CLAUDE_USER_SETUP_CODECS } from "./claude-user-setup-v1";
 import { CLIENT_BROWSER_CODECS } from "./client-browser-v1";
@@ -443,6 +444,7 @@ const CODECS: ReadonlyMap<string, OptionalRouteCodec> = new Map([
   ...WORKFLOWS_PORTABLE_CODECS,
   ...SIDEBAR_FOLDERS_CODECS,
   ...LIBRARY_FOLDERS_CODECS,
+  ...CHIEF_OF_STAFF_CODECS,
   ...DASHBOARD_CODECS,
   ...DASHBOARD_PAGES_CODECS,
   ...WORKFLOW_FOLDERS_CODECS,

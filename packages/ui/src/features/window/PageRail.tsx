@@ -10,6 +10,7 @@ import {
   CalendarClock,
   ChartArea,
   ContextMenu,
+  Crown,
   DropdownMenu,
   Ellipsis,
   Eye,
@@ -310,6 +311,7 @@ function MediaCreditsButton(props: { row: MediaCreditsRailRow; onOpen: (button: 
 
 export type PageRailPage =
   | "agents"
+  | "chief-of-staff"
   | "dashboard"
   | "workflows"
   | "tasks"
@@ -324,6 +326,7 @@ export type PageRailPage =
   | "settings";
 
 export const PAGE_RAIL_PINNABLE_PAGES = [
+  "chief-of-staff",
   "dashboard",
   "workflows",
   "tasks",
@@ -352,6 +355,8 @@ export interface PageRailProps {
   mediaCredits?: readonly MediaCreditsRailRow[] | undefined;
   onMediaCredits?: ((provider: MediaCreditsRailRow["provider"]) => void) | undefined;
   onAgents: () => void;
+  onChiefOfStaff?: ((button: HTMLElement) => void) | undefined;
+  chiefOfStaffNeedsYou?: number | undefined;
   onDashboard?: ((button: HTMLElement) => void) | undefined;
   onDashboardWindow?: (() => void) | undefined;
   onWorkflows?: (() => void) | undefined;
@@ -392,6 +397,7 @@ interface RailPage {
   label: string;
   icon: typeof Bot;
   open: (button: HTMLElement) => void;
+  badge?: number | undefined;
   preload?: (() => void) | undefined;
   menu?: readonly RailMenuItem[] | undefined;
 }
@@ -580,6 +586,16 @@ export function PageRail(props: PageRailProps) {
   const pages = createMemo((): RailPage[] => {
     const list: RailPage[] = [];
     const { onWorkflows, onTasks, onSchedule } = props;
+    const onChiefOfStaff = props.onChiefOfStaff;
+    if (onChiefOfStaff) {
+      list.push({
+        id: "chief-of-staff",
+        label: t("app.rail.chiefOfStaff"),
+        icon: Crown,
+        open: onChiefOfStaff,
+        badge: props.chiefOfStaffNeedsYou,
+      });
+    }
     const onDashboard = props.onDashboard;
     if (onDashboard) {
       const onDashboardWindow = props.onDashboardWindow;
@@ -691,6 +707,11 @@ export function PageRail(props: PageRailProps) {
                 onPreload={page().preload}
               >
                 <Dynamic component={page().icon} aria-hidden="true" />
+                <Show when={(page().badge ?? 0) > 0}>
+                  <span class="window-rail-credits-badge" aria-hidden="true">
+                    {page().badge}
+                  </span>
+                </Show>
               </RailButton>
             )}
           </For>

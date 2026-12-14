@@ -16,6 +16,7 @@ import { type BrowserProfilesEvent, browserProfilesEvent } from "./browser-profi
 import { type BrowserUserControlEvent, browserUserControlEvent } from "./browser-user-control-v1";
 import { type ChannelEvent, channelEvent } from "./channels-v1";
 import { type ChatColorsEvent, chatColorsEvent } from "./chat-colors-v1";
+import { type ChiefOfStaffEvent, chiefOfStaffEvent } from "./chief-of-staff-v1";
 import { type ClientBrowserCommandEvent, clientBrowserCommandEvent } from "./client-browser-v1";
 import { withAgentTaskDeltaItemType } from "./conversation-delta-item-type-v1";
 import { type CrmEvent, crmEvent } from "./crm-v1";
@@ -83,6 +84,7 @@ export type OptionalTeamEvent =
   | BrowserUserControlEvent
   | AgentTasksEvent
   | ChannelEvent
+  | ChiefOfStaffEvent
   | DashboardEvent
   | DashboardPagesEvent
   | HostAppearanceEvent
@@ -142,6 +144,7 @@ export function optionalTeamEvent(value: unknown, options?: OptionalTeamEventOpt
     browserUserControlEvent(value) ??
     agentTasksEvent(value) ??
     channelEvent(value) ??
+    chiefOfStaffEvent(value) ??
     dashboardEvent(value) ??
     dashboardPagesEvent(value) ??
     hostAppearanceEvent(value) ??

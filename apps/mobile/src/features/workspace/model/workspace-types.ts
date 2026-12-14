@@ -63,6 +63,8 @@ import type {
   ChannelFolderChange,
   ChannelFolderInput,
   ChannelFolderList,
+  ChiefOfStaffAction,
+  ChiefOfStaffSnapshot,
   ClearableStorageCategory,
   ClearBrowserDataInput,
   CodexLiveVoice,
@@ -740,6 +742,7 @@ export interface MobileWorkspaceContextValue {
   canReadServerStorage: (serverId: string) => boolean;
   canOrganizeLibrary: (serverId: string) => boolean;
   canUseDashboard: (serverId: string) => boolean;
+  canUseChiefOfStaff: (serverId: string) => boolean;
   canReadMachineMetrics: (serverId: string) => boolean;
   loadMachineMetrics: (serverId: string) => Promise<MachineMetrics>;
   canControlComputer: (serverId: string) => boolean;
@@ -749,6 +752,8 @@ export interface MobileWorkspaceContextValue {
   changeLibraryFolders: (action: LibraryFolderAction, serverId: string) => Promise<LibraryFoldersSnapshot>;
   loadDashboard: (serverId: string) => Promise<DashboardSnapshot>;
   changeDashboard: (action: DashboardAction, serverId: string) => Promise<DashboardSnapshot>;
+  loadChiefOfStaff: (serverId: string) => Promise<ChiefOfStaffSnapshot>;
+  changeChiefOfStaff: (action: ChiefOfStaffAction, serverId: string) => Promise<ChiefOfStaffSnapshot>;
   loadServerDisk: (serverId: string) => Promise<StorageDisk | null>;
   clearServerStorage: (category: ClearableStorageCategory, serverId: string) => Promise<void>;
   loadAgentAdminSettings: (agentId: string, serverId: string) => Promise<AgentAdminSettings | null>;
@@ -1020,6 +1025,7 @@ export type MobileWorkspaceCapabilityCheck =
   | "canReadServerStorage"
   | "canOrganizeLibrary"
   | "canUseDashboard"
+  | "canUseChiefOfStaff"
   | "canControlComputer"
   | "canSetAgentNotificationLevel"
   | "canSetNotificationRules";

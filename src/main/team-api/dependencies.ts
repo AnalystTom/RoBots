@@ -62,6 +62,7 @@ import type { BrowserViewGateway } from "../browser-view-gateway";
 import type { BrowsingMemoryPreferenceStore } from "../browsing-memory-preference-store";
 import type { CacheExpiryCompactionControl } from "../cache-expiry-compaction-preference-store";
 import type { ChannelFolders } from "../channel-folders";
+import type { ChiefOfStaffService } from "../chief-of-staff-service";
 import type { ClaudeCompactWindowControl } from "../claude-compact-window-preference-store";
 import type { ClaudeUserSetupControl } from "../claude-user-setup-preference-store";
 import type { ClientBrowserHub } from "../client-browser-hub";
@@ -340,6 +341,7 @@ export type TeamApiLibraryFolders = Pick<
   "snapshot" | "change" | "removeAgent" | "removeFiles" | "workflowFiles"
 >;
 export type TeamApiDashboard = Pick<DashboardService, "snapshot" | "cardCount" | "change" | "removeAgent">;
+export type TeamApiChiefOfStaff = Pick<ChiefOfStaffService, "snapshot" | "needsYouCount" | "change" | "removeAgent">;
 export type TeamApiDashboardPages = Pick<
   DashboardPagesService,
   "list" | "read" | "change" | "removeAgent" | "canPublish"
@@ -779,6 +781,7 @@ export interface TeamApiOptions {
   libraryFolders?: TeamApiLibraryFolders;
   dashboard?: TeamApiDashboard;
   dashboardPages?: TeamApiDashboardPages;
+  chiefOfStaff?: TeamApiChiefOfStaff;
   workflowFolders?: TeamApiWorkflowFolders;
   machine?: TeamApiMachine;
   backgroundProcesses?: TeamApiBackgroundProcesses;

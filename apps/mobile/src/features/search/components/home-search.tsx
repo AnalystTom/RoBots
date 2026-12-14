@@ -11,6 +11,7 @@ import ChartArea from "lucide-react-native/icons/chart-area";
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import CircleX from "lucide-react-native/icons/circle-x";
+import Crown from "lucide-react-native/icons/crown";
 import EyeOff from "lucide-react-native/icons/eye-off";
 import LayoutDashboard from "lucide-react-native/icons/layout-dashboard";
 import ListChecks from "lucide-react-native/icons/list-checks";
@@ -897,8 +898,21 @@ function HomeSearchIdle({ onLeave, canUseTasks }: { onLeave: () => void; canUseT
   const agents = useMobileWorkspaceSelector((current) => current.activeAgents);
   const hasHiddenChats = useMobileWorkspaceSelector((current) => current.hiddenAgents.length > 0);
   const canUseDashboard = useMobileWorkspaceSelector((current) => current.canUseDashboard(current.activeServer.id));
+  const canUseChiefOfStaff = useMobileWorkspaceSelector((current) =>
+    current.canUseChiefOfStaff(current.activeServer.id),
+  );
   const shortcuts = useMemo<Shortcut[]>(
     () => [
+      ...(hasServer && canUseChiefOfStaff
+        ? [
+            {
+              id: "chief-of-staff",
+              label: t("mobile.app.route.chiefOfStaff"),
+              icon: Crown,
+              href: { pathname: "/server-chief-of-staff", params: { serverId } } as const,
+            },
+          ]
+        : []),
       ...(hasServer && canUseTasks
         ? [
             {
@@ -953,7 +967,7 @@ function HomeSearchIdle({ onLeave, canUseTasks }: { onLeave: () => void; canUseT
         : []),
       { id: "settings", label: t("mobile.app.route.settings"), icon: Settings, href: "/settings" as const },
     ],
-    [t, hasServer, hasHiddenChats, serverId, canUseTasks, canUseDashboard],
+    [t, hasServer, hasHiddenChats, serverId, canUseTasks, canUseDashboard, canUseChiefOfStaff],
   );
   const openChat = useCallback(
     (agent: MobileAgent) => {

@@ -31,6 +31,7 @@ import { addAgentFoldersToolSchema } from "./agent/agent-folders-tool";
 import { interruptAgentToolSchema } from "./agent/agent-interrupt-tool";
 import { setBrowserProfileToolSchema } from "./agent/browser-profile-tool";
 import { createChannelToolSchema, listChannelsToolSchema, updateChannelToolSchema } from "./agent/channel-agent-tools";
+import { CHIEF_OF_STAFF_TOOL_DESCRIPTION, chiefOfStaffToolSchema } from "./agent/chief-of-staff-tools";
 import { setCommitCoAuthorToolSchema } from "./agent/commit-co-author-tool";
 import { CREDIT_MEDIA_TOOL_DEFINITIONS } from "./agent/credit-media-tools";
 import { CRM_TOOL_DEFINITIONS } from "./agent/crm-tool";
@@ -409,6 +410,11 @@ export const OPENBOT_TOOL_DEFINITIONS: readonly OpenBotToolDefinition[] = [
     name: "dashboard_page",
     description: DASHBOARD_PAGE_TOOL_DESCRIPTION,
     shape: dashboardPageToolSchema.shape,
+  },
+  {
+    name: "chief_of_staff",
+    description: CHIEF_OF_STAFF_TOOL_DESCRIPTION,
+    shape: chiefOfStaffToolSchema.shape,
   },
   {
     name: "html_preview",

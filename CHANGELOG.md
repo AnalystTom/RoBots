@@ -6,6 +6,17 @@ All notable changes to OpenBot will be documented here. The project follows
 
 ## [Unreleased]
 
+## [0.89.1] - 2026-12-14
+
+### Added
+
+- Chief of Staff checks in across your reporting agents and surfaces opportunities, decisions, risks,
+  and questions in one place. Every item names the agent it came from, with actions to Work on it,
+  open that agent, rate it Useful or Not useful, or mark it Done.
+- Choose which agents report to Chief of Staff and which reach you directly, pick an orchestrator
+  agent, and set an automatic check-in schedule. Works on desktop, the web client, joined servers,
+  and mobile.
+
 ## [0.89.0] - 2026-12-13
 
 ### Added

@@ -1,11 +1,8 @@
-name: CI
+name: RoBots analytics full checks
 
 on:
   push:
-    branches: [main]
-  pull_request:
-    branches: [main]
-  workflow_dispatch:
+    branches: [robots/analytics-checks-bfbb9e4443]
 
 permissions:
   contents: read

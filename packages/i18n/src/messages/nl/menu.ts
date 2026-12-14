@@ -22,6 +22,7 @@ export const messages = {
     "Als je RoBots stopt, stoppen de agents. Laat RoBots draaien, zodat ze klaar worden. Open RoBots om het venster weer te tonen.",
   "menu.closeKeepRunning": "Laat draaien",
   "menu.trayOpen": "Open RoBots",
+  "menu.trayToggle": "RoBots tonen of verbergen",
   "menu.trayQuit": "Stop RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "Computerbesturing",

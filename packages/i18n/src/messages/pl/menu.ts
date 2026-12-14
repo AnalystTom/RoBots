@@ -27,6 +27,7 @@ export const messages = {
     "Jeśli zamkniesz RoBots, agenci się zatrzymają. Zostaw go uruchomionego, aby skończyli. Aby znowu pokazać okno, otwórz RoBots.",
   "menu.closeKeepRunning": "Nie zamykaj",
   "menu.trayOpen": "Otwórz RoBots",
+  "menu.trayToggle": "Pokaż lub ukryj RoBots",
   "menu.trayQuit": "Zamknij RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "Sterowanie komputerem",

@@ -5,6 +5,8 @@ export const messages = {
   "startup.failedTitle": "Nie udało się uruchomić RoBots",
   "startup.failedBody":
     "{message}\n\nTwoje lokalne dane nie zostały zresetowane ani nadpisane. Kroki przywracania znajdziesz w przewodniku rozwiązywania problemów.",
+  "startup.damagedDataBody":
+    "Dane RoBots na tym komputerze są uszkodzone i RoBots nie może ich otworzyć. Twoje lokalne dane nie zostały zresetowane ani nadpisane.\n\nNie usuwaj folderu danych RoBots. Zrób jego kopię, zanim spróbujesz ponownie. Jeśli RoBots nie otworzy się po kilku próbach, pokaże okno odzyskiwania. Tam możesz wyeksportować diagnostykę i wysłać plik ze zgłoszeniem.",
   "startup.archiveChangedTitle": "Pliki RoBots zostały zmienione",
   "startup.archiveChangedBody":
     "Inny program zmienił plik app.asar RoBots. RoBots działa teraz, ale nie uruchomi się po zamknięciu.\n\nAby naprawić RoBots, zainstaluj go ponownie. Twoje lokalne dane zostaną zachowane.",
@@ -37,6 +39,8 @@ export const messages = {
     "Spróbuj ponownie albo zainstaluj ostatnią wersję, która się otwierała. Aby uzyskać pomoc, wyeksportuj diagnostykę i wyślij plik ze zgłoszeniem.",
   "startup.recoveryHintLatest":
     "RoBots nie znalazł wcześniejszej wersji, która może otworzyć Twoje dane. Spróbuj ponownie albo zainstaluj najnowszą wersję. Aby uzyskać pomoc, wyeksportuj diagnostykę i wyślij plik ze zgłoszeniem.",
+  "startup.recoveryHintDamagedData":
+    "Dane RoBots na tym komputerze są uszkodzone. Inna wersja RoBots też ich nie otworzy. Nie usuwaj folderu danych: otwórz go i zrób kopię. Potem wyeksportuj diagnostykę i wyślij plik ze zgłoszeniem.",
   "startup.recoveryRetry": "Spróbuj ponownie",
   "startup.recoveryPreviousVersion": "Pobierz poprzednią wersję",
   "startup.recoveryLatestVersion": "Pobierz najnowszą wersję",

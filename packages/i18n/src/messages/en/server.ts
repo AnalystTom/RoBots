@@ -125,6 +125,18 @@ export const messages = defineMessages("server", {
   "server.local.deleteConfirmTitle": "Delete {name}?",
   "server.local.deleteConfirmDescription":
     "RoBots stops the server and moves its agents, chats and files to the trash.",
+  "server.local.deleteDefaultDescription":
+    "RoBots restarts. It keeps the database, chats and agent folders for 30 days, then moves them to the system Trash. Shared files, downloads and other servers stay in place.",
+  "server.local.pairingHost": "Mobile Connect uses {name}.",
+  "server.local.pairingUnavailable": "Select a server you own to pair a phone, or sign in on your phone.",
+  "server.local.deletedDefault": "Deleted local server",
+  "server.local.retention": "You can restore this server for 30 days after deletion.",
+  "server.local.restore": "Restore server",
+  "server.local.restoreDescription":
+    "RoBots restores the local files and restarts. You may need to invite members again.",
+  "server.local.discard": "Move to Trash",
+  "server.local.discardDescription":
+    "RoBots will move the files to the system Trash now. You will no longer be able to restore this server in RoBots.",
   "server.local.deleting": "Deleting server…",
   "server.local.deletedTitle": "Deleted {name}",
   "server.install.title": "New server on another computer",
@@ -870,6 +882,16 @@ export const messages = defineMessages("server", {
     "Natural: agents send short updates while they work, and the chat shows them. Classic: agents answer once, when they are done.",
   "server.settings.responseStyleNatural": "Natural",
   "server.settings.responseStyleClassic": "Classic",
+  "server.settings.customBehavior": "Custom behavior",
+  "server.settings.customBehaviorDescription":
+    "Tell every agent about you and how to behave. Agents use these texts in the chats of every member of this server.",
+  "server.settings.aboutUser": "About me",
+  "server.settings.aboutUserResize": "Resize About me",
+  "server.settings.aboutUserPlaceholder": "Your name, your work, and what the agents must know about you.",
+  "server.settings.sharedRules": "Rules for every agent",
+  "server.settings.sharedRulesResize": "Resize rules",
+  "server.settings.sharedRulesPlaceholder": "For example: Write in British English. Ask before you send an email.",
+  "server.settings.sharedInstructionsLoadFailed": "Could not load About me and the rules.",
   "server.settings.personalityLoadFailed": "Could not load the server personality.",
   "server.setup.pageTitle": "RoBots server",
   "server.setup.signedInAs": "Signed in as {email}",

@@ -26,7 +26,6 @@ export const messages = {
   "remoteDesktop.setup.check.service": "Usługa Sunshine",
   "remoteDesktop.setup.check.displays": "Dostępność ekranów",
   "remoteDesktop.setup.check.guiSession": "Sesja użytkownika macOS",
-  "remoteDesktop.setup.check.x11Session": "Sesja pulpitu X11",
   "remoteDesktop.setup.state.notChecked": "Nie sprawdzono",
   "remoteDesktop.setup.state.checking": "Sprawdzanie…",
   "remoteDesktop.setup.state.allowed": "Dozwolone",
@@ -84,4 +83,5 @@ export const messages = {
   "remoteDesktop.host.trayTooltip": "RoBots: zdalne sterowanie jest włączone",
   "remoteDesktop.host.trayControlledBy": "{name} steruje tym komputerem",
   "remoteDesktop.host.stopAll": "Zatrzymaj całe zdalne sterowanie",
+  "remoteDesktop.setup.check.x11Session": "Sesja pulpitu X11",
 } as const satisfies PartialTranslation<typeof source>;

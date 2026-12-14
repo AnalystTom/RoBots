@@ -26,7 +26,6 @@ export const messages = {
   "remoteDesktop.setup.check.service": "Sunshine 서비스",
   "remoteDesktop.setup.check.displays": "디스플레이 사용 가능 여부",
   "remoteDesktop.setup.check.guiSession": "macOS 사용자 세션",
-  "remoteDesktop.setup.check.x11Session": "X11 데스크톱 세션",
   "remoteDesktop.setup.state.notChecked": "확인 안 함",
   "remoteDesktop.setup.state.checking": "확인 중…",
   "remoteDesktop.setup.state.allowed": "허용됨",
@@ -84,4 +83,5 @@ export const messages = {
   "remoteDesktop.host.trayTooltip": "RoBots: 원격 제어 중",
   "remoteDesktop.host.trayControlledBy": "{name}님이 이 컴퓨터를 제어하는 중",
   "remoteDesktop.host.stopAll": "모든 원격 제어 중지",
+  "remoteDesktop.setup.check.x11Session": "X11 데스크톱 세션",
 } as const satisfies PartialTranslation<typeof source>;

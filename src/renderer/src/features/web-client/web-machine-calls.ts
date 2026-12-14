@@ -1,4 +1,8 @@
 import {
+  type DashboardPageView,
+  decodeChiefOfStaffSnapshot,
+  decodeDashboardPageList,
+  decodeDashboardPageView,
   decodeDashboardSnapshot,
   decodeLibraryFoldersSnapshot,
   decodeMachineAlertSettings,
@@ -7,6 +11,11 @@ import {
   type MachineAlertSettings,
   type OpenBotDesktopApi,
 } from "@openbot/contracts/ipc";
+import { CHIEF_OF_STAFF_CAPABILITY, CHIEF_OF_STAFF_ROUTES } from "@openbot/contracts/team-protocol/chief-of-staff-v1";
+import {
+  DASHBOARD_PAGES_CAPABILITY,
+  DASHBOARD_PAGES_ROUTES,
+} from "@openbot/contracts/team-protocol/dashboard-pages-v1";
 import { DASHBOARD_CAPABILITY, DASHBOARD_ROUTES } from "@openbot/contracts/team-protocol/dashboard-v1";
 import {
   LIBRARY_FOLDERS_CAPABILITY,
@@ -27,13 +36,27 @@ import { currentText } from "@openbot/ui/text";
 import type { FilesPort } from "../files/files-port";
 import type { SidebarCardsPort } from "../sidebar/sidebar-port";
 
+function decodeDashboardPageRead(value: unknown): DashboardPageView | null {
+  if (typeof value !== "object" || value === null || !("page" in value))
+    throw new Error("Invalid dashboard page response.");
+  return value.page === null ? null : decodeDashboardPageView(value.page);
+}
+
 export function webMachineCalls(
   request: (serverId: string) => TeamApiRequest,
   hasCapability: (capability: string) => boolean,
 ): SidebarCardsPort & {
   storage: Pick<
     OpenBotDesktopApi["storage"],
-    "getLibraryFolders" | "changeLibraryFolders" | "getDashboard" | "changeDashboard"
+    | "getLibraryFolders"
+    | "changeLibraryFolders"
+    | "getDashboard"
+    | "changeDashboard"
+    | "getChiefOfStaff"
+    | "changeChiefOfStaff"
+    | "listDashboardPages"
+    | "getDashboardPage"
+    | "changeDashboardPages"
   >;
   hostAdmin: NonNullable<FilesPort["hostAdmin"]>;
 } {
@@ -87,6 +110,34 @@ export function webMachineCalls(
           decodeDashboardSnapshot,
           decodeTeamProtocolV2Json(action),
         );
+      },
+      getChiefOfStaff: async (serverId) =>
+        hasCapability(CHIEF_OF_STAFF_CAPABILITY)
+          ? request(serverId)("POST", CHIEF_OF_STAFF_ROUTES.read, decodeChiefOfStaffSnapshot, {})
+          : null,
+      changeChiefOfStaff: async (action, serverId) => {
+        if (!hasCapability(CHIEF_OF_STAFF_CAPABILITY)) {
+          throw new Error(currentText().t("error.team.chiefOfStaffUnsupported"));
+        }
+        return request(serverId)(
+          "POST",
+          CHIEF_OF_STAFF_ROUTES.actions,
+          decodeChiefOfStaffSnapshot,
+          decodeTeamProtocolV2Json(action),
+        );
+      },
+      listDashboardPages: async (serverId) =>
+        hasCapability(DASHBOARD_PAGES_CAPABILITY)
+          ? request(serverId)("POST", DASHBOARD_PAGES_ROUTES.list, decodeDashboardPageList, {})
+          : null,
+      getDashboardPage: async (read, serverId) =>
+        hasCapability(DASHBOARD_PAGES_CAPABILITY)
+          ? request(serverId)("POST", DASHBOARD_PAGES_ROUTES.read, decodeDashboardPageRead, { pageId: read.pageId })
+          : null,
+      changeDashboardPages: async (action, serverId) => {
+        if (!hasCapability(DASHBOARD_PAGES_CAPABILITY))
+          throw new Error(currentText().t("error.team.dashboardPagesUnsupported"));
+        return request(serverId)("POST", DASHBOARD_PAGES_ROUTES.actions, decodeDashboardPageList, action);
       },
     },
     hostAdmin: {

@@ -198,6 +198,7 @@ export interface CentralAuthUser {
 export interface CentralAuthIssue {
   code: string;
   message: string;
+  suggestion?: string;
   retryAfterSeconds?: number;
   reference?: string;
 }

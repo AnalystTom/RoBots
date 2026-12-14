@@ -29,6 +29,7 @@ export const messages = {
     "إذا أنهيت RoBots، يتوقف الوكلاء. أبقه قيد التشغيل ليُكملوا عملهم. لإظهار النافذة مرة أخرى، افتح RoBots.",
   "menu.closeKeepRunning": "إبقاء التشغيل",
   "menu.trayOpen": "فتح RoBots",
+  "menu.trayToggle": "إظهار RoBots أو إخفاؤه",
   "menu.trayQuit": "إنهاء RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "التحكم في الحاسوب",

@@ -3,10 +3,6 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "権限の設定は macOS で利用できます。",
-  "status.remote.setupLinuxNeedsX11":
-    "このホストは Wayland セッションで動作しています。Linux のリモートデスクトップは X11 セッションのみをキャプチャします。",
-  "status.remote.setupLinuxServiceFailed":
-    "リモートデスクトップサービスを開始できませんでした。DISPLAY の X11 ディスプレイに接続できるか確認してください。",
   "status.remote.setupInstallHost":
     "リモートデスクトップのホストコンポーネントをインストールしてから、もう一度確認してください。",
   "status.remote.setupUpdateRuntime":
@@ -36,4 +32,8 @@ export const messages = {
   "status.remote.reconnecting": { other: "再接続しています {attempt}/{count}" },
   "status.remote.messageCut":
     "[このメッセージのうち {size} MB はこのデバイスに表示されません。全文を読むには、サーバーを実行しているコンピューターで開いてください。]",
+  "status.remote.setupLinuxNeedsX11":
+    "このホストは Wayland セッションで動作しています。Linux のリモートデスクトップは X11 セッションのみをキャプチャします。",
+  "status.remote.setupLinuxServiceFailed":
+    "リモートデスクトップサービスを開始できませんでした。DISPLAY の X11 ディスプレイに接続できるか確認してください。",
 } as const satisfies PartialTranslation<typeof source>;

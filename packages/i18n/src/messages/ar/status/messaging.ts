@@ -5,7 +5,10 @@ export const messages = {
   "status.messaging.working": "جارٍ العمل على ذلك…",
   "status.messaging.queued": "في الانتظار حتى ينتهي طلب سابق. ستصل الإجابة هنا.",
   "status.messaging.busy": "هناك طلبات كثيرة جدًا في الانتظار. أعد المحاولة لاحقًا.",
+  "status.messaging.requestRefused":
+    "لم تصل رسالة من {name} إلى الوكيل لأن طلبات كثيرة جدًا كانت في الانتظار. أرسلها مرة أخرى عندما يصبح الوكيل متاحًا.",
   "status.messaging.failed": "تعذّر على RoBots إنهاء هذا الطلب. التفاصيل لدى مضيف RoBots.",
+  "status.messaging.stalled": "لم يُظهر الوكيل أي تقدّم لمدة طويلة، لذا أنهى RoBots هذا الطلب. أرسل الرسالة مرة أخرى.",
   "status.messaging.noAnswer": "انتهى RoBots دون إجابة مكتوبة.",
   "status.messaging.noAgent": "لا يوجد وكيل يستطيع الإجابة هنا بعد. أضف Slack Orchestrator في RoBots.",
   "status.messaging.delegated": "يعمل زميل على ذلك. ستصل الإجابة هنا.",

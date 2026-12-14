@@ -3,8 +3,6 @@ import { fileURLToPath } from "node:url";
 import { Schema } from "effect";
 import { loadSharedDevelopmentEnvironment } from "./development-environment";
 
-const SERVER_URL = "https://analytics.openbot.run/api/mcp";
-
 const McpParams = Schema.Record(Schema.String, Schema.Unknown);
 type McpParams = typeof McpParams.Type;
 const decodeArguments = Schema.decodeUnknownSync(Schema.fromJsonString(McpParams));
@@ -32,10 +30,11 @@ const decodeToolResult = Schema.decodeUnknownSync(
   }),
 );
 
-function createClient(token: string) {
+function createClient(serverUrl: URL, token: string) {
   return async function request<A>(method: string, params: McpParams, decode: (result: unknown) => A): Promise<A> {
-    const response = await fetch(SERVER_URL, {
+    const response = await fetch(serverUrl, {
       method: "POST",
+      redirect: "error",
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: "application/json, text/event-stream",
@@ -55,13 +54,19 @@ function createClient(token: string) {
 
 if (import.meta.main) {
   const [command, name, json] = process.argv.slice(2);
+  const endpoint = process.env.OPENPANEL_MCP_URL?.trim();
+  if (!endpoint) throw new Error("Set OPENPANEL_MCP_URL to the OpenPanel MCP endpoint.");
+  const serverUrl = new URL(endpoint);
+  if (serverUrl.protocol !== "https:" || serverUrl.username || serverUrl.password) {
+    throw new Error("OPENPANEL_MCP_URL must be an HTTPS URL without credentials.");
+  }
   const projectRoot = dirname(dirname(fileURLToPath(import.meta.url)));
   const token =
     process.env.OPENPANEL_MCP_TOKEN || (await loadSharedDevelopmentEnvironment(projectRoot)).OPENPANEL_MCP_TOKEN;
   if (!token) {
     throw new Error("OPENPANEL_MCP_TOKEN is not available. See .agents/skills/openpanel/SKILL.md to load the key.");
   }
-  const request = createClient(token);
+  const request = createClient(serverUrl, token);
   if (command === "tools") {
     const { tools } = await request("tools/list", {}, decodeTools);
     if (name) {

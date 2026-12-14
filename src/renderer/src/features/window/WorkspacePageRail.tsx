@@ -1,6 +1,7 @@
 import { isUpdateActivePhase } from "@openbot/contracts/ipc";
 import { AGENT_TASKS_CAPABILITY } from "@openbot/contracts/team-protocol/agent-tasks-v1";
 import { CRM_CAPABILITY } from "@openbot/contracts/team-protocol/crm-v1";
+import { MACHINE_RESOURCES_CAPABILITY } from "@openbot/contracts/team-protocol/machine-resources-v1";
 import { creditsRailWallet } from "@openbot/ui/features/credits/credits-store";
 import { RailMoveCreditsDialog } from "@openbot/ui/features/credits/MoveCreditsDialog";
 import { ServerMenu } from "@openbot/ui/features/servers/ServerMenu";
@@ -11,6 +12,11 @@ import { appPort } from "../../app-port";
 import { useLayout } from "../../layout";
 import { WorkflowsPage } from "../../lazy-views";
 import { usePlatform } from "../../platform";
+import { useAuth } from "../account/account-context";
+import { useAgents } from "../agents/agents-context";
+import { serverHasChiefOfStaff } from "../chief-of-staff/chief-of-staff-access";
+import { createChiefOfStaffNeedsYouCount } from "../chief-of-staff/chief-of-staff-count";
+import { chiefOfStaffPort } from "../chief-of-staff/chief-of-staff-port";
 import { useCreditModels } from "../credits/credits-context";
 import { useCustomAgents } from "../custom-agents/custom-agents-context";
 import { serverHasDashboard } from "../dashboard/dashboard-access";
@@ -37,6 +43,7 @@ import { createWorkflowMediaCredits } from "../workflows/workflow-media-credits"
 import { desktopMediaCredits } from "../workflows/workflows-port";
 import { useWrapped } from "../wrapped/wrapped-context";
 import { RailHelpMenu } from "./RailHelpMenu";
+import { createRailServerResources } from "./rail-server-resources";
 import { useWindowPage } from "./window-page-context";
 
 export function WorkspacePageRail(props: { hidden: boolean }) {
@@ -58,10 +65,27 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
     return info && info.platform !== "darwin" ? { variant: info.variant } : undefined;
   };
   const usageRows = usePlanLimitRows();
+  const auth = useAuth();
+  const { refreshHostAccountUsage } = useAgents();
+  async function refreshUsage() {
+    const key = auth.accountUsageTargetKey();
+    await Promise.all([refreshHostAccountUsage(), key && auth.refreshAccountUsage(key)]);
+  }
   const mediaCredits = createWorkflowMediaCredits(
     () => (windowPage.page() === "workflows" ? usage.state.serverId : null),
     desktopMediaCredits,
   );
+  const serverResources = createRailServerResources({
+    target: () => {
+      const server = activeServer();
+      return serverCanAdminister(server, MACHINE_RESOURCES_CAPABILITY) &&
+        (server.kind === "local" || server.state === "online")
+        ? server.id
+        : null;
+    },
+    title: () => activeServer()?.name ?? text.t("sidebar.topbar.localServer"),
+    read: (serverId) => window.openbot.storage.getMachineMetrics(serverId),
+  });
   const { customAgentUsage } = useCustomAgents();
   const localAgentUsage = () => (activeServer()?.kind === "local" ? customAgentUsage() : []);
   const updateNotice = () => {
@@ -93,6 +117,13 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   function dashboardRailAction(): ((button: HTMLElement) => void) | undefined {
     return serverHasDashboard(activeServer()) ? windowPage.openDashboard : undefined;
   }
+  function chiefOfStaffRailAction(): ((button: HTMLElement) => void) | undefined {
+    return serverHasChiefOfStaff(activeServer()) ? windowPage.openChiefOfStaff : undefined;
+  }
+  const chiefOfStaffNeedsYou = createChiefOfStaffNeedsYouCount(() => {
+    const server = activeServer();
+    return serverHasChiefOfStaff(server) ? server.id : null;
+  }, chiefOfStaffPort);
   function dashboardWindowAction(): (() => void) | undefined {
     const server = activeServer();
     if (!server || !dashboardRailAction() || !platform.appInfo() || platform.secondaryWindow) return undefined;
@@ -136,9 +167,12 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
     }
     return page === "pricing" ? null : page;
   };
-  const railPinned = createMemo(() =>
-    layout.railPinnedWithContent(dashboardCards() > 0 || current() === "dashboard" ? ["dashboard"] : []),
-  );
+  const railPinned = createMemo(() => {
+    const dynamic: ("chief-of-staff" | "dashboard")[] = [];
+    if (chiefOfStaffNeedsYou() > 0 || current() === "chief-of-staff") dynamic.push("chief-of-staff");
+    if (dashboardCards() > 0 || current() === "dashboard") dynamic.push("dashboard");
+    return layout.railPinnedWithContent(dynamic);
+  });
   return (
     <PageRail
       hidden={props.hidden}
@@ -146,8 +180,10 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
       pinned={railPinned()}
       onPinChange={layout.setRailPinned}
       usageRows={usageRows()}
+      onRefreshUsage={refreshUsage}
       usagePace={{ shown: layout.usagePaceShown(), onChange: layout.setUsagePaceShown }}
       customAgentUsage={localAgentUsage()}
+      serverResources={serverResources()}
       mediaCredits={mediaCredits()}
       creditModels={creditModels()}
       onMediaCredits={(provider) => {
@@ -160,6 +196,8 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
         windowPage.showAgents();
         if (layout.sidebarClosed()) layout.setSidebarClosed(false);
       }}
+      onChiefOfStaff={chiefOfStaffRailAction()}
+      chiefOfStaffNeedsYou={chiefOfStaffNeedsYou()}
       onDashboard={dashboardRailAction()}
       onDashboardWindow={dashboardWindowAction()}
       onWorkflows={() => windowPage.openWorkflows(null)}

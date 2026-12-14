@@ -19,6 +19,7 @@ export type WindowPage =
   | "crm"
   | "email"
   | "dashboard"
+  | "chief-of-staff"
   | "marketplace"
   | "settings"
   | "server-settings"
@@ -148,6 +149,7 @@ const context = createSimpleContext({
 
     const [personalBack, setPersonalBack] = createSignal<SettingsPageBack | null>(null);
     const [serverBack, setServerBack] = createSignal<SettingsPageBack | null>(null);
+    const [marketplaceBack, setMarketplaceBack] = createSignal<SettingsPageBack | null>(null);
     const placementFor = (kind: SettingsKind) =>
       createMemo<SettingsPagePlacement | undefined>(() => {
         const mounts = settingsMounts();
@@ -162,6 +164,7 @@ const context = createSimpleContext({
 
     function pageBack(): SettingsPageBack | null {
       if (page() === "settings") return personalBack();
+      if (page() === "marketplace") return marketplaceBack();
       return page() === "server-settings" ? serverBack() : null;
     }
 
@@ -184,6 +187,7 @@ const context = createSimpleContext({
       openFirstServerSectionRequest,
       openFirstServerSection: () => setOpenFirstServerSectionRequest((request) => request + 1),
       pageBack,
+      setMarketplaceBack: (back: SettingsPageBack | null) => setMarketplaceBack(back),
       pricing,
       setPricingMount: (element: HTMLElement | undefined) => setPricingMount(element),
       leavePricing,
@@ -246,6 +250,11 @@ const context = createSimpleContext({
         leavePricing();
         const serverId = activeServerId();
         if (serverId) usage.openDashboard(serverId, source);
+      },
+      openChiefOfStaff(source: HTMLElement | null) {
+        leavePricing();
+        const serverId = activeServerId();
+        if (serverId) usage.openChiefOfStaff(serverId, source);
       },
       openSettings(source: HTMLElement | null) {
         leavePricing();

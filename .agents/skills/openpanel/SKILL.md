@@ -5,7 +5,7 @@ description: Query OpenBot product analytics (events, sessions, profiles, funnel
 
 # OpenPanel analytics
 
-`scripts/openpanel.ts` calls the OpenPanel MCP server at `https://analytics.openbot.run/api/mcp`.
+Set `OPENPANEL_MCP_URL` to the HTTPS MCP endpoint for your OpenPanel instance before you run `scripts/openpanel.ts`.
 The token is a `root` client. It reads analytics and makes, changes and deletes dashboards and
 reports (`create_dashboard`, `create_report`, `update_report_layout`, `delete_dashboard` and others).
 `apps/auth-api/.env.dev` and `apps/auth-api/.env.production` hold the same token as

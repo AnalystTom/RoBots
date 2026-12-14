@@ -1,6 +1,8 @@
 import { isMobileConnectDevelopmentHost } from "@openbot/contracts/mobile-connect";
 import type { OpenPanelConfig } from "@openbot/contracts/openpanel";
 
+const GEMINI_LIVE_ORIGIN = "wss://generativelanguage.googleapis.com";
+
 export function buildContentSecurityPolicy(
   packaged: boolean,
   developmentSignalUrl?: string,
@@ -21,7 +23,7 @@ export function buildContentSecurityPolicy(
     `img-src 'self' data: openbot-attachment: openbot-remote-attachment: openbot-avatar: openbot-remote-avatar: openbot-server-logo: openbot-remote-server-logo: https:${developmentImageSources}`,
     "font-src 'self' data:",
     "media-src 'self' blob: openbot-attachment: openbot-remote-attachment:",
-    `connect-src 'self' openbot-attachment: openbot-remote-attachment: ws://127.0.0.1:* wss://*.openbot.run${selfHostedSignalSource}${developmentSources}${analyticsSource}`,
+    `connect-src 'self' openbot-attachment: openbot-remote-attachment: ws://127.0.0.1:* wss://*.openbot.run ${GEMINI_LIVE_ORIGIN}${selfHostedSignalSource}${developmentSources}${analyticsSource}`,
     "object-src 'none'",
     "frame-src 'self' openbot-attachment: openbot-remote-attachment: openbot-visual: openbot-remote-visual: https://*.openbot.run http://127.0.0.1:* http://localhost:*",
     "base-uri 'none'",

@@ -235,6 +235,40 @@ sqlite3 "$HOME/Library/Application Support/OpenBot/openbot.db" \
 Any row means the messages are still on disk and are recoverable. Report the output with the details
 below, and keep the folder where it is until then.
 
+## Facebook shows "App inactive" when you connect Meta Ads
+
+Facebook cannot give your account access through that sign-in app. A new password or a
+reinstallation of RoBots will not change the app status. Check the
+[Meta Ads issue](https://github.com/AnalystTom/RoBots/issues/13492) for updates.
+
+If your organization has its own approved Meta app, ask its administrator to check the
+[sign-in app and callback address](architecture/integrations.md#add-an-application).
+Do not post a sign-in link, code or access token in the issue.
+
+## Use a site where you already signed in to Chrome
+
+1. In the RoBots Chrome extension, open **Settings** and turn on **Share browser tabs**.
+   Agents can see open tab titles and addresses without query parameters.
+2. Ask the agent to use the open tab. Check the site and the agent before you select **Allow once**.
+   Select **Deny** if you do not recognize the request.
+3. To stop sharing, turn off **Share browser tabs**. To remove an earlier site approval, open
+   **Shared tabs** and remove the site.
+
+## RoBots shows setup again or your agents are missing
+
+1. Check that you opened the same computer account and the same RoBots server as before.
+   If you used a joined server, select that server in the server list.
+2. If the agents are still missing, quit RoBots. Keep the application data and workspace folders
+   intact. Do not reset the app or replace `openbot.db`. The workspace folders alone cannot restore
+   the agents, chats and routines.
+3. In `logs/main/main.log`, find `Loaded the local profile.` for the affected start. Compare it
+   with the previous start if available. `databaseAtStartup` tells you if the database file was
+   present, empty or missing before RoBots opened it. `unknown` means the check failed.
+   `setupCompleted` refers only to the setup preferences. A value of `false` does not mean that
+   the database is empty.
+4. Report the app version, the time of the restart and the values from that log entry. Older versions
+   can have no entry. Keep your database, private paths, full logs and chat text out of the report.
+
 ## RoBots will not start and names a stored agent profile
 
 The message reads `Stored agent profile <id> has an unreadable "<field>" value`. Your data is intact:
@@ -269,6 +303,11 @@ the last version that opened. When that version cannot open the data, or when Ro
 the window offers the latest version instead. An older version would only stop again with the
 message below.
 
+When SQLite reports that the database file is damaged, RoBots says "The RoBots data on this
+computer is damaged" and offers no version: another version cannot open a damaged file. RoBots does
+not move, repair or delete the file. Do not delete the data folder. Quit RoBots, make a copy of the
+whole folder, then export the diagnostics and send the file with your report.
+
 ## Security software stops RoBots on Windows
 
 When security software stops the RoBots window as it starts, RoBots says "Security software on
@@ -300,7 +339,7 @@ update fails, install the latest version from [github.com/AnalystTom/RoBots/rele
 When the latest version is the one that did not open several times in a row, RoBots does not install
 it again. It says that the latest RoBots did not open, and it keeps your data as it is. Install a
 version newer than the one it names when one is available on the
-[releases page](https://github.com/AnalystTom/RoBots/releases) (the releases are drafts and not yet public), and report the problem with the
+[releases page](https://github.com/AnalystTom/RoBots/releases), and report the problem with the
 details below.
 
 Then remove the older copy. On Windows, look for a second RoBots in Settings → Apps, and pin the

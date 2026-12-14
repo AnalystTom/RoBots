@@ -1,12 +1,9 @@
-import { env, waitUntil } from "cloudflare:workers";
 import { createRouter } from "@tanstack/solid-router";
 import startHandler from "@tanstack/solid-start/server-entry";
 import "./router";
 import { routeTree } from "./routeTree.gen";
-import { installBillingCopyNotice } from "./server/billing-copy";
-import { setBillingD1Defer } from "./server/billing-d1";
-import { setSigninD1Defer } from "./server/signin-d1";
-import { requireWorkerBindings } from "./server/types";
+import { siteResponse } from "./server/site-response";
+import "./server/worker-runtime";
 import { createWorkerHandler } from "./server/worker-handler";
 
 export { AccountLive } from "./server/account-live-object";
@@ -14,10 +11,6 @@ export { ApnsProviderToken } from "./server/apns-provider-token-object";
 export { HostCopySink } from "./server/host-copy-sink-object";
 export { HostState } from "./server/host-state-object";
 export { TruthCounterSink } from "./server/truth-counter-sink-object";
-
-setBillingD1Defer(waitUntil);
-setSigninD1Defer(waitUntil);
-installBillingCopyNotice(() => requireWorkerBindings(env), waitUntil);
 
 function createRouteMatcher() {
   return createRouter({ routeTree }).getMatchedRoutes;
@@ -35,4 +28,10 @@ function routeTemplate(pathname: string): string | undefined {
   }
 }
 
-export default createWorkerHandler(startHandler.fetch, undefined, undefined, undefined, routeTemplate);
+export default createWorkerHandler(
+  (request, bindings, context) => siteResponse(request, startHandler.fetch, bindings.CF_VERSION_METADATA?.id, context),
+  undefined,
+  undefined,
+  undefined,
+  routeTemplate,
+);

@@ -44,8 +44,6 @@ export const messages = defineMessages("conversation", {
   "conversation.header.mainChat": "Open main chat",
   "conversation.header.resumeRemote": "Resume remote control",
   "conversation.header.openRemote": "Open remote control",
-  "conversation.header.call": "Call {name}",
-  "conversation.header.endCall": "End call",
   "conversation.header.publish": "Publish agent",
   "conversation.header.browserActing": "{name} is controlling the browser",
   "conversation.header.agentFallback": "Agent",
@@ -243,4 +241,6 @@ export const messages = defineMessages("conversation", {
   "conversation.sidePanel.pane.terminal": "Terminal",
   "conversation.terminal.exited": "The shell stopped with code {code}.",
   "conversation.terminal.restart": "Restart",
+  "conversation.header.call": "Call {name}",
+  "conversation.header.endCall": "End call",
 });

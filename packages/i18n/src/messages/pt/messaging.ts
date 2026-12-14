@@ -3,11 +3,11 @@ import type { messages as source } from "../en/messaging";
 
 export const messages = {
   "messaging.help.invalid_token":
-    "O Slack não aceita mais o RoBots neste espaço de trabalho. Ele pode ter sido desinstalado. Conecte o espaço de trabalho novamente.",
+    "O Slack não aceita mais o RoBots neste workspace. Ele pode ter sido desinstalado. Conecte o workspace de novo.",
   "messaging.help.secret_storage_unavailable":
-    "O RoBots não consegue ler os tokens salvos neste computador. Desconecte o espaço de trabalho e conecte-o novamente.",
+    "O RoBots não consegue ler os tokens salvos neste computador. Desconecte o workspace e conecte-o de novo.",
   "messaging.help.relay_unavailable":
-    "O RoBots não consegue receber eventos do Slack neste computador. Entre na sua conta, dê um nome a este computador nas configurações do servidor e mantenha o RoBots aberto.",
+    "O RoBots não consegue receber eventos do Slack neste computador. Entre na sua conta, dê um nome a este computador em Configurações do servidor e mantenha o RoBots aberto.",
   "messaging.help.not_linked":
     "Este workspace não está vinculado a este servidor. Selecione Reconectar para vinculá-lo.",
   "messaging.discordHelp.invalid_token":

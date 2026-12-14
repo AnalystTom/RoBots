@@ -93,20 +93,20 @@ export const BRAND_ALLOWLIST: readonly BrandAllowance[] = [
     reason:
       "HTTP header names of the Team API, the account service, Signal, the site router and the browser client. Hosts and clients in the 60 day support window and the deployed services read them, so a rename breaks the wire protocol.",
     files: /./,
-    text: /(?:X-|")OpenBot-(Logo-Version|Host-Token|Host-Id|Host|Hosting-Developer-Key|Protocol-Version|App-Version|Capabilities|Absent-Capabilities|Timestamp|Signature|Delivery-Id|Browser|Picture-Source|WebRTC-Session|Remote|Client-Kind|D1-Bookmark|Auth-Event-Stored?|Signal-Forward(?:-[A-Za-z]+)?|Handoff(?:-[A-Za-z]+)?|Page-Cache-(?:Control|Vary)|Cached-At|Block|Route|Reconnect)\b/,
+    text: /(?:X-|")OpenBot-(Logo-Version|Host-Token|Host-Id|Host|Hosting-Developer-Key|Protocol-Version|App-Version|Capabilities|Absent-Capabilities|Timestamp|Signature|Delivery-Id|Browser|Picture-Source|WebRTC-Session|Remote|Client-Kind|D1-Bookmark|Auth-Event-Stored?|Signal-Forward(?:-[A-Za-z]+)?|Handoff(?:-[A-Za-z]+)?|Page-Cache-(?:Control|Vary)|Cached-At|Block|Route|Reconnect|Google-(?:Daily-Units|Units-Today))\b/,
   },
   {
     id: "user-agent",
     reason: "User-Agent strings that third-party services receive. No user reads them.",
     files: /./,
-    text: /"User-Agent"\s*:\s*"OpenBot[\w./-]*(?: \([^"]*\))?"/,
+    text: /"User-Agent"\s*:\s*"OpenBot[\w./-]*(?: \([^"]*\))?"|\$1 OpenBot\/\$\{appVersion\}/,
   },
   {
     id: "data-paths",
     reason:
       "Folders on disk: the user data folder of the packaged app (pinned to RoBots so existing profiles carry over), ~/OpenBot/Agents, ~/OpenBot/Shared, /opt/OpenBot, the macOS host manager folder, the Windows install folders. A rename would hide the data of an existing install, and migrations are irreversible.",
     files: /./,
-    text: /OpenBot\/(?:Shared|Agents|Bots|Sites|Servers|HostManager|hosted|staged)|"OpenBot", "(?:automation|provider-runtimes|openbot-dev-instances|dev|Servers)"|join\(homedir\(\), "OpenBot"\)|join\(homePath, "OpenBot"\)|(?<![\w.:/-])\/opt\/OpenBot\b|Application Support\/OpenBot|\$(?:PROFILE|APPDATA)\\OpenBot\b|"~\/OpenBot|segment === "OpenBot"|~\/OpenBot|\.config\/OpenBot|\}\/OpenBot|USER_DATA_DIRECTORY_NAME = "OpenBot"|OpenBot\\\/Shared/,
+    text: /OpenBot\/(?:Shared|Agents|Bots|Sites|Servers|HostManager|hosted|staged)|"OpenBot", "(?:automation|provider-runtimes|openbot-dev-instances|dev|Servers)"|join\((?:homedir\(\)|homePath|home), "OpenBot"\)|(?<![\w.:/-])\/opt\/OpenBot\b|Application Support\/OpenBot|\$(?:PROFILE|APPDATA)\\OpenBot\b|"~\/OpenBot|segment === "OpenBot"|~\/OpenBot|\.config\/OpenBot|\}\/OpenBot|USER_DATA_DIRECTORY_NAME = "OpenBot"|OpenBot\\\/Shared/,
   },
   {
     id: "native-module-names",

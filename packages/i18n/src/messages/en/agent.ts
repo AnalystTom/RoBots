@@ -1,4 +1,3 @@
-import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import { defineMessages } from "../../message";
 
 export const messages = defineMessages("agent", {
@@ -24,24 +23,44 @@ export const messages = defineMessages("agent", {
   "agent.setup.suggestion.label": "{name}. {description}",
   "agent.setup.suggestion.inboxHelper.name": "Inbox Helper",
   "agent.setup.suggestion.inboxHelper.description": "Drafts replies and keeps follow-ups from slipping.",
-  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.en.inboxHelper,
+  "agent.setup.suggestion.inboxHelper.purpose":
+    "Draft clear email replies in my voice, summarize long threads, and keep track of follow-ups.",
   "agent.setup.suggestion.tripPlanner.name": "Trip Planner",
   "agent.setup.suggestion.tripPlanner.description": "Compares options and builds practical itineraries.",
-  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.en.tripPlanner,
+  "agent.setup.suggestion.tripPlanner.purpose":
+    "Compare travel options and turn my rough ideas into practical, day-by-day itineraries.",
   "agent.setup.suggestion.personalOrganizer.name": "Personal Organizer",
   "agent.setup.suggestion.personalOrganizer.description": "Turns notes, errands, and tasks into a simple plan.",
-  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.en.personalOrganizer,
+  "agent.setup.suggestion.personalOrganizer.purpose":
+    "Organize my notes, errands, and loose tasks into clear priorities and simple next steps.",
   "agent.setup.suggestion.shoppingScout.name": "Shopping Scout",
   "agent.setup.suggestion.shoppingScout.description": "Compares products, prices, and reviews before I buy.",
-  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.en.shoppingScout,
+  "agent.setup.suggestion.shoppingScout.purpose":
+    "Compare products, prices, and reviews so I can make practical buying decisions with less research.",
   "agent.setup.suggestion.writingPartner.name": "Writing Partner",
   "agent.setup.suggestion.writingPartner.description": "Drafts messages and documents in a natural voice.",
-  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.en.writingPartner,
+  "agent.setup.suggestion.writingPartner.purpose":
+    "Help me draft and improve messages and documents while keeping the writing clear and natural.",
   "agent.setup.suggestion.learningCoach.name": "Learning Coach",
   "agent.setup.suggestion.learningCoach.description": "Explains difficult topics and builds study plans.",
-  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.en.learningCoach,
+  "agent.setup.suggestion.learningCoach.purpose":
+    "Explain difficult topics clearly and build study plans that match my pace and goals.",
   "agent.deleteUndo.title": "{name} deleted",
   "agent.deleteUndo.action": "Undo",
+  "agent.screenAsk.title": "Ask about the screen",
+  "agent.screenAsk.select": "Click a highlight or drag to select an area",
+  "agent.screenAsk.question": "Ask about this selection…",
+  "agent.screenAsk.reselect": "Select another area",
+  "agent.screenAsk.preview": "Selected area",
+  "agent.screenAsk.markup": "Mark up selection",
+  "agent.screenAsk.arrow": "Arrow",
+  "agent.screenAsk.box": "Box",
+  "agent.screenAsk.pen": "Draw",
+  "agent.screenAsk.highlight": "Highlight",
+  "agent.screenAsk.cover": "Hide details",
+  "agent.screenAsk.shortcut": "Click the keys to set a shortcut that works in any app.",
+  "agent.screenAsk.taken": "{shortcut} is unavailable. Try another shortcut.",
+  "agent.screenAsk.permission": "Allow Screen Recording for RoBots in System Settings. Then quit and reopen RoBots.",
   "agent.dock.label": "Agent dock",
   "agent.dock.chatWith": "Chat with {name}",
   "agent.dock.add": "Add to the dock",

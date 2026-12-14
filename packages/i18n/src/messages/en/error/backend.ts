@@ -301,6 +301,16 @@ export const messages = defineMessages("error.backend", {
   "error.backend.googleSignInNeedsAccount":
     "Sign in to your RoBots account first. RoBots needs it to complete a Google sign-in.",
   "error.backend.googleSignInUnavailable": "RoBots could not complete the Google sign-in. Try again later.",
+  "error.backend.googleMcpDailyLimit":
+    "{service} reached today's RoBots limit for this Google account. It works again tomorrow.",
+  "error.backend.googleMcpLimited": "Google limited {service} use for now. Try again later.",
+  "error.backend.googleAppsLimitReached":
+    "{service} stopped: this server used its monthly credit limit for Google apps. An owner or admin can change the limit in Server Settings > Google apps.",
+  "error.backend.googleAppsNoCredits":
+    "{service} stopped: this server does not have sufficient credits for more Google app calls. An owner or admin can buy credits in Server Settings > Google apps.",
+  "error.backend.googleAppsCreditsUnavailable": "RoBots cannot get credits for {service} calls now. Try again later.",
+  "error.backend.googleAppsMonthlyLimit":
+    "This server has no paid Google app calls left this month. Add credits, then try again.",
   "error.backend.mcpSignInAppRefused":
     "The sign-in server did not accept the sign-in app of this server. Check the client ID and the client secret of the sign-in app, then sign in again.",
   "error.backend.mcpSignInAppSecretMissing":
@@ -343,6 +353,8 @@ export const messages = defineMessages("error.backend", {
     "RoBots could not start the MCP server {name}, because its program is not installed on the computer that runs RoBots. Install the app that gives {name} on that computer, or turn {name} off in Marketplace, Apps.",
   "error.backend.mcpServerToolSchemaUnsupported":
     "{provider} cannot use the MCP server {name}, because its tool {tool} has an input format that {provider} does not support. {provider} agents work without {name}. Agents with other providers can still use it.",
+  "error.backend.mcpServerToolCheckPending":
+    "{provider} agents do not use the MCP server {name} in this chat, because {name} did not send its tool list in time. A later chat can use {name} when RoBots has checked its tools.",
   "error.backend.mcpServerStartAbandoned":
     "{provider} stopped waiting before the server started, so its agents do not get the tools of this server.",
   "error.backend.mcpServerStoppedDuringCall": "The MCP server stopped before it answered this call.",
@@ -417,12 +429,20 @@ export const messages = defineMessages("error.backend", {
   "error.backend.libraryFolderGone": "The folder does not exist or is already deleted.",
   "error.backend.libraryFolderOtherAgent": "A file can go only into a folder of its agent.",
   "error.backend.libraryFolderMoveInvalid": "This folder cannot go there.",
+  "error.backend.chiefOfStaffItemGone": "The Chief of Staff item does not exist or is already removed.",
+  "error.backend.chiefOfStaffItemLimit": "Chief of Staff can hold only {limit} items.",
+  "error.backend.chiefOfStaffNoTargetAgent": "Pick a Chief of Staff agent or source agent first.",
   "error.backend.dashboardCardLimit": "The Dashboard can hold only {limit} cards.",
   "error.backend.dashboardCardGone": "The card does not exist or is already removed.",
   "error.backend.dashboardCardSize": "The card cannot have this size.",
   "error.backend.dashboardChart": "The chart on the card is not valid.",
   "error.backend.dashboardContent": "The card title or content is empty or too long.",
   "error.backend.dashboardRefresh": "The automatic update needs a command and an interval from 10 seconds to 1 day.",
+  "error.backend.dashboardPageLimit": "The Dashboard can hold only {limit} pages.",
+  "error.backend.dashboardPageGone": "The page does not exist or is already removed.",
+  "error.backend.dashboardPagePublishUnavailable": "Sign in to RoBots to publish a page.",
+  "error.backend.dashboardPageContent":
+    "The page title or text is empty or too long, or its sources or routine are not valid.",
   "error.backend.workflowFolderLimit": "A server can have up to {limit} workflow folders.",
   "error.backend.workflowFolderPlacementLimit": "Too many workflows are in folders.",
   "error.backend.sectionNameDuplicate": "Section names must be unique.",
@@ -541,6 +561,8 @@ export const messages = defineMessages("error.backend", {
   "error.backend.mcpServerHttpUrl":
     "The server answered {status}. Check the URL. The link may be wrong, expired, or deleted.",
   "error.backend.mcpServerTemporaryFailure": "{host} has a problem now. Try again in a few minutes.",
+  "error.backend.mcpServerBlocksNetwork":
+    "{host} blocks connections from the network of the computer that runs RoBots. Signing in again does not help. Try again later, or use a different network.",
   "error.backend.mcpServerBearerKey":
     "This server takes an API key, not a sign-in. Under Headers, set the key to Authorization and the value to Bearer, a space, and your API key.",
   "error.backend.mcpSignInAppUrl": "The sign-in app needs a valid server URL.",
@@ -588,4 +610,5 @@ export const messages = defineMessages("error.backend", {
     "RoBots could not reach https://{domain}. Check the DNS record and the TLS certificate, then try again.",
   "error.backend.webhookDomainNotForwarded":
     "{domain} does not send webhook requests unchanged to hooks.openbot.run. Check the proxy, then try again.",
+  "error.backend.dashboardPageChanged": "The Dashboard page changed. Review it and try again.",
 });

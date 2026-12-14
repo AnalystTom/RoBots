@@ -18,7 +18,7 @@ concurrency:
 jobs:
   build:
     name: Build unsigned windows installers and attach them to the draft release
-    runs-on: [self-hosted, ci-linux]
+    runs-on: windows-2025
     timeout-minutes: 120
     steps:
       - name: Check out repository
@@ -34,9 +34,11 @@ jobs:
           install: none
 
       - name: Build unsigned installers
+        shell: bash
         run: scripts/desktop-draft-release.sh windows build
 
       - name: Attach installers to the draft release
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/desktop-draft-release.sh windows upload

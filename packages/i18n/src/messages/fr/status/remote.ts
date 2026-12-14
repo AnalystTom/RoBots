@@ -3,10 +3,6 @@ import type { messages as source } from "../../en/status/remote";
 
 export const messages = {
   "status.remote.setupMacOnly": "La configuration des autorisations est disponible sous macOS.",
-  "status.remote.setupLinuxNeedsX11":
-    "Cet hôte utilise une session Wayland. Le bureau à distance sous Linux capture uniquement une session X11.",
-  "status.remote.setupLinuxServiceFailed":
-    "Le service de bureau à distance n’a pas pu démarrer. Vérifiez que l’affichage X11 de DISPLAY est accessible.",
   "status.remote.setupInstallHost": "Installez le composant d’hôte du bureau à distance, puis vérifiez à nouveau.",
   "status.remote.setupUpdateRuntime":
     "Mettez à jour le runtime du bureau à distance pour vérifier les autorisations macOS.",
@@ -51,4 +47,8 @@ export const messages = {
   "status.remote.reconnecting": { one: "Reconnexion {attempt}/{count}", other: "Reconnexion {attempt}/{count}" },
   "status.remote.messageCut":
     "[{size} Mo de ce message ne sont pas affichés sur cet appareil. Ouvrez-le sur l’ordinateur qui exécute le serveur pour le lire en entier.]",
+  "status.remote.setupLinuxNeedsX11":
+    "Cet hôte utilise une session Wayland. Le bureau à distance sous Linux capture uniquement une session X11.",
+  "status.remote.setupLinuxServiceFailed":
+    "Le service de bureau à distance n’a pas pu démarrer. Vérifiez que l’affichage X11 de DISPLAY est accessible.",
 } as const satisfies PartialTranslation<typeof source>;

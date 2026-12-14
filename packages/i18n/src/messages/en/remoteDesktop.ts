@@ -25,7 +25,6 @@ export const messages = defineMessages("remoteDesktop", {
   "remoteDesktop.setup.check.service": "Sunshine service",
   "remoteDesktop.setup.check.displays": "Display availability",
   "remoteDesktop.setup.check.guiSession": "macOS user session",
-  "remoteDesktop.setup.check.x11Session": "X11 desktop session",
   "remoteDesktop.setup.state.notChecked": "Not checked",
   "remoteDesktop.setup.state.checking": "Checking…",
   "remoteDesktop.setup.state.allowed": "Allowed",
@@ -81,4 +80,5 @@ export const messages = defineMessages("remoteDesktop", {
   "remoteDesktop.host.trayTooltip": "RoBots: remote control is on",
   "remoteDesktop.host.trayControlledBy": "{name} controls this computer",
   "remoteDesktop.host.stopAll": "Stop all remote control",
+  "remoteDesktop.setup.check.x11Session": "X11 desktop session",
 });

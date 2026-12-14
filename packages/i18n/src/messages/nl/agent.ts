@@ -1,4 +1,3 @@
-import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/agent";
 
@@ -27,25 +26,46 @@ export const messages = {
   "agent.setup.suggestion.label": "{name}. {description}",
   "agent.setup.suggestion.inboxHelper.name": "Inbox-hulp",
   "agent.setup.suggestion.inboxHelper.description": "Schrijft concepten van antwoorden en houdt follow-ups bij.",
-  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.nl.inboxHelper,
+  "agent.setup.suggestion.inboxHelper.purpose":
+    "Schrijf duidelijke e-mailantwoorden in mijn stijl, vat lange threads samen en houd follow-ups bij.",
   "agent.setup.suggestion.tripPlanner.name": "Reisplanner",
   "agent.setup.suggestion.tripPlanner.description": "Vergelijkt opties en maakt praktische reisschema’s.",
-  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.nl.tripPlanner,
+  "agent.setup.suggestion.tripPlanner.purpose":
+    "Vergelijk reisopties en maak van mijn ruwe ideeën praktische reisschema’s per dag.",
   "agent.setup.suggestion.personalOrganizer.name": "Persoonlijke organizer",
   "agent.setup.suggestion.personalOrganizer.description":
     "Maakt van notities, boodschappen en taken een eenvoudig plan.",
-  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.nl.personalOrganizer,
+  "agent.setup.suggestion.personalOrganizer.purpose":
+    "Orden mijn notities, boodschappen en losse taken in duidelijke prioriteiten en eenvoudige volgende stappen.",
   "agent.setup.suggestion.shoppingScout.name": "Winkelverkenner",
   "agent.setup.suggestion.shoppingScout.description": "Vergelijkt producten, prijzen en reviews voordat ik koop.",
-  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.nl.shoppingScout,
+  "agent.setup.suggestion.shoppingScout.purpose":
+    "Vergelijk producten, prijzen en reviews zodat ik met minder zoekwerk praktische aankoopbeslissingen kan nemen.",
   "agent.setup.suggestion.writingPartner.name": "Schrijfpartner",
   "agent.setup.suggestion.writingPartner.description": "Schrijft berichten en documenten in een natuurlijke stijl.",
-  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.nl.writingPartner,
+  "agent.setup.suggestion.writingPartner.purpose":
+    "Help me berichten en documenten te schrijven en te verbeteren, met duidelijke en natuurlijke tekst.",
   "agent.setup.suggestion.learningCoach.name": "Leercoach",
   "agent.setup.suggestion.learningCoach.description": "Legt moeilijke onderwerpen uit en maakt studieplannen.",
-  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.nl.learningCoach,
+  "agent.setup.suggestion.learningCoach.purpose":
+    "Leg moeilijke onderwerpen duidelijk uit en maak studieplannen die passen bij mijn tempo en doelen.",
   "agent.deleteUndo.title": "{name} verwijderd",
   "agent.deleteUndo.action": "Ongedaan maken",
+  "agent.screenAsk.title": "Vraag over het scherm",
+  "agent.screenAsk.select": "Klik op een gemarkeerd gebied of sleep om een gebied te selecteren",
+  "agent.screenAsk.question": "Stel een vraag over deze selectie…",
+  "agent.screenAsk.reselect": "Ander gebied selecteren",
+  "agent.screenAsk.preview": "Geselecteerd gebied",
+  "agent.screenAsk.markup": "Selectie annoteren",
+  "agent.screenAsk.arrow": "Pijl",
+  "agent.screenAsk.box": "Rechthoek",
+  "agent.screenAsk.pen": "Tekenen",
+  "agent.screenAsk.highlight": "Markeren",
+  "agent.screenAsk.cover": "Details verbergen",
+  "agent.screenAsk.shortcut": "Klik op de toetsen om een sneltoets in te stellen die in elke app werkt.",
+  "agent.screenAsk.taken": "{shortcut} is niet beschikbaar. Probeer een andere sneltoets.",
+  "agent.screenAsk.permission":
+    "Sta in Systeeminstellingen toe dat RoBots het scherm opneemt. Sluit RoBots af en open het opnieuw.",
   "agent.dock.label": "Agentdock",
   "agent.dock.chatWith": "Chatten met {name}",
   "agent.dock.add": "Aan het dock toevoegen",

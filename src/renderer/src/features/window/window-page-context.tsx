@@ -19,6 +19,7 @@ export type WindowPage =
   | "crm"
   | "email"
   | "dashboard"
+  | "chief-of-staff"
   | "marketplace"
   | "settings"
   | "server-settings"
@@ -249,6 +250,11 @@ const context = createSimpleContext({
         leavePricing();
         const serverId = activeServerId();
         if (serverId) usage.openDashboard(serverId, source);
+      },
+      openChiefOfStaff(source: HTMLElement | null) {
+        leavePricing();
+        const serverId = activeServerId();
+        if (serverId) usage.openChiefOfStaff(serverId, source);
       },
       openSettings(source: HTMLElement | null) {
         leavePricing();

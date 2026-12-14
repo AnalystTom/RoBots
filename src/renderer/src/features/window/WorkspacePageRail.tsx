@@ -14,6 +14,9 @@ import { WorkflowsPage } from "../../lazy-views";
 import { usePlatform } from "../../platform";
 import { useAuth } from "../account/account-context";
 import { useAgents } from "../agents/agents-context";
+import { serverHasChiefOfStaff } from "../chief-of-staff/chief-of-staff-access";
+import { createChiefOfStaffNeedsYouCount } from "../chief-of-staff/chief-of-staff-count";
+import { chiefOfStaffPort } from "../chief-of-staff/chief-of-staff-port";
 import { useCreditModels } from "../credits/credits-context";
 import { useCustomAgents } from "../custom-agents/custom-agents-context";
 import { serverHasDashboard } from "../dashboard/dashboard-access";
@@ -114,6 +117,13 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
   function dashboardRailAction(): ((button: HTMLElement) => void) | undefined {
     return serverHasDashboard(activeServer()) ? windowPage.openDashboard : undefined;
   }
+  function chiefOfStaffRailAction(): ((button: HTMLElement) => void) | undefined {
+    return serverHasChiefOfStaff(activeServer()) ? windowPage.openChiefOfStaff : undefined;
+  }
+  const chiefOfStaffNeedsYou = createChiefOfStaffNeedsYouCount(() => {
+    const server = activeServer();
+    return serverHasChiefOfStaff(server) ? server.id : null;
+  }, chiefOfStaffPort);
   function dashboardWindowAction(): (() => void) | undefined {
     const server = activeServer();
     if (!server || !dashboardRailAction() || !platform.appInfo() || platform.secondaryWindow) return undefined;
@@ -157,9 +167,12 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
     }
     return page === "pricing" ? null : page;
   };
-  const railPinned = createMemo(() =>
-    layout.railPinnedWithContent(dashboardCards() > 0 || current() === "dashboard" ? ["dashboard"] : []),
-  );
+  const railPinned = createMemo(() => {
+    const dynamic: ("chief-of-staff" | "dashboard")[] = [];
+    if (chiefOfStaffNeedsYou() > 0 || current() === "chief-of-staff") dynamic.push("chief-of-staff");
+    if (dashboardCards() > 0 || current() === "dashboard") dynamic.push("dashboard");
+    return layout.railPinnedWithContent(dynamic);
+  });
   return (
     <PageRail
       hidden={props.hidden}
@@ -183,6 +196,8 @@ export function WorkspacePageRail(props: { hidden: boolean }) {
         windowPage.showAgents();
         if (layout.sidebarClosed()) layout.setSidebarClosed(false);
       }}
+      onChiefOfStaff={chiefOfStaffRailAction()}
+      chiefOfStaffNeedsYou={chiefOfStaffNeedsYou()}
       onDashboard={dashboardRailAction()}
       onDashboardWindow={dashboardWindowAction()}
       onWorkflows={() => windowPage.openWorkflows(null)}

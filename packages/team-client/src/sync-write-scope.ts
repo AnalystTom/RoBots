@@ -53,6 +53,7 @@ import { CHANNEL_COMPACT_AVAILABILITY_ROUTE } from "@openbot/contracts/team-prot
 import { CHANNEL_FOLDERS_ROUTES } from "@openbot/contracts/team-protocol/channel-folders-v1";
 import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
 import { CHAT_COLORS_ROUTES } from "@openbot/contracts/team-protocol/chat-colors-v1";
+import { CHIEF_OF_STAFF_ROUTES } from "@openbot/contracts/team-protocol/chief-of-staff-v1";
 import { CLAUDE_COMPACT_WINDOW_ROUTES } from "@openbot/contracts/team-protocol/claude-compact-window-v1";
 import { CLIENT_BROWSER_ROUTES } from "@openbot/contracts/team-protocol/client-browser-v1";
 import { COMPUTER_ACTIVITY_ROUTES } from "@openbot/contracts/team-protocol/computer-activity-v1";
@@ -243,6 +244,7 @@ const PASSIVE_READ_POSTS: readonly string[] = [
   STORAGE_DISK_ROUTES.disk,
   STORAGE_USER_FILES_ROUTES.disk,
   LIBRARY_FOLDERS_ROUTES.read,
+  CHIEF_OF_STAFF_ROUTES.read,
   DASHBOARD_ROUTES.read,
   DASHBOARD_PAGES_ROUTES.list,
   DASHBOARD_PAGES_ROUTES.read,

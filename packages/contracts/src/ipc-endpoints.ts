@@ -322,6 +322,7 @@ import type {
   DeleteChannelMessageInput,
   SetChannelImageInput,
 } from "./ipc-chat-channels";
+import type { ChiefOfStaffAction, ChiefOfStaffSnapshot } from "./ipc-chief-of-staff";
 import type { ClaudeUserSetupSetting } from "./ipc-claude-user-setup";
 import type { ContextCompactionSizes, ContextCompactionSizeUpdate } from "./ipc-context-compaction-sizes";
 import type {
@@ -2309,6 +2310,10 @@ export const IPC_ENDPOINTS = {
     getLibraryFolders: scopedQuery<LibraryFoldersSnapshot | null, "required">()("storage:get-library-folders"),
     changeLibraryFolders: scopedRequest<LibraryFolderAction, LibraryFoldersSnapshot, "required">()(
       "storage:change-library-folders",
+    ),
+    getChiefOfStaff: scopedQuery<ChiefOfStaffSnapshot | null, "required">()("storage:get-chief-of-staff"),
+    changeChiefOfStaff: scopedRequest<ChiefOfStaffAction, ChiefOfStaffSnapshot, "required">()(
+      "storage:change-chief-of-staff",
     ),
     getDashboard: scopedQuery<DashboardSnapshot | null, "required">()("storage:get-dashboard"),
     changeDashboard: scopedRequest<DashboardAction, DashboardSnapshot, "required">()("storage:change-dashboard"),

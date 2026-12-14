@@ -1,6 +1,7 @@
 import {
   assertStorageUsageScope,
   decodeChannelStorageUsage,
+  decodeChiefOfStaffSnapshot,
   decodeDashboardPageList,
   decodeDashboardSnapshot,
   decodeLibraryFoldersSnapshot,
@@ -8,6 +9,7 @@ import {
   decodeOptionalDashboardPageView,
   decodeStorageDisk,
   decodeStorageUsage,
+  parseChiefOfStaffAction,
   parseClearStorageInput,
   parseDashboardAction,
   parseDashboardPageAction,
@@ -20,6 +22,7 @@ import {
   STORAGE_CAPABILITY,
 } from "@openbot/contracts/ipc";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
+import { CHIEF_OF_STAFF_CAPABILITY, CHIEF_OF_STAFF_ROUTES } from "@openbot/contracts/team-protocol/chief-of-staff-v1";
 import type { TeamCurrentCapability } from "@openbot/contracts/team-protocol/current";
 import {
   DASHBOARD_PAGES_CAPABILITY,
@@ -48,6 +51,7 @@ import { sourceText } from "@openbot/i18n/source";
 import type { Effect } from "effect";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import type { StorageAgent, StorageUsageService } from "../../backend/storage-usage";
+import type { ChiefOfStaffService } from "../chief-of-staff-service";
 import type { DashboardPagesService } from "../dashboard-pages-service";
 import type { DashboardService } from "../dashboard-service";
 import type { LibraryFoldersService } from "../library-folders-service";
@@ -77,6 +81,7 @@ export interface StorageIpcDependencies extends Omit<OpenAttachmentDependencies,
   libraryFolders: Pick<LibraryFoldersService, "snapshot" | "change" | "removeFiles">;
   dashboard: Pick<DashboardService, "snapshot" | "change">;
   dashboardPages: Pick<DashboardPagesService, "list" | "read" | "change">;
+  chiefOfStaff: Pick<ChiefOfStaffService, "snapshot" | "change">;
   machine: Pick<MachineAlertMonitor, "metrics">;
   providerRuntimes: Pick<ProviderRuntimeManager, "removableRuntimes" | "removeRemovableRuntimes">;
   remoteServers: StorageRemoteServers;
@@ -101,6 +106,7 @@ export function storageIpcHandlers({
   libraryFolders,
   dashboard,
   dashboardPages,
+  chiefOfStaff,
   machine,
   providerRuntimes,
   mailbox,
@@ -236,6 +242,31 @@ export function storageIpcHandlers({
             throw new Error(sourceText("error.team.dashboardUnsupported"));
           return runCauseEffect(
             remoteServers.request(serverId, DASHBOARD_ROUTES.actions, decodeDashboardSnapshot, {
+              method: "POST",
+              body: action,
+            }),
+          );
+        },
+      }),
+      getChiefOfStaff: scopedQueryHandler({
+        local: () => chiefOfStaff.snapshot(),
+        remote: (serverId) => {
+          if (!remoteServers.supportsCapability(serverId, CHIEF_OF_STAFF_CAPABILITY)) return null;
+          return runCauseEffect(
+            remoteServers.request(serverId, CHIEF_OF_STAFF_ROUTES.read, decodeChiefOfStaffSnapshot, {
+              method: "POST",
+              body: {},
+            }),
+          );
+        },
+      }),
+      changeChiefOfStaff: scopedHandler(parseChiefOfStaffAction, {
+        local: (action) => runCauseEffect(chiefOfStaff.change(action)),
+        remote: (action, serverId) => {
+          if (!remoteServers.supportsCapability(serverId, CHIEF_OF_STAFF_CAPABILITY))
+            throw new Error(sourceText("error.team.chiefOfStaffUnsupported"));
+          return runCauseEffect(
+            remoteServers.request(serverId, CHIEF_OF_STAFF_ROUTES.actions, decodeChiefOfStaffSnapshot, {
               method: "POST",
               body: action,
             }),

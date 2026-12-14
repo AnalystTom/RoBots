@@ -7,6 +7,7 @@ import ChartArea from "lucide-react-native/icons/chart-area";
 import Check from "lucide-react-native/icons/check";
 import ChevronDown from "lucide-react-native/icons/chevron-down";
 import ChevronRight from "lucide-react-native/icons/chevron-right";
+import Crown from "lucide-react-native/icons/crown";
 import Folder from "lucide-react-native/icons/folder";
 import GalleryVerticalEnd from "lucide-react-native/icons/gallery-vertical-end";
 import LayoutDashboard from "lucide-react-native/icons/layout-dashboard";
@@ -730,8 +731,12 @@ function DrawerServerTools({
   const workflowsRow = useMobileWorkspaceSelector((current) =>
     serverRowState(current, serverId, (checks) => checks.canUseWorkflows(serverId)),
   );
+  const chiefOfStaffRow = useMobileWorkspaceSelector((current) =>
+    serverRowState(current, serverId, (checks) => checks.canUseChiefOfStaff(serverId)),
+  );
   const routes = useMemo(
     (): Record<DrawerToolId, Href> => ({
+      chiefOfStaff: { pathname: "/server-chief-of-staff", params: { serverId } },
       tasks: { pathname: "/server-tasks", params: { serverId } },
       routines: { pathname: "/server-routines", params: { serverId } },
       workflows: { pathname: "/server-workflows", params: { serverId } },
@@ -746,6 +751,14 @@ function DrawerServerTools({
     [serverId],
   );
   const tools: Record<DrawerToolId, DrawerTool | null> = {
+    chiefOfStaff:
+      chiefOfStaffRow === "hidden"
+        ? null
+        : {
+            icon: Crown,
+            label: t("mobile.app.route.chiefOfStaff"),
+            disabled: chiefOfStaffRow === "disabled",
+          },
     tasks: {
       icon: ListChecks,
       label: t("mobile.app.route.threads"),

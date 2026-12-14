@@ -21,6 +21,12 @@ export const DashboardPage = lazy(() =>
 export const DashboardScreen = lazy(() =>
   import("./features/dashboard/DashboardPage").then((module) => ({ default: module.DashboardScreen })),
 );
+export const ChiefOfStaffPage = lazy(() =>
+  import("./features/chief-of-staff/ChiefOfStaffPage").then((module) => ({ default: module.ChiefOfStaffPage })),
+);
+export const ChiefOfStaffScreen = lazy(() =>
+  import("./features/chief-of-staff/ChiefOfStaffPage").then((module) => ({ default: module.ChiefOfStaffScreen })),
+);
 export const EmailPage = lazy(() =>
   import("./features/email/EmailPage").then((module) => ({ default: module.EmailPage })),
 );

@@ -1,5 +1,6 @@
 import {
   type DashboardPageView,
+  decodeChiefOfStaffSnapshot,
   decodeDashboardPageList,
   decodeDashboardPageView,
   decodeDashboardSnapshot,
@@ -10,6 +11,7 @@ import {
   type MachineAlertSettings,
   type OpenBotDesktopApi,
 } from "@openbot/contracts/ipc";
+import { CHIEF_OF_STAFF_CAPABILITY, CHIEF_OF_STAFF_ROUTES } from "@openbot/contracts/team-protocol/chief-of-staff-v1";
 import {
   DASHBOARD_PAGES_CAPABILITY,
   DASHBOARD_PAGES_ROUTES,
@@ -50,6 +52,8 @@ export function webMachineCalls(
     | "changeLibraryFolders"
     | "getDashboard"
     | "changeDashboard"
+    | "getChiefOfStaff"
+    | "changeChiefOfStaff"
     | "listDashboardPages"
     | "getDashboardPage"
     | "changeDashboardPages"
@@ -104,6 +108,21 @@ export function webMachineCalls(
           "POST",
           DASHBOARD_ROUTES.actions,
           decodeDashboardSnapshot,
+          decodeTeamProtocolV2Json(action),
+        );
+      },
+      getChiefOfStaff: async (serverId) =>
+        hasCapability(CHIEF_OF_STAFF_CAPABILITY)
+          ? request(serverId)("POST", CHIEF_OF_STAFF_ROUTES.read, decodeChiefOfStaffSnapshot, {})
+          : null,
+      changeChiefOfStaff: async (action, serverId) => {
+        if (!hasCapability(CHIEF_OF_STAFF_CAPABILITY)) {
+          throw new Error(currentText().t("error.team.chiefOfStaffUnsupported"));
+        }
+        return request(serverId)(
+          "POST",
+          CHIEF_OF_STAFF_ROUTES.actions,
+          decodeChiefOfStaffSnapshot,
           decodeTeamProtocolV2Json(action),
         );
       },

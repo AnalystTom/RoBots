@@ -215,6 +215,7 @@ import {
   listChannelsToolSchema,
 } from "./channel-agent-tools";
 import type { ChatVisualPreviewHost } from "./chat-visual-preview";
+import { type AgentChiefOfStaff, chiefOfStaffToolSchema, runChiefOfStaffTool } from "./chief-of-staff-tools";
 import { type ClientBrowser, isClientBrowserCall, runClientBrowserTool, withClientTabs } from "./client-browser-tools";
 import { handleSetCommitCoAuthorTool, type SetCommitCoAuthor } from "./commit-co-author-tool";
 import type { ConversationRuntime } from "./conversation-runtime";
@@ -593,6 +594,7 @@ export interface OpenBotToolRouterOptions {
   libraryFolders: AgentLibraryFolders | null;
   dashboard?: AgentDashboard | null | undefined;
   dashboardPages?: AgentDashboardPages | null | undefined;
+  chiefOfStaff?: AgentChiefOfStaff | null | undefined;
   localSkillTools?: (() => LocalSkillTools) | undefined;
   routineFlowTools?: (() => RoutineFlowTools) | undefined;
   workflowTools?: (() => WorkflowTools) | undefined;
@@ -712,6 +714,7 @@ export class OpenBotToolRouter {
   readonly #libraryFolders: AgentLibraryFolders | null;
   readonly #dashboard: AgentDashboard | null;
   readonly #dashboardPages: AgentDashboardPages | null;
+  readonly #chiefOfStaff: AgentChiefOfStaff | null;
   readonly #localSkillTools: (() => LocalSkillTools) | undefined;
   readonly #routineFlowTools: (() => RoutineFlowTools) | undefined;
   readonly #workflowTools: (() => WorkflowTools) | undefined;
@@ -796,6 +799,7 @@ export class OpenBotToolRouter {
     this.#libraryFolders = options.libraryFolders;
     this.#dashboard = options.dashboard ?? null;
     this.#dashboardPages = options.dashboardPages ?? null;
+    this.#chiefOfStaff = options.chiefOfStaff ?? null;
     this.#localSkillTools = options.localSkillTools;
     this.#routineFlowTools = options.routineFlowTools;
     this.#workflowTools = options.workflowTools;
@@ -1249,6 +1253,7 @@ export class OpenBotToolRouter {
               tool === "organize_library" ||
               tool === "dashboard" ||
               tool === "dashboard_page" ||
+              tool === "chief_of_staff" ||
               tool === "send_message" ||
               tool === "messaging_post" ||
               tool === "web_search" ||
@@ -2646,6 +2651,13 @@ export class OpenBotToolRouter {
       const dashboard = this.#dashboard;
       if (!dashboard) return openBotToolFailure("The Dashboard is not available on this RoBots.");
       return yield* runDashboardTool(dashboard, senderAgentId, args, randomUUID);
+    }
+
+    if (params.tool === "chief_of_staff") {
+      const args = chiefOfStaffToolSchema.parse(params.arguments ?? {}, { reportInput: true });
+      const chiefOfStaff = this.#chiefOfStaff;
+      if (!chiefOfStaff) return openBotToolFailure("Chief of Staff is not available on this RoBots.");
+      return yield* runChiefOfStaffTool(chiefOfStaff, senderAgentId, args, randomUUID);
     }
 
     if (params.tool === "dashboard_page") {

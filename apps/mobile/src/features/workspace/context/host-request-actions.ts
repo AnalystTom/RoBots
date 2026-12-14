@@ -23,6 +23,7 @@ import {
   decodeChannelRoutineRuns,
   decodeChannelRoutines,
   decodeChannelSummaries,
+  decodeChiefOfStaffSnapshot,
   decodeCreditsAskMuted,
   decodeDashboardSnapshot,
   decodeInstalledSkills,
@@ -140,6 +141,7 @@ import { BROWSING_MEMORY_CAPABILITY } from "@openbot/contracts/team-protocol/bro
 import { CHANNEL_FOLDERS_CAPABILITY } from "@openbot/contracts/team-protocol/channel-folders-v1";
 import { CHANNEL_ROUTES } from "@openbot/contracts/team-protocol/channels-v1";
 import { CHAT_HISTORY_CAPABILITY, CHAT_HISTORY_ROUTES } from "@openbot/contracts/team-protocol/chat-history-v1";
+import { CHIEF_OF_STAFF_CAPABILITY, CHIEF_OF_STAFF_ROUTES } from "@openbot/contracts/team-protocol/chief-of-staff-v1";
 import { CONNECTORS_CAPABILITY } from "@openbot/contracts/team-protocol/connectors-v1";
 import {
   CONTEXT_COMPACT_CAPABILITY,
@@ -590,6 +592,8 @@ type HostRequestActions = Pick<
   | "changeLibraryFolders"
   | "loadDashboard"
   | "changeDashboard"
+  | "loadChiefOfStaff"
+  | "changeChiefOfStaff"
   | "loadServerDisk"
   | "loadMachineMetrics"
   | "clearServerStorage"
@@ -886,6 +890,7 @@ export function createHostRequestChecks(capabilities: ServerCapabilities): HostR
     canReadServerStorage: (serverId) => has(serverId, STORAGE_CAPABILITY),
     canOrganizeLibrary: (serverId) => has(serverId, STORAGE_CAPABILITY) && has(serverId, LIBRARY_FOLDERS_CAPABILITY),
     canUseDashboard: (serverId) => has(serverId, DASHBOARD_CAPABILITY),
+    canUseChiefOfStaff: (serverId) => has(serverId, CHIEF_OF_STAFF_CAPABILITY),
     canControlComputer: (serverId) => has(serverId, REMOTE_DESKTOP_CAPABILITY),
     canSetAgentNotificationLevel: (serverId) => has(serverId, AGENT_NOTIFICATION_LEVELS_CAPABILITY),
     canSetNotificationRules: (serverId) => has(serverId, NOTIFICATION_RULES_CAPABILITY),
@@ -1764,6 +1769,20 @@ export function createHostRequestActions({
         "POST",
         DASHBOARD_ROUTES.actions,
         decodeDashboardSnapshot,
+        decodeTeamProtocolV2Json(action),
+        serverId,
+      );
+    },
+    loadChiefOfStaff: async (serverId) => {
+      requireCapability(capabilities, serverId, CHIEF_OF_STAFF_CAPABILITY, "mobile.server.chiefOfStaff.unsupported");
+      return request("POST", CHIEF_OF_STAFF_ROUTES.read, decodeChiefOfStaffSnapshot, {}, serverId);
+    },
+    changeChiefOfStaff: async (action, serverId) => {
+      requireCapability(capabilities, serverId, CHIEF_OF_STAFF_CAPABILITY, "mobile.server.chiefOfStaff.unsupported");
+      return request(
+        "POST",
+        CHIEF_OF_STAFF_ROUTES.actions,
+        decodeChiefOfStaffSnapshot,
         decodeTeamProtocolV2Json(action),
         serverId,
       );

@@ -242,6 +242,7 @@ import type { AgentService } from "../../backend/agent-service";
 import { runCauseEffect } from "../../backend/effect-boundary";
 import { canConfineProcesses } from "../../backend/process-confinement";
 import type { SidebarLayoutStore } from "../../backend/sidebar-layout-store";
+import type { ChiefOfStaffService } from "../chief-of-staff-service";
 import type { DashboardPagesService } from "../dashboard-pages-service";
 import type { DashboardService } from "../dashboard-service";
 import type { NotificationChat } from "../desktop-notifications";
@@ -387,6 +388,7 @@ export interface AgentIpcDependencies {
   libraryFolders: Pick<LibraryFoldersService, "removeAgent">;
   dashboard: Pick<DashboardService, "removeAgent">;
   dashboardPages: Pick<DashboardPagesService, "removeAgent">;
+  chiefOfStaff: Pick<ChiefOfStaffService, "removeAgent">;
   sidebarPins: SidebarPinStore;
   host: HostService;
   remoteServers: RemoteServerManager;
@@ -405,6 +407,7 @@ export function agentIpcHandlers({
   libraryFolders,
   dashboard,
   dashboardPages,
+  chiefOfStaff,
   sidebarPins,
   host,
   remoteServers,
@@ -1229,6 +1232,7 @@ export function agentIpcHandlers({
           await runCauseEffect(libraryFolders.removeAgent(agentId));
           await runCauseEffect(dashboard.removeAgent(agentId));
           await runCauseEffect(dashboardPages.removeAgent(agentId));
+          await runCauseEffect(chiefOfStaff.removeAgent(agentId));
         },
         remote: async (agentId, serverId) => {
           await runCauseEffect(

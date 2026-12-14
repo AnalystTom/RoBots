@@ -47,6 +47,7 @@ import { parseSidebarLayoutAction } from "../ipc/agent-inputs";
 import type { ModelVisibility } from "../model-visibility";
 import type {
   TeamApiAgents,
+  TeamApiChiefOfStaff,
   TeamApiDashboard,
   TeamApiDashboardPages,
   TeamApiLibraryFolders,
@@ -85,6 +86,7 @@ export interface AgentRouteDependencies {
   libraryFolders?: Pick<TeamApiLibraryFolders, "removeAgent"> | undefined;
   dashboard?: Pick<TeamApiDashboard, "removeAgent"> | undefined;
   dashboardPages?: Pick<TeamApiDashboardPages, "removeAgent"> | undefined;
+  chiefOfStaff?: Pick<TeamApiChiefOfStaff, "removeAgent"> | undefined;
   duplicateAgent: (agentId: string, operationId: string) => Effect.Effect<DuplicateAgentResult, AgentDuplicationFailed>;
   visibleModels?: Pick<ModelVisibility, "picker">;
   hiddenAgentIds: ReadonlySet<string>;
@@ -110,6 +112,7 @@ export async function routeAgents(
     libraryFolders,
     dashboard,
     dashboardPages,
+    chiefOfStaff,
     duplicateAgent,
     visibleModels,
     hiddenAgentIds,
@@ -317,6 +320,7 @@ export async function routeAgents(
       if (libraryFolders) await runCauseEffect(libraryFolders.removeAgent(agentId));
       if (dashboard) await runCauseEffect(dashboard.removeAgent(agentId));
       if (dashboardPages) await runCauseEffect(dashboardPages.removeAgent(agentId));
+      if (chiefOfStaff) await runCauseEffect(chiefOfStaff.removeAgent(agentId));
       return empty(204);
     }
     if (action === "avatar") {

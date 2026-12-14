@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.89.1",
+    "date": "2026-12-14",
+    "notices": ["Update your joined server to 0.89.1 to use Chief of Staff on that server."],
+    "groups": [
+      {
+        "type": "added",
+        "items": [
+          "Chief of Staff checks in across your reporting agents and gathers opportunities, decisions, risks, and questions in one place. Every item names the agent it came from, with actions to Work on it, open that agent, rate it Useful or Not useful, or mark it Done.",
+          "Choose which agents report to Chief of Staff and which reach you directly, pick an orchestrator agent, and set an automatic check-in schedule on desktop, web, joined servers, and mobile."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.89.0",
     "date": "2026-12-13",
     "notices": ["Update your joined server to 0.89.0 to use the new server features."],

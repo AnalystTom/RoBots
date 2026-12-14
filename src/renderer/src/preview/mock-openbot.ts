@@ -88,6 +88,7 @@ import {
   CHANNEL_FOLDER_LIMIT,
   type ChannelFolderChange,
   type ChannelFolderList,
+  type ChiefOfStaffSnapshot,
   type ClaudeUserSetupSetting,
   type ClientAgentModelOption,
   type ClientAgentSummary,
@@ -276,6 +277,7 @@ import { createMockBilling, previewBillingServers } from "./mock-billing";
 import { createMockBitwardenConnector } from "./mock-bitwarden-connector";
 import { createMockBrowser, type MockBrowserOptions } from "./mock-browser";
 import { createMockChannels, type MockChannelSeed } from "./mock-channels";
+import { createMockChiefOfStaff, MOCK_CHIEF_OF_STAFF } from "./mock-chief-of-staff";
 import { createMockCredits } from "./mock-credits";
 import { type MockCrmSeed, mockCrm } from "./mock-crm";
 import { createMockDashboard, MOCK_DASHBOARD } from "./mock-dashboard";
@@ -347,6 +349,7 @@ export interface MockOpenBotOptions
   crm?: MockCrmSeed;
   email?: MockEmailSeed;
   dashboard?: DashboardSnapshot;
+  chiefOfStaff?: ChiefOfStaffSnapshot;
   dashboardPages?: DashboardPageView[];
   customProviders?: CustomProviderSummary[];
   conversationReads?: Record<string, ConversationReadState>;
@@ -4129,6 +4132,9 @@ export function createMockOpenBot(options: MockOpenBotOptions = {}): MockOpenBot
       ...createMockStorage(() => emitAgentEvent({ type: "library-folders-changed" })),
       ...createMockDashboard(options.dashboard ?? MOCK_DASHBOARD, (cards) =>
         emitAgentEvent({ type: "dashboard-changed", cards }),
+      ),
+      ...createMockChiefOfStaff(options.chiefOfStaff ?? MOCK_CHIEF_OF_STAFF, (needsYou) =>
+        emitAgentEvent({ type: "chief-of-staff-changed", needsYou }),
       ),
       ...dashboardPagesStorage,
     },

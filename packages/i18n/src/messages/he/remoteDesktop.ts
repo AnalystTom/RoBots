@@ -25,7 +25,6 @@ export const messages = {
   "remoteDesktop.setup.check.service": "שירות Sunshine",
   "remoteDesktop.setup.check.displays": "זמינות מסכים",
   "remoteDesktop.setup.check.guiSession": "סשן משתמש ב-macOS",
-  "remoteDesktop.setup.check.x11Session": "הפעלת שולחן עבודה X11",
   "remoteDesktop.setup.state.notChecked": "לא נבדק",
   "remoteDesktop.setup.state.checking": "בודק…",
   "remoteDesktop.setup.state.allowed": "מותר",
@@ -81,4 +80,5 @@ export const messages = {
   "remoteDesktop.host.trayTooltip": "RoBots: שליטה מרחוק פעילה",
   "remoteDesktop.host.trayControlledBy": "{name} שולט במחשב הזה",
   "remoteDesktop.host.stopAll": "הפסקת כל השליטה מרחוק",
+  "remoteDesktop.setup.check.x11Session": "הפעלת שולחן עבודה X11",
 } as const satisfies PartialTranslation<typeof source>;

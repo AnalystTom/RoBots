@@ -120,6 +120,19 @@ export const messages = {
   "server.local.deleteConfirmTitle": "{name} wissen?",
   "server.local.deleteConfirmDescription":
     "RoBots stopt de server en verplaatst de agents, chats en bestanden ervan naar de prullenbak.",
+  "server.local.deleteDefaultDescription":
+    "RoBots start opnieuw op. Na 30 dagen verplaatst RoBots de database, chats en agentmappen naar de prullenbak van het systeem. Gedeelde bestanden, downloads en andere servers blijven staan.",
+  "server.local.pairingHost": "Mobile Connect gebruikt {name}.",
+  "server.local.pairingUnavailable":
+    "Selecteer een eigen server om een telefoon te koppelen of meld je aan op je telefoon.",
+  "server.local.deletedDefault": "Verwijderde lokale server",
+  "server.local.retention": "Je kunt deze server tot 30 dagen na verwijdering herstellen.",
+  "server.local.restore": "Server herstellen",
+  "server.local.restoreDescription":
+    "RoBots herstelt de lokale bestanden en start opnieuw op. Mogelijk moet je leden opnieuw uitnodigen.",
+  "server.local.discard": "Naar prullenbak",
+  "server.local.discardDescription":
+    "RoBots verplaatst de bestanden nu naar de prullenbak van het systeem. Je kunt deze server daarna niet meer herstellen in RoBots.",
   "server.local.deleting": "Server wissen…",
   "server.local.deletedTitle": "{name} gewist",
   "server.install.title": "Nieuwe server op een andere computer",
@@ -838,6 +851,17 @@ export const messages = {
     "Natuurlijk: agents sturen korte updates terwijl ze werken, en de chat toont ze. Klassiek: agents antwoorden één keer, als ze klaar zijn.",
   "server.settings.responseStyleNatural": "Natuurlijk",
   "server.settings.responseStyleClassic": "Klassiek",
+  "server.settings.customBehavior": "Eigen gedrag",
+  "server.settings.customBehaviorDescription":
+    "Vertel elke agent over jezelf en hoe die zich moet gedragen. Agents gebruiken deze teksten ook in de chats van elk lid van deze server.",
+  "server.settings.aboutUser": "Over mij",
+  "server.settings.aboutUserResize": "Grootte van Over mij wijzigen",
+  "server.settings.aboutUserPlaceholder": "Je naam, je werk en wat de agents over je moeten weten.",
+  "server.settings.sharedRules": "Regels voor elke agent",
+  "server.settings.sharedRulesResize": "Grootte van de regels wijzigen",
+  "server.settings.sharedRulesPlaceholder":
+    "Bijvoorbeeld: schrijf in Brits Engels. Vraag het voordat je een e-mail verstuurt.",
+  "server.settings.sharedInstructionsLoadFailed": "Kan Over mij en de regels niet laden.",
   "server.settings.personalityLoadFailed": "Kan de persoonlijkheid van de server niet laden.",
   "server.ownerTransfer.title": "Eigendom",
   "server.ownerTransfer.ownerTitle": "Je bent eigenaar van deze server",

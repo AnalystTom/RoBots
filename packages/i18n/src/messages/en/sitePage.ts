@@ -6,18 +6,6 @@ export const messages = defineMessages("sitePage", {
     "Check your connection and reload the page. If it still does not load, go back to the home page.",
   "sitePage.error.reload": "Reload page",
   "sitePage.error.home": "Back to home",
-  "sitePage.diagnostics.title": "Optional website diagnostics",
-  "sitePage.diagnostics.description":
-    "If you accept, PostHog receives browser error categories and page speed measurements. You can change your choice in the privacy policy.",
-  "sitePage.diagnostics.privacy": "Privacy policy",
-  "sitePage.diagnostics.privacyBrowser":
-    "If you accept optional website diagnostics, PostHog processes browser error categories, public page groups, load measurements and a temporary random identifier. Your browser connects to PostHog, which receives its IP address. We disable IP-based location in these events. We do not send form values, account details, raw error text, URL queries or recordings. Your browser keeps your choice on this device. Change it below at any time. Declining does not change existing website analytics.",
-  "sitePage.diagnostics.privacyServer":
-    "We can send operational alerts to a private alert hub and to our operations chat in Telegram. These alerts include site availability, error categories, signup and payment outcomes, and successful payment amounts and currencies. They do not include names, email addresses, card details, tokens or URL queries.",
-  "sitePage.diagnostics.accept": "Accept diagnostics",
-  "sitePage.diagnostics.decline": "Decline diagnostics",
-  "sitePage.diagnostics.enabled": "Website diagnostics are on in this browser.",
-  "sitePage.diagnostics.disabled": "Website diagnostics are off in this browser.",
   "sitePage.join.title": "Join a RoBots server",
   "sitePage.join.description": "Open a private server invitation in RoBots.",
   "sitePage.join.eyebrow": "Private invitation",
@@ -117,6 +105,11 @@ export const messages = defineMessages("sitePage", {
   "sitePage.report.sentTitle": "Report sent",
   "sitePage.report.sentBody": "Thanks. We received your report.",
   "sitePage.report.home": "Go to the home page",
+  "sitePage.artifact.unavailablePageTitle": "Artifact not available — RoBots",
+  "sitePage.artifact.unavailableTitle": "This artifact is not available",
+  "sitePage.artifact.goneBody": "The owner deleted it, it expired, or RoBots blocked it.",
+  "sitePage.artifact.missingBody": "The link is not correct. Ask the owner for a new link.",
+  "sitePage.artifact.home": "Go to the home page",
   "sitePage.credits.title": "RoBots credit costs",
   "sitePage.credits.description": "How many credits each image, video, avatar, edit and audio model uses in RoBots.",
   "sitePage.credits.heading": "What credits buy",
@@ -472,6 +465,7 @@ export const messages = defineMessages("sitePage", {
   "sitePage.referral.prices.all": "All plans and features",
   "sitePage.site.download": "Download",
   "sitePage.site.app": "App",
+  "sitePage.site.github": "RoBots on GitHub",
   "sitePage.site.primaryNavigation": "Primary navigation",
   "sitePage.site.siteMenu": "Site menu",
   "sitePage.site.openMenu": "Open menu",
@@ -540,4 +534,16 @@ export const messages = defineMessages("sitePage", {
   "sitePage.site.footer.available": "Available for macOS, Windows, Linux, iOS and Android",
   "sitePage.site.footer.made": "Made with {love} in Poland",
   "sitePage.site.footer.love": "love",
+  "sitePage.diagnostics.title": "Optional website diagnostics",
+  "sitePage.diagnostics.description":
+    "If you accept, PostHog receives browser error categories and page speed measurements. You can change your choice in the privacy policy.",
+  "sitePage.diagnostics.privacy": "Privacy policy",
+  "sitePage.diagnostics.privacyBrowser":
+    "If you accept optional website diagnostics, PostHog processes browser error categories, public page groups, load measurements and a temporary random identifier. Your browser connects to PostHog, which receives its IP address. We disable IP-based location in these events. We do not send form values, account details, raw error text, URL queries or recordings. Your browser keeps your choice on this device. Change it below at any time. Declining does not change existing website analytics.",
+  "sitePage.diagnostics.privacyServer":
+    "We can send operational alerts to a private alert hub and to our operations chat in Telegram. These alerts include site availability, error categories, signup and payment outcomes, and successful payment amounts and currencies. They do not include names, email addresses, card details, tokens or URL queries.",
+  "sitePage.diagnostics.accept": "Accept diagnostics",
+  "sitePage.diagnostics.decline": "Decline diagnostics",
+  "sitePage.diagnostics.enabled": "Website diagnostics are on in this browser.",
+  "sitePage.diagnostics.disabled": "Website diagnostics are off in this browser.",
 });

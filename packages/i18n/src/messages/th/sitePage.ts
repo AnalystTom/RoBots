@@ -6,18 +6,6 @@ export const messages = {
   "sitePage.error.body": "ตรวจสอบการเชื่อมต่อแล้วโหลดหน้าใหม่ หากยังโหลดไม่ได้ ให้กลับไปที่หน้าแรก",
   "sitePage.error.reload": "โหลดหน้าใหม่",
   "sitePage.error.home": "กลับไปหน้าแรก",
-  "sitePage.diagnostics.title": "การวินิจฉัยเว็บไซต์ (ไม่บังคับ)",
-  "sitePage.diagnostics.description":
-    "หากคุณยอมรับ PostHog จะได้รับหมวดหมู่ข้อผิดพลาดของเบราว์เซอร์และค่าวัดความเร็วของหน้า คุณเปลี่ยนตัวเลือกได้ในนโยบายความเป็นส่วนตัว",
-  "sitePage.diagnostics.privacy": "นโยบายความเป็นส่วนตัว",
-  "sitePage.diagnostics.privacyBrowser":
-    "หากคุณยอมรับการวินิจฉัยเว็บไซต์ (ไม่บังคับ) PostHog จะประมวลผลหมวดหมู่ข้อผิดพลาดของเบราว์เซอร์ กลุ่มหน้าสาธารณะ ค่าวัดการโหลด และตัวระบุแบบสุ่มชั่วคราว เบราว์เซอร์ของคุณเชื่อมต่อกับ PostHog ซึ่งจะได้รับที่อยู่ IP ของเบราว์เซอร์ เราปิดการระบุตำแหน่งจาก IP ในเหตุการณ์เหล่านี้ เราไม่ส่งค่าในแบบฟอร์ม รายละเอียดบัญชี ข้อความข้อผิดพลาดดิบ คิวรีใน URL หรือการบันทึก เบราว์เซอร์ของคุณเก็บตัวเลือกไว้ในอุปกรณ์นี้ คุณเปลี่ยนได้ทุกเมื่อด้านล่าง การปฏิเสธไม่เปลี่ยนการวิเคราะห์เว็บไซต์ที่มีอยู่",
-  "sitePage.diagnostics.privacyServer":
-    "เราอาจส่งการแจ้งเตือนการปฏิบัติงานไปยังศูนย์รวมการแจ้งเตือนส่วนตัวและแชทฝ่ายปฏิบัติการของเราใน Telegram การแจ้งเตือนเหล่านี้มีสถานะการใช้งานของเว็บไซต์ หมวดหมู่ข้อผิดพลาด ผลการสมัครและการชำระเงิน และจำนวนเงินกับสกุลเงินของการชำระเงินที่สำเร็จ โดยไม่มีชื่อ ที่อยู่อีเมล รายละเอียดบัตร โทเค็น หรือคิวรีใน URL",
-  "sitePage.diagnostics.accept": "ยอมรับการวินิจฉัย",
-  "sitePage.diagnostics.decline": "ปฏิเสธการวินิจฉัย",
-  "sitePage.diagnostics.enabled": "เปิดการวินิจฉัยเว็บไซต์ในเบราว์เซอร์นี้แล้ว",
-  "sitePage.diagnostics.disabled": "ปิดการวินิจฉัยเว็บไซต์ในเบราว์เซอร์นี้แล้ว",
   "sitePage.join.title": "เข้าร่วมเซิร์ฟเวอร์ RoBots",
   "sitePage.join.description": "เปิดคำเชิญเข้าเซิร์ฟเวอร์ส่วนตัวใน RoBots",
   "sitePage.join.eyebrow": "คำเชิญส่วนตัว",
@@ -113,6 +101,11 @@ export const messages = {
   "sitePage.report.sentTitle": "ส่งรายงานแล้ว",
   "sitePage.report.sentBody": "ขอบคุณ เราได้รับรายงานของคุณแล้ว",
   "sitePage.report.home": "ไปที่หน้าแรก",
+  "sitePage.artifact.unavailablePageTitle": "ผลงานไม่พร้อมใช้งาน — RoBots",
+  "sitePage.artifact.unavailableTitle": "ผลงานนี้ไม่พร้อมใช้งาน",
+  "sitePage.artifact.goneBody": "เจ้าของลบแล้ว หมดอายุแล้ว หรือ RoBots บล็อกไว้",
+  "sitePage.artifact.missingBody": "ลิงก์ไม่ถูกต้อง ขอลิงก์ใหม่จากเจ้าของ",
+  "sitePage.artifact.home": "ไปที่หน้าแรก",
   "sitePage.credits.title": "ค่าเครดิตของ RoBots",
   "sitePage.credits.description": "จำนวนเครดิตที่โมเดลภาพ วิดีโอ อวตาร การแก้ไข และเสียงแต่ละตัวใช้ใน RoBots",
   "sitePage.credits.heading": "เครดิตใช้ทำอะไรได้บ้าง",
@@ -457,6 +450,7 @@ export const messages = {
   "sitePage.referral.prices.all": "แพ็กเกจและฟีเจอร์ทั้งหมด",
   "sitePage.site.download": "ดาวน์โหลด",
   "sitePage.site.app": "แอป",
+  "sitePage.site.github": "RoBots บน GitHub",
   "sitePage.site.primaryNavigation": "การนำทางหลัก",
   "sitePage.site.siteMenu": "เมนูเว็บไซต์",
   "sitePage.site.openMenu": "เปิดเมนู",
@@ -525,4 +519,16 @@ export const messages = {
   "sitePage.site.footer.available": "ใช้งานได้บน macOS, Windows, Linux, iOS และ Android",
   "sitePage.site.footer.made": "สร้างด้วย {love} ในโปแลนด์",
   "sitePage.site.footer.love": "ความรัก",
+  "sitePage.diagnostics.title": "การวินิจฉัยเว็บไซต์ (ไม่บังคับ)",
+  "sitePage.diagnostics.description":
+    "หากคุณยอมรับ PostHog จะได้รับหมวดหมู่ข้อผิดพลาดของเบราว์เซอร์และค่าวัดความเร็วของหน้า คุณเปลี่ยนตัวเลือกได้ในนโยบายความเป็นส่วนตัว",
+  "sitePage.diagnostics.privacy": "นโยบายความเป็นส่วนตัว",
+  "sitePage.diagnostics.privacyBrowser":
+    "หากคุณยอมรับการวินิจฉัยเว็บไซต์ (ไม่บังคับ) PostHog จะประมวลผลหมวดหมู่ข้อผิดพลาดของเบราว์เซอร์ กลุ่มหน้าสาธารณะ ค่าวัดการโหลด และตัวระบุแบบสุ่มชั่วคราว เบราว์เซอร์ของคุณเชื่อมต่อกับ PostHog ซึ่งจะได้รับที่อยู่ IP ของเบราว์เซอร์ เราปิดการระบุตำแหน่งจาก IP ในเหตุการณ์เหล่านี้ เราไม่ส่งค่าในแบบฟอร์ม รายละเอียดบัญชี ข้อความข้อผิดพลาดดิบ คิวรีใน URL หรือการบันทึก เบราว์เซอร์ของคุณเก็บตัวเลือกไว้ในอุปกรณ์นี้ คุณเปลี่ยนได้ทุกเมื่อด้านล่าง การปฏิเสธไม่เปลี่ยนการวิเคราะห์เว็บไซต์ที่มีอยู่",
+  "sitePage.diagnostics.privacyServer":
+    "เราอาจส่งการแจ้งเตือนการปฏิบัติงานไปยังศูนย์รวมการแจ้งเตือนส่วนตัวและแชทฝ่ายปฏิบัติการของเราใน Telegram การแจ้งเตือนเหล่านี้มีสถานะการใช้งานของเว็บไซต์ หมวดหมู่ข้อผิดพลาด ผลการสมัครและการชำระเงิน และจำนวนเงินกับสกุลเงินของการชำระเงินที่สำเร็จ โดยไม่มีชื่อ ที่อยู่อีเมล รายละเอียดบัตร โทเค็น หรือคิวรีใน URL",
+  "sitePage.diagnostics.accept": "ยอมรับการวินิจฉัย",
+  "sitePage.diagnostics.decline": "ปฏิเสธการวินิจฉัย",
+  "sitePage.diagnostics.enabled": "เปิดการวินิจฉัยเว็บไซต์ในเบราว์เซอร์นี้แล้ว",
+  "sitePage.diagnostics.disabled": "ปิดการวินิจฉัยเว็บไซต์ในเบราว์เซอร์นี้แล้ว",
 } as const satisfies PartialTranslation<typeof source>;

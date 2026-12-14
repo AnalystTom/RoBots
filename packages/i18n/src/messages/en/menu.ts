@@ -21,6 +21,7 @@ export const messages = defineMessages("menu", {
     "If you quit RoBots, the agents stop. Keep it running to let them finish. To show the window again, open RoBots.",
   "menu.closeKeepRunning": "Keep Running",
   "menu.trayOpen": "Open RoBots",
+  "menu.trayToggle": "Toggle RoBots",
   "menu.trayQuit": "Quit RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "Computer Use",

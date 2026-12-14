@@ -2,8 +2,8 @@ import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/window";
 
 export const messages = {
-  "window.localHostTitle": "RoBots Yerel Ana Makine",
-  "window.localClientTitle": "RoBots Yerel İstemci",
+  "window.localHostTitle": "RoBots Ana Makinesi (Yerel)",
+  "window.localClientTitle": "RoBots İstemcisi (Yerel)",
   "window.computerUsePermissionTitle": "Bilgisayar Kullanımını aç",
   "window.rendererStoppedTitle": "RoBots çalışmayı durdurdu",
   "window.rendererStoppedBody":

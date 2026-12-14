@@ -26,6 +26,7 @@ export const messages = {
     "יציאה מ-RoBots עוצרת את הסוכנים. אפשר להשאיר אותו פועל כדי שיסיימו. כדי להציג שוב את החלון, יש לפתוח את RoBots.",
   "menu.closeKeepRunning": "להמשיך לפעול",
   "menu.trayOpen": "פתיחת RoBots",
+  "menu.trayToggle": "הצגה או הסתרה של RoBots",
   "menu.trayQuit": "יציאה מ-RoBots",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "שליטה במחשב",

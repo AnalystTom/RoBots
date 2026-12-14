@@ -174,8 +174,11 @@ export function InstallOpenBotVPS() {
       <h2>3. Open the server in RoBots</h2>
 
       <p>
-        Open the RoBots desktop app or <Link to="/app">RoBots in your browser</Link> and sign in to the same account.
-        Find <strong>RoBots VPS</strong> in the server list and select it.
+        Open the RoBots desktop app or{" "}
+        <Link to="/app" reloadDocument>
+          RoBots in your browser
+        </Link>{" "}
+        and sign in to the same account. Find <strong>RoBots VPS</strong> in the server list and select it.
       </p>
 
       <p>

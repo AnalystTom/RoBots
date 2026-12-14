@@ -2,48 +2,52 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/status/messaging";
 
 export const messages = {
-  "status.messaging.working": "Ci sto lavorando…",
+  "status.messaging.working": "Me ne sto occupando…",
   "status.messaging.queued": "In attesa che finisca una richiesta precedente. La risposta arriva qui.",
-  "status.messaging.busy": "Ci sono troppe richieste in attesa. Riprova più tardi.",
-  "status.messaging.failed":
-    "RoBots non è riuscito a completare questa richiesta. I dettagli sono sull'host di RoBots.",
-  "status.messaging.noAnswer": "RoBots ha finito senza una risposta scritta.",
-  "status.messaging.noAgent": "Nessun agente può ancora rispondere qui. Aggiungi lo Slack Orchestrator in RoBots.",
-  "status.messaging.delegated": "Un collega ci sta lavorando. La risposta arriva qui.",
+  "status.messaging.busy": "Ci sono troppe richieste in coda. Riprova più tardi.",
+  "status.messaging.requestRefused":
+    "Un messaggio di {name} non ha raggiunto l'agente perché c'erano troppe richieste in attesa. Invialo di nuovo quando l'agente è libero.",
+  "status.messaging.failed": "RoBots non è riuscito a completare questa richiesta. I dettagli sono sull’host RoBots.",
+  "status.messaging.stalled":
+    "L’agente non ha mostrato progressi per molto tempo, quindi RoBots ha terminato questa richiesta. Invia di nuovo il messaggio.",
+  "status.messaging.noAnswer": "RoBots ha terminato senza una risposta scritta.",
+  "status.messaging.noAgent":
+    "Qui non c’è ancora nessun agente in grado di rispondere. Aggiungi lo Slack Orchestrator da RoBots.",
+  "status.messaging.delegated": "Un membro del team ci sta lavorando. La risposta arriva qui.",
   "status.messaging.delegatedBehindOtherWork":
     "Un collega inizierà appena finisce il lavoro in corso. La risposta arriva qui.",
   "status.messaging.delegatedTo": "Il collega {agent} ci sta lavorando. La risposta arriva qui.",
   "status.messaging.delegatedToBusy":
     "Il collega {agent} inizierà appena finisce il lavoro in corso. La risposta arriva qui.",
-  "status.messaging.stopped": "Interrotto.",
-  "status.messaging.stop": "Interrompi",
-  "status.messaging.approvalTitle": "RoBots chiede l'approvazione per continuare.",
+  "status.messaging.stopped": "Fermato.",
+  "status.messaging.stop": "Ferma",
+  "status.messaging.approvalTitle": "RoBots chiede l’approvazione per continuare.",
   "status.messaging.approvalTitleTeammate": "Il collega {agent} chiede l'approvazione per continuare.",
-  "status.messaging.approvalCommand": "Eseguire un comando",
-  "status.messaging.approvalFileChange": "Modificare dei file",
-  "status.messaging.approvalPermissions": "Ottenere altri permessi",
-  "status.messaging.approve": "Approva",
-  "status.messaging.deny": "Rifiuta",
-  "status.messaging.approvedBy": "Approvato da {user}.",
-  "status.messaging.deniedBy": "Rifiutato da {user}.",
-  "status.messaging.answeredOnHost": "Risposta data sull'host di RoBots.",
-  "status.messaging.requestInactive": "Questa richiesta non è più attiva.",
-  "status.messaging.onlyRequester": "Solo {user} può farlo. Può rispondere anche l'host di RoBots.",
-  "status.messaging.hostOnly": "Solo l'host di RoBots può rispondere a questa richiesta.",
-  "status.messaging.filesSkipped": "Alcuni file non sono stati inviati: {names}.",
+  "status.messaging.approvalCommand": "Esegui un comando",
+  "status.messaging.approvalFileChange": "Modificare file",
+  "status.messaging.approvalPermissions": "Ottieni più permessi",
+  "status.messaging.approve": "Consenti",
+  "status.messaging.deny": "Nega",
+  "status.messaging.approvedBy": "Approvata da {user}.",
+  "status.messaging.deniedBy": "Negata da {user}.",
+  "status.messaging.answeredOnHost": "Risposto sull’host RoBots.",
+  "status.messaging.requestInactive": "Questa richiesta non è più valida.",
+  "status.messaging.onlyRequester": "Solo {user} può farlo. Può rispondere anche l’host RoBots.",
+  "status.messaging.hostOnly": "Solo l’host RoBots può rispondere a questa richiesta.",
+  "status.messaging.filesSkipped": "Non sono stati inviati alcuni file: {names}.",
   "status.messaging.orchestratorName": "Slack Orchestrator",
-  "status.messaging.orchestratorTitle": "Risponde su Slack e consulta il team",
+  "status.messaging.orchestratorTitle": "Risponde in Slack e interpella il team",
   "status.messaging.discordNoAgent":
-    "Nessun agente può ancora rispondere qui. Aggiungi il Discord Orchestrator in RoBots.",
+    "Qui non c’è ancora nessun agente in grado di rispondere. Aggiungi il Discord Orchestrator da RoBots.",
   "status.messaging.discordOrchestratorName": "Discord Orchestrator",
-  "status.messaging.discordOrchestratorTitle": "Risponde su Discord e consulta il team",
+  "status.messaging.discordOrchestratorTitle": "Risponde in Discord e interpella il team",
   "status.messaging.integrationsSection": "Integrazioni",
-  "status.messaging.signInReceived": "RoBots ha ricevuto l'installazione di Slack. Puoi chiudere questa scheda.",
-  "status.messaging.signInUnknown": "RoBots non ha avviato questa installazione di Slack. Riavviala in RoBots.",
+  "status.messaging.signInReceived": "RoBots ha ricevuto l’installazione di Slack. Puoi chiudere questa scheda.",
+  "status.messaging.signInUnknown": "RoBots non ha avviato questa installazione di Slack. Avviala di nuovo in RoBots.",
   "status.messaging.telegramNoAgent":
-    "Nessun agente può ancora rispondere qui. In RoBots, apri Marketplace > App > Telegram e fai clic su Aggiungi agente.",
+    "Qui non c’è ancora nessun agente in grado di rispondere. In RoBots vai su Marketplace > App > Telegram e premi Aggiungi agente.",
   "status.messaging.telegramLinked":
-    "RoBots è collegato a questa chat. Menziona {bot} o rispondi a un messaggio di RoBots per interpellare gli agenti.",
+    "RoBots è collegato a questa chat. Per interpellare gli agenti, menziona {bot} oppure rispondi a un messaggio di RoBots.",
   "status.messaging.telegramNotLinked":
     "RoBots non è collegato a questa chat. Per collegarlo, apri l’app RoBots, vai su Marketplace → App → Telegram e seleziona «Aggiungi a un gruppo» o «Apri una chat diretta».",
   "status.messaging.telegramLinkTaken":
@@ -57,7 +61,7 @@ export const messages = {
   "status.messaging.telegramLinkRefusedGroup":
     "RoBots non è riuscito a collegare questo gruppo. Cause possibili: il link è scaduto, il server RoBots ha il numero massimo di chat oppure un altro account RoBots è collegato a questo gruppo. In RoBots, vai su Marketplace → App → Telegram e seleziona di nuovo «Aggiungi a un gruppo».",
   "status.messaging.telegramOrchestratorName": "Telegram Orchestrator",
-  "status.messaging.telegramOrchestratorTitle": "Risponde su Telegram e consulta il team",
+  "status.messaging.telegramOrchestratorTitle": "Risponde in Telegram e interpella il team",
   "status.messaging.whatsappNoAgent":
     "Nessun agente può ancora rispondere qui. Aggiungi il WhatsApp Orchestrator in RoBots.",
   "status.messaging.whatsappApprovalMenu": "Rispondi 1 per approvare o 2 per rifiutare.",

@@ -27,7 +27,6 @@ export const messages = {
   "remoteDesktop.setup.check.service": "Sunshine-Dienst",
   "remoteDesktop.setup.check.displays": "Bildschirmverfügbarkeit",
   "remoteDesktop.setup.check.guiSession": "macOS-Benutzersitzung",
-  "remoteDesktop.setup.check.x11Session": "X11-Desktopsitzung",
   "remoteDesktop.setup.state.notChecked": "Nicht geprüft",
   "remoteDesktop.setup.state.checking": "Wird geprüft…",
   "remoteDesktop.setup.state.allowed": "Erlaubt",
@@ -86,4 +85,5 @@ export const messages = {
   "remoteDesktop.host.trayTooltip": "RoBots: Fernsteuerung aktiv",
   "remoteDesktop.host.trayControlledBy": "{name} steuert diesen Computer",
   "remoteDesktop.host.stopAll": "Alle Fernsteuerungen beenden",
+  "remoteDesktop.setup.check.x11Session": "X11-Desktopsitzung",
 } as const satisfies PartialTranslation<typeof source>;

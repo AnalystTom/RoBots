@@ -25,7 +25,6 @@ export const messages = {
   "remoteDesktop.setup.check.service": "خدمة Sunshine",
   "remoteDesktop.setup.check.displays": "توفر الشاشات",
   "remoteDesktop.setup.check.guiSession": "جلسة مستخدم macOS",
-  "remoteDesktop.setup.check.x11Session": "جلسة سطح مكتب X11",
   "remoteDesktop.setup.state.notChecked": "لم يُتحقق",
   "remoteDesktop.setup.state.checking": "جارٍ التحقق…",
   "remoteDesktop.setup.state.allowed": "مسموح",
@@ -83,4 +82,5 @@ export const messages = {
   "remoteDesktop.host.trayTooltip": "RoBots: التحكم عن بُعد قيد التشغيل",
   "remoteDesktop.host.trayControlledBy": "{name} يتحكم في هذا الحاسوب",
   "remoteDesktop.host.stopAll": "إيقاف كل التحكم عن بُعد",
+  "remoteDesktop.setup.check.x11Session": "جلسة سطح مكتب X11",
 } as const satisfies PartialTranslation<typeof source>;

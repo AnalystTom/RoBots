@@ -22,6 +22,7 @@ export const messages = {
     "Wenn du RoBots beendest, stoppen die Agenten. Lass RoBots laufen, damit sie fertig werden. Öffne RoBots, um das Fenster wieder zu zeigen.",
   "menu.closeKeepRunning": "Weiterlaufen",
   "menu.trayOpen": "RoBots öffnen",
+  "menu.trayToggle": "RoBots ein- oder ausblenden",
   "menu.trayQuit": "RoBots beenden",
   "menu.trayTooltip": "RoBots",
   "menu.trayComputerUse": "Computersteuerung",

@@ -1,4 +1,3 @@
-import { agentSetupPurposes } from "../../agent-purpose-catalogs";
 import type { PartialTranslation } from "../../message";
 import type { messages as source } from "../en/agent";
 
@@ -27,25 +26,46 @@ export const messages = {
   "agent.setup.suggestion.label": "{name}. {description}",
   "agent.setup.suggestion.inboxHelper.name": "Postfach-Helfer",
   "agent.setup.suggestion.inboxHelper.description": "Entwirft Antworten und vergisst keine Follow-ups.",
-  "agent.setup.suggestion.inboxHelper.purpose": agentSetupPurposes.de.inboxHelper,
+  "agent.setup.suggestion.inboxHelper.purpose":
+    "Klare E-Mail-Antworten in meinem Stil entwerfen, lange Verläufe zusammenfassen und Follow-ups im Blick behalten.",
   "agent.setup.suggestion.tripPlanner.name": "Reiseplaner",
   "agent.setup.suggestion.tripPlanner.description": "Vergleicht Optionen und erstellt praktische Reisepläne.",
-  "agent.setup.suggestion.tripPlanner.purpose": agentSetupPurposes.de.tripPlanner,
+  "agent.setup.suggestion.tripPlanner.purpose":
+    "Reiseoptionen vergleichen und aus meinen groben Ideen praktische Reisepläne für jeden Tag machen.",
   "agent.setup.suggestion.personalOrganizer.name": "Alltagsplaner",
   "agent.setup.suggestion.personalOrganizer.description":
     "Macht aus Notizen, Besorgungen und Aufgaben einen einfachen Plan.",
-  "agent.setup.suggestion.personalOrganizer.purpose": agentSetupPurposes.de.personalOrganizer,
+  "agent.setup.suggestion.personalOrganizer.purpose":
+    "Meine Notizen, Besorgungen und losen Aufgaben in klare Prioritäten und einfache nächste Schritte ordnen.",
   "agent.setup.suggestion.shoppingScout.name": "Einkaufsberater",
   "agent.setup.suggestion.shoppingScout.description": "Vergleicht Produkte, Preise und Bewertungen vor dem Kauf.",
-  "agent.setup.suggestion.shoppingScout.purpose": agentSetupPurposes.de.shoppingScout,
+  "agent.setup.suggestion.shoppingScout.purpose":
+    "Produkte, Preise und Bewertungen vergleichen, damit ich mit weniger Recherche gute Kaufentscheidungen treffe.",
   "agent.setup.suggestion.writingPartner.name": "Schreibpartner",
   "agent.setup.suggestion.writingPartner.description": "Entwirft Nachrichten und Dokumente in natürlichem Ton.",
-  "agent.setup.suggestion.writingPartner.purpose": agentSetupPurposes.de.writingPartner,
+  "agent.setup.suggestion.writingPartner.purpose":
+    "Mir helfen, Nachrichten und Dokumente zu entwerfen und zu verbessern, klar und natürlich geschrieben.",
   "agent.setup.suggestion.learningCoach.name": "Lerncoach",
   "agent.setup.suggestion.learningCoach.description": "Erklärt schwierige Themen und erstellt Lernpläne.",
-  "agent.setup.suggestion.learningCoach.purpose": agentSetupPurposes.de.learningCoach,
+  "agent.setup.suggestion.learningCoach.purpose":
+    "Schwierige Themen klar erklären und Lernpläne erstellen, die zu meinem Tempo und meinen Zielen passen.",
   "agent.deleteUndo.title": "{name} gelöscht",
   "agent.deleteUndo.action": "Rückgängig",
+  "agent.screenAsk.title": "Zum Bildschirminhalt fragen",
+  "agent.screenAsk.select": "Klicke auf eine Markierung oder ziehe einen Bereich auf",
+  "agent.screenAsk.question": "Frage zu diesem Bereich stellen…",
+  "agent.screenAsk.reselect": "Anderen Bereich auswählen",
+  "agent.screenAsk.preview": "Ausgewählter Bereich",
+  "agent.screenAsk.markup": "Auswahl markieren",
+  "agent.screenAsk.arrow": "Pfeil",
+  "agent.screenAsk.box": "Rechteck",
+  "agent.screenAsk.pen": "Zeichnen",
+  "agent.screenAsk.highlight": "Hervorheben",
+  "agent.screenAsk.cover": "Details schwärzen",
+  "agent.screenAsk.shortcut": "Klicke auf die Tasten, um einen Kurzbefehl für alle Apps festzulegen.",
+  "agent.screenAsk.taken": "{shortcut} ist nicht verfügbar. Wähle einen anderen Kurzbefehl.",
+  "agent.screenAsk.permission":
+    "Erlaube RoBots in den Systemeinstellungen die Bildschirmaufnahme. Beende RoBots und öffne es erneut.",
   "agent.dock.label": "Agenten-Dock",
   "agent.dock.chatWith": "Mit {name} chatten",
   "agent.dock.add": "Zum Dock hinzufügen",

@@ -26,7 +26,6 @@ export const messages = {
   "remoteDesktop.setup.check.service": "Sunshine サービス",
   "remoteDesktop.setup.check.displays": "ディスプレイの利用可否",
   "remoteDesktop.setup.check.guiSession": "macOS ユーザーセッション",
-  "remoteDesktop.setup.check.x11Session": "X11 デスクトップセッション",
   "remoteDesktop.setup.state.notChecked": "未確認",
   "remoteDesktop.setup.state.checking": "確認中…",
   "remoteDesktop.setup.state.allowed": "許可済み",
@@ -85,4 +84,5 @@ export const messages = {
   "remoteDesktop.host.trayTooltip": "RoBots: リモート操作中",
   "remoteDesktop.host.trayControlledBy": "{name} がこのコンピューターを操作中",
   "remoteDesktop.host.stopAll": "すべてのリモート操作を停止",
+  "remoteDesktop.setup.check.x11Session": "X11 デスクトップセッション",
 } as const satisfies PartialTranslation<typeof source>;

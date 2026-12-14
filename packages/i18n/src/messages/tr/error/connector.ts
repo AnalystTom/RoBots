@@ -2,18 +2,18 @@ import type { PartialTranslation } from "../../../message";
 import type { messages as source } from "../../en/error/connector";
 
 export const messages = {
-  "error.connector.githubUnavailable": "RoBots'un bu derlemesinde GitHub Uygulaması yok.",
+  "error.connector.githubUnavailable": "RoBots'un bu yapısında GitHub Uygulaması bulunmuyor.",
   "error.connector.githubDenied": "GitHub oturum açma isteği reddedildi.",
-  "error.connector.githubCodeExpired": "GitHub kodunun süresi doldu. GitHub'a tekrar bağlanın.",
-  "error.connector.githubDeviceFlowDisabled": "GitHub Uygulaması cihazla oturum açmaya izin vermiyor.",
-  "error.connector.githubClientUnknown": "GitHub bu GitHub Uygulamasının İstemci Kimliğini (Client ID) bilmiyor.",
-  "error.connector.githubUnexpected": "GitHub beklenmeyen bir yanıt gönderdi: {detail}",
-  "error.connector.githubUnreachable": "RoBots GitHub'a ulaşamıyor: {detail}",
+  "error.connector.githubCodeExpired": "GitHub kodunun süresi doldu. GitHub'a yeniden bağlanın.",
+  "error.connector.githubDeviceFlowDisabled": "GitHub Uygulaması, cihaz üzerinden girişe izin vermiyor.",
+  "error.connector.githubClientUnknown": "GitHub, bu GitHub Uygulamasının İstemci Kimliğini tanımıyor.",
+  "error.connector.githubUnexpected": "GitHub beklenmedik bir yanıt verdi: {detail}",
+  "error.connector.githubUnreachable": "RoBots, GitHub'a ulaşamıyor: {detail}",
   "error.connector.githubOffline":
     "RoBots GitHub'a ulaşamıyor. RoBots'u çalıştıran bilgisayarın veya sunucunun internet bağlantısını ve DNS ayarlarını kontrol edin, sonra tekrar deneyin.",
-  "error.connector.githubExpired": "GitHub bağlantısının süresi doldu. GitHub'a tekrar bağlanın.",
-  "error.connector.githubFileUnreadable": "GitHub bağlantı dosyası okunamıyor.",
-  "error.connector.githubFileTooLarge": "GitHub bağlantı dosyası çok büyük.",
+  "error.connector.githubExpired": "GitHub bağlantısının süresi doldu. GitHub'a yeniden bağlanın.",
+  "error.connector.githubFileUnreadable": "GitHub bağlantı dosyası okunamadı.",
+  "error.connector.githubFileTooLarge": "GitHub bağlantı dosyası fazla büyük.",
   "error.connector.nearSignIn": "Kripto cüzdanı kullanmak için RoBots'ta oturum açın.",
   "error.connector.nearServiceUnavailable": "Kripto cüzdan hizmeti kullanılamıyor. Daha sonra tekrar deneyin.",
   "error.connector.nearWalletNotFound": "Bu cüzdan bu RoBots hesabına veya sunucusuna ait değil.",

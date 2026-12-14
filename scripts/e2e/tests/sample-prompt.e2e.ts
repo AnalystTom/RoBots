@@ -7,7 +7,7 @@ import { chromium, type Locator, type Page } from "playwright-core";
 import { agentWelcomeMessage } from "../../../packages/contracts/src/agent-welcome";
 import type { CreateAgentInput } from "../../../packages/contracts/src/ipc-agents";
 import { AGENT_WELCOME_ITEM_TYPE } from "../../../packages/contracts/src/ipc-conversation-messages";
-import { isDynamicRecord } from "../../../packages/contracts/src/runtime-values";
+import { isDynamicRecord, isString } from "../../../packages/contracts/src/runtime-values";
 import { TEAM_API_ROUTES } from "../../../packages/contracts/src/team-api-routes";
 import { teamCapabilityHeaders } from "../../../packages/contracts/src/team-protocol/current";
 import {
@@ -101,6 +101,14 @@ async function providerTurns(): Promise<string[]> {
   return text.trim() ? text.trimEnd().split("\n") : [];
 }
 
+function providerText(turn: string): string[] {
+  const blocks = JSON.parse(turn);
+  assert.ok(Array.isArray(blocks) && blocks.every(isString), "The fake provider records a list of text blocks.");
+  return blocks.map((block) =>
+    block.replace(/^This message is from (?:member [^\n]+|".+" \(member [^\n]+\))\.\n/u, ""),
+  );
+}
+
 async function visibleUserMessages(host: Page, name: string) {
   return host.evaluate(
     async ({ agentName, welcome }) => {
@@ -192,7 +200,7 @@ async function runFirstMessage(host: Page, page: Page, surface: Surface) {
   const messages = await visibleUserMessages(host, agent);
   const providerInputs = (await providerTurns()).slice(baseline);
   assert.deepEqual(messages, [TRIP_EDIT], "Only the edited sample reaches the chat.");
-  assert.deepEqual(providerInputs, [JSON.stringify([TRIP_EDIT])], "The provider receives one edited sample.");
+  assert.deepEqual(providerInputs.map(providerText), [[TRIP_EDIT]], "The provider receives one edited sample.");
   await offer.waitFor({ state: "hidden" });
   await capture(page, surface, "sent");
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -380,7 +388,11 @@ async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
     const messages = await visibleUserMessages(host, "Writing Partner");
     assert.deepEqual(messages, [WRITING_EDIT], "The host keeps the one accepted message.");
     const providerInputs = (await providerTurns()).slice(baseline);
-    assert.deepEqual(providerInputs, [JSON.stringify([WRITING_EDIT])], "A provider error does not resend the message.");
+    assert.deepEqual(
+      providerInputs.map(providerText),
+      [[WRITING_EDIT]],
+      "A provider error does not resend the message.",
+    );
     await sample(page, WRITING_PROMPT).waitFor({ state: "hidden" });
     const draft = await composer(page, "Writing Partner").textContent();
     assert.equal(draft, "", "Delivery clears the draft before the provider error.");

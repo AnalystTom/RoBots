@@ -7,7 +7,7 @@ import { createOpenBotLogger, toLogValue } from "@openbot/logging";
 import { Effect } from "effect";
 import { app, type BrowserWindow, dialog, shell } from "electron";
 import { runCauseEffect } from "../backend/effect-boundary";
-import { DOWNLOAD_URL, RELEASES_URL } from "./download-url";
+import { RELEASES_URL } from "./download-url";
 import { UPDATE_HANDOVER_FILE } from "./update-install-guard";
 import { readUpdatePreference, UPDATE_PREFERENCE_FILE } from "./update-preference-store";
 import {
@@ -180,7 +180,7 @@ async function showUpdateRequired(translate: AppTranslate): Promise<void> {
     defaultId: 0,
     cancelId: 2,
   });
-  if (response === 0) await shell.openExternal(DOWNLOAD_URL);
+  if (response === 0) await shell.openExternal(RELEASES_URL);
   if (response === 1) await shell.openExternal(GUIDE_URL);
 }
 

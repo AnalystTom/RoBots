@@ -660,7 +660,7 @@ async function run() {
       assert.equal(started.status, "waiting");
       const waiting = await linkState(messaging, (state) => state.qr !== null, "a QR code");
       assert.match(waiting.qr ?? "", /^2@fake-qr-/u);
-      assert.equal(phone.current().config.browser?.[1], "OpenBot", "A QR link does not show as RoBots.");
+      assert.equal(phone.current().config.browser?.[1], "RoBots", "A QR link shows the RoBots name.");
       const early = message({ chat: OWNER_JID, fromMe: true, text: "first message after the link" });
       phone.onOpen = early;
       phone.current().scan();

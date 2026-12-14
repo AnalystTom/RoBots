@@ -8,6 +8,7 @@ function compileCss(text: string): string {
 
 const config: KnipConfig = {
   compilers: { css: compileCss },
+  ignore: ["scripts/e2e/**"],
   ignoreIssues: {
     "packages/contracts/src/team-protocol/v*.ts": ["exports", "types"],
     "packages/contracts/src/team-protocol/*-v*.ts": ["exports", "types"],
@@ -45,6 +46,7 @@ const config: KnipConfig = {
     "iconutil",
     "swiftc",
     "Xvfb",
+    "rsvg-convert",
     "xdpyinfo",
     "openbox",
     "wmctrl",

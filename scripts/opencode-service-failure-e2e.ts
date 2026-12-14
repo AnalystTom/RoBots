@@ -103,6 +103,8 @@ async function startWithActivationFailures(
     redactMcp: (text) => text,
   });
   const row = () => providers.status().providers?.find((candidate) => candidate.id === "opencode");
+  const configuredPath = process.env.OPENBOT_OPENCODE_PATH;
+  process.env.OPENBOT_OPENCODE_PATH = executable;
   try {
     await runCauseEffect(providers.ensureProvider("opencode").pipe(Effect.ignore));
     await waitFor(`${name} to settle`, () => settled(row()));
@@ -114,6 +116,8 @@ async function startWithActivationFailures(
       activationFailures: entries.filter((entry) => entry.event === "plugins-activating").length,
     };
   } finally {
+    if (configuredPath === undefined) delete process.env.OPENBOT_OPENCODE_PATH;
+    else process.env.OPENBOT_OPENCODE_PATH = configuredPath;
     for (const client of await runCauseEffect(providers.dispose())) await runCauseEffect(client.stop());
   }
 }

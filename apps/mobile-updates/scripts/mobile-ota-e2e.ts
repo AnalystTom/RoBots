@@ -493,14 +493,16 @@ try {
         env: {
           ...process.env,
           MOBILE_OTA_REMOTE: remote,
-          EXPO_PUBLIC_OPENPANEL_CLIENT_ID: "e2e",
-          EXPO_PUBLIC_OPENPANEL_CLIENT_SECRET: "e2e",
           GITHUB_STEP_SUMMARY: "",
         },
       },
     ).then(
       (done) => ({ code: 0, text: done.stdout }),
-      (error: { code?: number; stdout?: string }) => ({ code: error.code ?? -1, text: error.stdout ?? "" }),
+      (error: { code?: number; stdout?: string; stderr?: string }) => ({
+        code: error.code ?? -1,
+        text: error.stdout ?? "",
+        stderr: error.stderr ?? "",
+      }),
     );
     return result;
   };

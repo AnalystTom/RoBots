@@ -279,7 +279,6 @@ async function commandPublish(options: Options) {
   const channel = channelOf(options);
   const rollout = rolloutOf(options, 100);
   const dryRun = options.flags.has("dry-run");
-  const config = appConfig();
   const builds = await storeBuilds();
 
   const checks: RuntimeCheck[] = [];
@@ -299,6 +298,7 @@ async function commandPublish(options: Options) {
     return 0;
   }
 
+  const config = appConfig();
   const keys = signingKeys(config);
   const store = s3Store();
   const commit = await git("rev-parse", "HEAD");

@@ -1,4 +1,3 @@
-import type { AvatarMood } from "@openbot/brand/bloub-avatar-motion";
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useSyncExternalStore } from "react";
 import { useQueryScope } from "@/features/auth/context/mobile-session-context";
@@ -8,12 +7,11 @@ import {
   useMobileWorkspaceReader,
   useMobileWorkspaceSelector,
 } from "@/features/workspace/context/mobile-workspace-context";
-import {
-  agentActivityMood,
-  type MobileAgentActivities,
-  type MobileAgentActivity,
-  type MobileAgentWait,
-  type MobileAgentWaitReason,
+import type {
+  MobileAgentActivities,
+  MobileAgentActivity,
+  MobileAgentWait,
+  MobileAgentWaitReason,
 } from "@/features/workspace/model/agent-activity";
 import { queryKeys } from "@/features/workspace/model/query-keys";
 import { showsOnline } from "@/features/workspace/model/server-status";
@@ -71,10 +69,6 @@ function useAgentActivityKey(agentId: string): string {
     [liveState, online, serverId, agentId],
   );
   return useSyncExternalStore(subscribe, select);
-}
-
-export function useAgentMood(agentId: string): AvatarMood {
-  return agentActivityMood(rowActivityOfKey(useAgentActivityKey(agentId)));
 }
 
 export function useAgentRowActivity(agentId: string): MobileAgentActivity | undefined {

@@ -40,16 +40,22 @@ void main().catch(async (error) => {
 });
 
 async function main(): Promise<void> {
+  app.commandLine.appendSwitch("disable-background-networking");
   app.setPath("userData", join(fixtureRoot, "profile"));
   await app.whenReady();
   await new Promise<void>((resolve) => proxy.listen(0, "127.0.0.1", resolve));
   const address = proxy.address();
   assert.ok(address !== null && typeof address === "object");
-  await session.defaultSession.setProxy({ proxyRules: `127.0.0.1:${address.port}` });
+  const browserSession = session.defaultSession;
+  await browserSession.setProxy({ mode: "fixed_servers", proxyRules: `127.0.0.1:${address.port}` });
+  await browserSession.closeAllConnections();
 
   const refused = await requestDeviceCode();
   assert.ok(Exit.isFailure(refused), "The device code request did not fail behind the refusing proxy.");
-  assert.ok(proxied.includes("CONNECT github.com:443"), `Proxy saw: ${proxied.join(", ")}`);
+  assert.ok(
+    proxied.includes("CONNECT github.com:443"),
+    `Proxy saw: ${proxied.join(", ")}. Request failed with: ${JSON.stringify(refused.cause)}`,
+  );
   cases.push("device-code-uses-session-proxy");
 
   const failure = JSON.stringify(refused.cause);

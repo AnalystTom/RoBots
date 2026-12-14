@@ -240,7 +240,7 @@ try {
       const own = messages.find((message) => message.id === reportId);
       assert.ok(own, `The sent post is missing from the history: ${JSON.stringify(messages)}`);
       assert.equal(own.text, "Daily report: 3 tasks done.");
-      assert.equal(own.author, "OpenBot");
+      assert.equal(own.author, "RoBots");
       return { messages };
     });
 

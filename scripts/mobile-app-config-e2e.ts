@@ -42,7 +42,7 @@ process.env.ROBOTS_ANDROID_APPLICATION_ID = ROBOTS_TEST_ID;
 
 const defaultConfig = resolvePublicConfig(undefined);
 check(
-  "a. default keeps the OpenBot id, Firebase and push, even when the shell exports another id",
+  "a. default keeps the id run.openbot.mobile, Firebase and push, even when the shell exports another id",
   defaultConfig.android.package === OPENBOT_ID &&
     defaultConfig.android.googleServicesFile === GOOGLE_SERVICES_FILE &&
     defaultConfig.extra.androidRemotePush === true,

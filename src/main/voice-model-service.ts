@@ -248,13 +248,17 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
               yield* voiceIO(() => rm(path, { force: true }));
               yield* voiceIO(() => rm(`${path}.part`, { force: true }));
             }
-            yield* this.#ensureFreeSpace(missing);
-            let completedBytes = 0;
-            for (const file of this.#files) {
-              if (missing.has(file))
-                yield* this.#download(file, join(this.#directory, file.name), controller.signal, completedBytes);
-              completedBytes += file.bytes;
-            }
+            yield* this.#withDiskReservation(
+              missing,
+              Effect.gen({ self: this }, function* () {
+                let completedBytes = 0;
+                for (const file of this.#files) {
+                  if (missing.has(file))
+                    yield* this.#download(file, join(this.#directory, file.name), controller.signal, completedBytes);
+                  completedBytes += file.bytes;
+                }
+              }),
+            );
             this.#setStatus({ phase: "ready", progress: 100, message: null });
           }).pipe(Effect.ensuring(Effect.sync(() => controller.abort()))),
         );
@@ -411,16 +415,30 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     );
   }
 
-  #ensureFreeSpace(missing: ReadonlySet<VoiceModelFile>): Effect.Effect<void, VoiceOperationError> {
+  #withDiskReservation(
+    missing: ReadonlySet<VoiceModelFile>,
+    work: Effect.Effect<void, VoiceOperationError>,
+  ): Effect.Effect<void, VoiceOperationError> {
     return Effect.gen({ self: this }, function* () {
       let neededBytes = 0;
       for (const file of missing) neededBytes += file.bytes;
-      if (neededBytes === 0) return;
+      if (neededBytes === 0) return yield* work;
       const available = yield* voiceIO(() => this.#availableBytes(this.#directory)).pipe(
         Effect.catch(() => Effect.succeed(Number.POSITIVE_INFINITY)),
       );
-      if (available < neededBytes + DOWNLOAD_FREE_SPACE_RESERVE_BYTES)
-        return yield* new VoiceOperationError({ cause: new Error("download-disk-space") });
+      const admitted = yield* Effect.sync(() => {
+        if (available - reservedDownloadBytes < neededBytes + DOWNLOAD_FREE_SPACE_RESERVE_BYTES) return false;
+        reservedDownloadBytes += neededBytes;
+        return true;
+      });
+      if (!admitted) return yield* new VoiceOperationError({ cause: new Error("download-disk-space") });
+      return yield* work.pipe(
+        Effect.ensuring(
+          Effect.sync(() => {
+            reservedDownloadBytes -= neededBytes;
+          }),
+        ),
+      );
     });
   }
 
@@ -486,7 +504,8 @@ export class VoiceOperationError extends Schema.TaggedError<VoiceOperationError>
 const { io: voiceIO } = causeHelpers(VoiceOperationError);
 
 const DOWNLOAD_STALL_MS = 60_000;
-export const DOWNLOAD_FREE_SPACE_RESERVE_BYTES = 128 * 1024 * 1024;
+const DOWNLOAD_FREE_SPACE_RESERVE_BYTES = 128 * 1024 * 1024;
+let reservedDownloadBytes = 0;
 
 async function availableDiskBytes(directory: string): Promise<number> {
   const { bavail, bsize } = await statfs(directory);

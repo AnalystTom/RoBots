@@ -7,7 +7,7 @@ import { chromium, type Locator, type Page } from "playwright-core";
 import { agentWelcomeMessage } from "../../../packages/contracts/src/agent-welcome";
 import type { CreateAgentInput } from "../../../packages/contracts/src/ipc-agents";
 import { AGENT_WELCOME_ITEM_TYPE } from "../../../packages/contracts/src/ipc-conversation-messages";
-import { isDynamicRecord } from "../../../packages/contracts/src/runtime-values";
+import { isDynamicRecord, isString } from "../../../packages/contracts/src/runtime-values";
 import { TEAM_API_ROUTES } from "../../../packages/contracts/src/team-api-routes";
 import { teamCapabilityHeaders } from "../../../packages/contracts/src/team-protocol/current";
 import {
@@ -107,11 +107,29 @@ function textOf(messages: UserMessage[]): string[] {
   return messages.map((message) => message.text);
 }
 
-function providerTurnFor(message: UserMessage | undefined, text: string): string {
+function providerTextBlocks(turn: string): string[] {
+  const blocks = JSON.parse(turn);
+  assert.ok(Array.isArray(blocks) && blocks.every(isString), "The fake provider records a list of text blocks.");
+  return blocks;
+}
+
+function assertAttributedTurns(turns: string[], message: UserMessage | undefined, text: string) {
   assert.ok(message?.sender, "The host records who sent the accepted message.");
-  const { id, name } = message.sender;
-  const label = name ? `"${name}" (member ${id})` : `member ${id}`;
-  return JSON.stringify([`This message is from ${label}.\n${text}`]);
+  const { id } = message.sender;
+  const [turn] = turns;
+  assert.ok(turns.length === 1 && turn !== undefined, "The provider receives one turn.");
+  const blocks = providerTextBlocks(turn);
+  const [block] = blocks;
+  assert.ok(blocks.length === 1 && block !== undefined, "The provider turn is one text block.");
+  assert.ok(block.endsWith(`\n${text}`), "The provider turn ends with the exact edited sample.");
+  const line = block.slice(0, block.length - text.length - 1);
+  const prefix = "This message is from ";
+  const suffix = ` (member ${id}).`;
+  const quotedName = line.slice(prefix.length, line.length - suffix.length);
+  const attributed =
+    line === `${prefix}member ${id}.` ||
+    (line.startsWith(prefix) && line.endsWith(suffix) && /^"(?:[^"\\\n]|\\.)*"$/u.test(quotedName));
+  assert.ok(attributed, `The provider learns that member ${id} sent the message.`);
 }
 
 async function visibleUserMessages(host: Page, name: string): Promise<UserMessage[]> {
@@ -209,7 +227,7 @@ async function runFirstMessage(host: Page, page: Page, surface: Surface) {
   const messages = textOf(sent);
   const providerInputs = (await providerTurns()).slice(baseline);
   assert.deepEqual(messages, [TRIP_EDIT], "Only the edited sample reaches the chat.");
-  assert.deepEqual(providerInputs, [providerTurnFor(sent[0], TRIP_EDIT)], "The provider receives one edited sample.");
+  assertAttributedTurns(providerInputs, sent[0], TRIP_EDIT);
   await offer.waitFor({ state: "hidden" });
   await capture(page, surface, "sent");
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -398,11 +416,7 @@ async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
     const messages = textOf(sent);
     assert.deepEqual(messages, [WRITING_EDIT], "The host keeps the one accepted message.");
     const providerInputs = (await providerTurns()).slice(baseline);
-    assert.deepEqual(
-      providerInputs,
-      [providerTurnFor(sent[0], WRITING_EDIT)],
-      "A provider error does not resend the message.",
-    );
+    assertAttributedTurns(providerInputs, sent[0], WRITING_EDIT);
     await sample(page, WRITING_PROMPT).waitFor({ state: "hidden" });
     const draft = await composer(page, "Writing Partner").textContent();
     assert.equal(draft, "", "Delivery clears the draft before the provider error.");

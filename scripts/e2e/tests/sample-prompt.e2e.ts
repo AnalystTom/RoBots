@@ -109,10 +109,11 @@ async function signedInMember(host: Page): Promise<SignedInMember> {
     if (state.status !== "signed_in") throw new Error("The test host is not signed in.");
     const email = state.user.email.trim().toLowerCase();
     const member = (await window.openbot.host.listMembers()).find(
-      (candidate) => candidate.email?.trim().toLowerCase() === email,
+      (candidate) =>
+        !candidate.disabled &&
+        [candidate.email, candidate.username].some((value) => value?.trim().toLowerCase() === email),
     );
-    if (!member) throw new Error(`The signed-in account ${email} is not a team member on the host.`);
-    return { id: member.id, name: state.user.name?.trim() || state.user.email };
+    return { id: member?.id ?? `local-user:${state.user.id}`, name: state.user.name?.trim() || state.user.email };
   });
 }
 

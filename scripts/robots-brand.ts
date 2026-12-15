@@ -307,6 +307,7 @@ const TEXT_SCOPES: readonly TextScope[] = [
       "scripts/deploy-auth-api.ts",
       "scripts/build-production-catalog.ts",
       "scripts/build-remote-desktop-runtime.ts",
+      "scripts/released-schema-fixtures.ts",
       "scripts/cla.ts",
     ],
   },

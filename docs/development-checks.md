@@ -467,12 +467,17 @@ option to `linux`, so it measures the same sizes as CI on each computer.
 
 ### Frozen migrations
 
-`bun run check:migrations` compares `src/backend/migrations/` with the newest `v*` tag on origin.
+`bun run check:migrations` compares `src/backend/migrations/` with the newest `desktop-v*` tag on
+origin. It uses the newest `v*` tag when origin has no `desktop-v*` release tag.
 CI checks out one commit and no tags, so the script fetches only that tag commit (`--depth=1`).
 `--tag <tag>` compares with another tag. The rules and the fix for a released bug are in
 [src/backend/AGENTS.md](../src/backend/AGENTS.md#frozen-migrations); the rule fixtures are in
 `scripts/check-frozen-migrations.test.ts`. A tag from before the folder (v0.72.0 and earlier) has
 no frozen files, so only the rules on the current folder apply.
+
+On a RoBots checkout, `bun scripts/released-schema-fixtures.ts --fetch --check` gets upstream
+schema release tags through the desktop version in `package.json`. The command verifies the
+generated fixture against the committed file.
 
 ### Plugin cost
 

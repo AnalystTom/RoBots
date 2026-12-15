@@ -10,6 +10,9 @@ const WORK = join(ROOT, ".openbot-build", "released-schema-fixtures");
 const OUTPUT = join(ROOT, "src", "backend", "released-schemas", "releases.json");
 const SCHEMA_MODULE = "src/backend/openbot-database-schema.ts";
 const FIRST_DATABASE_TAG = "v0.1.12";
+const UPSTREAM_RELEASES = "https://github.com/nightly-labs/openbot.git";
+const RELEASE_TAG = /^v\d+\.\d+\.\d+$/u;
+const TAG_PREFIX = "refs/tags/";
 const APPLIED_AT = "2026-01-01T00:00:00.000Z";
 
 const dumpSchema = z.object({
@@ -78,22 +81,65 @@ function compareVersions(left: string, right: string): number {
 function releaseTags(): string[] {
   return git("tag", "--list", "v*")
     .split("\n")
-    .filter((tag) => /^v\d+\.\d+\.\d+$/u.test(tag))
+    .filter((tag) => RELEASE_TAG.test(tag))
     .filter((tag) => compareVersions(tag, FIRST_DATABASE_TAG) >= 0)
     .sort(compareVersions);
 }
 
+async function fetchReleaseTags(): Promise<string[]> {
+  const { version } = z
+    .object({ version: z.string() })
+    .parse(JSON.parse(await readFile(join(ROOT, "package.json"), "utf8")));
+  const versionLimit = `v${version}`;
+  if (!RELEASE_TAG.test(versionLimit)) throw new Error(`Expected a desktop release version, got ${version}.`);
+  const upstream = new Map<string, string>();
+  for (const line of git("ls-remote", "--refs", "--tags", UPSTREAM_RELEASES, "v*").split("\n")) {
+    const [objectId, ref] = line.split("\t");
+    if (!objectId || !ref?.startsWith(TAG_PREFIX)) continue;
+    const tag = ref.slice(TAG_PREFIX.length);
+    if (
+      !RELEASE_TAG.test(tag) ||
+      compareVersions(tag, FIRST_DATABASE_TAG) < 0 ||
+      compareVersions(tag, versionLimit) > 0
+    )
+      continue;
+    upstream.set(tag, objectId);
+  }
+  const recorded = z
+    .object({ releases: z.array(z.object({ tag: z.string() })).nonempty() })
+    .parse(JSON.parse(await readFile(OUTPUT, "utf8")));
+  const missing = recorded.releases.filter(({ tag }) => !upstream.has(tag));
+  if (missing.length > 0)
+    throw new Error(`Upstream release tags are missing: ${missing.map(({ tag }) => tag).join(", ")}.`);
+  const tags = [...upstream.keys()].sort(compareVersions);
+  const refs = tags.map((tag) => `${TAG_PREFIX}${tag}:${TAG_PREFIX}${tag}`);
+  git("fetch", "--quiet", "--no-tags", "--depth=1", UPSTREAM_RELEASES, ...refs);
+  const fetched = new Map(
+    git("for-each-ref", "--format=%(refname) %(objectname)", `${TAG_PREFIX}v*`)
+      .trim()
+      .split("\n")
+      .map((line) => {
+        const [tag, objectId] = line.split(" ");
+        return [tag, objectId];
+      }),
+  );
+  for (const [tag, objectId] of upstream)
+    if (fetched.get(`${TAG_PREFIX}${tag}`) !== objectId) throw new Error(`Tag ${tag} changed during fetch.`);
+  return tags;
+}
+
 async function exportTag(tag: string): Promise<string> {
   const directory = join(WORK, tag);
+  const ref = `${TAG_PREFIX}${tag}`;
   await rm(directory, { recursive: true, force: true });
   await mkdir(directory, { recursive: true });
-  const archive = execFileSync("git", ["archive", "--format=tar", tag, "src/backend", "packages"], {
+  const archive = execFileSync("git", ["archive", "--format=tar", ref, "src/backend", "packages"], {
     cwd: ROOT,
     maxBuffer: 512 * 1024 * 1024,
   });
   execFileSync("tar", ["-x", "-C", directory], { input: archive });
   await mkdir(join(directory, "node_modules", "@openbot"), { recursive: true });
-  for (const name of git("ls-tree", "--name-only", `${tag}:packages`).split("\n").filter(Boolean)) {
+  for (const name of git("ls-tree", "--name-only", `${ref}:packages`).split("\n").filter(Boolean)) {
     await symlink(join(directory, "packages", name), join(directory, "node_modules", "@openbot", name), "dir");
   }
   return join(directory, SCHEMA_MODULE);
@@ -154,8 +200,9 @@ const releases: object[] = [];
 const empty: ReleasedSchema = { migrations: [], objects: [] };
 let previous = { newInstall: empty, upgraded: empty };
 const upgradedDatabase = join(WORK, "upgraded.db");
+const tags = process.argv.includes("--fetch") ? await fetchReleaseTags() : releaseTags();
 await rm(WORK, { recursive: true, force: true });
-for (const tag of releaseTags()) {
+for (const tag of tags) {
   const schemaModule = await exportTag(tag);
   const newDatabase = join(WORK, `${tag}.db`);
   const newInstall = releasedSchema(dumpDatabase(schemaModule, newDatabase));

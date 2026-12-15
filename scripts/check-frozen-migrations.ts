@@ -10,12 +10,12 @@ function git(...args: string[]): string {
 function newestReleaseTag(): string {
   let tags: string;
   try {
-    tags = git("ls-remote", "--tags", "--refs", "--sort=-v:refname", "origin", "v*");
+    tags = git("ls-remote", "--tags", "--refs", "--sort=-v:refname", "origin", "desktop-v*", "v*");
   } catch {
-    tags = git("tag", "--list", "--sort=-v:refname", "v*");
+    tags = git("tag", "--list", "--sort=-v:refname", "desktop-v*", "v*");
   }
-  const newest = /(?:^|\/)(v\d+\.\d+\.\d+)$/m.exec(tags)?.[1];
-  if (!newest) throw new Error("No v* release tag on origin or in this checkout.");
+  const newest = /(?:^|\/)(desktop-v\d+\.\d+\.\d+)$/m.exec(tags)?.[1] ?? /(?:^|\/)(v\d+\.\d+\.\d+)$/m.exec(tags)?.[1];
+  if (!newest) throw new Error("No desktop release tag on origin or in this checkout.");
   return newest;
 }
 

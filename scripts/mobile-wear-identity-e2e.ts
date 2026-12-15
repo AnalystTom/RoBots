@@ -92,14 +92,13 @@ const openbotClient = committed.client.find(
   (client) => client.client_info.android_client_info.package_name === OPENBOT_ID,
 );
 if (openbotClient === undefined) throw new Error(`google-services.json has no client for ${OPENBOT_ID}`);
-const [template] = committed.client;
 const matchingFixture: GoogleServices = {
   ...committed,
   client: [
     {
-      ...template,
+      ...openbotClient,
       client_info: {
-        ...template.client_info,
+        ...openbotClient.client_info,
         mobilesdk_app_id: FIXTURE_APP_ID,
         android_client_info: { package_name: ROBOTS_TEST_ID },
       },

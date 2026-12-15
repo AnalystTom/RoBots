@@ -678,13 +678,15 @@ bunx eas-cli@latest build --profile development --platform ios
 bunx eas-cli@latest build --profile development --platform android
 ```
 
-Cloud builds require the final `ios.bundleIdentifier` and `android.package` values in `app.json`. Store submission also requires Apple Developer and Google Play Console credentials.
+Cloud builds require the final `ios.bundleIdentifier` and `android.package` values in `app.json`, unless `ROBOTS_ANDROID_APPLICATION_ID` sets the Android id (see [Android application id](#android-application-id)). Store submission also requires Apple Developer and Google Play Console credentials.
 
 ### Android application id
 
 `app.json` sets the Android id to `run.openbot.mobile`. To build the Android app under another id, set
 `ROBOTS_ANDROID_APPLICATION_ID` in the environment of the build. `app.config.js` reads it when Expo
-evaluates the config (prebuild or a cloud build) and sets `android.package` to it. For a local build, set the variable for both `expo prebuild` and the Gradle build in the same environment, because Gradle evaluates the config again and embeds it in the app.
+evaluates the config (prebuild or a cloud build) and sets `android.package` to it. For a local build,
+set the variable for both `expo prebuild` and the Gradle build in the same environment, because Gradle
+evaluates the config again and embeds it in the app.
 
 - Firebase and Android remote push stay on only when `apps/mobile/google-services.json` lists that id.
   Otherwise, the build omits the Firebase file and turns Android remote push off.

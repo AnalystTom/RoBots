@@ -11,6 +11,7 @@ import { messages as browser } from "./browser";
 import { messages as channel } from "./channel";
 import { messages as chart } from "./chart";
 import { messages as chat } from "./chat";
+import { messages as chiefOfStaff } from "./chiefOfStaff";
 import { messages as composer } from "./composer";
 import { messages as computerUse } from "./computerUse";
 import { messages as connector } from "./connector";
@@ -72,6 +73,7 @@ export const ru = {
   ...composer,
   ...attachment,
   ...chat,
+  ...chiefOfStaff,
   ...queue,
   ...prompt,
   ...conversation,

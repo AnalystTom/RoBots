@@ -66,7 +66,4 @@ export const messages = defineMessages("chiefOfStaff", {
   "chiefOfStaff.composer.send": "Send",
   "chiefOfStaff.error.load": "Could not load Chief of Staff.",
   "chiefOfStaff.error.action": "Could not update Chief of Staff.",
-  "chiefOfStaff.mobile.empty": "Run Look now to check in with your reporting agents.",
-  "chiefOfStaff.mobile.unsupported": "Update this server to use Chief of Staff.",
-  "chiefOfStaff.mobile.reconnect": "Reconnect to this server to check in with Chief of Staff.",
 });

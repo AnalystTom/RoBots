@@ -30,6 +30,7 @@ const RELEASED_SOURCE_KEYS = new Set([
   "error.agent.claudeSandboxUnavailable",
   "error.provider.cliBusyUpdate",
   "error.provider.startStopped",
+  "error.provider.blockedListShape",
   "error.backend.taskNotFound",
   "error.backend.taskStillRunning",
   "error.backend.taskClosed",

@@ -6,6 +6,8 @@ export const messages = {
   "error.voice.downloadUnreachable":
     "RoBots לא הצליח להתחבר ל-huggingface.co כדי להוריד את מודל הקול. יש לבדוק את חיבור האינטרנט ואת הגדרות ה-Proxy ולנסות שוב.",
   "error.voice.downloadDiskSpace": "אין מספיק שטח דיסק פנוי בשביל מודל הקול. יש לפנות מקום ולנסות שוב.",
+  "error.voice.downloadNoAccess":
+    "‏RoBots לא יכול לכתוב את מודל הקול לתיקיית הנתונים שלו. יש לתת ל-RoBots הרשאת כתיבה לתיקייה ולנסות שוב.",
   "error.voice.downloadDamaged": "ההורדה של מודל הקול פגומה. יש לנסות שוב.",
   "error.voice.downloadUnavailable": "huggingface.co לא יכול לשלוח את מודל הקול כרגע. יש לנסות שוב מאוחר יותר.",
   "error.voice.downloadStopped": "הורדת מודל הקול הופסקה.",

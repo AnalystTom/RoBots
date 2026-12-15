@@ -7,6 +7,8 @@ export const messages = {
     "RoBots kan geen verbinding maken met huggingface.co om het spraakmodel te downloaden. Controleer de internetverbinding en de proxyinstellingen en probeer het opnieuw.",
   "error.voice.downloadDiskSpace":
     "Er is niet genoeg vrije schijfruimte voor het spraakmodel. Maak ruimte vrij en probeer het opnieuw.",
+  "error.voice.downloadNoAccess":
+    "RoBots kan het spraakmodel niet in zijn gegevensmap schrijven. Geef RoBots schrijfrechten voor de map en probeer het opnieuw.",
   "error.voice.downloadDamaged": "De download van het spraakmodel is beschadigd. Probeer het opnieuw.",
   "error.voice.downloadUnavailable": "huggingface.co kan het spraakmodel nu niet sturen. Probeer het later opnieuw.",
   "error.voice.downloadStopped": "De download van het spraakmodel is gestopt.",

@@ -7,6 +7,8 @@ export const messages = {
     "RoBots no pudo conectarse a huggingface.co para descargar el modelo de voz. Comprueba la conexión a internet y la configuración del proxy, y vuelve a intentarlo.",
   "error.voice.downloadDiskSpace":
     "No hay suficiente espacio libre en disco para el modelo de voz. Libera espacio y vuelve a intentarlo.",
+  "error.voice.downloadNoAccess":
+    "RoBots no puede escribir el modelo de voz en su carpeta de datos. Da a RoBots permiso de escritura en la carpeta y vuelve a intentarlo.",
   "error.voice.downloadDamaged": "La descarga del modelo de voz está dañada. Inténtalo de nuevo.",
   "error.voice.downloadUnavailable": "huggingface.co no puede enviar el modelo de voz ahora. Inténtalo más tarde.",
   "error.voice.downloadStopped": "Se detuvo la descarga del modelo de voz.",

@@ -7,6 +7,8 @@ export const messages = {
     "音声モデルをダウンロードするために huggingface.co に接続できませんでした。インターネット接続とプロキシ設定を確認して、もう一度お試しください。",
   "error.voice.downloadDiskSpace":
     "音声モデルに必要な空きディスク容量が足りません。空き容量を増やして、もう一度お試しください。",
+  "error.voice.downloadNoAccess":
+    "RoBots は音声モデルをデータフォルダーに書き込めません。フォルダーへの書き込み権限を RoBots に与えてから、もう一度お試しください。",
   "error.voice.downloadDamaged": "ダウンロードした音声モデルが壊れています。もう一度お試しください。",
   "error.voice.downloadUnavailable":
     "huggingface.co は現在音声モデルを送信できません。しばらくしてからもう一度お試しください。",

@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createReadStream, existsSync } from "node:fs";
-import { mkdir, open, rename, rm, stat } from "node:fs/promises";
+import { mkdir, open, rename, rm, stat, statfs } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import type { LocalSpeechModelId, LocalVoiceModelId, VoiceModelStatus } from "@openbot/contracts/ipc";
@@ -162,6 +162,7 @@ interface VoiceModelServiceOptions<Id extends DownloadedModelId> {
   directory: string;
   files?: readonly VoiceModelFile[];
   fetch?: ((input: string | URL | Request, init?: RequestInit) => Promise<Response>) | undefined;
+  availableBytes?: ((directory: string) => Promise<number>) | undefined;
 }
 
 interface VerifiedFile {
@@ -175,6 +176,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
   readonly #files: readonly VoiceModelFile[];
   readonly #totalBytes: number;
   readonly #fetch: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+  readonly #availableBytes: (directory: string) => Promise<number>;
   readonly #verified = new Map<string, VerifiedFile>();
   #status: Omit<VoiceModelStatus, "modelId"> = { phase: "missing", progress: null, message: null };
   #preparation: Fiber.Fiber<DownloadedModelStatus<Id>, VoiceOperationError> | null = null;
@@ -191,6 +193,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     this.#files = options.files ?? VOICE_MODEL_FILES[this.modelId];
     this.#totalBytes = this.#files.reduce((total, file) => total + file.bytes, 0);
     this.#fetch = options.fetch ?? fetch;
+    this.#availableBytes = options.availableBytes ?? availableDiskBytes;
   }
 
   get directory(): string {
@@ -237,13 +240,19 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
         const downloaded = yield* Effect.result(
           Effect.gen({ self: this }, function* () {
             yield* voiceIO(() => mkdir(this.#directory, { recursive: true, mode: 0o700 }));
+            const missing = new Set<VoiceModelFile>();
+            for (const file of this.#files) {
+              if (yield* this.#isVerified(file)) continue;
+              missing.add(file);
+              const path = join(this.#directory, file.name);
+              yield* voiceIO(() => rm(path, { force: true }));
+              yield* voiceIO(() => rm(`${path}.part`, { force: true }));
+            }
+            yield* this.#ensureFreeSpace(missing);
             let completedBytes = 0;
             for (const file of this.#files) {
-              const path = join(this.#directory, file.name);
-              if (!(yield* this.#isVerified(file))) {
-                yield* voiceIO(() => rm(path, { force: true }));
-                yield* this.#download(file, path, controller.signal, completedBytes);
-              }
+              if (missing.has(file))
+                yield* this.#download(file, join(this.#directory, file.name), controller.signal, completedBytes);
               completedBytes += file.bytes;
             }
             this.#setStatus({ phase: "ready", progress: 100, message: null });
@@ -402,6 +411,19 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     );
   }
 
+  #ensureFreeSpace(missing: ReadonlySet<VoiceModelFile>): Effect.Effect<void, VoiceOperationError> {
+    return Effect.gen({ self: this }, function* () {
+      let neededBytes = 0;
+      for (const file of missing) neededBytes += file.bytes;
+      if (neededBytes === 0) return;
+      const available = yield* voiceIO(() => this.#availableBytes(this.#directory)).pipe(
+        Effect.catch(() => Effect.succeed(Number.POSITIVE_INFINITY)),
+      );
+      if (available < neededBytes + DOWNLOAD_FREE_SPACE_RESERVE_BYTES)
+        return yield* new VoiceOperationError({ cause: new Error("download-disk-space") });
+    });
+  }
+
   #removeRetiredFilesOrWarn(): Effect.Effect<void> {
     return this.removeRetiredFiles().pipe(
       Effect.catch((error) =>
@@ -464,6 +486,12 @@ export class VoiceOperationError extends Schema.TaggedError<VoiceOperationError>
 const { io: voiceIO } = causeHelpers(VoiceOperationError);
 
 const DOWNLOAD_STALL_MS = 60_000;
+export const DOWNLOAD_FREE_SPACE_RESERVE_BYTES = 128 * 1024 * 1024;
+
+async function availableDiskBytes(directory: string): Promise<number> {
+  const { bavail, bsize } = await statfs(directory);
+  return bavail * bsize;
+}
 
 interface StallDeadline {
   readonly signal: AbortSignal;
@@ -530,7 +558,10 @@ const UNREACHABLE_ERROR_CODES = new Set([
 function downloadFailureMessage(reason: string): string {
   if (reason === "download-stalled" || reason.startsWith("net::ERR_") || UNREACHABLE_ERROR_CODES.has(reason))
     return sourceText("error.voice.downloadUnreachable");
-  if (reason === "ENOSPC" || reason === "EDQUOT") return sourceText("error.voice.downloadDiskSpace");
+  if (reason === "ENOSPC" || reason === "EDQUOT" || reason === "download-disk-space")
+    return sourceText("error.voice.downloadDiskSpace");
+  if (reason === "EACCES" || reason === "EPERM" || reason === "EROFS")
+    return sourceText("error.voice.downloadNoAccess");
   if (reason === "download-integrity-failed" || reason === "download-too-large")
     return sourceText("error.voice.downloadDamaged");
   if (/^download-status-(429|5\d\d)$/.test(reason)) return sourceText("error.voice.downloadUnavailable");

@@ -101,7 +101,8 @@ async function providerTurns(): Promise<string[]> {
   return text.trim() ? text.trimEnd().split("\n") : [];
 }
 
-const SENDER_NOTE = /^This message is from [^\n]*local-user:[0-9a-f-]+\)?\.\n/;
+const SENDER_NOTE =
+  /^This message is from (?:member local-user:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|"[^"\n]+" \(member local-user:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\))\.\n/u;
 
 function attributedInputs(turns: string[]) {
   return turns.map((turn) => {

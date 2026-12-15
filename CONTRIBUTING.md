@@ -45,7 +45,7 @@ A maintainer who reopens a closed pull request starts a new 7-day period.
 - Use an issue form. The workflow closes an issue from outside the organization that does not
   come from a form or that has an empty required answer.
 - Search existing issues first.
-- Use Discussions for questions and for ideas that are not yet a specific request.
+- Use the feature request form for ideas and other feedback. Issues are public.
 - Use the security process in `SECURITY.md` for vulnerabilities.
 - Remove credentials, private file paths, conversation contents, and personal data from diagnostics.
 - For a bug, give the platform, the RoBots version, the operating system, the provider and its CLI

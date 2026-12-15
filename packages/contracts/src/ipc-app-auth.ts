@@ -416,7 +416,6 @@ export type ExternalDestination =
   | "hermes-install"
   | "feedback"
   | "report-problem"
-  | "message"
   | "changelog"
   | "guides"
   | "discord"

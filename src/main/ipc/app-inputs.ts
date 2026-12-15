@@ -468,7 +468,6 @@ export function parseExternalDestination(input: unknown): ExternalDestination {
     input !== "opencode-auth" &&
     input !== "feedback" &&
     input !== "report-problem" &&
-    input !== "message" &&
     input !== "changelog" &&
     input !== "guides" &&
     input !== "discord" &&

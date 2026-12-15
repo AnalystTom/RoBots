@@ -140,7 +140,6 @@ const EXPLICIT_EDITS: readonly ExplicitEdit[] = [
   renamed("src/backend/browser-profiles/browser-proxy-relay.ts", `realm="OpenBot"`),
   renamed("src/backend/workflows/sunra-media.ts", `const SUNRA_PROJECT_NAME = "OpenBot";`),
   renamed("src/main/routine-feed-ics.ts", `"PRODID:-//OpenBot//Routines//EN"`),
-  renamed("src/main/ipc/app-handlers.ts", "Feedback%20for%20OpenBot%20"),
   replaced(
     "apps/mobile/app.json",
     `    "updates": {
@@ -375,6 +374,21 @@ const REMOVED_SURFACES: readonly RemovedSurface[] = [
     file: "src/renderer/src/features/window/RailHelpMenu.tsx",
     text: 'openLink("feedback")',
     surface: "the feedback post to the OpenBot founder in the help menu",
+  },
+  {
+    file: "src/renderer/src/features/web-client/WebWorkspace.tsx",
+    text: "<SidebarCommunityCard",
+    surface: "the OpenBot Discord and X card in the web app",
+  },
+  {
+    file: "src/main/ipc/app-handlers.ts",
+    text: "norbertbodziony",
+    surface: "the feedback and message links to the X account of the OpenBot founder",
+  },
+  {
+    file: "src/renderer/src/features/web-client/web-provider-admin.ts",
+    text: "norbertbodziony",
+    surface: "the feedback and message links to the X account of the OpenBot founder",
   },
 ];
 

@@ -2026,15 +2026,15 @@ export class OpenBotToolRouter {
         );
       case "notYours":
         return openBotToolFailure(
-          "This account did not send a report on that issue, or the report was sent before RoBots could remove reports. Tell the user that only the RoBots team can remove it now, at https://github.com/AnalystTom/RoBots/discussions.",
+          "This account did not send a report on that issue, or the report was sent before RoBots could remove reports. Tell the user that only the RoBots team can remove it now, at https://github.com/AnalystTom/RoBots/issues.",
         );
       case "unavailable":
         return openBotToolFailure(
-          "RoBots cannot remove a whole issue now. Tell the user to try again later, or to ask the RoBots team at https://github.com/AnalystTom/RoBots/discussions.",
+          "RoBots cannot remove a whole issue now. Tell the user to try again later, or to ask the RoBots team at https://github.com/AnalystTom/RoBots/issues.",
         );
       case "moved":
         return openBotToolFailure(
-          "The issue moved to another public repository, so RoBots cannot remove the report. Tell the user to ask the RoBots team at https://github.com/AnalystTom/RoBots/discussions.",
+          "The issue moved to another public repository, so RoBots cannot remove the report. Tell the user to ask the RoBots team at https://github.com/AnalystTom/RoBots/issues.",
         );
       case "limited":
         return openBotToolFailure("Too many tries. Wait one minute, then try again once.");

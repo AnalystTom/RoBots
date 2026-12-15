@@ -27,6 +27,8 @@ export const USER_VISIBLE_ROOTS: readonly string[] = [
   ".github/PULL_REQUEST_TEMPLATE.md",
   "README.md",
   "CONTRIBUTING.md",
+  "SECURITY.md",
+  "SUPPORT.md",
   "docs",
   "scripts/hosting",
 ];

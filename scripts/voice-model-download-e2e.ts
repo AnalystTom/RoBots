@@ -211,6 +211,12 @@ function assertNoCrossOwnerOverlap(server: ModelServer): void {
   }
 }
 
+function transportClosed(server: ModelServer, owner: string): void {
+  const [record] = ownerRecords(server, owner);
+  ok(record !== undefined, `no request was recorded for ${owner}`);
+  ok(typeof record.endSeq === "number", `the ${owner} transport was still open when cancel returned`);
+}
+
 function waitForPhase(service: VoiceModelService<typeof MODEL_ID>, phase: string): Promise<void> {
   return new Promise<void>((resolveWait) => {
     const listener = (status: { readonly phase: string }) => {
@@ -527,10 +533,7 @@ await runCase(
       (await settledWithin(Effect.runPromise(service.cancel()), "cancel of the running download")).phase,
       "missing",
     );
-    ok(
-      ownerRecords(server, "model")[0]?.endSeq !== null,
-      "the cancelled transport did not close before cancel returned",
-    );
+    transportClosed(server, "model");
     deepStrictEqual(await partialNames(directory), []);
     await pending;
     strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");

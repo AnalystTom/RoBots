@@ -680,6 +680,20 @@ bunx eas-cli@latest build --profile development --platform android
 
 Cloud builds require the final `ios.bundleIdentifier` and `android.package` values in `app.json`. Store submission also requires Apple Developer and Google Play Console credentials.
 
+### Android application id
+
+`app.json` sets the Android id to `run.openbot.mobile`. To build the Android app under another id, set
+`ROBOTS_ANDROID_APPLICATION_ID` in the environment of the build. `app.config.js` reads it when Expo
+evaluates the config (prebuild or a cloud build) and sets `android.package` to it.
+
+- Firebase and Android remote push stay on only when `apps/mobile/google-services.json` lists that id.
+  Otherwise, the build omits the Firebase file and turns Android remote push off.
+- Without the variable, the build keeps `run.openbot.mobile`.
+- The Wear OS build takes the id of the phone build.
+- `bun run test:mobile-app-config` checks the config for each case and writes
+  `.openbot-build/mobile-app-config-e2e.json`. `bun run test:mobile-wear-identity` builds the Wear OS
+  identity for each case; it needs JDK 17 and the Android SDK (`JAVA_HOME`, `ANDROID_HOME`).
+
 ### Local TestFlight build
 
 On a Mac with Xcode 27.1 or newer (see the iPhone Duo note below), CocoaPods, Fastlane, and this
@@ -835,7 +849,8 @@ One-time setup:
    published release, Play accepts only draft releases: dispatch with `release_status` set to `draft`
    and roll out the release in Play Console.
 7. Commit `apps/mobile/google-services.json`, the Firebase file of the Android app
-   `run.openbot.mobile`. `app.config.js` adds it when it exists. Without it the build has no Firebase,
+   `run.openbot.mobile`. `app.config.js` adds it when it exists and lists the id of the build
+   (see [Android application id](#android-application-id)). Without it the build has no Firebase,
    and Android gets no notifications. The file has public identifiers only. The account service has
    the key that sends (`FCM_SERVICE_ACCOUNT` in [the account service](../auth-api/README.md)).
 

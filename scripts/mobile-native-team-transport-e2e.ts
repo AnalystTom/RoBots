@@ -310,12 +310,13 @@ class HostLink {
     await this.connection.setRemoteDescription({ type: "offer", sdp });
     const answer = await this.connection.createAnswer();
     await this.connection.setLocalDescription(answer);
+    assert.ok(answer.sdp);
     this.signal({
       type: "answer",
       version: SIGNAL_PROTOCOL_VERSION,
       connectionId: this.connectionId,
       channel: "team",
-      sdp: this.connection.localDescription?.sdp ?? answer.sdp,
+      sdp: answer.sdp,
     });
   }
 

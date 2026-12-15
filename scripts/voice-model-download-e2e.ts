@@ -222,6 +222,14 @@ function waitForPhase(service: VoiceModelService<typeof MODEL_ID>, phase: string
   });
 }
 
+function settledWithin<T>(promise: Promise<T>, label: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const deadline = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error(`${label} did not settle while the first download was held`)), 20_000);
+  });
+  return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+}
+
 function partialNames(directory: string): Promise<string[]> {
   return readdir(directory).then((names) => names.filter((name) => name.endsWith(".part")));
 }
@@ -400,9 +408,9 @@ await runCase(
     const waitingQueued = waitForPhase(waiting, "downloading");
     const waitingPending = Effect.runPromise(waiting.prepare());
     await waitingQueued;
-    const cancelled = await Effect.runPromise(waiting.cancel());
+    const cancelled = await settledWithin(Effect.runPromise(waiting.cancel()), "cancel of the queued download");
     strictEqual(cancelled.phase, "missing");
-    strictEqual((await waitingPending).phase, "missing");
+    strictEqual((await settledWithin(waitingPending, "queued prepare")).phase, "missing");
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     server.releaseHolds();
     strictEqual((await firstPending).phase, "ready");
@@ -437,8 +445,11 @@ await runCase(
     const queuedOnce = waitForPhase(waiting, "downloading");
     const cancelledPending = Effect.runPromise(waiting.prepare());
     await queuedOnce;
-    strictEqual((await Effect.runPromise(waiting.cancel())).phase, "missing");
-    strictEqual((await cancelledPending).phase, "missing");
+    strictEqual(
+      (await settledWithin(Effect.runPromise(waiting.cancel()), "cancel of the queued download")).phase,
+      "missing",
+    );
+    strictEqual((await settledWithin(cancelledPending, "queued prepare")).phase, "missing");
     const retryQueued = waitForPhase(waiting, "downloading");
     const retryPending = Effect.runPromise(waiting.prepare());
     await retryQueued;
@@ -486,8 +497,8 @@ await runCase(
     const queued = waitForPhase(waiting, "downloading");
     const waitingPending = Effect.runPromise(waiting.prepare());
     await queued;
-    await Effect.runPromise(waiting.shutdown());
-    strictEqual((await waitingPending).phase, "error");
+    await settledWithin(Effect.runPromise(waiting.shutdown()), "shutdown of the queued service");
+    strictEqual((await settledWithin(waitingPending, "queued prepare")).phase, "error");
     strictEqual((await Effect.runPromise(first.getStatus())).phase, "downloading");
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     server.releaseHolds();
@@ -512,9 +523,16 @@ await runCase(
     server.script(["hold"]);
     const pending = Effect.runPromise(service.prepare());
     await server.waitForHolds(1);
-    strictEqual((await Effect.runPromise(service.cancel())).phase, "missing");
-    await pending;
+    strictEqual(
+      (await settledWithin(Effect.runPromise(service.cancel()), "cancel of the running download")).phase,
+      "missing",
+    );
+    ok(
+      ownerRecords(server, "model")[0]?.endSeq !== null,
+      "the cancelled transport did not close before cancel returned",
+    );
     deepStrictEqual(await partialNames(directory), []);
+    await pending;
     strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
     return "cancelled at a half-written file; no .part left; retry ready on the same exact headroom";
   },

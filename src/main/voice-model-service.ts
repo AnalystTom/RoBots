@@ -218,7 +218,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
 
   readonly prepare = Effect.fn("VoiceModel.prepare")(function* (this: VoiceModelService<Id>) {
     if (this.#removal) yield* Fiber.await(this.#removal);
-    if (this.#preparation) return yield* Fiber.join(this.#preparation);
+    if (this.#preparation) return yield* this.#settle(this.#preparation);
     this.#cancelled = false;
     const fiber = yield* Effect.forkIn(
       Effect.gen({ self: this }, function* () {
@@ -238,7 +238,18 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
         this.#abortController = controller;
         this.#setStatus({ phase: "downloading", progress: 0, message: null });
         const downloaded = yield* Effect.result(
-          this.#admitDownload(controller).pipe(Effect.ensuring(Effect.sync(() => controller.abort()))),
+          this.#admitDownload(controller).pipe(
+            Effect.onInterrupt(() =>
+              Effect.sync(() =>
+                this.#setStatus(
+                  this.#stopping
+                    ? { phase: "error", progress: null, message: sourceText("error.voice.downloadStopped") }
+                    : { phase: "missing", progress: null, message: null },
+                ),
+              ),
+            ),
+            Effect.ensuring(Effect.sync(() => controller.abort())),
+          ),
         );
         if (Result.isSuccess(downloaded)) {
           this.#setStatus({ phase: "ready", progress: 100, message: null });
@@ -269,7 +280,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
         this.#abortController = null;
       }
     });
-    return yield* Fiber.join(fiber);
+    return yield* this.#settle(fiber);
   }).bind(this);
 
   readonly cancel = Effect.fn("VoiceModel.cancel")(function* (this: VoiceModelService<Id>) {
@@ -277,7 +288,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     if (!preparation) return yield* this.getStatus();
     this.#cancelled = true;
     this.#abortController?.abort();
-    yield* Fiber.await(preparation);
+    yield* Fiber.interrupt(preparation);
     return this.#copyStatus();
   }).bind(this);
 
@@ -312,7 +323,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
   readonly shutdown = Effect.fn("VoiceModel.shutdown")(function* (this: VoiceModelService<Id>) {
     this.#stopping = true;
     this.#abortController?.abort();
-    if (this.#preparation) yield* Fiber.await(this.#preparation);
+    if (this.#preparation) yield* Fiber.interrupt(this.#preparation);
     if (this.#removal) yield* Fiber.await(this.#removal);
     yield* Scope.close(this.#scope, Exit.void);
   }, Effect.uninterruptible).bind(this);
@@ -396,32 +407,43 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     );
   }
 
+  #settle(
+    fiber: Fiber.Fiber<DownloadedModelStatus<Id>, VoiceOperationError>,
+  ): Effect.Effect<DownloadedModelStatus<Id>, VoiceOperationError> {
+    return Effect.gen({ self: this }, function* () {
+      const exit = yield* Fiber.await(fiber);
+      if (Exit.hasInterrupts(exit)) return this.#copyStatus();
+      return yield* Fiber.join(fiber);
+    });
+  }
+
   #admitDownload(controller: AbortController): Effect.Effect<void, VoiceOperationError> {
-    const admitted = downloadAdmission.withPermit(
-      Effect.uninterruptible(
-        Effect.gen({ self: this }, function* () {
-          if (controller.signal.aborted) return yield* new VoiceOperationError({ cause: controller.signal.reason });
-          yield* voiceIO(() => mkdir(this.#directory, { recursive: true, mode: 0o700 }));
-          const missing = new Set<VoiceModelFile>();
-          for (const file of this.#files) {
-            if (yield* this.#isVerified(file)) continue;
-            missing.add(file);
-            const path = join(this.#directory, file.name);
-            yield* voiceIO(() => rm(path, { force: true }));
-            yield* voiceIO(() => rm(`${path}.part`, { force: true }));
-          }
-          if (missing.size === 0) return;
-          yield* this.#ensureFreeSpace(missing);
-          let completedBytes = 0;
-          for (const file of this.#files) {
-            if (missing.has(file))
-              yield* this.#download(file, join(this.#directory, file.name), controller.signal, completedBytes);
-            completedBytes += file.bytes;
-          }
-        }),
+    return Effect.interruptible(
+      downloadAdmission.withPermit(
+        Effect.uninterruptible(
+          Effect.gen({ self: this }, function* () {
+            if (controller.signal.aborted) return yield* new VoiceOperationError({ cause: controller.signal.reason });
+            yield* voiceIO(() => mkdir(this.#directory, { recursive: true, mode: 0o700 }));
+            const missing = new Set<VoiceModelFile>();
+            for (const file of this.#files) {
+              if (yield* this.#isVerified(file)) continue;
+              missing.add(file);
+              const path = join(this.#directory, file.name);
+              yield* voiceIO(() => rm(path, { force: true }));
+              yield* voiceIO(() => rm(`${path}.part`, { force: true }));
+            }
+            if (missing.size === 0) return;
+            yield* this.#ensureFreeSpace(missing);
+            let completedBytes = 0;
+            for (const file of this.#files) {
+              if (missing.has(file))
+                yield* this.#download(file, join(this.#directory, file.name), controller.signal, completedBytes);
+              completedBytes += file.bytes;
+            }
+          }),
+        ),
       ),
     );
-    return Effect.raceFirst(Effect.interruptible(admitted), abortedAdmission(controller));
   }
 
   #ensureFreeSpace(missing: ReadonlySet<VoiceModelFile>): Effect.Effect<void, VoiceOperationError> {
@@ -500,15 +522,6 @@ const { io: voiceIO } = causeHelpers(VoiceOperationError);
 const DOWNLOAD_STALL_MS = 60_000;
 const DOWNLOAD_FREE_SPACE_RESERVE_BYTES = 128 * 1024 * 1024;
 const downloadAdmission = Semaphore.makeUnsafe(1);
-
-function abortedAdmission(controller: AbortController): Effect.Effect<never, VoiceOperationError> {
-  return Effect.callback<never, VoiceOperationError>((resume) => {
-    const fail = () => resume(Effect.fail(new VoiceOperationError({ cause: controller.signal.reason })));
-    if (controller.signal.aborted) return fail();
-    controller.signal.addEventListener("abort", fail, { once: true });
-    return Effect.sync(() => controller.signal.removeEventListener("abort", fail));
-  });
-}
 
 async function availableDiskBytes(directory: string): Promise<number> {
   const { bavail, bsize } = await statfs(directory);

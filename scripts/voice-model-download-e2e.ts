@@ -2,7 +2,7 @@ import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
@@ -29,13 +29,27 @@ const NO_SPACE = () => sourceText("error.voice.downloadDiskSpace");
 const NO_ACCESS = () => sourceText("error.voice.downloadNoAccess");
 const DAMAGED = () => sourceText("error.voice.downloadDamaged");
 
-type ServeMode = "ok" | "truncate" | "corrupt" | "hold";
+type Script = "ok" | "truncate" | "corrupt" | "hold" | "hold-truncate" | "hold-corrupt";
+
+interface RequestRecord {
+  readonly owner: string;
+  readonly name: string;
+  readonly startSeq: number;
+  endSeq: number | null;
+}
+
+interface HeldResponse {
+  readonly response: ServerResponse;
+  readonly rest: Buffer;
+  readonly script: Script;
+}
 
 interface ModelServer {
   readonly baseUrl: string;
-  readonly requests: string[];
-  readonly held: Promise<void>;
-  setMode(mode: ServeMode): void;
+  readonly records: RequestRecord[];
+  script(scripts: readonly Script[]): void;
+  waitForHolds(count: number): Promise<void>;
+  releaseHolds(): void;
   close(): Promise<void>;
 }
 
@@ -52,51 +66,70 @@ interface CaseResult {
 }
 
 const results: CaseResult[] = [];
+let sequence = 0;
 
 function sha256(bytes: Buffer): string {
   return createHash("sha256").update(bytes).digest("hex");
 }
 
-function modelFiles(baseUrl: string): VoiceModelFile[] {
+function modelFiles(baseUrl: string, owner: string): VoiceModelFile[] {
   return [...CONTENTS].map(([name, bytes]) => ({
     name,
-    url: `${baseUrl}/${name}`,
+    url: `${baseUrl}/${owner}/${name}`,
     bytes: bytes.byteLength,
     sha256: sha256(bytes),
   }));
 }
 
+function corrupted(bytes: Buffer): Buffer {
+  const altered = Buffer.from(bytes);
+  altered[0] = (altered[0] ?? 0) ^ 0xff;
+  return altered;
+}
+
 async function startModelServer(): Promise<ModelServer> {
-  const requests: string[] = [];
-  let mode: ServeMode = "ok";
-  let markHeld: () => void = () => undefined;
-  const held = new Promise<void>((resolveHeld) => {
-    markHeld = resolveHeld;
-  });
+  const records: RequestRecord[] = [];
+  const queued: Script[] = [];
+  const held: HeldResponse[] = [];
+  let heldCount = 0;
+  const holdWaiters: Array<{ count: number; resolve: () => void }> = [];
   const server = createServer((request, response) => {
-    const name = decodeURIComponent((request.url ?? "").slice(1));
-    requests.push(name);
+    const [owner = "", name = ""] = decodeURIComponent((request.url ?? "").slice(1)).split("/");
+    const record: RequestRecord = { owner, name, startSeq: ++sequence, endSeq: null };
+    records.push(record);
+    const finish = () => {
+      record.endSeq ??= ++sequence;
+    };
+    response.on("finish", finish);
+    response.on("close", finish);
     const bytes = CONTENTS.get(name);
     if (bytes === undefined) {
       response.statusCode = 404;
       response.end();
       return;
     }
+    const script = queued.shift() ?? "ok";
     response.writeHead(200, { "content-type": "application/octet-stream", "content-length": bytes.byteLength });
-    if (mode === "ok") {
+    if (script === "ok") {
       response.end(bytes);
       return;
     }
-    if (mode === "corrupt") {
-      const altered = Buffer.from(bytes);
-      altered[0] = (altered[0] ?? 0) ^ 0xff;
-      response.end(altered);
+    if (script === "corrupt") {
+      response.end(corrupted(bytes));
       return;
     }
-    const half = bytes.subarray(0, Math.floor(bytes.byteLength / 2));
-    response.write(half, () => {
-      if (mode === "truncate") response.destroy();
-      else markHeld();
+    if (script === "truncate") {
+      response.write(bytes.subarray(0, Math.floor(bytes.byteLength / 2)), () => response.destroy());
+      return;
+    }
+    const half = Math.floor(bytes.byteLength / 2);
+    response.write(bytes.subarray(0, half), () => {
+      held.push({ response, rest: bytes.subarray(half), script });
+      heldCount += 1;
+      for (const waiter of holdWaiters.splice(0)) {
+        if (waiter.count <= heldCount) waiter.resolve();
+        else holdWaiters.push(waiter);
+      }
     });
   });
   await new Promise<void>((resolveListen) => server.listen(0, "127.0.0.1", resolveListen));
@@ -104,10 +137,22 @@ async function startModelServer(): Promise<ModelServer> {
   if (typeof address !== "object" || address === null) throw new Error("model server has no TCP address");
   return {
     baseUrl: `http://127.0.0.1:${address.port}`,
-    requests,
-    held,
-    setMode(next) {
-      mode = next;
+    records,
+    script(scripts) {
+      queued.push(...scripts);
+    },
+    waitForHolds(count) {
+      return new Promise<void>((resolveWait) => {
+        if (heldCount >= count) resolveWait();
+        else holdWaiters.push({ count, resolve: resolveWait });
+      });
+    },
+    releaseHolds() {
+      for (const { response, rest, script } of held.splice(0)) {
+        if (script === "hold") response.end(rest);
+        else if (script === "hold-corrupt") response.end(corrupted(rest));
+        else response.destroy();
+      }
     },
     close: () =>
       new Promise<void>((resolveClose) => {
@@ -148,7 +193,36 @@ async function trackServer(context: CaseContext): Promise<ModelServer> {
   return server;
 }
 
-function partialFiles(directory: string): Promise<string[]> {
+function ownerRecords(server: ModelServer, owner: string): RequestRecord[] {
+  return server.records.filter((record) => record.owner === owner);
+}
+
+function assertNoCrossOwnerOverlap(server: ModelServer): void {
+  for (const a of server.records) {
+    ok(a.endSeq !== null, `request ${a.owner}/${a.name} never finished`);
+    for (const b of server.records) {
+      if (a.owner === b.owner) continue;
+      ok(b.endSeq !== null, `request ${b.owner}/${b.name} never finished`);
+      ok(
+        a.endSeq < b.startSeq || b.endSeq < a.startSeq,
+        `requests ${a.owner}/${a.name} and ${b.owner}/${b.name} overlap`,
+      );
+    }
+  }
+}
+
+function waitForPhase(service: VoiceModelService<typeof MODEL_ID>, phase: string): Promise<void> {
+  return new Promise<void>((resolveWait) => {
+    const listener = (status: { readonly phase: string }) => {
+      if (status.phase !== phase) return;
+      service.off("status", listener);
+      resolveWait();
+    };
+    service.on("status", listener);
+  });
+}
+
+function partialNames(directory: string): Promise<string[]> {
   return readdir(directory).then((names) => names.filter((name) => name.endsWith(".part")));
 }
 
@@ -173,17 +247,19 @@ await runCase(
     const directory = join(ctx.root, "model");
     const service = createService(
       directory,
-      modelFiles(server.baseUrl),
+      modelFiles(server.baseUrl, "model"),
       fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
       ctx,
     );
-    const status = await Effect.runPromise(service.prepare());
-    strictEqual(status.phase, "ready");
-    deepStrictEqual(server.requests, [...CONTENTS.keys()]);
+    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+    deepStrictEqual(
+      ownerRecords(server, "model").map((record) => record.name),
+      [...CONTENTS.keys()],
+    );
     for (const [name, bytes] of CONTENTS) deepStrictEqual(await readFile(join(directory, name)), bytes);
     strictEqual((await stat(join(directory, "encoder.onnx"))).mode & 0o777, 0o600);
     strictEqual((await stat(directory)).mode & 0o777, 0o700);
-    return `ready, ${server.requests.length} files fetched, sha256 and size verified, modes 0600/0700`;
+    return "ready at exactly needed + 134217728 bytes free; sha256 and size verified; modes 0600/0700";
   },
 );
 
@@ -195,16 +271,16 @@ await runCase(
     const directory = join(ctx.root, "model");
     const service = createService(
       directory,
-      modelFiles(server.baseUrl),
+      modelFiles(server.baseUrl, "model"),
       fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES - 1),
       ctx,
     );
     const status = await Effect.runPromise(service.prepare());
     strictEqual(status.phase, "error");
     strictEqual(status.message, NO_SPACE());
-    deepStrictEqual(server.requests, []);
+    deepStrictEqual(server.records, []);
     deepStrictEqual(await readdir(directory), []);
-    return `refused with the disk-space message, 0 requests, ${(await readdir(directory)).length} files left`;
+    return "refused at needed + 134217727 bytes with the disk-space message; 0 requests; no files";
   },
 );
 
@@ -219,105 +295,240 @@ await runCase(
     await writeFile(join(directory, "tokens.txt.part"), Buffer.alloc(PARTIAL_BYTES));
     const service = createService(
       directory,
-      modelFiles(server.baseUrl),
+      modelFiles(server.baseUrl, "model"),
       fakeDisk(ctx.root, ENCODER.byteLength + TOKENS.byteLength + RESERVE_BYTES),
       ctx,
     );
-    const status = await Effect.runPromise(service.prepare());
-    strictEqual(status.phase, "ready");
-    deepStrictEqual(server.requests, ["tokens.txt"]);
+    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+    deepStrictEqual(
+      ownerRecords(server, "model").map((record) => record.name),
+      ["tokens.txt"],
+    );
     deepStrictEqual((await readdir(directory)).sort(), ["encoder.onnx", "tokens.txt"]);
     return "ready; only tokens.txt fetched; the 1024-byte stale .part was removed before the check";
   },
 );
 
-await runCase("4-concurrent-services", "Two services starting together share one headroom", async (ctx) => {
-  const server = await trackServer(ctx);
-  const capacity = TOTAL_BYTES + RESERVE_BYTES;
-  const dictation = createService(
-    join(ctx.root, "dictation"),
-    modelFiles(server.baseUrl),
-    fakeDisk(ctx.root, capacity),
-    ctx,
-  );
-  const speech = createService(join(ctx.root, "speech"), modelFiles(server.baseUrl), fakeDisk(ctx.root, capacity), ctx);
-  const [first, second] = await Promise.all([
-    Effect.runPromise(dictation.prepare()),
-    Effect.runPromise(speech.prepare()),
-  ]);
-  const phases = [first.phase, second.phase].sort();
-  deepStrictEqual(phases, ["error", "ready"]);
-  const refused = first.phase === "error" ? first : second;
-  strictEqual(refused.message, NO_SPACE());
-  strictEqual(server.requests.length, CONTENTS.size);
-  const used = await bytesUnder(ctx.root);
-  ok(used <= TOTAL_BYTES, `admitted ${used} bytes, headroom allows ${TOTAL_BYTES}`);
-  return `one ready, one refused with the disk-space message; ${used} bytes written, headroom ${TOTAL_BYTES}`;
-});
-
-await runCase("5a-release-after-cancel", "Releases the reservation after cancellation; retry succeeds", async (ctx) => {
-  const server = await trackServer(ctx);
-  const directory = join(ctx.root, "model");
-  const service = createService(
-    directory,
-    modelFiles(server.baseUrl),
-    fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
-    ctx,
-  );
-  server.setMode("hold");
-  const pending = Effect.runPromise(service.prepare());
-  await server.held;
-  const cancelled = await Effect.runPromise(service.cancel());
-  strictEqual(cancelled.phase, "missing");
-  await pending;
-  deepStrictEqual(await partialFiles(directory), []);
-  server.setMode("ok");
-  const retried = await Effect.runPromise(service.prepare());
-  strictEqual(retried.phase, "ready");
-  return "cancelled at a half-written file, no .part left, retry ready on the same exact headroom";
-});
+await runCase(
+  "4a-concurrent-both-fit",
+  "Two services start together; the second samples after the first and both fit",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const capacity = TOTAL_BYTES + RESERVE_BYTES + TOTAL_BYTES;
+    const dictation = createService(
+      join(ctx.root, "dictation"),
+      modelFiles(server.baseUrl, "dictation"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const speech = createService(
+      join(ctx.root, "speech"),
+      modelFiles(server.baseUrl, "speech"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const [first, second] = await Promise.all([
+      Effect.runPromise(dictation.prepare()),
+      Effect.runPromise(speech.prepare()),
+    ]);
+    deepStrictEqual([first.phase, second.phase], ["ready", "ready"]);
+    assertNoCrossOwnerOverlap(server);
+    strictEqual(await bytesUnder(ctx.root), 2 * TOTAL_BYTES);
+    return "both ready; no request of one overlaps the other; 2 models written at 2T+R capacity";
+  },
+);
 
 await runCase(
-  "5b-release-after-body-failure",
-  "Releases the reservation after a server error mid-body; retry succeeds",
+  "4b-concurrent-second-short",
+  "Second service refused after the first, on a fresh sample, with no request",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const capacity = TOTAL_BYTES + RESERVE_BYTES + TOTAL_BYTES - 1;
+    const dictation = createService(
+      join(ctx.root, "dictation"),
+      modelFiles(server.baseUrl, "dictation"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const speech = createService(
+      join(ctx.root, "speech"),
+      modelFiles(server.baseUrl, "speech"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const [first, second] = await Promise.all([
+      Effect.runPromise(dictation.prepare()),
+      Effect.runPromise(speech.prepare()),
+    ]);
+    const refused = first.phase === "error" ? first : second;
+    const admitted = first.phase === "error" ? second : first;
+    strictEqual(admitted.phase, "ready");
+    strictEqual(refused.message, NO_SPACE());
+    strictEqual(ownerRecords(server, first.phase === "error" ? "dictation" : "speech").length, 0);
+    assertNoCrossOwnerOverlap(server);
+    return "one ready; the other refused with the disk-space message after the first wrote T; no overlap";
+  },
+);
+
+await runCase(
+  "5-waiting-cancel",
+  "Cancelling a queued service stops it without a request and frees the lock",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const capacity = 3 * (TOTAL_BYTES + RESERVE_BYTES);
+    const first = createService(
+      join(ctx.root, "first"),
+      modelFiles(server.baseUrl, "first"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const waiting = createService(
+      join(ctx.root, "waiting"),
+      modelFiles(server.baseUrl, "waiting"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const later = createService(
+      join(ctx.root, "later"),
+      modelFiles(server.baseUrl, "later"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    server.script(["hold"]);
+    const firstPending = Effect.runPromise(first.prepare());
+    await server.waitForHolds(1);
+    const waitingQueued = waitForPhase(waiting, "downloading");
+    const waitingPending = Effect.runPromise(waiting.prepare());
+    await waitingQueued;
+    const cancelled = await Effect.runPromise(waiting.cancel());
+    strictEqual(cancelled.phase, "missing");
+    server.releaseHolds();
+    strictEqual((await firstPending).phase, "ready");
+    strictEqual((await waitingPending).phase, "missing");
+    deepStrictEqual(ownerRecords(server, "waiting"), []);
+    deepStrictEqual(await readdir(join(ctx.root, "waiting")).catch(() => []), []);
+    strictEqual((await Effect.runPromise(later.prepare())).phase, "ready");
+    return "queued service cancelled at once with 0 requests and 0 files; first download completed; a later download proceeded";
+  },
+);
+
+await runCase(
+  "5a-cancel-while-downloading",
+  "Cancelling a running download releases the lock; retry succeeds",
   async (ctx) => {
     const server = await trackServer(ctx);
     const directory = join(ctx.root, "model");
     const service = createService(
       directory,
-      modelFiles(server.baseUrl),
+      modelFiles(server.baseUrl, "model"),
       fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
       ctx,
     );
-    server.setMode("truncate");
-    const failed = await Effect.runPromise(service.prepare());
-    strictEqual(failed.phase, "error");
-    deepStrictEqual(await partialFiles(directory), []);
-    server.setMode("ok");
+    server.script(["hold"]);
+    const pending = Effect.runPromise(service.prepare());
+    await server.waitForHolds(1);
+    strictEqual((await Effect.runPromise(service.cancel())).phase, "missing");
+    await pending;
+    deepStrictEqual(await partialNames(directory), []);
     strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
-    return `failed mid-body (${failed.message}), no .part left, retry ready on the same exact headroom`;
+    return "cancelled at a half-written file; no .part left; retry ready on the same exact headroom";
+  },
+);
+
+await runCase(
+  "5b-release-after-body-failure",
+  "A server error mid-body releases the lock; the next download proceeds; retry succeeds",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const capacity = 3 * (TOTAL_BYTES + RESERVE_BYTES);
+    const failing = createService(
+      join(ctx.root, "failing"),
+      modelFiles(server.baseUrl, "failing"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const next = createService(
+      join(ctx.root, "next"),
+      modelFiles(server.baseUrl, "next"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    server.script(["hold-truncate"]);
+    const failedPending = Effect.runPromise(failing.prepare());
+    await server.waitForHolds(1);
+    const nextQueued = waitForPhase(next, "downloading");
+    const nextPending = Effect.runPromise(next.prepare());
+    await nextQueued;
+    server.releaseHolds();
+    const failed = await failedPending;
+    strictEqual(failed.phase, "error");
+    deepStrictEqual(await partialNames(join(ctx.root, "failing")), []);
+    strictEqual((await nextPending).phase, "ready");
+    strictEqual((await Effect.runPromise(failing.prepare())).phase, "ready");
+    assertNoCrossOwnerOverlap(server);
+    return `failed mid-body (${failed.phase}); next proceeded after release; retry ready; no request overlap`;
   },
 );
 
 await runCase(
   "5c-release-after-integrity-failure",
-  "Releases the reservation after a checksum failure; retry succeeds",
+  "A checksum failure releases the lock; the next download proceeds; retry succeeds",
   async (ctx) => {
     const server = await trackServer(ctx);
-    const directory = join(ctx.root, "model");
-    const service = createService(
-      directory,
-      modelFiles(server.baseUrl),
-      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+    const capacity = 3 * (TOTAL_BYTES + RESERVE_BYTES);
+    const failing = createService(
+      join(ctx.root, "failing"),
+      modelFiles(server.baseUrl, "failing"),
+      fakeDisk(ctx.root, capacity),
       ctx,
     );
-    server.setMode("corrupt");
-    const failed = await Effect.runPromise(service.prepare());
+    const next = createService(
+      join(ctx.root, "next"),
+      modelFiles(server.baseUrl, "next"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    server.script(["hold-corrupt"]);
+    const failedPending = Effect.runPromise(failing.prepare());
+    await server.waitForHolds(1);
+    const nextQueued = waitForPhase(next, "downloading");
+    const nextPending = Effect.runPromise(next.prepare());
+    await nextQueued;
+    server.releaseHolds();
+    const failed = await failedPending;
     strictEqual(failed.message, DAMAGED());
-    deepStrictEqual(await partialFiles(directory), []);
-    server.setMode("ok");
-    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
-    return "checksum mismatch rejected with the damaged message, no .part left, retry ready";
+    deepStrictEqual(await partialNames(join(ctx.root, "failing")), []);
+    strictEqual((await nextPending).phase, "ready");
+    strictEqual((await Effect.runPromise(failing.prepare())).phase, "ready");
+    return "checksum mismatch rejected with the damaged message; next proceeded; retry ready";
+  },
+);
+
+await runCase(
+  "5d-restart-from-cache",
+  "A new instance over a verified folder is ready without the lock or a request",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const capacity = 2 * (TOTAL_BYTES + RESERVE_BYTES);
+    const directory = join(ctx.root, "model");
+    const first = createService(directory, modelFiles(server.baseUrl, "model"), fakeDisk(ctx.root, capacity), ctx);
+    strictEqual((await Effect.runPromise(first.prepare())).phase, "ready");
+    const requestsBefore = server.records.length;
+    const busy = createService(
+      join(ctx.root, "busy"),
+      modelFiles(server.baseUrl, "busy"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    server.script(["hold"]);
+    const busyPending = Effect.runPromise(busy.prepare());
+    await server.waitForHolds(1);
+    const restarted = createService(directory, modelFiles(server.baseUrl, "model"), fakeDisk(ctx.root, capacity), ctx);
+    strictEqual((await Effect.runPromise(restarted.prepare())).phase, "ready");
+    server.releaseHolds();
+    strictEqual((await busyPending).phase, "ready");
+    strictEqual(server.records.filter((record) => record.owner === "model").length, requestsBefore);
+    return "restarted instance ready while another download held the lock; 0 requests for the cached model";
   },
 );
 
@@ -325,14 +536,14 @@ await runCase("6-statfs-unavailable", "Downloads when the free disk space cannot
   const server = await trackServer(ctx);
   const service = createService(
     join(ctx.root, "model"),
-    modelFiles(server.baseUrl),
+    modelFiles(server.baseUrl, "model"),
     async () => {
       throw Object.assign(new Error("statfs is not supported"), { code: "ENOSYS" });
     },
     ctx,
   );
   strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
-  strictEqual(server.requests.length, CONTENTS.size);
+  strictEqual(ownerRecords(server, "model").length, CONTENTS.size);
   return "ready after statfs failure; both files fetched";
 });
 
@@ -346,7 +557,12 @@ await runCase(
     await mkdir(directory, { recursive: true, mode: 0o700 });
     ctx.cleanups.push(() => chmod(directory, 0o700));
     await chmod(directory, 0o500);
-    const service = createService(directory, modelFiles(server.baseUrl), async () => Number.POSITIVE_INFINITY, ctx);
+    const service = createService(
+      directory,
+      modelFiles(server.baseUrl, "model"),
+      async () => Number.POSITIVE_INFINITY,
+      ctx,
+    );
     const status = await Effect.runPromise(service.prepare());
     strictEqual(status.phase, "error");
     strictEqual(status.message, NO_ACCESS());

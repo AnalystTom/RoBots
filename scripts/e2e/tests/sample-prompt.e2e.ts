@@ -101,6 +101,18 @@ async function providerTurns(): Promise<string[]> {
   return text.trim() ? text.trimEnd().split("\n") : [];
 }
 
+const SENDER_NOTE = /^This message is from [^\n]*local-user:[0-9a-f-]+\)?\.\n/;
+
+function attributedInputs(turns: string[]) {
+  return turns.map((turn) => {
+    const inputs: string[] = JSON.parse(turn);
+    return inputs.map((input) => {
+      const note = input.match(SENDER_NOTE)?.[0] ?? "";
+      return { attributedToLocalUser: note !== "", text: input.slice(note.length) };
+    });
+  });
+}
+
 async function visibleUserMessages(host: Page, name: string) {
   return host.evaluate(
     async ({ agentName, welcome }) => {
@@ -192,7 +204,11 @@ async function runFirstMessage(host: Page, page: Page, surface: Surface) {
   const messages = await visibleUserMessages(host, agent);
   const providerInputs = (await providerTurns()).slice(baseline);
   assert.deepEqual(messages, [TRIP_EDIT], "Only the edited sample reaches the chat.");
-  assert.deepEqual(providerInputs, [JSON.stringify([TRIP_EDIT])], "The provider receives one edited sample.");
+  assert.deepEqual(
+    attributedInputs(providerInputs),
+    [[{ attributedToLocalUser: true, text: TRIP_EDIT }]],
+    "The provider receives one edited sample from the local user.",
+  );
   await offer.waitFor({ state: "hidden" });
   await capture(page, surface, "sent");
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -380,7 +396,11 @@ async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
     const messages = await visibleUserMessages(host, "Writing Partner");
     assert.deepEqual(messages, [WRITING_EDIT], "The host keeps the one accepted message.");
     const providerInputs = (await providerTurns()).slice(baseline);
-    assert.deepEqual(providerInputs, [JSON.stringify([WRITING_EDIT])], "A provider error does not resend the message.");
+    assert.deepEqual(
+      attributedInputs(providerInputs),
+      [[{ attributedToLocalUser: true, text: WRITING_EDIT }]],
+      "A provider error does not resend the message.",
+    );
     await sample(page, WRITING_PROMPT).waitFor({ state: "hidden" });
     const draft = await composer(page, "Writing Partner").textContent();
     assert.equal(draft, "", "Delivery clears the draft before the provider error.");

@@ -60,3 +60,5 @@ keys
 /TASKS.md
 
 .openbot/
+
+.pr-proof/*.png

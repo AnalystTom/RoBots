@@ -100,16 +100,19 @@ describe("VoiceModelService free disk space", () => {
     );
 
     expect(status.phase).toBe("ready");
-    expect(await readdir(directory)).toEqual(files.map((file) => file.name).sort());
+    expect((await readdir(directory)).sort()).toEqual(files.map((file) => file.name).sort());
   });
 
-  it("tells the user to give write access when the model folder is read-only", async () => {
-    await mkdir(directory, { recursive: true, mode: 0o500 });
+  it.skipIf(process.getuid?.() === 0)(
+    "tells the user to give write access when the model folder is read-only",
+    async () => {
+      await mkdir(directory, { recursive: true, mode: 0o500 });
 
-    const status = await Effect.runPromise(model(async () => Number.POSITIVE_INFINITY).prepare());
+      const status = await Effect.runPromise(model(async () => Number.POSITIVE_INFINITY).prepare());
 
-    expect(status).toMatchObject({ phase: "error", message: sourceText("error.voice.downloadNoAccess") });
-  });
+      expect(status).toMatchObject({ phase: "error", message: sourceText("error.voice.downloadNoAccess") });
+    },
+  );
 
   it("downloads when the free disk space cannot be read", async () => {
     const status = await Effect.runPromise(

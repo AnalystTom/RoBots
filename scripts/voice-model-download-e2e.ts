@@ -515,6 +515,81 @@ await runCase(
 );
 
 await runCase(
+  "5g-retries-during-cancel-coalesce",
+  "Retries that arrive while a cancel is in progress share one fresh download after the cancelled attempt exits",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const directory = join(ctx.root, "model");
+    const service = createService(
+      directory,
+      modelFiles(server.baseUrl, "model"),
+      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      ctx,
+    );
+    server.script(["hold"]);
+    const firstPending = Effect.runPromise(service.prepare());
+    await server.waitForHolds(1);
+    const cancelPending = Effect.runPromise(service.cancel());
+    const retryA = Effect.runPromise(service.prepare());
+    const retryB = Effect.runPromise(service.prepare());
+    strictEqual((await settledWithin(cancelPending, "cancel of the running download")).phase, "missing");
+    transportClosed(server, "model");
+    deepStrictEqual(await partialNames(directory), []);
+    const [statusA, statusB] = await Promise.all([
+      settledWithin(retryA, "first retry during cancel"),
+      settledWithin(retryB, "second retry during cancel"),
+    ]);
+    strictEqual(statusA.phase, "ready");
+    strictEqual(statusB.phase, "ready");
+    strictEqual((await settledWithin(firstPending, "cancelled first prepare")).phase, "missing");
+    const records = ownerRecords(server, "model");
+    strictEqual(records.length, 1 + CONTENTS.size);
+    const [cancelledRecord, ...freshRecords] = records;
+    ok(cancelledRecord !== undefined && typeof cancelledRecord.endSeq === "number");
+    for (const record of freshRecords)
+      ok(cancelledRecord.endSeq < record.startSeq, "a fresh request overlapped the cancelled one");
+    for (const [name, bytes] of CONTENTS) deepStrictEqual(await readFile(join(directory, name)), bytes);
+    return "two retries during the cancel shared one fresh download: 1 cancelled + one request per file; verified";
+  },
+);
+
+await runCase(
+  "5h-shutdown-with-pending-retry",
+  "Shutdown during a cancel makes a pending retry return the stopped status and start no request",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const directory = join(ctx.root, "model");
+    const service = createService(
+      directory,
+      modelFiles(server.baseUrl, "model"),
+      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      ctx,
+    );
+    server.script(["hold"]);
+    const firstPending = Effect.runPromise(service.prepare());
+    await server.waitForHolds(1);
+    const cancelPending = Effect.runPromise(service.cancel());
+    const retry = Effect.runPromise(service.prepare());
+    await settledWithin(Effect.runPromise(service.shutdown()), "shutdown during the cancel");
+    await settledWithin(cancelPending, "cancel of the running download");
+    const retryStatus = await settledWithin(retry, "pending retry");
+    strictEqual(retryStatus.phase, "error");
+    strictEqual(retryStatus.message, sourceText("error.voice.downloadStopped"));
+    strictEqual((await settledWithin(firstPending, "cancelled first prepare")).phase, "missing");
+    strictEqual(ownerRecords(server, "model").length, 1);
+    deepStrictEqual(await partialNames(directory), []);
+    const later = createService(
+      join(ctx.root, "later"),
+      modelFiles(server.baseUrl, "later"),
+      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      ctx,
+    );
+    strictEqual((await settledWithin(Effect.runPromise(later.prepare()), "download after shutdown")).phase, "ready");
+    return "pending retry returned the stopped status; 0 new requests; no .part; a later service proceeded";
+  },
+);
+
+await runCase(
   "5a-cancel-while-downloading",
   "Cancelling a running download releases the lock; retry succeeds",
   async (ctx) => {

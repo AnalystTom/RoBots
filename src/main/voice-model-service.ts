@@ -218,7 +218,9 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
 
   readonly prepare = Effect.fn("VoiceModel.prepare")(function* (this: VoiceModelService<Id>) {
     if (this.#removal) yield* Fiber.await(this.#removal);
+    while (this.#preparation && this.#cancelled) yield* Fiber.await(this.#preparation);
     if (this.#preparation) return yield* this.#settle(this.#preparation);
+    if (this.#stopping && !(yield* this.#isComplete())) return this.#stopped();
     this.#cancelled = false;
     const fiber = yield* Effect.forkIn(
       Effect.gen({ self: this }, function* () {
@@ -226,10 +228,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
           if (this.#status.phase !== "ready") this.#setStatus({ phase: "ready", progress: 100, message: null });
           return this.#copyStatus();
         }
-        if (this.#stopping) {
-          this.#setStatus({ phase: "error", progress: null, message: sourceText("error.voice.downloadStopped") });
-          return this.#copyStatus();
-        }
+        if (this.#stopping) return this.#stopped();
         if (this.#cancelled) {
           this.#setStatus({ phase: "missing", progress: null, message: null });
           return this.#copyStatus();
@@ -405,6 +404,11 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
         ),
       ),
     );
+  }
+
+  #stopped(): DownloadedModelStatus<Id> {
+    this.#setStatus({ phase: "error", progress: null, message: sourceText("error.voice.downloadStopped") });
+    return this.#copyStatus();
   }
 
   #settle(

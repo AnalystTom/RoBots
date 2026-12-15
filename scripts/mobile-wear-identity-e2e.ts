@@ -14,8 +14,9 @@ const NONE = "<none>";
 const SKIPPED_COPY = new Set(["node_modules", "android", "ios", ".expo", ".openbot-build"]);
 const GRADLEW = join("android", "gradlew");
 const INIT_SCRIPT = `gradle.projectsEvaluated {
+  if (gradle.parent != null) return
   def android = gradle.rootProject.project(':wear').extensions.getByName('android')
-  def googleAppId = android.defaultConfig.resValues.get('google_app_id')
+  def googleAppId = android.defaultConfig.resValues.get('string/google_app_id')
   println("WEAR_APPLICATION_ID=" + android.defaultConfig.applicationId)
   println("WEAR_GOOGLE_APP_ID=" + (googleAppId ? googleAppId.value : "${NONE}"))
 }

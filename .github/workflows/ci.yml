@@ -1760,7 +1760,7 @@ jobs:
     needs: detect
     if: ${{ (needs.detect.outputs.surfaces == 'true') && !contains(fromJSON(needs.detect.outputs.passed || '[]'), 'surfaces') }}
     runs-on: ${{ needs.detect.outputs.ci_runner || 'ubuntu-latest' }}
-    timeout-minutes: 30
+    timeout-minutes: 15
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -1898,31 +1898,6 @@ jobs:
             .openbot-build/mobile-ota-e2e/report.json
             .openbot-build/mobile-ota-release-notes-e2e.json
             .openbot-build/mobile-release-announcement-e2e.json
-          if-no-files-found: ignore
-
-      - name: Run the mobile app config E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:mobile-app-config
-
-      - name: Set up Java for the Wear identity E2E test
-        if: ${{ !cancelled() }}
-        uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Run the mobile Wear identity E2E test
-        if: ${{ !cancelled() }}
-        run: bun run test:mobile-wear-identity
-
-      - name: Upload the mobile app identity E2E reports
-        if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
-        with:
-          name: mobile-app-identity-e2e
-          path: |
-            .openbot-build/mobile-app-config-e2e.json
-            .openbot-build/mobile-wear-identity-e2e.json
           if-no-files-found: ignore
 
       - name: Remember that this job passed

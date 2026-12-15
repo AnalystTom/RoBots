@@ -1,0 +1,67 @@
+name: Mobile app identity
+
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "scripts/mobile-app-config-e2e.ts"
+      - "scripts/mobile-wear-identity-e2e.ts"
+      - "package.json"
+      - "bun.lock"
+      - ".github/actions/setup-bun/**"
+      - ".github/workflows/mobile-app-identity.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "scripts/mobile-app-config-e2e.ts"
+      - "scripts/mobile-wear-identity-e2e.ts"
+      - "package.json"
+      - "bun.lock"
+      - ".github/actions/setup-bun/**"
+      - ".github/workflows/mobile-app-identity.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-app-identity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  identity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+
+      - uses: ./.github/actions/setup-bun
+        with:
+          install: ignore-scripts
+
+      - uses: actions/setup-java@de7274f081f381c8f8158605e0321c36c376e2e6 # v6.0.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Install the Android SDK packages
+        run: |
+          test -n "$ANDROID_HOME" && test -d "$ANDROID_HOME"
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          yes | "$sdkmanager" --licenses > /dev/null
+          "$sdkmanager" --install "platforms;android-37.0" "build-tools;37.0.0"
+
+      - run: bun run test:mobile-app-config
+
+      - run: bun run test:mobile-wear-identity
+
+      - name: Upload the mobile app identity reports
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: mobile-app-identity-e2e
+          path: |
+            .openbot-build/mobile-app-config-e2e.json
+            .openbot-build/mobile-wear-identity-e2e.json
+          if-no-files-found: error

@@ -684,7 +684,7 @@ Cloud builds require the final `ios.bundleIdentifier` and `android.package` valu
 
 `app.json` sets the Android id to `run.openbot.mobile`. To build the Android app under another id, set
 `ROBOTS_ANDROID_APPLICATION_ID` in the environment of the build. `app.config.js` reads it when Expo
-evaluates the config (prebuild or a cloud build) and sets `android.package` to it.
+evaluates the config (prebuild or a cloud build) and sets `android.package` to it. For a local build, set the variable for both `expo prebuild` and the Gradle build in the same environment, because Gradle evaluates the config again and embeds it in the app.
 
 - Firebase and Android remote push stay on only when `apps/mobile/google-services.json` lists that id.
   Otherwise, the build omits the Firebase file and turns Android remote push off.

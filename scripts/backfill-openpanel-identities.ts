@@ -30,7 +30,7 @@ export interface BackfillOptions {
   authUsersPath: string;
   openPanelProfilesPath: string;
   apply: boolean;
-  apiUrl?: string;
+  apiUrl?: string | undefined;
   clientId?: string | undefined;
   clientSecret?: string | undefined;
   requestTimeoutMs?: number;

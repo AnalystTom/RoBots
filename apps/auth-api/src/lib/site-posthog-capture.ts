@@ -72,7 +72,20 @@ export function captureSiteDiagnostics(config: SitePostHog, permitted: () => boo
       value: "Public website script failed",
       mechanism: { type: "generic", handled: false },
       ...(script
-        ? { stacktrace: { type: "raw", frames: [{ filename: script, lineno, colno, platform: "web", in_app: true }] } }
+        ? {
+            stacktrace: {
+              type: "raw",
+              frames: [
+                {
+                  filename: script,
+                  ...(lineno === undefined ? {} : { lineno }),
+                  ...(colno === undefined ? {} : { colno }),
+                  platform: "web",
+                  in_app: true,
+                },
+              ],
+            },
+          }
         : {}),
     };
     send("$exception", page, { $exception_list: [exception], $exception_fingerprint: fingerprint });

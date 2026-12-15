@@ -402,13 +402,98 @@ await runCase(
     await waitingQueued;
     const cancelled = await Effect.runPromise(waiting.cancel());
     strictEqual(cancelled.phase, "missing");
+    strictEqual((await waitingPending).phase, "missing");
+    deepStrictEqual(ownerRecords(server, "waiting"), []);
     server.releaseHolds();
     strictEqual((await firstPending).phase, "ready");
-    strictEqual((await waitingPending).phase, "missing");
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     deepStrictEqual(await readdir(join(ctx.root, "waiting")).catch(() => []), []);
     strictEqual((await Effect.runPromise(later.prepare())).phase, "ready");
-    return "queued service cancelled at once with 0 requests and 0 files; first download completed; a later download proceeded";
+    return "queued service cancelled and settled while the first download was held; 0 requests and 0 files; a later download proceeded";
+  },
+);
+
+await runCase(
+  "5e-immediate-retry-while-held",
+  "Retry after a cancelled queued download queues again and runs once after release",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const capacity = 3 * (TOTAL_BYTES + RESERVE_BYTES);
+    const first = createService(
+      join(ctx.root, "first"),
+      modelFiles(server.baseUrl, "first"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const waiting = createService(
+      join(ctx.root, "waiting"),
+      modelFiles(server.baseUrl, "waiting"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    server.script(["hold"]);
+    const firstPending = Effect.runPromise(first.prepare());
+    await server.waitForHolds(1);
+    const queuedOnce = waitForPhase(waiting, "downloading");
+    const cancelledPending = Effect.runPromise(waiting.prepare());
+    await queuedOnce;
+    strictEqual((await Effect.runPromise(waiting.cancel())).phase, "missing");
+    strictEqual((await cancelledPending).phase, "missing");
+    const retryQueued = waitForPhase(waiting, "downloading");
+    const retryPending = Effect.runPromise(waiting.prepare());
+    await retryQueued;
+    deepStrictEqual(ownerRecords(server, "waiting"), []);
+    server.releaseHolds();
+    strictEqual((await firstPending).phase, "ready");
+    strictEqual((await retryPending).phase, "ready");
+    deepStrictEqual(
+      ownerRecords(server, "waiting").map((record) => record.name),
+      [...CONTENTS.keys()],
+    );
+    for (const [name, bytes] of CONTENTS) deepStrictEqual(await readFile(join(ctx.root, "waiting", name)), bytes);
+    deepStrictEqual(await partialNames(join(ctx.root, "waiting")), []);
+    return "retry queued after the cancel and ran once after release: one request per file, verified";
+  },
+);
+
+await runCase(
+  "5f-shutdown-during-hold",
+  "Shutting down a queued service settles while the first download is held and leaks no permit",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const capacity = 3 * (TOTAL_BYTES + RESERVE_BYTES);
+    const first = createService(
+      join(ctx.root, "first"),
+      modelFiles(server.baseUrl, "first"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const waiting = createService(
+      join(ctx.root, "waiting"),
+      modelFiles(server.baseUrl, "waiting"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    const third = createService(
+      join(ctx.root, "third"),
+      modelFiles(server.baseUrl, "third"),
+      fakeDisk(ctx.root, capacity),
+      ctx,
+    );
+    server.script(["hold"]);
+    const firstPending = Effect.runPromise(first.prepare());
+    await server.waitForHolds(1);
+    const queued = waitForPhase(waiting, "downloading");
+    const waitingPending = Effect.runPromise(waiting.prepare());
+    await queued;
+    await Effect.runPromise(waiting.shutdown());
+    strictEqual((await waitingPending).phase, "error");
+    strictEqual((await Effect.runPromise(first.getStatus())).phase, "downloading");
+    deepStrictEqual(ownerRecords(server, "waiting"), []);
+    server.releaseHolds();
+    strictEqual((await firstPending).phase, "ready");
+    strictEqual((await Effect.runPromise(third.prepare())).phase, "ready");
+    return "queued service shut down and settled while held; 0 requests; third download proceeded after release";
   },
 );
 

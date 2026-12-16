@@ -7,7 +7,7 @@ export const messages = {
     "음성 모델을 다운로드하려고 huggingface.co에 연결할 수 없어요. 인터넷 연결과 프록시 설정을 확인한 후 다시 시도해 주세요.",
   "error.voice.downloadDiskSpace": "음성 모델을 저장할 디스크 공간이 부족해요. 공간을 확보한 후 다시 시도해 주세요.",
   "error.voice.downloadNoAccess":
-    "RoBots가 데이터 폴더에 음성 모델을 쓸 수 없어요. RoBots에 폴더 쓰기 권한을 준 후 다시 시도해 주세요.",
+    "RoBots가 데이터 폴더의 음성 모델을 읽거나 쓸 수 없어요. RoBots에 폴더 읽기 및 쓰기 권한을 준 후 다시 시도해 주세요.",
   "error.voice.downloadDamaged": "다운로드한 음성 모델이 손상되었어요. 다시 시도해 주세요.",
   "error.voice.downloadUnavailable": "huggingface.co가 지금 음성 모델을 보낼 수 없어요. 나중에 다시 시도해 주세요.",
   "error.voice.downloadStopped": "음성 모델 다운로드가 중지되었어요.",

@@ -8,7 +8,7 @@ export const messages = {
   "error.voice.downloadDiskSpace":
     "L’espace disque libre est insuffisant pour le modèle vocal. Libérez de l’espace, puis réessayez.",
   "error.voice.downloadNoAccess":
-    "RoBots ne peut pas écrire le modèle vocal dans son dossier de données. Donnez à RoBots l’accès en écriture au dossier, puis réessayez.",
+    "RoBots ne peut ni lire ni écrire le modèle vocal dans son dossier de données. Donnez à RoBots l’accès en lecture et en écriture au dossier, puis réessayez.",
   "error.voice.downloadDamaged": "Le téléchargement du modèle vocal est endommagé. Réessayez.",
   "error.voice.downloadUnavailable":
     "huggingface.co ne peut pas envoyer le modèle vocal pour le moment. Réessayez plus tard.",

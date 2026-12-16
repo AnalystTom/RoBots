@@ -7,7 +7,7 @@ export const messages = defineMessages("error.voice", {
   "error.voice.downloadDiskSpace":
     "There is not enough free disk space for the voice model. Free some space, then try again.",
   "error.voice.downloadNoAccess":
-    "RoBots cannot write the voice model to its data folder. Give RoBots write access to the folder, then try again.",
+    "RoBots cannot read or write the voice model in its data folder. Give RoBots read and write access to the folder, then try again.",
   "error.voice.downloadDamaged": "The voice model download was damaged. Try again.",
   "error.voice.downloadUnavailable": "huggingface.co cannot send the voice model now. Try again later.",
   "error.voice.downloadStopped": "Voice model download was stopped.",

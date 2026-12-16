@@ -8,7 +8,7 @@ export const messages = {
   "error.voice.downloadDiskSpace":
     "Za mało wolnego miejsca na dysku dla modelu głosowego. Zwolnij miejsce, a potem spróbuj ponownie.",
   "error.voice.downloadNoAccess":
-    "RoBots nie może zapisać modelu głosowego w swoim folderze danych. Daj RoBots prawo zapisu do folderu, a potem spróbuj ponownie.",
+    "RoBots nie może odczytać ani zapisać modelu głosowego w swoim folderze danych. Daj RoBots prawo odczytu i zapisu do folderu, a potem spróbuj ponownie.",
   "error.voice.downloadDamaged": "Pobrany model głosowy jest uszkodzony. Spróbuj ponownie.",
   "error.voice.downloadUnavailable": "huggingface.co nie może teraz wysłać modelu głosowego. Spróbuj ponownie później.",
   "error.voice.downloadStopped": "Pobieranie modelu głosowego zostało zatrzymane.",

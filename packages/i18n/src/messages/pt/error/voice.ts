@@ -8,7 +8,7 @@ export const messages = {
   "error.voice.downloadDiskSpace":
     "Não há espaço livre em disco suficiente para o modelo de voz. Libere espaço e tente novamente.",
   "error.voice.downloadNoAccess":
-    "O RoBots não consegue gravar o modelo de voz na pasta de dados dele. Dê ao RoBots permissão de gravação na pasta e tente novamente.",
+    "O RoBots não consegue ler nem gravar o modelo de voz na pasta de dados dele. Dê ao RoBots permissão de leitura e gravação na pasta e tente novamente.",
   "error.voice.downloadDamaged": "O download do modelo de voz está corrompido. Tente novamente.",
   "error.voice.downloadUnavailable":
     "huggingface.co não pode enviar o modelo de voz agora. Tente novamente mais tarde.",

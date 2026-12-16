@@ -480,6 +480,9 @@
 .voice-pill-error {
   max-width: min(480px, 100%);
   margin: 0;
+  padding: var(--openbot-space-1) var(--openbot-space-3);
+  border-radius: var(--openbot-radius-md);
+  background: var(--voice-pill-fill);
   color: var(--openbot-danger);
   font-size: var(--openbot-text-sm);
   line-height: var(--openbot-leading-sm);

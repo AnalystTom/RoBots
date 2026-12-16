@@ -6,7 +6,8 @@ export const messages = {
   "error.voice.downloadUnreachable":
     "RoBots เชื่อมต่อ huggingface.co เพื่อดาวน์โหลดโมเดลเสียงไม่ได้ ตรวจสอบการเชื่อมต่ออินเทอร์เน็ตและการตั้งค่าพร็อกซี แล้วลองอีกครั้ง",
   "error.voice.downloadDiskSpace": "พื้นที่ดิสก์ว่างไม่เพียงพอสำหรับโมเดลเสียง เพิ่มพื้นที่ว่าง แล้วลองอีกครั้ง",
-  "error.voice.downloadNoAccess": "RoBots เขียนโมเดลเสียงลงในโฟลเดอร์ข้อมูลไม่ได้ ให้สิทธิ์เขียนโฟลเดอร์แก่ RoBots แล้วลองอีกครั้ง",
+  "error.voice.downloadNoAccess":
+    "RoBots อ่านหรือเขียนโมเดลเสียงในโฟลเดอร์ข้อมูลไม่ได้ ให้สิทธิ์อ่านและเขียนโฟลเดอร์แก่ RoBots แล้วลองอีกครั้ง",
   "error.voice.downloadDamaged": "ไฟล์โมเดลเสียงที่ดาวน์โหลดเสียหาย ลองอีกครั้ง",
   "error.voice.downloadUnavailable": "huggingface.co ส่งโมเดลเสียงไม่ได้ในขณะนี้ ลองอีกครั้งภายหลัง",
   "error.voice.downloadStopped": "การดาวน์โหลดโมเดลเสียงถูกหยุดแล้ว",

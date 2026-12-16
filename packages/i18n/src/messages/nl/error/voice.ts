@@ -8,7 +8,7 @@ export const messages = {
   "error.voice.downloadDiskSpace":
     "Er is niet genoeg vrije schijfruimte voor het spraakmodel. Maak ruimte vrij en probeer het opnieuw.",
   "error.voice.downloadNoAccess":
-    "RoBots kan het spraakmodel niet in zijn gegevensmap schrijven. Geef RoBots schrijfrechten voor de map en probeer het opnieuw.",
+    "RoBots kan het spraakmodel in zijn gegevensmap niet lezen of schrijven. Geef RoBots lees- en schrijfrechten voor de map en probeer het opnieuw.",
   "error.voice.downloadDamaged": "De download van het spraakmodel is beschadigd. Probeer het opnieuw.",
   "error.voice.downloadUnavailable": "huggingface.co kan het spraakmodel nu niet sturen. Probeer het later opnieuw.",
   "error.voice.downloadStopped": "De download van het spraakmodel is gestopt.",

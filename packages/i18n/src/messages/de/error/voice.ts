@@ -8,7 +8,7 @@ export const messages = {
   "error.voice.downloadDiskSpace":
     "Für das Sprachmodell ist nicht genug freier Speicherplatz vorhanden. Gib Speicherplatz frei und versuche es dann erneut.",
   "error.voice.downloadNoAccess":
-    "RoBots kann das Sprachmodell nicht in seinen Datenordner schreiben. Gib RoBots Schreibzugriff auf den Ordner und versuche es dann erneut.",
+    "RoBots kann das Sprachmodell in seinem Datenordner nicht lesen oder schreiben. Gib RoBots Lese- und Schreibzugriff auf den Ordner und versuche es dann erneut.",
   "error.voice.downloadDamaged": "Der Download des Sprachmodells ist beschädigt. Versuche es erneut.",
   "error.voice.downloadUnavailable":
     "huggingface.co kann das Sprachmodell gerade nicht senden. Versuche es später erneut.",

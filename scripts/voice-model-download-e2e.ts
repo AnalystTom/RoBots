@@ -1,7 +1,7 @@
 import { deepStrictEqual, ok, strictEqual } from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync } from "node:fs";
-import { chmod, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { chmod, mkdir, mkdtemp, open, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { createServer, type ServerResponse } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
@@ -256,6 +256,12 @@ function settledWithin<T>(promise: Promise<T>, label: string): Promise<T> {
     timer = setTimeout(() => reject(new Error(`${label} did not settle in time`)), 20_000);
   });
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
+}
+
+async function waitForFile(path: string): Promise<void> {
+  for (let attempt = 0; attempt < 4000 && !existsSync(path); attempt += 1)
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 5));
+  ok(existsSync(path), `the partial file ${path} never appeared`);
 }
 
 function partialNames(directory: string): Promise<string[]> {
@@ -806,6 +812,80 @@ await runCase(
     strictEqual(status.message, null);
     deepStrictEqual(await partialNames(directory), []);
     return "cancel during the last file transfer: cancel and prepare report ready; file committed; no .part";
+  },
+);
+
+await runCase(
+  "5j-folder-locked-during-failed-download",
+  "A failed download whose partial cannot be removed keeps the error status; the retry clears the partial and is ready",
+  async (ctx) => {
+    if (process.getuid?.() === 0) throw new Error("this case needs a non-root user; run the script as a normal user");
+    const server = await trackServer(ctx);
+    const directory = join(ctx.root, "model");
+    const service = createService(
+      directory,
+      modelFiles(server.baseUrl, "model"),
+      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      ctx,
+    );
+    ctx.cleanups.push(() => chmod(directory, 0o700));
+    server.script(["hold-truncate"]);
+    const pending = Effect.runPromise(service.prepare());
+    await server.waitForHolds(1);
+    const partial = join(directory, "encoder.onnx.part");
+    await waitForFile(partial);
+    await chmod(directory, 0o500);
+    server.releaseHolds();
+    const failed = await settledWithin(pending, "failing prepare with a locked folder");
+    strictEqual(failed.phase, "error");
+    strictEqual(failed.message, sourceText("error.voice.downloadUnreachable"));
+    deepStrictEqual(await partialNames(directory), ["encoder.onnx.part"]);
+    await chmod(directory, 0o700);
+    strictEqual((await settledWithin(Effect.runPromise(service.prepare()), "retry after unlock")).phase, "ready");
+    deepStrictEqual(await partialNames(directory), []);
+    for (const [name, bytes] of CONTENTS) deepStrictEqual(await readFile(join(directory, name)), bytes);
+    return "truncated body (connection reset) with the folder locked: error status with the unreachable message; partial kept; retry removed it and was ready";
+  },
+);
+
+await runCase(
+  "5k-close-failure-simulated",
+  "A simulated close() failure on the destination file gives the error status with no partial; the retry is ready",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const directory = join(ctx.root, "model");
+    const service = createService(
+      directory,
+      modelFiles(server.baseUrl, "model"),
+      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      ctx,
+    );
+    const probe = await open(join(ctx.root, "probe"), "w");
+    const handlePrototype = Object.getPrototypeOf(probe) as { close: (this: unknown) => Promise<void> };
+    await probe.close();
+    const originalClose = handlePrototype.close;
+    let fired = false;
+    handlePrototype.close = function failOnce(this: unknown) {
+      handlePrototype.close = originalClose;
+      fired = true;
+      return originalClose.call(this).then(() => {
+        throw Object.assign(new Error("simulated close failure"), { code: "EIO" });
+      });
+    };
+    ctx.cleanups.push(async () => {
+      handlePrototype.close = originalClose;
+    });
+    const failed = await settledWithin(Effect.runPromise(service.prepare()), "prepare with a failing close");
+    strictEqual(fired, true);
+    strictEqual(failed.phase, "error");
+    strictEqual(failed.message, DOWNLOAD_FAILED());
+    deepStrictEqual(await partialNames(directory), []);
+    strictEqual(
+      (await settledWithin(Effect.runPromise(service.prepare()), "retry after close failure")).phase,
+      "ready",
+    );
+    for (const [name, bytes] of CONTENTS) deepStrictEqual(await readFile(join(directory, name)), bytes);
+    return "simulated close() failure: error status with the download-failed message; no partial; retry ready";
   },
 );
 

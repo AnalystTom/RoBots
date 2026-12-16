@@ -12,7 +12,6 @@ export function siteText(t: AppTranslate) {
   const sourceCode = t("sitePage.site.sourceCode");
   const brand = t("sitePage.site.brand");
   const changelog = t("sitePage.site.changelog");
-  const status = t("sitePage.site.status");
   const documentation = t("sitePage.site.documentation");
   const contact = t("sitePage.site.contact");
   const sections = {
@@ -85,10 +84,8 @@ export function siteText(t: AppTranslate) {
     resources: {
       download: { label: download, description: t("sitePage.site.download.description") },
       changelog: { label: changelog, description: t("sitePage.site.changelog.description") },
-      community: { label: t("sitePage.site.community"), description: t("sitePage.site.community.description") },
       documentation: { label: documentation, description: t("sitePage.site.documentation.description") },
       brand: { label: brand, description: t("sitePage.site.brand.description") },
-      status: { label: status, description: t("sitePage.site.status.description") },
     },
     links,
     cta: {
@@ -124,7 +121,6 @@ export function siteText(t: AppTranslate) {
         commercialLicense: t("sitePage.site.footer.commercialLicense"),
         documentation,
         troubleshooting: t("sitePage.site.footer.troubleshooting"),
-        status,
         selfHosted: t("sitePage.site.footer.selfHosted"),
         architecture: t("sitePage.site.footer.architecture"),
         contributing: t("sitePage.site.footer.contributing"),

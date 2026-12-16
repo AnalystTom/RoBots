@@ -264,7 +264,6 @@ function createOpenPanelClient(options: OpenPanelOptions): HostOpenPanelClient {
 
 export interface HostAnalyticsOptions {
   reports?: ReportQueue;
-  enabled: boolean;
   apiUrl?: string;
   trackingEnabled?: boolean;
   installId?: string | null;
@@ -563,7 +562,7 @@ export class HostAnalytics {
     this.#uncleanExit = options.uncleanExit ?? null;
     this.#trackingEnabled = options.trackingEnabled ?? false;
     this.#install = options.installId ? { id: options.installId, email: null } : null;
-    if (!options.enabled || options.apiUrl === undefined) {
+    if (options.apiUrl === undefined) {
       this.#client = null;
       return;
     }

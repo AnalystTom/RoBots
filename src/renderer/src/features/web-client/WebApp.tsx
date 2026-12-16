@@ -210,7 +210,6 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
       if (!loaded) return;
       import("./web-analytics")
         .then((module) => {
-          module.configureWebAnalytics(account);
           if (!account || !billingReturnEvent) return;
           module.trackBillingReturn(billingReturnEvent);
           billingReturnEvent = null;

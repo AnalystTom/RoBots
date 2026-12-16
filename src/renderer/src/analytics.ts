@@ -909,17 +909,6 @@ class DesktopAnalytics {
     }
   }
 
-  configureWeb(options: { version: string; user: AnalyticsIdentity | null; enabled: boolean }): boolean {
-    if (!this.#client) {
-      this.#disabled = true;
-      this.#pending = [];
-      return false;
-    }
-    this.setTrackingEnabled(options.enabled);
-    this.setUser(options.user);
-    return true;
-  }
-
   setUser(user: AnalyticsIdentity | null): void {
     const previous = this.#identity;
     const normalized = user ? normalizeAnalyticsIdentity(user) : null;

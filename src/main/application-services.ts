@@ -4454,12 +4454,12 @@ export async function createApplicationServices({
     throw new Error(`Unsupported analytics platform: ${analyticsPlatform}`);
   }
   performance.mark("openbot:services.remote-desktop");
-  const analyticsEnabled = analyticsCaptureUrl !== null;
-  const analyticsInstallId = analyticsEnabled
-    ? await Effect.runPromise(
-        readAnalyticsInstallId(join(app.getPath("userData"), ANALYTICS_INSTALL_ID_FILE), Date.now()),
-      )
-    : null;
+  const analyticsInstallId =
+    analyticsCaptureUrl !== null
+      ? await Effect.runPromise(
+          readAnalyticsInstallId(join(app.getPath("userData"), ANALYTICS_INSTALL_ID_FILE), Date.now()),
+        )
+      : null;
   const failureReports =
     analyticsCaptureUrl !== null
       ? new ReportQueue(
@@ -4506,8 +4506,7 @@ export async function createApplicationServices({
   agentEventHandlers.push((event) => resourceMonitor.observeAgentEvent(event));
   const analytics = new HostAnalytics({
     ...(failureReports ? { reports: failureReports } : {}),
-    enabled: analyticsEnabled,
-    ...(analyticsCaptureUrl ? { apiUrl: analyticsCaptureUrl } : {}),
+    ...(analyticsCaptureUrl !== null ? { apiUrl: analyticsCaptureUrl } : {}),
     trackingEnabled: analyticsPreference.enabled,
     installId: analyticsInstallId,
     appVersion: app.getVersion(),

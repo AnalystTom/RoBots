@@ -1,5 +1,3 @@
-import type { CentralAuthUser } from "@openbot/contracts/ipc";
-import { version } from "../../../../../package.json";
 import { type DesktopAnalyticsProperties, desktopAnalytics } from "../../analytics";
 import {
   setWebAccountPending,
@@ -10,10 +8,6 @@ import {
   webReportsEnabled,
 } from "../../error-reports";
 import type { WebAccountCalls } from "./web-account";
-
-export function configureWebAnalytics(account: CentralAuthUser | null): void {
-  desktopAnalytics.configureWeb({ version, user: account, enabled: webReportsEnabled() });
-}
 
 export function trackBillingReturn(event: DesktopAnalyticsProperties<"billing_return_viewed">): void {
   desktopAnalytics.track("billing_return_viewed", event);

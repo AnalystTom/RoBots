@@ -758,8 +758,8 @@ await runCase(
 );
 
 await runCase(
-  "5i-cancel-after-last-file-written",
-  "A cancel that lands after the last file's bytes are written still reports ready with the complete model",
+  "5i-cancel-during-last-file-transfer",
+  "A cancel during the last file's transfer still reports ready: the file commits inside the same body",
   async (ctx) => {
     const server = await trackServer(ctx);
     const directory = join(ctx.root, "model");
@@ -792,13 +792,16 @@ await runCase(
       },
     });
     ctx.cleanups.push(() => Effect.runPromise(service.shutdown()));
-    const status = await settledWithin(Effect.runPromise(service.prepare()), "prepare cancelled after the last write");
-    ok(cancelPending !== undefined, "the cancel was not issued after the last write");
-    strictEqual((await settledWithin(cancelPending, "cancel after the last write")).phase, "ready");
+    const status = await settledWithin(
+      Effect.runPromise(service.prepare()),
+      "prepare cancelled during the last transfer",
+    );
+    ok(cancelPending !== undefined, "the cancel was not issued during the last file transfer");
+    strictEqual((await settledWithin(cancelPending, "cancel during the last file transfer")).phase, "ready");
     strictEqual(status.phase, "ready");
     strictEqual(status.message, null);
     deepStrictEqual(await partialNames(directory), []);
-    return "cancel after the last write: cancel and prepare report ready; complete on disk; no .part";
+    return "cancel during the last file transfer: cancel and prepare report ready; file committed; no .part";
   },
 );
 

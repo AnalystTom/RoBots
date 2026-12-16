@@ -337,7 +337,6 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     let committed = false;
     let stall: StallDeadline | undefined;
     return Effect.gen({ self: this }, function* () {
-      yield* voiceIO(() => rm(partialPath, { force: true }));
       const deadline = startStallDeadline();
       stall = deadline;
       const response = yield* voiceIO(() =>

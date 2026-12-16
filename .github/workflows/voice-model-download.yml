@@ -8,6 +8,8 @@ on:
       - "scripts/voice-model-download-e2e.ts"
       - "packages/i18n/src/messages/**/error/voice.ts"
       - "package.json"
+      - "src/backend/effect-boundary.ts"
+      - "packages/contracts/src/speech-models.ts"
       - ".github/workflows/voice-model-download.yml"
   workflow_dispatch:
 

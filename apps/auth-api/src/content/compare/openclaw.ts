@@ -209,7 +209,6 @@ export const OPENCLAW_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "OpenClaw on GitHub", url: "https://github.com/openclaw/openclaw" },
     { label: "OpenClaw", url: "https://openclaw.ai" },
     { label: "Introducing OpenClaw", url: "https://openclaw.ai/blog/introducing-openclaw" },

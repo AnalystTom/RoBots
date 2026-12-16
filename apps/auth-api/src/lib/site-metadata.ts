@@ -1,15 +1,12 @@
 import { faqStructuredData, type LandingQuestion } from "./landing-faq";
-import { OPENBOT_ALTERNATE_DOWNLOAD_LINKS, OPENBOT_DOWNLOAD_LINKS, OPENBOT_LINKS } from "./landing-links";
+import { OPENBOT_ALTERNATE_DOWNLOAD_LINKS, OPENBOT_DOWNLOAD_LINKS } from "./landing-links";
 
 export const OPENBOT_SITE_URL = "https://openbot.run/";
 export const OPENBOT_SITE_TITLE = "RoBots: Run a team of AI agents on your computer";
 export const OPENBOT_SITE_DESCRIPTION =
   "A free desktop app that runs AI agents as a team on your own computer, with the ChatGPT, Claude, Gemini or Grok plan you already pay for, or your own model.";
 export const OPENBOT_SOCIAL_IMAGE_URL = `${OPENBOT_SITE_URL}openbot-social.png`;
-export const OPENBOT_X_HANDLE = "@OpenBot_";
-const OPENBOT_X_URL = "https://x.com/OpenBot_";
 const OPENBOT_REPOSITORY_URL = "https://github.com/AnalystTom/RoBots";
-const OPENBOT_PRODUCT_HUNT_URL = "https://www.producthunt.com/products/openbot-3";
 const OPENBOT_LICENSE_URL = "https://polyformproject.org/licenses/noncommercial/1.0.0/";
 const OPENBOT_ORGANIZATION_ID = `${OPENBOT_SITE_URL}#organization`;
 const OPENBOT_WEBSITE_ID = `${OPENBOT_SITE_URL}#website`;
@@ -113,7 +110,7 @@ export function openBotSoftwareApplication(facts: OpenBotApplicationFacts) {
     screenshot: facts.screenshot,
     license: OPENBOT_LICENSE_URL,
     publisher: { "@id": OPENBOT_ORGANIZATION_ID },
-    sameAs: [OPENBOT_REPOSITORY_URL, OPENBOT_PRODUCT_HUNT_URL],
+    sameAs: [OPENBOT_REPOSITORY_URL],
   } as const;
 }
 
@@ -126,17 +123,7 @@ const OPENBOT_ORGANIZATION = {
   name: "RoBots",
   url: OPENBOT_SITE_URL,
   logo: OPENBOT_LOGO_URL,
-  sameAs: [
-    OPENBOT_REPOSITORY_URL,
-    OPENBOT_X_URL,
-    OPENBOT_LINKS.threads,
-    OPENBOT_LINKS.linkedin,
-    OPENBOT_LINKS.reddit,
-    OPENBOT_LINKS.instagram,
-    OPENBOT_LINKS.tiktok,
-    OPENBOT_LINKS.facebook,
-    OPENBOT_PRODUCT_HUNT_URL,
-  ],
+  sameAs: [OPENBOT_REPOSITORY_URL],
 } as const;
 
 const OPENBOT_WEBSITE = {
@@ -216,7 +203,6 @@ export function openBotHomeHead(application: OpenBotSoftwareApplication, siteUrl
       { property: "og:description", content: page.description },
       ...image.openGraph,
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: OPENBOT_X_HANDLE },
       { name: "twitter:title", content: page.title },
       { name: "twitter:description", content: page.description },
       ...image.twitter,

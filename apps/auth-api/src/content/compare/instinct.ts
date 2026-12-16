@@ -201,7 +201,6 @@ export const INSTINCT_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Instinct", url: "https://instinct.com/" },
     { label: "Instinct terms of service", url: "https://instinct.com/terms" },
     { label: "Instinct privacy policy", url: "https://instinct.com/privacy-policy" },

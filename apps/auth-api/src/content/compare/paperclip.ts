@@ -212,7 +212,6 @@ export const PAPERCLIP_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Paperclip", url: "https://paperclip.ing/" },
     { label: "Paperclip on GitHub", url: PAPERCLIP_REPO },
     { label: "Paperclip license", url: `${PAPERCLIP_REPO}/blob/master/LICENSE` },

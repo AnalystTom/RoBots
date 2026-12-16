@@ -207,7 +207,6 @@ export const CLAUDE_COWORK_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Claude Cowork", url: "https://claude.com/product/cowork" },
     { label: "Claude Cowork and chat are now one Claude", url: "https://claude.com/blog/cowork-is-now-claude" },
     { label: "Claude Cowork for enterprise", url: "https://claude.com/blog/cowork-for-enterprise" },

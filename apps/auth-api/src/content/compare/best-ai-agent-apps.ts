@@ -1,4 +1,3 @@
-import { OPENBOT_LINKS } from "../../lib/landing-links";
 import { BENCHMARK_SOURCES, type RoundupComparison } from "./comparison";
 
 const OPENBOT = "https://github.com/AnalystTom/RoBots";
@@ -222,7 +221,6 @@ export const BEST_AI_AGENT_APPS: RoundupComparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Claude Code overview", url: "https://code.claude.com/docs/en/overview" },
     { label: "Claude pricing", url: "https://claude.com/pricing" },
     { label: "Codex documentation", url: "https://learn.chatgpt.com/docs" },

@@ -206,7 +206,6 @@ export const VIKTOR_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Viktor", url: "https://viktor.com/" },
     { label: "Viktor pricing", url: "https://viktor.com/pricing" },
     { label: "Viktor security", url: "https://viktor.com/security" },

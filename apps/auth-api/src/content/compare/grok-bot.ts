@@ -215,7 +215,6 @@ export const GROK_BOT_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Grok Bot overview", url: `${GROK_BOT_DOCS}/overview` },
     { label: "Get started with Grok Bot", url: `${GROK_BOT_DOCS}/get-started` },
     { label: "Grok Bot computer and apps", url: `${GROK_BOT_DOCS}/computer-and-apps` },

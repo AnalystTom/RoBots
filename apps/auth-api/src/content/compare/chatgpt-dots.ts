@@ -211,7 +211,6 @@ export const CHATGPT_DOTS_COMPARISON: Comparison = {
     },
   ],
   sources: [
-    { label: "RoBots hosted servers", url: OPENBOT_LINKS.hostedServers },
     { label: "Introducing dots", url: "https://openai.com/index/introducing-dots/" },
     {
       label: "Safety, security and privacy in dots",

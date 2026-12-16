@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
 import { createReadStream, existsSync } from "node:fs";
-import { mkdir, open, rename, rm, stat } from "node:fs/promises";
+import { mkdir, open, rename, rm, stat, statfs } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { join } from "node:path";
 import type { LocalSpeechModelId, LocalVoiceModelId, VoiceModelStatus } from "@openbot/contracts/ipc";
@@ -17,7 +17,7 @@ import {
 } from "@openbot/contracts/speech-models";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
-import { Effect, Exit, Fiber, Result, Schema, Scope, Stream } from "effect";
+import { Effect, Exit, Fiber, Result, Schema, Scope, Semaphore, Stream } from "effect";
 import { causeHelpers } from "../backend/effect-boundary";
 
 const logger = createOpenBotLogger("voice-model-service");
@@ -162,6 +162,7 @@ interface VoiceModelServiceOptions<Id extends DownloadedModelId> {
   directory: string;
   files?: readonly VoiceModelFile[];
   fetch?: ((input: string | URL | Request, init?: RequestInit) => Promise<Response>) | undefined;
+  availableBytes?: ((directory: string) => Promise<number>) | undefined;
 }
 
 interface VerifiedFile {
@@ -175,6 +176,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
   readonly #files: readonly VoiceModelFile[];
   readonly #totalBytes: number;
   readonly #fetch: (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
+  readonly #availableBytes: (directory: string) => Promise<number>;
   readonly #verified = new Map<string, VerifiedFile>();
   #status: Omit<VoiceModelStatus, "modelId"> = { phase: "missing", progress: null, message: null };
   #preparation: Fiber.Fiber<DownloadedModelStatus<Id>, VoiceOperationError> | null = null;
@@ -191,6 +193,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     this.#files = options.files ?? VOICE_MODEL_FILES[this.modelId];
     this.#totalBytes = this.#files.reduce((total, file) => total + file.bytes, 0);
     this.#fetch = options.fetch ?? fetch;
+    this.#availableBytes = options.availableBytes ?? availableDiskBytes;
   }
 
   get directory(): string {
@@ -215,7 +218,9 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
 
   readonly prepare = Effect.fn("VoiceModel.prepare")(function* (this: VoiceModelService<Id>) {
     if (this.#removal) yield* Fiber.await(this.#removal);
-    if (this.#preparation) return yield* Fiber.join(this.#preparation);
+    while (this.#preparation && this.#cancelled) yield* Fiber.await(this.#preparation);
+    if (this.#preparation) return yield* this.#settle(this.#preparation);
+    if (this.#stopping && !(yield* this.#isComplete())) return this.#stopped();
     this.#cancelled = false;
     const fiber = yield* Effect.forkIn(
       Effect.gen({ self: this }, function* () {
@@ -223,45 +228,30 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
           if (this.#status.phase !== "ready") this.#setStatus({ phase: "ready", progress: 100, message: null });
           return this.#copyStatus();
         }
-        if (this.#stopping) {
-          this.#setStatus({ phase: "error", progress: null, message: sourceText("error.voice.downloadStopped") });
-          return this.#copyStatus();
-        }
+        if (this.#stopping) return this.#stopped();
         if (this.#cancelled) {
-          this.#setStatus({ phase: "missing", progress: null, message: null });
+          yield* this.#settleAborted();
           return this.#copyStatus();
         }
         const controller = new AbortController();
         this.#abortController = controller;
         this.#setStatus({ phase: "downloading", progress: 0, message: null });
         const downloaded = yield* Effect.result(
-          Effect.gen({ self: this }, function* () {
-            yield* voiceIO(() => mkdir(this.#directory, { recursive: true, mode: 0o700 }));
-            let completedBytes = 0;
-            for (const file of this.#files) {
-              const path = join(this.#directory, file.name);
-              if (!(yield* this.#isVerified(file))) {
-                yield* voiceIO(() => rm(path, { force: true }));
-                yield* this.#download(file, path, controller.signal, completedBytes);
-              }
-              completedBytes += file.bytes;
-            }
-            this.#setStatus({ phase: "ready", progress: 100, message: null });
-          }).pipe(Effect.ensuring(Effect.sync(() => controller.abort()))),
+          this.#admitDownload(controller).pipe(
+            Effect.onInterrupt(() => this.#settleAborted()),
+            Effect.ensuring(Effect.sync(() => controller.abort())),
+          ),
         );
-        if (Result.isSuccess(downloaded)) yield* this.#removeRetiredFilesOrWarn();
-        if (Result.isFailure(downloaded) && this.#cancelled) {
-          this.#setStatus({ phase: "missing", progress: null, message: null });
-        } else if (Result.isFailure(downloaded)) {
-          const cause = downloaded.failure.cause;
-          const stopped = cause instanceof Error && cause.name === "AbortError";
-          const reason = downloadFailureReason(cause);
-          if (!stopped) logger.warn(`Could not download the ${this.modelId} model.`, reason);
-          this.#setStatus({
-            phase: "error",
-            progress: null,
-            message: stopped ? sourceText("error.voice.downloadStopped") : downloadFailureMessage(reason),
-          });
+        if (Result.isSuccess(downloaded)) {
+          yield* this.#markReady();
+        } else if (this.#cancelled || this.#stopping) {
+          yield* this.#settleAborted();
+        } else if (yield* this.#isComplete()) {
+          yield* this.#markReady();
+        } else {
+          const reason = downloadFailureReason(downloaded.failure.cause);
+          logger.warn(`Could not download the ${this.modelId} model.`, reason);
+          this.#setStatus({ phase: "error", progress: null, message: downloadFailureMessage(reason) });
         }
         return this.#copyStatus();
       }).pipe(Effect.uninterruptible),
@@ -275,7 +265,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
         this.#abortController = null;
       }
     });
-    return yield* Fiber.join(fiber);
+    return yield* this.#settle(fiber);
   }).bind(this);
 
   readonly cancel = Effect.fn("VoiceModel.cancel")(function* (this: VoiceModelService<Id>) {
@@ -283,7 +273,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     if (!preparation) return yield* this.getStatus();
     this.#cancelled = true;
     this.#abortController?.abort();
-    yield* Fiber.await(preparation);
+    yield* Fiber.interrupt(preparation);
     return this.#copyStatus();
   }).bind(this);
 
@@ -318,7 +308,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
   readonly shutdown = Effect.fn("VoiceModel.shutdown")(function* (this: VoiceModelService<Id>) {
     this.#stopping = true;
     this.#abortController?.abort();
-    if (this.#preparation) yield* Fiber.await(this.#preparation);
+    if (this.#preparation) yield* Fiber.interrupt(this.#preparation);
     if (this.#removal) yield* Fiber.await(this.#removal);
     yield* Scope.close(this.#scope, Exit.void);
   }, Effect.uninterruptible).bind(this);
@@ -333,7 +323,6 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     let committed = false;
     let stall: StallDeadline | undefined;
     return Effect.gen({ self: this }, function* () {
-      yield* voiceIO(() => rm(partialPath, { force: true }));
       const deadline = startStallDeadline();
       stall = deadline;
       const response = yield* voiceIO(() =>
@@ -384,7 +373,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
                 Effect.ensuring(Effect.sync(() => reader.releaseLock())),
               ),
           ),
-        (destination) => voiceIO(() => destination.close()).pipe(Effect.orDie),
+        (destination) => voiceIO(() => destination.close()),
       );
       if (receivedBytes !== file.bytes || hash.digest("hex") !== file.sha256)
         return yield* new VoiceOperationError({ cause: new Error("download-integrity-failed") });
@@ -396,10 +385,83 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
       Effect.ensuring(Effect.sync(() => stall?.clear())),
       Effect.ensuring(
         Effect.suspend(() =>
-          committed ? Effect.void : voiceIO(() => rm(partialPath, { force: true })).pipe(Effect.orDie),
+          committed
+            ? Effect.void
+            : voiceIO(() => rm(partialPath, { force: true })).pipe(Effect.catch(() => Effect.void)),
         ),
       ),
     );
+  }
+
+  #stopped(): DownloadedModelStatus<Id> {
+    this.#setStatus({ phase: "error", progress: null, message: sourceText("error.voice.downloadStopped") });
+    return this.#copyStatus();
+  }
+
+  #markReady(): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      this.#setStatus({ phase: "ready", progress: 100, message: null });
+      yield* this.#removeRetiredFilesOrWarn();
+    });
+  }
+
+  #settleAborted(): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      if (yield* this.#isComplete()) return yield* this.#markReady();
+      if (this.#stopping && !this.#cancelled) this.#stopped();
+      else this.#setStatus({ phase: "missing", progress: null, message: null });
+    });
+  }
+
+  #settle(
+    fiber: Fiber.Fiber<DownloadedModelStatus<Id>, VoiceOperationError>,
+  ): Effect.Effect<DownloadedModelStatus<Id>, VoiceOperationError> {
+    return Effect.gen({ self: this }, function* () {
+      const exit = yield* Fiber.await(fiber);
+      if (Exit.hasInterrupts(exit)) return this.#copyStatus();
+      return yield* Fiber.join(fiber);
+    });
+  }
+
+  #admitDownload(controller: AbortController): Effect.Effect<void, VoiceOperationError> {
+    return Effect.interruptible(
+      downloadAdmission.withPermit(
+        Effect.uninterruptible(
+          Effect.gen({ self: this }, function* () {
+            if (controller.signal.aborted) return yield* new VoiceOperationError({ cause: controller.signal.reason });
+            yield* voiceIO(() => mkdir(this.#directory, { recursive: true, mode: 0o700 }));
+            const missing = new Set<VoiceModelFile>();
+            for (const file of this.#files) {
+              if (yield* this.#isVerified(file)) continue;
+              missing.add(file);
+              const path = join(this.#directory, file.name);
+              yield* voiceIO(() => rm(path, { force: true }));
+              yield* voiceIO(() => rm(`${path}.part`, { force: true }));
+            }
+            if (missing.size === 0) return;
+            yield* this.#ensureFreeSpace(missing);
+            let completedBytes = 0;
+            for (const file of this.#files) {
+              if (missing.has(file))
+                yield* this.#download(file, join(this.#directory, file.name), controller.signal, completedBytes);
+              completedBytes += file.bytes;
+            }
+          }),
+        ),
+      ),
+    );
+  }
+
+  #ensureFreeSpace(missing: ReadonlySet<VoiceModelFile>): Effect.Effect<void, VoiceOperationError> {
+    return Effect.gen({ self: this }, function* () {
+      let neededBytes = 0;
+      for (const file of missing) neededBytes += file.bytes;
+      const available = yield* voiceIO(() => this.#availableBytes(this.#directory)).pipe(
+        Effect.catch(() => Effect.succeed(Number.POSITIVE_INFINITY)),
+      );
+      if (available < neededBytes + DOWNLOAD_FREE_SPACE_RESERVE_BYTES)
+        return yield* new VoiceOperationError({ cause: new Error("download-disk-space") });
+    });
   }
 
   #removeRetiredFilesOrWarn(): Effect.Effect<void> {
@@ -423,9 +485,11 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     });
   }
 
-  #isComplete(): Effect.Effect<boolean, VoiceOperationError> {
+  #isComplete(): Effect.Effect<boolean> {
     return Effect.gen({ self: this }, function* () {
-      for (const file of this.#files) if (!(yield* this.#isVerified(file))) return false;
+      for (const file of this.#files) {
+        if (!(yield* this.#isVerified(file).pipe(Effect.orElseSucceed(() => false)))) return false;
+      }
       return true;
     });
   }
@@ -464,6 +528,13 @@ export class VoiceOperationError extends Schema.TaggedError<VoiceOperationError>
 const { io: voiceIO } = causeHelpers(VoiceOperationError);
 
 const DOWNLOAD_STALL_MS = 60_000;
+const DOWNLOAD_FREE_SPACE_RESERVE_BYTES = 128 * 1024 * 1024;
+const downloadAdmission = Semaphore.makeUnsafe(1);
+
+async function availableDiskBytes(directory: string): Promise<number> {
+  const { bavail, bsize } = await statfs(directory);
+  return bavail * bsize;
+}
 
 interface StallDeadline {
   readonly signal: AbortSignal;
@@ -507,12 +578,15 @@ function downloadFailureReason(cause: unknown): string {
       error instanceof Error &&
       "code" in error &&
       typeof error.code === "string" &&
-      /^[A-Z][A-Z0-9_]+$/.test(error.code)
+      /^[A-Z][A-Z0-9_]+$/.test(error.code) &&
+      (!FILE_ACCESS_ERROR_CODES.has(error.code) || "path" in error)
     )
       return error.code;
   }
   return "unknown";
 }
+
+const FILE_ACCESS_ERROR_CODES = new Set(["EACCES", "EPERM", "EROFS"]);
 
 const UNREACHABLE_ERROR_CODES = new Set([
   "EAI_AGAIN",
@@ -530,7 +604,9 @@ const UNREACHABLE_ERROR_CODES = new Set([
 function downloadFailureMessage(reason: string): string {
   if (reason === "download-stalled" || reason.startsWith("net::ERR_") || UNREACHABLE_ERROR_CODES.has(reason))
     return sourceText("error.voice.downloadUnreachable");
-  if (reason === "ENOSPC" || reason === "EDQUOT") return sourceText("error.voice.downloadDiskSpace");
+  if (reason === "ENOSPC" || reason === "EDQUOT" || reason === "download-disk-space")
+    return sourceText("error.voice.downloadDiskSpace");
+  if (FILE_ACCESS_ERROR_CODES.has(reason)) return sourceText("error.voice.downloadNoAccess");
   if (reason === "download-integrity-failed" || reason === "download-too-large")
     return sourceText("error.voice.downloadDamaged");
   if (/^download-status-(429|5\d\d)$/.test(reason)) return sourceText("error.voice.downloadUnavailable");

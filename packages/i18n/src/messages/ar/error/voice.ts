@@ -6,6 +6,8 @@ export const messages = {
   "error.voice.downloadUnreachable":
     "تعذّر على RoBots الاتصال بـ huggingface.co لتنزيل نموذج الصوت. تحقق من اتصال الإنترنت وإعدادات الوكيل (proxy)، ثم حاول مرة أخرى.",
   "error.voice.downloadDiskSpace": "لا توجد مساحة قرص فارغة كافية لنموذج الصوت. أفرغ بعض المساحة، ثم حاول مرة أخرى.",
+  "error.voice.downloadNoAccess":
+    "لا يستطيع RoBots كتابة نموذج الصوت في مجلد بياناته. امنح RoBots إذن الكتابة في المجلد، ثم حاول مرة أخرى.",
   "error.voice.downloadDamaged": "تلف تنزيل نموذج الصوت. أعد المحاولة.",
   "error.voice.downloadUnavailable": "لا يستطيع huggingface.co إرسال نموذج الصوت الآن. حاول مرة أخرى لاحقًا.",
   "error.voice.downloadStopped": "تم إيقاف تنزيل نموذج الصوت.",

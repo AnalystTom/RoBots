@@ -6,6 +6,7 @@ export const messages = {
   "error.voice.downloadUnreachable":
     "RoBots 无法连接 huggingface.co 下载语音模型。请检查网络连接和代理设置，然后重试。",
   "error.voice.downloadDiskSpace": "磁盘可用空间不足，无法保存语音模型。请释放空间后重试。",
+  "error.voice.downloadNoAccess": "RoBots 无法将语音模型写入其数据文件夹。请授予 RoBots 该文件夹的写入权限，然后重试。",
   "error.voice.downloadDamaged": "下载的语音模型已损坏，请重试。",
   "error.voice.downloadUnavailable": "huggingface.co 暂时无法发送语音模型，请稍后重试。",
   "error.voice.downloadStopped": "语音模型的下载已停止。",

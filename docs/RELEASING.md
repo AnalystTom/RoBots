@@ -781,7 +781,9 @@ Supertonic 3 int8 voice model, which reads replies aloud, is downloaded the same
 user turns on Read replies aloud or selects Download in the Spoken replies section. Its eight pinned
 files go in `runtimes/supertonic-3-int8`. The speech host, `voice-speech-host.js`, is a separate
 utility process that loads the same addon. Its weights are under OpenRAIL-M; the license is in
-`build/licenses/Supertone-Supertonic-3-LICENSE`.
+`build/licenses/Supertone-Supertonic-3-LICENSE`. Before any of these models downloads, RoBots removes
+stale partial files of the missing model files and checks that there is room for the missing bytes plus
+a 128 MiB reserve. If there is not, RoBots shows a disk-space error and starts no download.
 
 The release workflow stops if the macOS update ZIP, the Windows NSIS installer, or the Linux AppImage
 is larger than 700 MiB, or if the DMG is larger than 750 MiB. It also stops if update metadata has a wrong size or SHA-512, if

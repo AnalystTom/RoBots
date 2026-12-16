@@ -6,6 +6,8 @@ export const messages = {
   "error.voice.downloadUnreachable":
     "RoBots, ses modelini indirmek için huggingface.co adresine bağlanamadı. İnternet bağlantısını ve proxy ayarlarını kontrol edin, sonra tekrar deneyin.",
   "error.voice.downloadDiskSpace": "Ses modeli için yeterli boş disk alanı yok. Yer açın, sonra tekrar deneyin.",
+  "error.voice.downloadNoAccess":
+    "RoBots ses modelini veri klasörüne yazamıyor. RoBots'a klasöre yazma izni verin, sonra tekrar deneyin.",
   "error.voice.downloadDamaged": "İndirilen ses modeli bozuk. Tekrar deneyin.",
   "error.voice.downloadUnavailable": "huggingface.co şu anda ses modelini gönderemiyor. Daha sonra tekrar deneyin.",
   "error.voice.downloadStopped": "Ses modelinin indirilmesi durduruldu.",

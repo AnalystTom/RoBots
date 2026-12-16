@@ -77,7 +77,6 @@ export const messages = {
   "app.help.whatsNew": "מה חדש",
   "app.help.changelog": "יומן שינויים מלא",
   "app.help.guides": "מדריכים",
-  "app.help.discord": "הצטרפות ל-Discord",
   "app.help.reportProblem": "דיווח על בעיה",
   "app.githubStar.title": "נהנים מ-RoBots עד כה?",
   "app.githubStar.description": "כוכב ב-GitHub עוזר ליותר אנשים למצוא את RoBots.",

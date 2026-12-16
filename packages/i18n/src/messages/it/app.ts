@@ -78,7 +78,6 @@ export const messages = {
   "app.help.whatsNew": "Novità",
   "app.help.changelog": "Registro delle modifiche completo",
   "app.help.guides": "Guide",
-  "app.help.discord": "Unisciti al Discord",
   "app.help.reportProblem": "Segnala un problema",
   "app.githubStar.title": "Ti piace RoBots finora?",
   "app.githubStar.description": "Una stella su GitHub aiuta più persone a trovare RoBots.",

@@ -77,7 +77,6 @@ export const messages = {
   "app.help.whatsNew": "Yenilikler",
   "app.help.changelog": "Tüm değişiklik günlüğü",
   "app.help.guides": "Kılavuzlar",
-  "app.help.discord": "Discord'a katıl",
   "app.help.reportProblem": "Sorun bildir",
   "app.githubStar.title": "RoBots'u şimdiye kadar beğendin mi?",
   "app.githubStar.description": "GitHub'da bir yıldız, daha fazla kişinin RoBots'u bulmasına yardım eder.",

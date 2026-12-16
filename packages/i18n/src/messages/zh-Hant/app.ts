@@ -78,7 +78,6 @@ export const messages = {
   "app.help.whatsNew": "更新內容",
   "app.help.changelog": "完整更新記錄",
   "app.help.guides": "使用指南",
-  "app.help.discord": "加入 Discord 社群",
   "app.help.reportProblem": "回饋問題",
   "app.githubStar.title": "喜歡 RoBots 嗎？",
   "app.githubStar.description": "在 GitHub 上加星，能幫助更多人發現 RoBots。",

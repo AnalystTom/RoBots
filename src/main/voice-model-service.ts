@@ -238,34 +238,20 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
         this.#setStatus({ phase: "downloading", progress: 0, message: null });
         const downloaded = yield* Effect.result(
           this.#admitDownload(controller).pipe(
-            Effect.onInterrupt(() =>
-              Effect.sync(() =>
-                this.#setStatus(
-                  this.#stopping
-                    ? { phase: "error", progress: null, message: sourceText("error.voice.downloadStopped") }
-                    : { phase: "missing", progress: null, message: null },
-                ),
-              ),
-            ),
+            Effect.onInterrupt(() => this.#settleAborted()),
             Effect.ensuring(Effect.sync(() => controller.abort())),
           ),
         );
         if (Result.isSuccess(downloaded)) {
-          this.#setStatus({ phase: "ready", progress: 100, message: null });
-          yield* this.#removeRetiredFilesOrWarn();
-        }
-        if (Result.isFailure(downloaded) && this.#cancelled) {
-          this.#setStatus({ phase: "missing", progress: null, message: null });
-        } else if (Result.isFailure(downloaded)) {
-          const cause = downloaded.failure.cause;
-          const stopped = cause instanceof Error && cause.name === "AbortError";
-          const reason = downloadFailureReason(cause);
-          if (!stopped) logger.warn(`Could not download the ${this.modelId} model.`, reason);
-          this.#setStatus({
-            phase: "error",
-            progress: null,
-            message: stopped ? sourceText("error.voice.downloadStopped") : downloadFailureMessage(reason),
-          });
+          yield* this.#markReady();
+        } else if (this.#cancelled || this.#stopping) {
+          yield* this.#settleAborted();
+        } else if (yield* this.#isComplete()) {
+          yield* this.#markReady();
+        } else {
+          const reason = downloadFailureReason(downloaded.failure.cause);
+          logger.warn(`Could not download the ${this.modelId} model.`, reason);
+          this.#setStatus({ phase: "error", progress: null, message: downloadFailureMessage(reason) });
         }
         return this.#copyStatus();
       }).pipe(Effect.uninterruptible),
@@ -408,6 +394,21 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
   #stopped(): DownloadedModelStatus<Id> {
     this.#setStatus({ phase: "error", progress: null, message: sourceText("error.voice.downloadStopped") });
     return this.#copyStatus();
+  }
+
+  #markReady(): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      this.#setStatus({ phase: "ready", progress: 100, message: null });
+      yield* this.#removeRetiredFilesOrWarn();
+    });
+  }
+
+  #settleAborted(): Effect.Effect<void> {
+    return Effect.gen({ self: this }, function* () {
+      if (yield* this.#isComplete().pipe(Effect.orElseSucceed(() => false))) return yield* this.#markReady();
+      if (this.#stopping && !this.#cancelled) this.#stopped();
+      else this.#setStatus({ phase: "missing", progress: null, message: null });
+    });
   }
 
   #settle(

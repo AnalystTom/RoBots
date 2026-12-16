@@ -8,7 +8,7 @@ import { join, resolve } from "node:path";
 import { sourceText } from "@openbot/i18n/source";
 import { createOpenBotLogger } from "@openbot/logging";
 import { Effect } from "effect";
-import { type VoiceModelFile, VoiceModelService } from "../src/main/voice-model-service";
+import { type DownloadedModelStatus, type VoiceModelFile, VoiceModelService } from "../src/main/voice-model-service";
 
 const logger = createOpenBotLogger("voice-model-download-e2e");
 const MODEL_ID = "parakeet-tdt-0.6b-v3";
@@ -754,6 +754,51 @@ await runCase(
     strictEqual((await settledWithin(busyPending, "busy download")).phase, "ready");
     strictEqual(server.records.filter((record) => record.owner === "model").length, requestsBefore);
     return "restarted instance ready while another download held the lock; 0 requests for the cached model";
+  },
+);
+
+await runCase(
+  "5i-cancel-after-last-file-written",
+  "A cancel that lands after the last file's bytes are written still reports ready with the complete model",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const directory = join(ctx.root, "model");
+    const files = modelFiles(server.baseUrl, "model");
+    const lastFile = files[files.length - 1];
+    ok(lastFile !== undefined);
+    const lastBytes = CONTENTS.get(lastFile.name);
+    ok(lastBytes !== undefined);
+    let cancelPending: Promise<DownloadedModelStatus<typeof MODEL_ID>> | undefined;
+    const service: VoiceModelService<typeof MODEL_ID> = new VoiceModelService({
+      modelId: MODEL_ID,
+      directory,
+      files,
+      availableBytes: fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      fetch: (input, init) => {
+        if (String(input) !== lastFile.url) return fetch(input, init);
+        let sent = false;
+        const body = new ReadableStream<Uint8Array>({
+          pull(controller) {
+            if (!sent) {
+              sent = true;
+              controller.enqueue(new Uint8Array(lastBytes));
+              return;
+            }
+            cancelPending = Effect.runPromise(service.cancel());
+            controller.close();
+          },
+        });
+        return Promise.resolve(new Response(body, { status: 200 }));
+      },
+    });
+    ctx.cleanups.push(() => Effect.runPromise(service.shutdown()));
+    const status = await settledWithin(Effect.runPromise(service.prepare()), "prepare cancelled after the last write");
+    ok(cancelPending !== undefined, "the cancel was not issued after the last write");
+    strictEqual((await settledWithin(cancelPending, "cancel after the last write")).phase, "ready");
+    strictEqual(status.phase, "ready");
+    strictEqual(status.message, null);
+    deepStrictEqual(await partialNames(directory), []);
+    return "cancel after the last write: cancel and prepare report ready; complete on disk; no .part";
   },
 );
 

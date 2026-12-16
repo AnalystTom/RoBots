@@ -80,6 +80,7 @@ async function run() {
   const analytics = new HostAnalytics(
     {
       enabled: true,
+      apiUrl: "http://localhost/capture",
       trackingEnabled: true,
       appVersion: "0.0.0",
       platform: "darwin",

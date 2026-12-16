@@ -242,11 +242,7 @@ async function verifyWelcomeQuestion(host: Page, page: Page, surface: Surface) {
   await conversation(page).getByRole("heading", { name: "Request flow", exact: true }).first().waitFor();
   const response = (await answers()).trim();
   const newTurns = (await providerTurns()).slice(baseline);
-  assert.equal(
-    response,
-    await providerInputOf(host, QUESTION_AGENT, TRIP_EDIT),
-    "Send responds to the question with the edited draft once.",
-  );
+  assert.equal(response, JSON.stringify([TRIP_EDIT]), "Send responds to the question with the edited draft once.");
   assert.deepEqual(newTurns, [], "An answer to the welcome question does not start a new provider turn.");
   return { beforeSend, response, newTurns };
 }

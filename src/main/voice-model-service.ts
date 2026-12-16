@@ -373,7 +373,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
                 Effect.ensuring(Effect.sync(() => reader.releaseLock())),
               ),
           ),
-        (destination) => voiceIO(() => destination.close()).pipe(Effect.orDie),
+        (destination) => voiceIO(() => destination.close()),
       );
       if (receivedBytes !== file.bytes || hash.digest("hex") !== file.sha256)
         return yield* new VoiceOperationError({ cause: new Error("download-integrity-failed") });
@@ -385,7 +385,9 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
       Effect.ensuring(Effect.sync(() => stall?.clear())),
       Effect.ensuring(
         Effect.suspend(() =>
-          committed ? Effect.void : voiceIO(() => rm(partialPath, { force: true })).pipe(Effect.orDie),
+          committed
+            ? Effect.void
+            : voiceIO(() => rm(partialPath, { force: true })).pipe(Effect.catch(() => Effect.void)),
         ),
       ),
     );
@@ -405,7 +407,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
 
   #settleAborted(): Effect.Effect<void> {
     return Effect.gen({ self: this }, function* () {
-      if (yield* this.#isComplete().pipe(Effect.orElseSucceed(() => false))) return yield* this.#markReady();
+      if (yield* this.#isComplete()) return yield* this.#markReady();
       if (this.#stopping && !this.#cancelled) this.#stopped();
       else this.#setStatus({ phase: "missing", progress: null, message: null });
     });
@@ -483,9 +485,11 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
     });
   }
 
-  #isComplete(): Effect.Effect<boolean, VoiceOperationError> {
+  #isComplete(): Effect.Effect<boolean> {
     return Effect.gen({ self: this }, function* () {
-      for (const file of this.#files) if (!(yield* this.#isVerified(file))) return false;
+      for (const file of this.#files) {
+        if (!(yield* this.#isVerified(file).pipe(Effect.orElseSucceed(() => false)))) return false;
+      }
       return true;
     });
   }

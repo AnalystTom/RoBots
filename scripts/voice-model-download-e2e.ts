@@ -867,6 +867,35 @@ await runCase(
   },
 );
 
+await runCase(
+  "7b-unreadable-model-file",
+  "A correctly sized but unreadable model file gives the no-access message on every prepare, with no request",
+  async (ctx) => {
+    if (process.getuid?.() === 0) throw new Error("this case needs a non-root user; run the script as a normal user");
+    const server = await trackServer(ctx);
+    const directory = join(ctx.root, "model");
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    const encoderPath = join(directory, "encoder.onnx");
+    await writeFile(encoderPath, ENCODER, { mode: 0o600 });
+    ctx.cleanups.push(() => chmod(encoderPath, 0o600));
+    await chmod(encoderPath, 0o000);
+    const service = createService(
+      directory,
+      modelFiles(server.baseUrl, "model"),
+      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      ctx,
+    );
+    const first = await settledWithin(Effect.runPromise(service.prepare()), "first prepare of unreadable model");
+    strictEqual(first.phase, "error");
+    strictEqual(first.message, NO_ACCESS());
+    const second = await settledWithin(Effect.runPromise(service.prepare()), "second prepare of unreadable model");
+    strictEqual(second.phase, "error");
+    strictEqual(second.message, NO_ACCESS());
+    strictEqual(ownerRecords(server, "model").length, 0);
+    return "unreadable 4 KiB encoder (0000): both prepares return error with the no-access message; 0 requests";
+  },
+);
+
 const report = {
   finishedAt: new Date().toISOString(),
   uid: process.getuid?.() ?? null,

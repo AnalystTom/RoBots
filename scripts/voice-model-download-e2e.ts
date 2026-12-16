@@ -150,10 +150,13 @@ async function startModelServer(): Promise<ModelServer> {
       queued.push(...scripts);
     },
     waitForHolds(count) {
-      return new Promise<void>((resolveWait) => {
-        if (heldCount >= count) resolveWait();
-        else holdWaiters.push({ count, resolve: resolveWait });
-      });
+      return settledWithin(
+        new Promise<void>((resolveWait) => {
+          if (heldCount >= count) resolveWait();
+          else holdWaiters.push({ count, resolve: resolveWait });
+        }),
+        `${count} held request(s)`,
+      );
     },
     waitForClosed(owner) {
       return new Promise<void>((resolveWait) => {
@@ -460,10 +463,10 @@ await runCase(
     strictEqual((await settledWithin(waitingPending, "queued prepare")).phase, "missing");
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     server.releaseHolds();
-    strictEqual((await firstPending).phase, "ready");
+    strictEqual((await settledWithin(firstPending, "first download")).phase, "ready");
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     deepStrictEqual(await readdir(join(ctx.root, "waiting")).catch(() => []), []);
-    strictEqual((await Effect.runPromise(later.prepare())).phase, "ready");
+    strictEqual((await settledWithin(Effect.runPromise(later.prepare()), "later prepare")).phase, "ready");
     return "queued service cancelled and settled while the first download was held; 0 requests and 0 files; a later download proceeded";
   },
 );
@@ -502,8 +505,8 @@ await runCase(
     await retryQueued;
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     server.releaseHolds();
-    strictEqual((await firstPending).phase, "ready");
-    strictEqual((await retryPending).phase, "ready");
+    strictEqual((await settledWithin(firstPending, "first download")).phase, "ready");
+    strictEqual((await settledWithin(retryPending, "retry prepare")).phase, "ready");
     deepStrictEqual(
       ownerRecords(server, "waiting").map((record) => record.name),
       [...CONTENTS.keys()],
@@ -549,8 +552,8 @@ await runCase(
     strictEqual((await Effect.runPromise(first.getStatus())).phase, "downloading");
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     server.releaseHolds();
-    strictEqual((await firstPending).phase, "ready");
-    strictEqual((await Effect.runPromise(third.prepare())).phase, "ready");
+    strictEqual((await settledWithin(firstPending, "first download")).phase, "ready");
+    strictEqual((await settledWithin(Effect.runPromise(third.prepare()), "third prepare")).phase, "ready");
     return "queued service shut down and settled while held; 0 requests; third download proceeded after release";
   },
 );
@@ -651,8 +654,8 @@ await runCase(
     );
     await transportClosed(server, "model");
     deepStrictEqual(await partialNames(directory), []);
-    await pending;
-    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+    await settledWithin(pending, "held download");
+    strictEqual((await settledWithin(Effect.runPromise(service.prepare()), "prepare after release")).phase, "ready");
     return "cancelled at a half-written file; no .part left; retry ready on the same exact headroom";
   },
 );
@@ -685,8 +688,8 @@ await runCase(
     const failed = await failedPending;
     strictEqual(failed.phase, "error");
     deepStrictEqual(await partialNames(join(ctx.root, "failing")), []);
-    strictEqual((await nextPending).phase, "ready");
-    strictEqual((await Effect.runPromise(failing.prepare())).phase, "ready");
+    strictEqual((await settledWithin(nextPending, "next prepare")).phase, "ready");
+    strictEqual((await settledWithin(Effect.runPromise(failing.prepare()), "failing retry")).phase, "ready");
     assertNoCrossOwnerOverlap(server);
     return `failed mid-body (${failed.phase}); next proceeded after release; retry ready; no request overlap`;
   },
@@ -720,8 +723,8 @@ await runCase(
     const failed = await failedPending;
     strictEqual(failed.message, DAMAGED());
     deepStrictEqual(await partialNames(join(ctx.root, "failing")), []);
-    strictEqual((await nextPending).phase, "ready");
-    strictEqual((await Effect.runPromise(failing.prepare())).phase, "ready");
+    strictEqual((await settledWithin(nextPending, "next prepare")).phase, "ready");
+    strictEqual((await settledWithin(Effect.runPromise(failing.prepare()), "failing retry")).phase, "ready");
     return "checksum mismatch rejected with the damaged message; next proceeded; retry ready";
   },
 );
@@ -746,9 +749,9 @@ await runCase(
     const busyPending = Effect.runPromise(busy.prepare());
     await server.waitForHolds(1);
     const restarted = createService(directory, modelFiles(server.baseUrl, "model"), fakeDisk(ctx.root, capacity), ctx);
-    strictEqual((await Effect.runPromise(restarted.prepare())).phase, "ready");
+    strictEqual((await settledWithin(Effect.runPromise(restarted.prepare()), "restarted prepare")).phase, "ready");
     server.releaseHolds();
-    strictEqual((await busyPending).phase, "ready");
+    strictEqual((await settledWithin(busyPending, "busy download")).phase, "ready");
     strictEqual(server.records.filter((record) => record.owner === "model").length, requestsBefore);
     return "restarted instance ready while another download held the lock; 0 requests for the cached model";
   },

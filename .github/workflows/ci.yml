@@ -1198,6 +1198,10 @@ jobs:
         if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
         run: bun run test:credit-media-analytics
 
+      - name: Run the web consent default E2E test
+        if: ${{ (!cancelled()) && (matrix.shard == 1 || matrix.shard == 0) }}
+        run: bun run test:web-consent-default
+
       - name: Run the workflow paid media E2E test
         if: ${{ (!cancelled()) && (matrix.shard == 3 || matrix.shard == 0) }}
         run: bun run test:workflow-paid-media
@@ -1472,6 +1476,7 @@ jobs:
             .openbot-build/credit-media-workflow-e2e/
             .openbot-build/credit-media-agent-tools-e2e/
             .openbot-build/credit-media-analytics-e2e/
+            .openbot-build/web-consent-default-e2e/
             .openbot-build/workflow-paid-media-e2e/
             .openbot-build/credit-media-payer-switch-e2e/
             .openbot-build/workflow-discord-e2e/

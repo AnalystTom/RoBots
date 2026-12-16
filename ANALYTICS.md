@@ -128,15 +128,16 @@ be mixed into current conversion or reliability metrics.
 Anonymous events use a dedicated OpenPanel client that is never identified. This separation is a
 privacy boundary and must be covered by a real-SDK transport test, not only an SDK mock.
 
-Desktop analytics is enabled by default and can be disabled in General settings. The preference is
-stored in the main process before analytics initialization and gates both renderer events and host
-lifecycle. A malformed preference fails closed; a missing preference uses the documented default.
+Desktop analytics is off by default and can be turned on in General settings. The first-run default is
+the account's earlier answer, or off. The preference is stored in the main process before analytics
+initialization and gates both renderer events and host lifecycle. A malformed or missing preference
+reads as off. A packaged desktop build has no endpoint and sends nothing; a development build sends
+only to `OPENBOT_ANALYTICS_CAPTURE_URL` (see below).
 
-From web generation 2, the web app (`/app`) sends the desktop product events with `surface: web`
-and `platform: web`, through the same allowlists. It sends only from a production build on
-`https://openbot.run`. The "Share product analytics" setting of the web app gates these events and
-the failure reports. It is on by default, is stored in the browser, and a storage failure turns it
-off. Turning analytics off on any surface first sends one `analytics_preference_changed` event.
+The web app (`/app`) creates no analytics client and no failure-report queue, so it sends no product
+events and no failure reports. Its "Share product analytics" setting is stored in the browser, is off
+until the user agrees, and a storage failure turns it off. Turning analytics off on desktop, mobile or
+the extension first sends one `analytics_preference_changed` event.
 
 From extension generation 1, the Chrome extension (`apps/browser-extension`) sends its own events
 (below) with `surface: extension` and `platform: chrome`, from its side panel and its background
@@ -146,8 +147,8 @@ build time. The extension's **Link analytics to my account** switch (server menu
 `profileId`: on, the account ID (with an `identify` that sets the email); off or signed out, a random
 install ID kept in the extension's storage, rotated after 395 days. An account answer of off always
 wins. Else a choice made in the extension by the same account wins; with none, the extension follows
-the account's answer, and with no answer, the same region default as the web app. The panel reads the
-account's answer again each time it opens. The choice also goes to the account (`PUT /v1/me/analytics`). There is no
+the account's answer, and with no answer, the region default described in [PRIVACY.md](PRIVACY.md) under
+"Product analytics". The panel reads the account's answer again each time it opens. The choice also goes to the account (`PUT /v1/me/analytics`). There is no
 queue: an event that fails to send is dropped. Each extension event and property is allowlisted in
 `apps/browser-extension/src/analytics.ts`.
 
@@ -465,10 +466,9 @@ the OpenBot account ID. Filter each row by its `surface` and that surface's curr
 ## Reliable error reports
 
 The three failure events above use a separate local queue and explicit HTTP transport. Other
-product events keep their existing delivery behavior. Only production clients collect reports.
-The browser app uses `surface: web` and `platform: web`; it enables collection only on
-`https://openbot.run`. Each surface accepts a report up to its current generation, so a report from
-an earlier generation that is still in the queue is sent. Marketing remains `landing` and does not send app notification events.
+product events keep their existing delivery behavior. Only production clients collect reports, and the
+desktop app collects them only with a development capture URL. The browser app collects none. Each
+surface accepts a report up to its current generation, so a report from an earlier generation that is still in the queue is sent. Marketing remains `landing` and does not send app notification events.
 
 A report carries a fixed `operation`, `source`, `severity`, and `cause_code`. Notifications also
 carry `presentation` (`toast`, `banner`, or `alert`). Host failures retain `failure_code` and

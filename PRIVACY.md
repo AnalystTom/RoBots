@@ -97,12 +97,13 @@ browser also stores the chosen interface language and whether the completion sou
 no message content.
 Signing out revokes that credential's remote sessions and tells other open tabs to clear private
 state. Host identity pins remain so a later sign-in cannot silently trust a replacement host key.
-The web client records the product events that "Product analytics" describes. At sign-in it sends the saved first website visit
+The web client records no product events and sends no error reports. At sign-in it sends the saved first website visit
 of the browser, described in "Product analytics", to the account service. It does not send email codes, credentials,
 message content, file content, or search queries to telemetry.
 
-Production builds of OpenBot desktop, the browser client at `/app`, the configured mobile app, and the website use a
-self-hosted OpenPanel service for product analytics. Development builds, previews, tests, and Storybook do not send analytics.
+Production builds of the configured mobile app and the website use a self-hosted OpenPanel service for product
+analytics. The desktop app sends analytics only to a development capture URL on the developer's computer, and the
+browser client at `/app` sends none. Development builds, previews, tests, and Storybook do not send analytics.
 
 The production account service also sends OpenPanel an event when a paid plan or a hosted server
 changes: a Checkout starts or expires, a plan starts, changes, is cancelled or ends, a payment
@@ -318,11 +319,8 @@ send only lengths, times, counts, the chosen voice (for example `F1`), whether t
 remote, and whether speech recognition runs on the computer or in the cloud. They never send what
 the user said, the reply, a transcript, or audio.
 
-The production browser client at `/app` on `https://openbot.run` records the same product events
-as the desktop app, with the same limits, and labels them as web. When its **Link analytics to my
-account** setting in account settings is off, these events and the error reports are anonymous. They
-carry only the random install ID that "Install ID" describes, and no name, email or account. When the
-setting is on, they are linked to your account.
+The browser client at `/app` on `https://openbot.run` sends no product events and no error reports. It creates no
+analytics client, so no event leaves the browser for OpenPanel.
 
 The configured production mobile app records app opens and foreground returns, how long a cold start took until the first screen shows, sign-in QR pairing
 and camera-permission outcomes, host connection attempts and losses, conversation-load outcomes,
@@ -359,7 +357,7 @@ names. Its **Link analytics to my account** switch (server menu > **Settings**) 
 carry your account ID; off, only a random install ID kept in the extension's storage. When your account
 says off, for example after you turn it off on another device, the extension is off too. Else your
 choice in the extension wins; with no choice by your account, it follows your account's answer, and
-with no answer, the same region default as the web app. Development builds of the extension send no analytics.
+with no answer, the region default described under "Product analytics". Development builds of the extension send no analytics.
 
 Analytics events do not contain message or direct-message text, prompts, replies, generated content,
 search queries, embedded-browser URLs, paths or page titles, file names, local paths, commands, raw
@@ -404,17 +402,16 @@ pages open in that language. The browser sends this cookie only to openbot.run. 
 session, device, browser, operating-system, network, and approximate geographic metadata from a
 request. The analytics service runs on OpenBot's self-hosted infrastructure and receives events
 through `analytics.openbot.run`.
-Desktop installs from before the first-run analytics box keep analytics on, and a browser keeps a choice
-that it saved before. On a new desktop
-install, on a new phone install, in the Chrome extension, and at web sign-in, with no saved choice and no
-answer from the account, the default comes from the region. In the European Economic Area, the United
-Kingdom, Switzerland, their territories and the European microstates, the **Help make OpenBot better**
-box shows and starts clear, and only the anonymous events that "Install ID" describes go until the user
-ticks it. A device is in that group when its region (of the system on desktop, of the browser language on
-web and in the extension, of the phone on mobile) is one of these countries, or its time zone is any
-`Europe/` time zone or a time zone of these countries and territories. When the region and the time zone are both unknown or not tied to a place (such as `UTC`), the
-device is not in that group. Everywhere else, the box does not show at setup or at web sign-in, and linking analytics to the account is
-on by default. The check runs on the device and sends nothing. Desktop users can turn it off
+Desktop installs and a browser keep a choice that they saved before. Without a saved choice, desktop analytics
+is off; the first-run box starts at the account's answer, or off when there is none. On a new phone install and in
+the Chrome extension, with no saved choice and no answer from the account, the default comes from the region.
+In the European Economic Area, the United Kingdom, Switzerland, their territories and the European
+microstates, the **Help make OpenBot better** box shows and starts clear, and only the anonymous events that
+"Install ID" describes go until the user ticks it. A device is in that group when its region (of the browser language in the extension, of the phone on mobile)
+is one of these countries, or its time zone is any `Europe/` time zone or a time zone of these countries and
+territories. When the region and the time zone are both unknown or not tied to a place (such as `UTC`), the
+device is not in that group. Everywhere else, the box does not show at setup, and linking analytics to the
+account is on by default. The check runs on the device and sends nothing. Desktop users can turn it on or off
 under **Settings → General → Permissions → Link analytics to my account**. The preference is stored
 locally and applies to UI analytics and to lifecycle analytics emitted by the local host: when it is
 off, both send only the anonymous events that "Install ID" describes. Website analytics does not use the desktop preference.
@@ -530,16 +527,16 @@ agent workspaces, conversations, attachments, browser data, and team data are st
 
 ### Install ID
 
-When analytics is off or not answered, the desktop app, the local host, the browser app and the
-mobile app still send basic product events and error reports. These are anonymous: they carry a
+When analytics is off or not answered, the mobile app still sends basic product events and error reports, and
+so does the desktop app, through its local host, when a development capture URL is set. A packaged desktop build sends
+nothing. These are anonymous: they carry a
 random install ID (`install-` and a random UUID) and no name, email or account. The ID has no part
 of the account, the email, the device name or the hardware, and OpenBot does not join these
 events to an account. The events and their limits are the same as above, with one exception: the
 local host sends the **Websites**, **Tools** and **Setup** records only when analytics is on.
-The desktop app and the local host keep the ID in a file in the app data folder, the browser app in
-the `localStorage` of openbot.run, and the mobile app in the phone's keychain. At the first start
-after 13 months, a new ID replaces it. Deleting the desktop app data or the site data of
-openbot.run also makes a new ID. When the device cannot save the ID, it sends no events without an
+The desktop app and the local host keep the ID in a file in the app data folder, and the mobile app in the
+phone's keychain. At the first start after 13 months, a new ID replaces it. Deleting the desktop app data also
+makes a new ID. When the device cannot save the ID, it sends no events without an
 account. OpenPanel still derives session, device, browser, operating-system, network, and approximate
 geographic metadata from each request, as for other events. Because the session comes from the
 network and the browser, on the day that you turn analytics off, OpenPanel can show the last events
@@ -3069,16 +3066,15 @@ machine access. Values pasted into ordinary chat are not covered by secure hando
 
 ## Error and warning reports
 
-Production desktop, browser app, and mobile clients report safe failure categories to the same
-self-hosted OpenPanel service. Reports can include the app version, platform, provider, model,
+Production mobile clients report safe failure categories to the self-hosted OpenPanel service. A desktop build
+reports only to a development capture URL, and the browser app reports nothing. Reports can include the app version, platform, provider, model,
 operation, severity, and a fixed cause code. They also record whether a problem appeared as a
 toast, shared alert or chat banner, or native error/warning alert. These reports do not include displayed text,
 raw exceptions, stack traces, prompts, messages, file names, paths, commands, or credentials.
 A random report ID helps identify repeated delivery attempts; it is not a conversation or file ID.
 A reported cause describes the error observed by OpenBot and might not explain its root cause.
 
-Validated reports wait in local files on the host and mobile, or IndexedDB in desktop and browser
-clients. Each queue is limited to 1,000 reports, 1 MiB, and seven days. Reports are removed after
+Validated reports wait in local files on the host and mobile, or IndexedDB in desktop clients. Each queue is limited to 1,000 reports, 1 MiB, and seven days. Reports are removed after
 OpenPanel accepts them, when they expire, or when the queue reaches its limits. Network failures
 can cause retries and duplicate delivery. Queue failures do not block the application.
 
@@ -3086,8 +3082,7 @@ Reports go also when analytics is off; then they carry the install ID and no acc
 Turning analytics off or on, or changing accounts, clears pending reports and cancels active sends.
 Requests already received by OpenPanel cannot be recalled. Anonymous error reports remain
 anonymous. The browser app has its own local analytics setting in account settings, separate
-from desktop and mobile. The account link is on by default; a malformed or unreadable setting
-keeps it off. Existing OpenPanel retention rules apply after delivery.
+from desktop and mobile. It is off until the user agrees; a malformed or unreadable setting keeps it off. Existing OpenPanel retention rules apply after delivery.
 
 ### Remote host release checks
 

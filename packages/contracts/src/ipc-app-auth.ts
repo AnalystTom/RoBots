@@ -418,7 +418,6 @@ export type ExternalDestination =
   | "report-problem"
   | "changelog"
   | "guides"
-  | "discord"
   | "github"
   | "x"
   | "threads"

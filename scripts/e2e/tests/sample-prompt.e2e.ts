@@ -101,15 +101,21 @@ async function providerTurns(): Promise<string[]> {
   return text.trim() ? text.trimEnd().split("\n") : [];
 }
 
-const SENDER_NOTE =
-  /^This message is from (?:member local-user:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}|"[^"\n]+" \(member local-user:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\))\.\n/u;
+const MEMBER_ID = "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}";
+const JSON_NAME = String.raw`"(?:[^"\\\n]|\\.)+"`;
 
-function attributedInputs(turns: string[]) {
+function senderNote(surface: Surface): RegExp {
+  const sender = surface === "desktop" ? `local-user:${MEMBER_ID}` : MEMBER_ID;
+  return new RegExp(String.raw`^This message is from (?:member ${sender}|${JSON_NAME} \(member ${sender}\))\.\n`, "u");
+}
+
+function attributedInputs(surface: Surface, turns: string[]) {
+  const note = senderNote(surface);
   return turns.map((turn) => {
     const inputs: string[] = JSON.parse(turn);
     return inputs.map((input) => {
-      const note = input.match(SENDER_NOTE)?.[0] ?? "";
-      return { attributedToLocalUser: note !== "", text: input.slice(note.length) };
+      const prefix = input.match(note)?.[0] ?? "";
+      return { attributed: prefix !== "", text: input.slice(prefix.length) };
     });
   });
 }
@@ -206,9 +212,9 @@ async function runFirstMessage(host: Page, page: Page, surface: Surface) {
   const providerInputs = (await providerTurns()).slice(baseline);
   assert.deepEqual(messages, [TRIP_EDIT], "Only the edited sample reaches the chat.");
   assert.deepEqual(
-    attributedInputs(providerInputs),
-    [[{ attributedToLocalUser: true, text: TRIP_EDIT }]],
-    "The provider receives one edited sample from the local user.",
+    attributedInputs(surface, providerInputs),
+    [[{ attributed: true, text: TRIP_EDIT }]],
+    "The provider receives one edited sample attributed to its sender.",
   );
   await offer.waitFor({ state: "hidden" });
   await capture(page, surface, "sent");
@@ -385,7 +391,7 @@ async function recoverRejectedSend(host: Page, page: Page) {
   return { rejected, recovery: "Retry and Edit", draft, afterEdit };
 }
 
-async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
+async function verifyProviderFailureAfterDelivery(host: Page, page: Page, surface: Surface) {
   const baseline = (await providerTurns()).length;
   const fail = fixture("OPENBOT_E2E_FAIL_TURNS");
   await writeFile(fail, "");
@@ -398,8 +404,8 @@ async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
     assert.deepEqual(messages, [WRITING_EDIT], "The host keeps the one accepted message.");
     const providerInputs = (await providerTurns()).slice(baseline);
     assert.deepEqual(
-      attributedInputs(providerInputs),
-      [[{ attributedToLocalUser: true, text: WRITING_EDIT }]],
+      attributedInputs(surface, providerInputs),
+      [[{ attributed: true, text: WRITING_EDIT }]],
       "A provider error does not resend the message.",
     );
     await sample(page, WRITING_PROMPT).waitFor({ state: "hidden" });
@@ -420,7 +426,7 @@ async function verifyScopes(host: Page, page: Page, surface: Surface) {
   await verifyThreadScope(page, "Writing Partner", WRITING_PROMPT, surface);
   const channelSampleOffers = await verifyChannelScope(host, page);
   const rejectedSend = await recoverRejectedSend(host, page);
-  const providerFailure = await verifyProviderFailureAfterDelivery(host, page);
+  const providerFailure = await verifyProviderFailureAfterDelivery(host, page, surface);
   await openCreateMenu(host, "New agent");
   await createAgent(host, "Writing Partner", LOCK_AGENT);
   if (host !== page) await openAgentChat(page, LOCK_AGENT);

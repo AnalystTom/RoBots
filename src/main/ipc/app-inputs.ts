@@ -470,7 +470,6 @@ export function parseExternalDestination(input: unknown): ExternalDestination {
     input !== "report-problem" &&
     input !== "changelog" &&
     input !== "guides" &&
-    input !== "discord" &&
     input !== "github" &&
     input !== "x" &&
     !isSocialDestination(input) &&

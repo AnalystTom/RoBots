@@ -390,6 +390,16 @@ const REMOVED_SURFACES: readonly RemovedSurface[] = [
     text: "norbertbodziony",
     surface: "the feedback and message links to the X account of the OpenBot founder",
   },
+  {
+    file: "src/main/ipc/app-handlers.ts",
+    text: "discord.openbot.run",
+    surface: "the upstream OpenBot Discord link",
+  },
+  {
+    file: "src/renderer/src/features/web-client/web-provider-admin.ts",
+    text: "discord.openbot.run",
+    surface: "the upstream OpenBot Discord link",
+  },
 ];
 
 async function findRemovedSurfaces(problems: string[]): Promise<void> {

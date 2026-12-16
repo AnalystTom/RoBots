@@ -12,9 +12,11 @@ next release. No older release line is guaranteed to receive backports.
 
 ## Reporting a vulnerability
 
-Do not open a public issue. Use GitHub's **Security → Report a vulnerability** flow to submit a private
-security advisory. If private vulnerability reporting is unavailable, contact the maintainer through
-[their GitHub profile](https://github.com/AnalystTom) without publishing technical details.
+Do not open a public issue. Use GitHub's **Security → Report a vulnerability** flow only when it is
+available on this repository. It is currently disabled, so contact the maintainer through
+[their GitHub profile](https://github.com/AnalystTom) only to ask for a private channel. Do not include
+technical details, impact, or reproduction steps in that first contact. Send the report only after a
+private channel is confirmed.
 
 Include:
 

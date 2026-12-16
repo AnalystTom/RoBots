@@ -81,7 +81,6 @@ const EXTERNAL_DESTINATIONS: Record<ExternalDestination, string | ((translate: A
   "report-problem": () => bugReportFormUrl(feedbackFacts()),
   changelog: "https://github.com/AnalystTom/RoBots/releases",
   guides: "https://openbot.run/guides",
-  discord: "https://discord.openbot.run",
   github: "https://github.com/AnalystTom/RoBots",
   x: "https://x.com/OpenBot_",
   threads: "https://www.threads.com/@openbot.run",

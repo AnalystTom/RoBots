@@ -114,7 +114,7 @@ function providerTextBlocks(turn: string): string[] {
 }
 
 function assertAttributedTurns(turns: string[], message: UserMessage | undefined, text: string) {
-  assert.ok(message?.sender, "The host records who sent the accepted message.");
+  assert.ok(message?.sender?.id, "The host records who sent the accepted message.");
   const { id } = message.sender;
   const [turn] = turns;
   assert.ok(turns.length === 1 && turn !== undefined, "The provider receives one turn.");
@@ -127,8 +127,9 @@ function assertAttributedTurns(turns: string[], message: UserMessage | undefined
   const suffix = ` (member ${id}).`;
   const quotedName = line.slice(prefix.length, line.length - suffix.length);
   const attributed =
-    line === `${prefix}member ${id}.` ||
-    (line.startsWith(prefix) && line.endsWith(suffix) && /^"(?:[^"\\\n]|\\.)*"$/u.test(quotedName));
+    !line.includes("\n") &&
+    (line === `${prefix}member ${id}.` ||
+      (line.startsWith(prefix) && line.endsWith(suffix) && /^"(?:[^"\\\n]|\\.)*"$/u.test(quotedName)));
   assert.ok(attributed, `The provider learns that member ${id} sent the message.`);
 }
 

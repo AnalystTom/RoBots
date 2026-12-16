@@ -127,6 +127,9 @@ The source of truth for CI is [.github/workflows/ci.yml](../.github/workflows/ci
 The first-run journeys run in a separate workflow, [.github/workflows/e2e-journeys.yml](../.github/workflows/e2e-journeys.yml),
 on the `[self-hosted, ci-linux]` runners. The replay command checks the journey types after `npm ci`.
 The root Node check does not include the suite because it uses a separate lockfile.
+The mobile app identity checks, `test:mobile-app-config` and `test:mobile-wear-identity`, run in
+[.github/workflows/mobile-app-identity.yml](../.github/workflows/mobile-app-identity.yml) on `ubuntu-latest`
+with JDK 17 and the Android SDK packages that the Wear identity check needs.
 See [scripts/e2e/README.md](../scripts/e2e/README.md). The main CI jobs are:
 
 | Job | Runner | Commands |

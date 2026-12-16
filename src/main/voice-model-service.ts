@@ -230,7 +230,7 @@ export class VoiceModelService<Id extends DownloadedModelId> extends EventEmitte
         }
         if (this.#stopping) return this.#stopped();
         if (this.#cancelled) {
-          this.#setStatus({ phase: "missing", progress: null, message: null });
+          yield* this.#settleAborted();
           return this.#copyStatus();
         }
         const controller = new AbortController();

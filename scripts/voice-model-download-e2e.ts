@@ -246,6 +246,10 @@ function waitForPhase(service: VoiceModelService<typeof MODEL_ID>, phase: string
   );
 }
 
+function runServiceWithin<T, E>(effect: Effect.Effect<T, E>, label: string): Promise<T> {
+  return settledWithin(Effect.runPromise(effect), label);
+}
+
 function settledWithin<T>(promise: Promise<T>, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
@@ -283,7 +287,7 @@ await runCase(
       fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
       ctx,
     );
-    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+    strictEqual((await runServiceWithin(service.prepare(), "service.prepare()")).phase, "ready");
     deepStrictEqual(
       ownerRecords(server, "model").map((record) => record.name),
       [...CONTENTS.keys()],
@@ -307,7 +311,7 @@ await runCase(
       fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES - 1),
       ctx,
     );
-    const status = await Effect.runPromise(service.prepare());
+    const status = await runServiceWithin(service.prepare(), "service.prepare()");
     strictEqual(status.phase, "error");
     strictEqual(status.message, NO_SPACE());
     deepStrictEqual(server.records, []);
@@ -331,7 +335,7 @@ await runCase(
       fakeDisk(ctx.root, ENCODER.byteLength + TOKENS.byteLength + RESERVE_BYTES),
       ctx,
     );
-    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+    strictEqual((await runServiceWithin(service.prepare(), "service.prepare()")).phase, "ready");
     deepStrictEqual(
       ownerRecords(server, "model").map((record) => record.name),
       ["tokens.txt"],
@@ -356,7 +360,7 @@ await runCase(
       fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
       ctx,
     );
-    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+    strictEqual((await runServiceWithin(service.prepare(), "service.prepare()")).phase, "ready");
     deepStrictEqual(
       ownerRecords(server, "model").map((record) => record.name),
       ["encoder.onnx"],
@@ -386,8 +390,8 @@ await runCase(
       ctx,
     );
     const [first, second] = await Promise.all([
-      Effect.runPromise(dictation.prepare()),
-      Effect.runPromise(speech.prepare()),
+      runServiceWithin(dictation.prepare(), "dictation.prepare()"),
+      runServiceWithin(speech.prepare(), "speech.prepare()"),
     ]);
     deepStrictEqual([first.phase, second.phase], ["ready", "ready"]);
     assertNoCrossOwnerOverlap(server);
@@ -415,8 +419,8 @@ await runCase(
       ctx,
     );
     const [first, second] = await Promise.all([
-      Effect.runPromise(dictation.prepare()),
-      Effect.runPromise(speech.prepare()),
+      runServiceWithin(dictation.prepare(), "dictation.prepare()"),
+      runServiceWithin(speech.prepare(), "speech.prepare()"),
     ]);
     const refused = first.phase === "error" ? first : second;
     const admitted = first.phase === "error" ? second : first;
@@ -549,7 +553,7 @@ await runCase(
     await queued;
     await settledWithin(Effect.runPromise(waiting.shutdown()), "shutdown of the queued service");
     strictEqual((await settledWithin(waitingPending, "queued prepare")).phase, "error");
-    strictEqual((await Effect.runPromise(first.getStatus())).phase, "downloading");
+    strictEqual((await runServiceWithin(first.getStatus(), "first.getStatus()")).phase, "downloading");
     deepStrictEqual(ownerRecords(server, "waiting"), []);
     server.releaseHolds();
     strictEqual((await settledWithin(firstPending, "first download")).phase, "ready");
@@ -685,7 +689,7 @@ await runCase(
     const nextPending = Effect.runPromise(next.prepare());
     await nextQueued;
     server.releaseHolds();
-    const failed = await failedPending;
+    const failed = await settledWithin(failedPending, "failing prepare");
     strictEqual(failed.phase, "error");
     deepStrictEqual(await partialNames(join(ctx.root, "failing")), []);
     strictEqual((await settledWithin(nextPending, "next prepare")).phase, "ready");
@@ -720,7 +724,7 @@ await runCase(
     const nextPending = Effect.runPromise(next.prepare());
     await nextQueued;
     server.releaseHolds();
-    const failed = await failedPending;
+    const failed = await settledWithin(failedPending, "failing prepare");
     strictEqual(failed.message, DAMAGED());
     deepStrictEqual(await partialNames(join(ctx.root, "failing")), []);
     strictEqual((await settledWithin(nextPending, "next prepare")).phase, "ready");
@@ -737,7 +741,7 @@ await runCase(
     const capacity = 2 * (TOTAL_BYTES + RESERVE_BYTES);
     const directory = join(ctx.root, "model");
     const first = createService(directory, modelFiles(server.baseUrl, "model"), fakeDisk(ctx.root, capacity), ctx);
-    strictEqual((await Effect.runPromise(first.prepare())).phase, "ready");
+    strictEqual((await runServiceWithin(first.prepare(), "first.prepare()")).phase, "ready");
     const requestsBefore = server.records.length;
     const busy = createService(
       join(ctx.root, "busy"),
@@ -815,7 +819,7 @@ await runCase("6-statfs-unavailable", "Downloads when the free disk space cannot
     },
     ctx,
   );
-  strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+  strictEqual((await runServiceWithin(service.prepare(), "service.prepare()")).phase, "ready");
   strictEqual(ownerRecords(server, "model").length, CONTENTS.size);
   return "ready after statfs failure; both files fetched";
 });
@@ -836,7 +840,7 @@ await runCase(
       availableBytes: fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
     });
     ctx.cleanups.push(() => Effect.runPromise(service.shutdown()));
-    const status = await Effect.runPromise(service.prepare());
+    const status = await runServiceWithin(service.prepare(), "service.prepare()");
     strictEqual(status.phase, "error");
     strictEqual(status.message, DOWNLOAD_FAILED());
     deepStrictEqual(await readdir(directory), []);
@@ -860,7 +864,7 @@ await runCase(
       async () => Number.POSITIVE_INFINITY,
       ctx,
     );
-    const status = await Effect.runPromise(service.prepare());
+    const status = await runServiceWithin(service.prepare(), "service.prepare()");
     strictEqual(status.phase, "error");
     strictEqual(status.message, NO_ACCESS());
     return "read-only folder (0500) refused with the no-access message, not the try-again message";

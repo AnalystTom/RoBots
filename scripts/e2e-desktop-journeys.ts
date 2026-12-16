@@ -1,5 +1,12 @@
 import { randomUUID } from "node:crypto";
+import type { OpenBotDesktopApi } from "@openbot/contracts/ipc";
 import type { Page } from "playwright-core";
+
+declare global {
+  interface Window {
+    openbot: OpenBotDesktopApi;
+  }
+}
 
 const agent = "Test Agent";
 const message = "Summarize the test request.";
@@ -77,7 +84,7 @@ export async function helpLinksStayOnRobotsDestinations(page: Page): Promise<voi
   }
   for (const destination of ["discord", "message"]) {
     const error = await page.evaluate(async (name) => {
-      const bridge = (window as unknown as { openbot: { openExternal(destination: string): Promise<void> } }).openbot;
+      const bridge: { openExternal(destination: string): Promise<void> } = window.openbot;
       try {
         await bridge.openExternal(name);
         return "";

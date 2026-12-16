@@ -5,8 +5,9 @@ RoBots is an early source-available project maintained on a best-effort basis.
 - Use the GitHub issue forms for reproducible bugs and focused feature requests. We close issues
   that do not come from a form or that do not answer the required fields. See
   [Report a problem](docs/TROUBLESHOOTING.md#report-a-problem) for the data that a bug report needs.
-- Send ideas and other feedback through the feature request form on [GitHub Issues](https://github.com/AnalystTom/RoBots/issues).
-  Issues are public, so leave out private details.
+- Send setup questions, ideas, and other feedback through the feature request form on
+  [GitHub Issues](https://github.com/AnalystTom/RoBots/issues). Issues are public, so leave out
+  private details.
 - Use the private process in `SECURITY.md` for vulnerabilities.
 
 If you installed a release, first confirm that `codex --version` or `claude --version` works in

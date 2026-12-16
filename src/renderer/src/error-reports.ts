@@ -2,18 +2,14 @@ import type { AppInfo, CentralAuthUser } from "@openbot/contracts/ipc";
 import { isBoolean, isDynamicRecord, isNumber } from "@openbot/contracts/runtime-values";
 import {
   ANALYTICS_GENERATIONS,
-  analyticsOnByDefault,
   classifyFailure,
-  currentAnalyticsInstallId,
   type FailureProperties,
-  newAnalyticsInstallId,
   openPanelTransport,
   ReportQueue,
   safeProperties,
 } from "@openbot/telemetry";
 import { indexedReportStorage } from "@openbot/telemetry/browser";
 import { Effect } from "effect";
-import { version } from "../../../package.json";
 
 export const ANALYTICS_SCHEMA_VERSION = ANALYTICS_GENERATIONS.desktop;
 
@@ -23,11 +19,9 @@ let configured = false;
 const startup: { properties: FailureProperties; timestamp: number }[] = [];
 let profileId: string | null = null;
 let installId: string | null = null;
-let webInstallId: string | null | undefined;
 export const WEB_PREFERENCE = "openbot:web:error-reports-enabled";
 const WEB_ACCOUNT_PENDING = "openbot:web:analytics-account-pending";
 const WEB_KEEP_OFF = "openbot:web:analytics-keep-off";
-const WEB_INSTALL_ID = "openbot:web:analytics-install-id";
 
 export function configureDesktopReports(
   info: AppInfo,
@@ -35,12 +29,12 @@ export function configureDesktopReports(
   user: Pick<CentralAuthUser, "id" | "email"> | null,
 ): void {
   const capture = info.analyticsCaptureUrl;
-  if (capture === undefined && (!import.meta.env.PROD || info.variant !== "production")) return;
+  if (capture === undefined) return;
   queue ??= new ReportQueue(
     indexedReportStorage("openbot-desktop-error-reports-v1"),
     openPanelTransport({
       clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2",
-      ...(capture === undefined ? {} : { endpoint: `${capture}/track` }),
+      endpoint: `${capture}/track`,
     }),
     {
       surface: "desktop",
@@ -86,7 +80,7 @@ export function webReportsEnabled(): boolean {
   } catch {
     return false;
   }
-  return webChoice ?? webAnalyticsDefault();
+  return webChoice ?? false;
 }
 
 export function webReportsAgreed(): boolean {
@@ -95,50 +89,6 @@ export function webReportsAgreed(): boolean {
   } catch {
     return false;
   }
-}
-
-function languageRegion(language: string): string | undefined {
-  try {
-    return new Intl.Locale(language).region;
-  } catch {
-    return undefined;
-  }
-}
-
-export function webAnalyticsDefault(): boolean {
-  return analyticsOnByDefault(languageRegion(navigator.language), Intl.DateTimeFormat().resolvedOptions().timeZone);
-}
-
-export function configureWebReports(user: Pick<CentralAuthUser, "id" | "email"> | null): void {
-  if (!import.meta.env.PROD || window.location.origin !== "https://openbot.run") return;
-  queue ??= new ReportQueue(
-    indexedReportStorage("openbot-web-error-reports-v1"),
-    openPanelTransport({ clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2" }),
-    { surface: "web", platform: "web", app_version: version, event_schema_version: ANALYTICS_GENERATIONS.web },
-  );
-  installId = webAnalyticsInstallId();
-  configureErrorReports(webReportsEnabled(), user?.id ?? null);
-}
-
-export function webAnalyticsInstallId(): string | null {
-  if (webInstallId !== undefined) return webInstallId;
-  const now = Date.now();
-  const stored = (): string | null => {
-    try {
-      return currentAnalyticsInstallId(JSON.parse(localStorage.getItem(WEB_INSTALL_ID) ?? "null"), now)?.id ?? null;
-    } catch {
-      return null;
-    }
-  };
-  webInstallId = stored();
-  if (webInstallId) return webInstallId;
-  try {
-    localStorage.setItem(WEB_INSTALL_ID, JSON.stringify(newAnalyticsInstallId(crypto.randomUUID(), now)));
-    webInstallId = stored();
-  } catch {
-    webInstallId = null;
-  }
-  return webInstallId;
 }
 
 export function webKeepsOff(): boolean {

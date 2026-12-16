@@ -25,12 +25,10 @@ import { Dynamic } from "@solidjs/web";
 import { createEffect, createSignal, createStore, flush, onSettled, Show } from "solid-js";
 import type { DesktopAnalyticsProperties } from "../../analytics";
 import {
-  configureWebReports,
   reportNotification,
   setWebAccountPending,
   setWebReportsEnabled,
   webAccountPending,
-  webAnalyticsDefault,
   webKeepsOff,
   webReportsAgreed,
   webReportsEnabled,
@@ -210,7 +208,6 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
     () => ({ account: state.account, loaded: state.loaded }),
     ({ account, loaded }) => {
       if (!loaded) return;
-      configureWebReports(account);
       import("./web-analytics")
         .then((module) => {
           module.configureWebAnalytics(account);
@@ -221,7 +218,6 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
         .catch(() => undefined);
     },
   );
-  const analyticsOnHere = webAnalyticsDefault();
   const [analyticsAgreed, setAnalyticsAgreed] = createSignal(webReportsAgreed());
   const [analyticsChoice, setAnalyticsChoice] = createSignal(webReportsEnabled());
   let analyticsTouched = false;
@@ -662,7 +658,7 @@ function WebAppContent(props: { createRuntime?: WebRuntimeFactory }) {
                         });
                       }}
                       consent={
-                        <Show when={!analyticsAgreed() && !analyticsOnHere}>
+                        <Show when={!analyticsAgreed()}>
                           <AnalyticsConsentRow
                             class="web-consent-row"
                             checked={analyticsChoice()}

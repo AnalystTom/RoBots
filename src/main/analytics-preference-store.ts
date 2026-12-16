@@ -30,20 +30,17 @@ export const readSavedAnalyticsPreference = Effect.fn("readSavedAnalyticsPrefere
   ),
 );
 
-export const readAnalyticsPreference = Effect.fn("readAnalyticsPreference")((path: string, setupCompleted: boolean) =>
+export const readAnalyticsPreference = Effect.fn("readAnalyticsPreference")((path: string) =>
   readSavedAnalyticsPreference(path).pipe(
-    Effect.map((saved): AnalyticsPreference => ({ enabled: saved?.enabled ?? setupCompleted })),
+    Effect.map((saved): AnalyticsPreference => ({ enabled: saved?.enabled ?? false })),
   ),
 );
 
-export const saveAnalyticsDefault = Effect.fn("saveAnalyticsDefault")(function* (
-  path: string,
-  setupCompleted: boolean,
-) {
+export const saveAnalyticsDefault = Effect.fn("saveAnalyticsDefault")(function* (path: string) {
   const saved = yield* readPreferenceFile(path, () => true).pipe(
     Effect.catch((failure) => Effect.succeed(!isMissingFileError(failure.cause))),
   );
-  if (!saved) yield* writeAnalyticsPreference(path, setupCompleted, false);
+  if (!saved) yield* writeAnalyticsPreference(path, false, false);
 });
 
 export function writeAnalyticsPreference(

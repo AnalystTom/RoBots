@@ -2000,9 +2000,7 @@ export async function createApplicationServices({
     hasAgents: store.agentCount() > 0,
     server: Boolean(hostedServer || serverModeEnvironment || localServerChild),
   });
-  const analyticsPreference = await Effect.runPromise(
-    readAnalyticsPreference(analyticsPreferenceFile, setupState.completed),
-  );
+  const analyticsPreference = await Effect.runPromise(readAnalyticsPreference(analyticsPreferenceFile));
   teardown.push(TEARDOWN_ORDER.themePalettes, "the theme palette watch", palettesWatch);
   if (!rolesLoaded)
     logger.warn("The roles file did not load. Members get no access to agents until an admin saves the roles.");
@@ -4151,8 +4149,7 @@ export async function createApplicationServices({
             })),
           ),
         set: (input) =>
-          readSetupState(setupFile).pipe(
-            Effect.flatMap((before) => saveAnalyticsDefault(analyticsPreferenceFile, before.completed)),
+          saveAnalyticsDefault(analyticsPreferenceFile).pipe(
             Effect.flatMap(() => writeSetupState(setupFile, input)),
             Effect.tap(() => service.setPreferredProvider(input.preferredProvider, input.preferredModel)),
             Effect.tap((state) =>
@@ -4457,28 +4454,29 @@ export async function createApplicationServices({
     throw new Error(`Unsupported analytics platform: ${analyticsPlatform}`);
   }
   performance.mark("openbot:services.remote-desktop");
-  const analyticsEnabled = (app.isPackaged && appVariant === "production") || analyticsCaptureUrl !== null;
+  const analyticsEnabled = analyticsCaptureUrl !== null;
   const analyticsInstallId = analyticsEnabled
     ? await Effect.runPromise(
         readAnalyticsInstallId(join(app.getPath("userData"), ANALYTICS_INSTALL_ID_FILE), Date.now()),
       )
     : null;
-  const failureReports = analyticsEnabled
-    ? new ReportQueue(
-        fileReportStorage(join(app.getPath("userData"), "openbot-error-reports-v1.json")),
-        openPanelTransport({
-          clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2",
-          origin: "openbot-app://app",
-          ...(analyticsCaptureUrl ? { endpoint: `${analyticsCaptureUrl}/track` } : {}),
-        }),
-        {
-          surface: "desktop_host",
-          app_version: app.getVersion(),
-          platform: analyticsPlatform,
-          event_schema_version: ANALYTICS_GENERATIONS.desktop_host,
-        },
-      )
-    : undefined;
+  const failureReports =
+    analyticsCaptureUrl !== null
+      ? new ReportQueue(
+          fileReportStorage(join(app.getPath("userData"), "openbot-error-reports-v1.json")),
+          openPanelTransport({
+            clientId: "6c989975-87ef-4f0c-857e-ab449a65b5c2",
+            origin: "openbot-app://app",
+            endpoint: `${analyticsCaptureUrl}/track`,
+          }),
+          {
+            surface: "desktop_host",
+            app_version: app.getVersion(),
+            platform: analyticsPlatform,
+            event_schema_version: ANALYTICS_GENERATIONS.desktop_host,
+          },
+        )
+      : undefined;
   const trace = new TraceFile({ directory: join(app.getPath("userData"), "logs") });
   teardown.push(TEARDOWN_ORDER.trace, "the trace file", () => Effect.runPromise(trace.close()));
   const serverResources = hostedServer !== null || serverModeEnvironment !== null;

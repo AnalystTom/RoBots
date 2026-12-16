@@ -38,8 +38,8 @@ export class AnalyticsPreferenceService {
     this.#followed = options.followed;
   }
 
-  read(setupCompleted: boolean) {
-    return this.#writes.withPermit(readAnalyticsPreference(this.#path, setupCompleted));
+  read() {
+    return this.#writes.withPermit(readAnalyticsPreference(this.#path));
   }
 
   accountAnswer(): boolean | null {
@@ -47,8 +47,8 @@ export class AnalyticsPreferenceService {
     return state.status === "signed_in" ? (state.user.analyticsEnabled ?? null) : null;
   }
 
-  saveDefault(setupCompleted: boolean) {
-    return this.#writes.withPermit(saveAnalyticsDefault(this.#path, setupCompleted));
+  saveDefault() {
+    return this.#writes.withPermit(saveAnalyticsDefault(this.#path));
   }
 
   readonly set = Effect.fn("AnalyticsPreferences.set")(function* (

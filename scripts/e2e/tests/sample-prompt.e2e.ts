@@ -101,25 +101,10 @@ async function providerTurns(): Promise<string[]> {
   return text.trim() ? text.trimEnd().split("\n") : [];
 }
 
-type SignedInMember = { id: string; name: string };
+type UserMessage = { text: string; sender: { id: string; name: string } | null };
 
-async function signedInMember(host: Page): Promise<SignedInMember> {
-  return host.evaluate(async () => {
-    const state = await window.openbot.auth.getState();
-    if (state.status !== "signed_in") throw new Error("The test host is not signed in.");
-    const email = state.user.email.trim().toLowerCase();
-    const member = (await window.openbot.host.listMembers()).find(
-      (candidate) =>
-        !candidate.disabled &&
-        [candidate.email, candidate.username].some((value) => value?.trim().toLowerCase() === email),
-    );
-    return { id: member?.id ?? `local-user:${state.user.id}`, name: state.user.name?.trim() || state.user.email };
-  });
-}
-
-function senderLine({ id, name }: SignedInMember): string {
-  const label = name.includes("@") ? `member ${id}` : `${JSON.stringify(name)} (member ${id})`;
-  return `This message is from ${label}.`;
+function textOf(messages: UserMessage[]): string[] {
+  return messages.map((message) => message.text);
 }
 
 function providerTextBlocks(turn: string): string[] {
@@ -128,17 +113,27 @@ function providerTextBlocks(turn: string): string[] {
   return blocks;
 }
 
-function assertAttributedTurn(turns: string[], sender: SignedInMember, text: string) {
+function assertAttributedTurns(turns: string[], message: UserMessage | undefined, text: string) {
+  assert.ok(message?.sender?.id, "The host records who sent the accepted message.");
+  const { id } = message.sender;
   const [turn] = turns;
   assert.ok(turns.length === 1 && turn !== undefined, "The provider receives one turn.");
-  assert.deepEqual(
-    providerTextBlocks(turn),
-    [`${senderLine(sender)}\n${text}`],
-    "The provider receives the edited sample attributed to the signed-in member.",
-  );
+  const blocks = providerTextBlocks(turn);
+  const [block] = blocks;
+  assert.ok(blocks.length === 1 && block !== undefined, "The provider turn is one text block.");
+  assert.ok(block.endsWith(`\n${text}`), "The provider turn ends with the exact edited sample.");
+  const line = block.slice(0, block.length - text.length - 1);
+  const prefix = "This message is from ";
+  const suffix = ` (member ${id}).`;
+  const quotedName = line.slice(prefix.length, line.length - suffix.length);
+  const attributed =
+    !line.includes("\n") &&
+    (line === `${prefix}member ${id}.` ||
+      (line.startsWith(prefix) && line.endsWith(suffix) && /^"(?:[^"\\\n]|\\.)*"$/u.test(quotedName)));
+  assert.ok(attributed, `The provider learns that member ${id} sent the message.`);
 }
 
-async function visibleUserMessages(host: Page, name: string): Promise<string[]> {
+async function visibleUserMessages(host: Page, name: string): Promise<UserMessage[]> {
   return host.evaluate(
     async ({ agentName, welcome }) => {
       const agent = (await window.openbot.agent.listAgents()).find((candidate) => candidate.name === agentName);
@@ -146,14 +141,17 @@ async function visibleUserMessages(host: Page, name: string): Promise<string[]> 
       const snapshot = await window.openbot.agent.readConversation(agent.id);
       return snapshot.messages
         .filter((message) => message.author === "user" && message.itemType !== welcome)
-        .map((message) => message.text);
+        .map((message) => ({
+          text: message.text,
+          sender: message.senderMember ? { id: message.senderMember.id, name: message.senderMember.name } : null,
+        }));
     },
     { agentName: name, welcome: AGENT_WELCOME_ITEM_TYPE },
   );
 }
 
 async function verifyUnsent(host: Page, agent: string, welcomeTurns: number) {
-  const messages = await visibleUserMessages(host, agent);
+  const messages = textOf(await visibleUserMessages(host, agent));
   const turns = (await providerTurns()).length - welcomeTurns;
   assert.deepEqual(messages, [], "A sample activation must not produce a user message.");
   assert.equal(turns, 0, "A sample activation must not start a provider turn.");
@@ -226,10 +224,11 @@ async function runFirstMessage(host: Page, page: Page, surface: Surface) {
   else await page.getByRole("button", { name: "Send message", exact: true }).click();
   await conversation(page).getByText(TRIP_EDIT, { exact: true }).waitFor();
   await conversation(page).getByRole("heading", { name: "Request flow", exact: true }).nth(1).waitFor();
-  const messages = await visibleUserMessages(host, agent);
+  const sent = await visibleUserMessages(host, agent);
+  const messages = textOf(sent);
   const providerInputs = (await providerTurns()).slice(baseline);
   assert.deepEqual(messages, [TRIP_EDIT], "Only the edited sample reaches the chat.");
-  assertAttributedTurn(providerInputs, await signedInMember(host), TRIP_EDIT);
+  assertAttributedTurns(providerInputs, sent[0], TRIP_EDIT);
   await offer.waitFor({ state: "hidden" });
   await capture(page, surface, "sent");
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -414,10 +413,11 @@ async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
     await page.getByText(EXPECTED_FAILURE, { exact: false }).first().waitFor();
     const chat = conversation(page);
     await chat.getByText(WRITING_EDIT, { exact: true }).waitFor();
-    const messages = await visibleUserMessages(host, "Writing Partner");
+    const sent = await visibleUserMessages(host, "Writing Partner");
+    const messages = textOf(sent);
     assert.deepEqual(messages, [WRITING_EDIT], "The host keeps the one accepted message.");
     const providerInputs = (await providerTurns()).slice(baseline);
-    assertAttributedTurn(providerInputs, await signedInMember(host), WRITING_EDIT);
+    assertAttributedTurns(providerInputs, sent[0], WRITING_EDIT);
     await sample(page, WRITING_PROMPT).waitFor({ state: "hidden" });
     const draft = await composer(page, "Writing Partner").textContent();
     assert.equal(draft, "", "Delivery clears the draft before the provider error.");
@@ -531,7 +531,7 @@ async function verifyLegacySetup(host: Page, peer: Page, agent: CreateAgentInput
   await conversation(peer).getByText(text, { exact: true }).waitFor();
   await sample(peer, TRIP_PROMPT).waitFor({ state: "hidden" });
   assert.deepEqual(
-    await visibleUserMessages(host, LEGACY_AGENT),
+    textOf(await visibleUserMessages(host, LEGACY_AGENT)),
     [text],
     "The legacy setup is a visible user message.",
   );

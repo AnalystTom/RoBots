@@ -115,6 +115,21 @@ async function visibleUserMessages(host: Page, name: string) {
   );
 }
 
+async function providerInputOf(host: Page, name: string, text: string): Promise<string> {
+  const memberId = await host.evaluate(
+    async ({ agentName, message }) => {
+      const agent = (await window.openbot.agent.listAgents()).find((candidate) => candidate.name === agentName);
+      if (!agent) throw new Error(`The test agent ${agentName} is not on the host.`);
+      const snapshot = await window.openbot.agent.readConversation(agent.id);
+      return snapshot.messages.filter((item) => item.author === "user" && item.text === message).at(-1)?.senderMember
+        ?.id;
+    },
+    { agentName: name, message: text },
+  );
+  assert.ok(memberId, `The user message to ${name} records its sender.`);
+  return JSON.stringify([`This message is from member ${memberId}.\n${text}`]);
+}
+
 async function verifyUnsent(host: Page, agent: string, welcomeTurns: number) {
   const messages = await visibleUserMessages(host, agent);
   const turns = (await providerTurns()).length - welcomeTurns;
@@ -192,7 +207,11 @@ async function runFirstMessage(host: Page, page: Page, surface: Surface) {
   const messages = await visibleUserMessages(host, agent);
   const providerInputs = (await providerTurns()).slice(baseline);
   assert.deepEqual(messages, [TRIP_EDIT], "Only the edited sample reaches the chat.");
-  assert.deepEqual(providerInputs, [JSON.stringify([TRIP_EDIT])], "The provider receives one edited sample.");
+  assert.deepEqual(
+    providerInputs,
+    [await providerInputOf(host, agent, TRIP_EDIT)],
+    "The provider receives one edited sample.",
+  );
   await offer.waitFor({ state: "hidden" });
   await capture(page, surface, "sent");
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -223,7 +242,11 @@ async function verifyWelcomeQuestion(host: Page, page: Page, surface: Surface) {
   await conversation(page).getByRole("heading", { name: "Request flow", exact: true }).first().waitFor();
   const response = (await answers()).trim();
   const newTurns = (await providerTurns()).slice(baseline);
-  assert.equal(response, JSON.stringify([TRIP_EDIT]), "Send responds to the question with the edited draft once.");
+  assert.equal(
+    response,
+    await providerInputOf(host, QUESTION_AGENT, TRIP_EDIT),
+    "Send responds to the question with the edited draft once.",
+  );
   assert.deepEqual(newTurns, [], "An answer to the welcome question does not start a new provider turn.");
   return { beforeSend, response, newTurns };
 }
@@ -380,7 +403,11 @@ async function verifyProviderFailureAfterDelivery(host: Page, page: Page) {
     const messages = await visibleUserMessages(host, "Writing Partner");
     assert.deepEqual(messages, [WRITING_EDIT], "The host keeps the one accepted message.");
     const providerInputs = (await providerTurns()).slice(baseline);
-    assert.deepEqual(providerInputs, [JSON.stringify([WRITING_EDIT])], "A provider error does not resend the message.");
+    assert.deepEqual(
+      providerInputs,
+      [await providerInputOf(host, "Writing Partner", WRITING_EDIT)],
+      "A provider error does not resend the message.",
+    );
     await sample(page, WRITING_PROMPT).waitFor({ state: "hidden" });
     const draft = await composer(page, "Writing Partner").textContent();
     assert.equal(draft, "", "Delivery clears the draft before the provider error.");

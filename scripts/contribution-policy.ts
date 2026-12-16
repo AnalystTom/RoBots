@@ -31,6 +31,7 @@ const repository =
   process.env.GITHUB_REPOSITORY || gh(["repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"]);
 const [owner, name] = repository.split("/");
 const policyUrl = `https://github.com/${repository}/blob/main/CONTRIBUTING.md#what-you-can-send`;
+const featureRequestFormUrl = `https://github.com/${repository}/issues/new?template=feature_request.yml`;
 
 interface Decision {
   readonly kind: "pr" | "issue";
@@ -423,7 +424,7 @@ function checkIssue(number: number): void {
     [
       `@${author}, thank you for the report. ${reason}`,
       "",
-      `We accept issues only from the [bug report or feature request forms](https://github.com/${repository}/issues/new/choose), with all required answers, so that we can act on them. Open a new issue from a form. For questions and open ideas, use [Discussions](https://github.com/${repository}/discussions). See [What you can send](${policyUrl}).`,
+      `We accept issues only from the [bug report or feature request forms](https://github.com/${repository}/issues/new/choose), with all required answers, so that we can act on them. Open a new issue from a form. For questions and open ideas, use the [feature request form](${featureRequestFormUrl}). Issues are public, so leave out private details. See [What you can send](${policyUrl}).`,
     ].join("\n"),
   );
   addLabel(number, LABEL_INVALID, labelList);

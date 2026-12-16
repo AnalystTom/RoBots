@@ -7,7 +7,12 @@ import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { chromium } from "playwright-core";
 import { writeFakeCodex } from "./dev-automation/bench-fake-codex";
 import { devBrowserPages, verifyBrowserOwnership } from "./dev-automation/cdp-client";
-import { backgroundRuntimeFailureLeavesSetupFree, createRoutine, firstChat } from "./e2e-desktop-journeys";
+import {
+  backgroundRuntimeFailureLeavesSetupFree,
+  createRoutine,
+  firstChat,
+  helpLinksStayOnRobotsDestinations,
+} from "./e2e-desktop-journeys";
 import { availablePort, ready, start, startLocalAuthApi } from "./e2e-local-auth-api";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
@@ -156,6 +161,7 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
       await step("desktop onboarding and first agent chat", () => firstChat(page));
       await step("background runtime failure leaves setup free", () => backgroundRuntimeFailureLeavesSetupFree(page));
       await step("desktop creates a routine", () => createRoutine(page));
+      await step("desktop help links stay on RoBots destinations", () => helpLinksStayOnRobotsDestinations(page));
     } finally {
       await browser.close();
     }
@@ -165,8 +171,8 @@ async function runDesktop(profile: string, origin: string, env: NodeJS.ProcessEn
     process.removeListener("SIGINT", stop);
     process.removeListener("SIGTERM", stop);
     if (!samples) {
-      await writeFile(join(output, "desktop.json"), JSON.stringify({ passed, total: 3 }, null, 2));
-      process.stdout.write(`Desktop journeys: ${passed.length}/3 passed\n`);
+      await writeFile(join(output, "desktop.json"), JSON.stringify({ passed, total: 4 }, null, 2));
+      process.stdout.write(`Desktop journeys: ${passed.length}/4 passed\n`);
     }
   }
 }

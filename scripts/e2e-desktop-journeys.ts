@@ -60,3 +60,33 @@ export async function createRoutine(page: Page): Promise<void> {
   await page.getByRole("button", { name: "Save", exact: true }).click();
   await page.getByRole("button", { name: `Open routine ${name}`, exact: true }).waitFor();
 }
+
+export async function helpLinksStayOnRobotsDestinations(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Help", exact: true }).click();
+  const menu = page.getByRole("menu", { name: "Help", exact: true });
+  for (const item of ["Full changelog", "Guides", "Report a problem"]) {
+    await menu.getByRole("menuitem", { name: item, exact: true }).waitFor();
+  }
+  if ((await menu.getByRole("menuitem", { name: /discord/iu }).count()) !== 0) {
+    throw new Error("The Help menu still has a Discord item.");
+  }
+  await page.keyboard.press("Escape");
+  await menu.waitFor({ state: "detached" });
+  if ((await page.getByText("Join the Discord", { exact: true }).count()) !== 0) {
+    throw new Error("The Discord community prompt is still visible.");
+  }
+  for (const destination of ["discord", "message"]) {
+    const error = await page.evaluate(async (name) => {
+      const bridge = (window as unknown as { openbot: { openExternal(destination: string): Promise<void> } }).openbot;
+      try {
+        await bridge.openExternal(name);
+        return "";
+      } catch (caught) {
+        return caught instanceof Error ? caught.message : String(caught);
+      }
+    }, destination);
+    if (!error.includes("Unknown external destination")) {
+      throw new Error(`The removed destination "${destination}" was not rejected: ${error}`);
+    }
+  }
+}

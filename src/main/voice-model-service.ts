@@ -602,8 +602,7 @@ function downloadFailureMessage(reason: string): string {
     return sourceText("error.voice.downloadUnreachable");
   if (reason === "ENOSPC" || reason === "EDQUOT" || reason === "download-disk-space")
     return sourceText("error.voice.downloadDiskSpace");
-  if (reason === "EACCES" || reason === "EPERM" || reason === "EROFS")
-    return sourceText("error.voice.downloadNoAccess");
+  if (FILE_ACCESS_ERROR_CODES.has(reason)) return sourceText("error.voice.downloadNoAccess");
   if (reason === "download-integrity-failed" || reason === "download-too-large")
     return sourceText("error.voice.downloadDamaged");
   if (/^download-status-(429|5\d\d)$/.test(reason)) return sourceText("error.voice.downloadUnavailable");

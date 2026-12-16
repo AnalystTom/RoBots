@@ -50,6 +50,7 @@ interface ModelServer {
   readonly records: RequestRecord[];
   script(scripts: readonly Script[]): void;
   waitForHolds(count: number): Promise<void>;
+  waitForClosed(owner: string): Promise<void>;
   releaseHolds(): void;
   close(): Promise<void>;
 }
@@ -94,12 +95,18 @@ async function startModelServer(): Promise<ModelServer> {
   const held: HeldResponse[] = [];
   let heldCount = 0;
   const holdWaiters: Array<{ count: number; resolve: () => void }> = [];
+  const closeWaiters: Array<{ owner: string; resolve: () => void }> = [];
+  const isClosed = (owner: string) => records.some((record) => record.owner === owner && record.endSeq !== null);
   const server = createServer((request, response) => {
     const [owner = "", name = ""] = decodeURIComponent((request.url ?? "").slice(1)).split("/");
     const record: RequestRecord = { owner, name, startSeq: ++sequence, endSeq: null };
     records.push(record);
     const finish = () => {
       record.endSeq ??= ++sequence;
+      for (const waiter of closeWaiters.splice(0)) {
+        if (isClosed(waiter.owner)) waiter.resolve();
+        else closeWaiters.push(waiter);
+      }
     };
     response.on("finish", finish);
     response.on("close", finish);
@@ -146,6 +153,12 @@ async function startModelServer(): Promise<ModelServer> {
       return new Promise<void>((resolveWait) => {
         if (heldCount >= count) resolveWait();
         else holdWaiters.push({ count, resolve: resolveWait });
+      });
+    },
+    waitForClosed(owner) {
+      return new Promise<void>((resolveWait) => {
+        if (isClosed(owner)) resolveWait();
+        else closeWaiters.push({ owner, resolve: resolveWait });
       });
     },
     releaseHolds() {
@@ -212,10 +225,8 @@ function assertNoCrossOwnerOverlap(server: ModelServer): void {
   }
 }
 
-function transportClosed(server: ModelServer, owner: string): void {
-  const [record] = ownerRecords(server, owner);
-  ok(record !== undefined, `no request was recorded for ${owner}`);
-  ok(typeof record.endSeq === "number", `the ${owner} transport was still open when cancel returned`);
+async function transportClosed(server: ModelServer, owner: string): Promise<void> {
+  await settledWithin(server.waitForClosed(owner), `the ${owner} transport close`);
 }
 
 function waitForPhase(service: VoiceModelService<typeof MODEL_ID>, phase: string): Promise<void> {
@@ -534,7 +545,7 @@ await runCase(
     const retryA = Effect.runPromise(service.prepare());
     const retryB = Effect.runPromise(service.prepare());
     strictEqual((await settledWithin(cancelPending, "cancel of the running download")).phase, "missing");
-    transportClosed(server, "model");
+    await transportClosed(server, "model");
     deepStrictEqual(await partialNames(directory), []);
     const [statusA, statusB] = await Promise.all([
       settledWithin(retryA, "first retry during cancel"),
@@ -609,7 +620,7 @@ await runCase(
       (await settledWithin(Effect.runPromise(service.cancel()), "cancel of the running download")).phase,
       "missing",
     );
-    transportClosed(server, "model");
+    await transportClosed(server, "model");
     deepStrictEqual(await partialNames(directory), []);
     await pending;
     strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");

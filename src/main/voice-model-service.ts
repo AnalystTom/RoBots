@@ -574,12 +574,15 @@ function downloadFailureReason(cause: unknown): string {
       error instanceof Error &&
       "code" in error &&
       typeof error.code === "string" &&
-      /^[A-Z][A-Z0-9_]+$/.test(error.code)
+      /^[A-Z][A-Z0-9_]+$/.test(error.code) &&
+      (!FILE_ACCESS_ERROR_CODES.has(error.code) || "path" in error)
     )
       return error.code;
   }
   return "unknown";
 }
+
+const FILE_ACCESS_ERROR_CODES = new Set(["EACCES", "EPERM", "EROFS"]);
 
 const UNREACHABLE_ERROR_CODES = new Set([
   "EAI_AGAIN",

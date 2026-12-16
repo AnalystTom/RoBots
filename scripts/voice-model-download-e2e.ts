@@ -28,6 +28,7 @@ const PARTIAL_BYTES = 1_024;
 const NO_SPACE = () => sourceText("error.voice.downloadDiskSpace");
 const NO_ACCESS = () => sourceText("error.voice.downloadNoAccess");
 const DAMAGED = () => sourceText("error.voice.downloadDamaged");
+const DOWNLOAD_FAILED = () => sourceText("error.voice.downloadFailed");
 
 type Script = "ok" | "truncate" | "corrupt" | "hold" | "hold-truncate" | "hold-corrupt";
 
@@ -727,6 +728,30 @@ await runCase("6-statfs-unavailable", "Downloads when the free disk space cannot
   strictEqual(ownerRecords(server, "model").length, CONTENTS.size);
   return "ready after statfs failure; both files fetched";
 });
+
+await runCase(
+  "7a-socket-permission-error-is-network",
+  "A socket EPERM under a failed fetch shows the generic message, not the no-access message, and leaves no files",
+  async (ctx) => {
+    const directory = join(ctx.root, "model");
+    const socketError = Object.assign(new Error("connect EPERM 127.0.0.1:9"), { code: "EPERM", syscall: "connect" });
+    const service = new VoiceModelService({
+      modelId: MODEL_ID,
+      directory,
+      files: modelFiles("http://127.0.0.1:9", "model"),
+      fetch: async () => {
+        throw new TypeError("fetch failed", { cause: socketError });
+      },
+      availableBytes: fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+    });
+    ctx.cleanups.push(() => Effect.runPromise(service.shutdown()));
+    const status = await Effect.runPromise(service.prepare());
+    strictEqual(status.phase, "error");
+    strictEqual(status.message, DOWNLOAD_FAILED());
+    deepStrictEqual(await readdir(directory), []);
+    return "socket EPERM under fetch failed: generic message, not the no-access message; no files or .part";
+  },
+);
 
 await runCase(
   "7-read-only-folder",

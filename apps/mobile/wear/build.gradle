@@ -24,7 +24,8 @@ if (phoneApp.defaultConfig.versionCode >= wearVersionCodeBase) {
 def appVersion = new JsonSlurper().parse(file("../app.json")).expo.version
 def firebaseFile = file("../google-services.json")
 def firebase = firebaseFile.exists() ? new JsonSlurper().parse(firebaseFile) : null
-def firebaseClient = firebase?.client?.find { it.client_info.android_client_info.package_name == "run.openbot.mobile" }
+def phoneApplicationId = phoneApp.defaultConfig.applicationId
+def firebaseClient = firebase?.client?.find { it.client_info.android_client_info.package_name == phoneApplicationId }
 
 android {
   namespace "run.openbot.mobile.wear"
@@ -32,7 +33,7 @@ android {
   buildToolsVersion rootProject.ext.buildToolsVersion
 
   defaultConfig {
-    applicationId "run.openbot.mobile"
+    applicationId phoneApplicationId
     minSdkVersion 30
     targetSdkVersion rootProject.ext.targetSdkVersion
     versionCode wearVersionCodeBase + phoneApp.defaultConfig.versionCode

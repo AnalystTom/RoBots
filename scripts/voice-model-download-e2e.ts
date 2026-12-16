@@ -861,7 +861,7 @@ await runCase(
       ctx,
     );
     const probe = await open(join(ctx.root, "probe"), "w");
-    const handlePrototype = Object.getPrototypeOf(probe) as { close: (this: unknown) => Promise<void> };
+    const handlePrototype: { close: (this: unknown) => Promise<void> } = Object.getPrototypeOf(probe);
     await probe.close();
     const originalClose = handlePrototype.close;
     let fired = false;

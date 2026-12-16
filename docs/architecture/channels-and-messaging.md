@@ -264,7 +264,7 @@ fallback view as stale. A host advertises the capability only when it has an And
 ## Android notifications
 
 An Android phone gets the same notifications in the same conditions, through Firebase Cloud
-Messaging. The host does not check the Android Live Update before it sends a notification. The phone registers with
+Messaging, when the build has a Firebase client for its application id; see [Android application id](../../apps/mobile/README.md#android-application-id). The host does not check the Android Live Update before it sends a notification. The phone registers with
 every connected server that supports `push-notifications-android-v1`
 (`POST /v1/push-notifications/android-registration`): the Firebase token of the app, the secret of
 that host, the language, the level, a mute end, the preview switch, and the sound. A registration

@@ -230,20 +230,23 @@ async function transportClosed(server: ModelServer, owner: string): Promise<void
 }
 
 function waitForPhase(service: VoiceModelService<typeof MODEL_ID>, phase: string): Promise<void> {
-  return new Promise<void>((resolveWait) => {
-    const listener = (status: { readonly phase: string }) => {
-      if (status.phase !== phase) return;
-      service.off("status", listener);
-      resolveWait();
-    };
-    service.on("status", listener);
-  });
+  return settledWithin(
+    new Promise<void>((resolveWait) => {
+      const listener = (status: { readonly phase: string }) => {
+        if (status.phase !== phase) return;
+        service.off("status", listener);
+        resolveWait();
+      };
+      service.on("status", listener);
+    }),
+    `the ${phase} status`,
+  );
 }
 
 function settledWithin<T>(promise: Promise<T>, label: string): Promise<T> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   const deadline = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error(`${label} did not settle while the first download was held`)), 20_000);
+    timer = setTimeout(() => reject(new Error(`${label} did not settle in time`)), 20_000);
   });
   return Promise.race([promise, deadline]).finally(() => clearTimeout(timer));
 }
@@ -332,6 +335,32 @@ await runCase(
     );
     deepStrictEqual((await readdir(directory)).sort(), ["encoder.onnx", "tokens.txt"]);
     return "ready; only tokens.txt fetched; the 1024-byte stale .part was removed before the check";
+  },
+);
+
+await runCase(
+  "3b-invalid-file-removed-before-check",
+  "A complete but corrupt missing file is removed before the free-space check, so exact headroom is enough",
+  async (ctx) => {
+    const server = await trackServer(ctx);
+    const directory = join(ctx.root, "model");
+    await mkdir(directory, { recursive: true, mode: 0o700 });
+    await writeFile(join(directory, "encoder.onnx"), corrupted(ENCODER));
+    await writeFile(join(directory, "tokens.txt"), TOKENS);
+    const service = createService(
+      directory,
+      modelFiles(server.baseUrl, "model"),
+      fakeDisk(ctx.root, TOTAL_BYTES + RESERVE_BYTES),
+      ctx,
+    );
+    strictEqual((await Effect.runPromise(service.prepare())).phase, "ready");
+    deepStrictEqual(
+      ownerRecords(server, "model").map((record) => record.name),
+      ["encoder.onnx"],
+    );
+    deepStrictEqual(await readFile(join(directory, "encoder.onnx")), ENCODER);
+    deepStrictEqual(await readFile(join(directory, "tokens.txt")), TOKENS);
+    return "corrupt encoder.onnx removed before the check; ready at exact headroom; one request; bytes match";
   },
 );
 

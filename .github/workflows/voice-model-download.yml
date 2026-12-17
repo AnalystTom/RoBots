@@ -1,0 +1,47 @@
+name: Voice model download
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "src/main/voice-*.ts"
+      - "scripts/voice-model-download-e2e.ts"
+      - "packages/i18n/src/messages/**/error/voice.ts"
+      - "package.json"
+      - "src/backend/effect-boundary.ts"
+      - "packages/contracts/src/speech-models.ts"
+      - ".github/workflows/voice-model-download.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: voice-model-download-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  voice-model-download:
+    name: Voice model download E2E
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+
+      - name: Set up Bun
+        uses: ./.github/actions/setup-bun
+
+      - name: Typecheck the Node projects
+        run: bun run typecheck:node
+
+      - name: Run the voice model download E2E test
+        run: bun run test:voice-model-download
+
+      - name: Upload the voice model download report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: voice-model-download-e2e
+          path: .openbot-build/voice-model-download-e2e/
+          if-no-files-found: warn

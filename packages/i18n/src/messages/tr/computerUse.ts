@@ -1,0 +1,48 @@
+import type { PartialTranslation } from "../../message";
+import type { messages as source } from "../en/computerUse";
+
+export const messages = {
+  "computerUse.permission.screenRecording.title": "Ekran Kaydı",
+  "computerUse.permission.screenRecording.description": "RoBots'a uygulama pencerelerini görme imkânı verir.",
+  "computerUse.permission.screenRecording.pane": "Ekran ve Sistem Ses Kaydı",
+  "computerUse.permission.accessibility.title": "Erişilebilirlik",
+  "computerUse.permission.accessibility.description": "RoBots'a tıklama ve yazma imkânı verir.",
+  "computerUse.permission.accessibility.pane": "Erişilebilirlik",
+  "computerUse.error.check": "RoBots, Bilgisayar Kullanımı'nı kontrol edemedi.",
+  "computerUse.error.openSettings": "RoBots, Sistem Ayarları'nı açamadı.",
+  "computerUse.error.startDriver": "Bilgisayar Kullanımı sürücüsü RoBots tarafından başlatılamadı.",
+  "computerUse.checkAgain": "Yeniden kontrol et",
+  "computerUse.checking": "Bilgisayar Kullanımı kontrol ediliyor",
+  "computerUse.unavailable.title": "Bilgisayar Kullanımı henüz kullanılamıyor",
+  "computerUse.permissions.title": "Sistem izinleri",
+  "computerUse.permissions.description": "İzinleri macOS yönetir.",
+  "computerUse.ready.title": "Bilgisayar Kullanımı kullanıma hazır",
+  "computerUse.ready.description":
+    "RoBots bu bilgisayardaki uygulamaları görebilir ve onlarla etkileşebilir. Bu sistem ek izin istemez.",
+  "computerUse.limited.title": "Bilgisayar Kullanımı bu masaüstünde sınırlı",
+  "computerUse.openSettingsFailed.title": "Sistem Ayarları açılamıyor",
+  "computerUse.restartRequired.title": "Yeniden başlatma gerekli",
+  "computerUse.restartRequired.description":
+    "macOS hâlâ tıklamayı ve yazmayı engelliyor. Yeniden başlattıktan sonra yine olursa RoBots'u Erişilebilirlik'ten kaldırıp yeniden ekleyin.",
+  "computerUse.restartRequired.action": "RoBots'u yeniden başlat",
+  "computerUse.compact.title": "Bilgisayar Kullanımını etkinleştir",
+  "computerUse.compact.description":
+    "RoBots'un bu bilgisayardaki uygulamaları görmesine ve onlarla etkileşmesine izin verin.",
+  "computerUse.granted": "İzin verildi",
+  "computerUse.opening": "Açılıyor…",
+  "computerUse.manage": "Yönet",
+  "computerUse.grant": "Erişim ver",
+  "computerUse.manageLabel": "{permission} iznini düzenle",
+  "computerUse.grantLabel": "{permission} için izin ver",
+  "computerUse.help.title": "{permission} iznini açın",
+  "computerUse.help.paneOpen": "Sistem Ayarları, {pane} bölümünde açık.",
+  "computerUse.help.dragLabel": "{name} uygulamasını Sistem Ayarları'na sürükleyin veya Finder'da göstermek için basın",
+  "computerUse.help.dragToAdd": "Sürükleyip ekleyin",
+  "computerUse.help.findInList": "Listeden {name} öğesine bakın.",
+  "computerUse.help.dragIntoList": "{name}.app dosyasını listeye sürükleyin.",
+  "computerUse.help.turnOn": "Anahtarı etkinleştirin.",
+  "computerUse.help.showInFinder": "Finder'da göster",
+  "computerUse.help.revealFailed": "Finder'da uygulama gösterilemedi.",
+  "computerUse.help.dragFailed": "Uygulamayı sürükleme başarısız oldu.",
+  "computerUse.highlight.working": "RoBots şu anda {title} üzerinde çalışıyor",
+} as const satisfies PartialTranslation<typeof source>;

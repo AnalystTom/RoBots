@@ -1,0 +1,66 @@
+.site-diagnostics-banner {
+  align-items: center;
+  background: #191b20;
+  border-block-end: 1px solid #363942;
+  color: #f5f5f7;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  justify-content: space-between;
+  padding: 0.85rem clamp(1rem, 4vw, 3rem);
+}
+
+.site-diagnostics-copy {
+  flex: 1 1 25rem;
+}
+
+.site-diagnostics-banner h2 {
+  font-size: 0.95rem;
+  font-weight: 650;
+  margin: 0 0 0.2rem;
+}
+
+.site-diagnostics-banner p {
+  color: #d2d4dc;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.site-diagnostics-banner a {
+  color: inherit;
+  text-decoration: underline;
+  white-space: nowrap;
+}
+
+.site-diagnostics-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.site-diagnostics-choices button {
+  border: 1px solid currentColor;
+  border-radius: 0.45rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.875rem;
+  min-block-size: 2.75rem;
+  padding: 0.45rem 0.8rem;
+}
+
+.site-diagnostics-choices button:last-child {
+  background: #f5f5f7;
+  color: #191b20;
+}
+
+.site-diagnostics-choices button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.site-diagnostics-settings {
+  border: 1px solid currentColor;
+  border-radius: 0.6rem;
+  margin-block: 1rem;
+  padding: 1rem;
+}

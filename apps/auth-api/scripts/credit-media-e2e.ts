@@ -13,7 +13,11 @@ import {
   type CreditMediaSubmission,
   readCreditMediaSubmission,
 } from "../src/server/credit-media-service";
-import { CREDIT_HOLD_FIRST_CHECK_MS } from "../src/server/credit-spending";
+import {
+  CREDIT_HOLD_FIRST_CHECK_MS,
+  CREDIT_HOLD_LIMIT_MS,
+  CREDIT_HOLD_SUBMIT_LEASE_MS,
+} from "../src/server/credit-spending";
 import { HttpMediaGateway, mediaGatewayFromBinding } from "../src/server/media-gateway";
 import { sqliteD1 } from "./sqlite-d1";
 
@@ -1117,6 +1121,109 @@ async function routingFlow() {
   );
 }
 
+async function submitRaceFlow() {
+  const database = migratedDatabase();
+  addModels(database);
+  let clock = 1_000_000;
+  let claimDelayMs = 0;
+  const upstream = routedGateway();
+  const d1 = sqliteD1(database);
+  const prepare = d1.prepare;
+  d1.prepare = (query: string) => {
+    if (query.includes("SET submitted_at")) clock += claimDelayMs;
+    return prepare(query);
+  };
+  const service = new CreditMediaService({
+    database: d1,
+    gateway: new HttpMediaGateway(upstream.fetch),
+    now: () => clock,
+  });
+  const owner: CreditMediaPayer = { wallet: "personal", userId: OWNER };
+  const submitsFor = (jobId: string) => upstream.submits.filter((entry) => entry.request.jobId === jobId);
+  const holdRow = (jobId: string) =>
+    database
+      .prepare("SELECT status, outcome, provider_job_id, submit_lease_until FROM credit_holds WHERE job_id = ?")
+      .get(jobId);
+
+  const taken = submission("image-one");
+  const staleGate = upstream.holdSubmits();
+  const stale = failure(service.submit(owner, OWNER, taken));
+  await staleGate.arrived;
+  clock += CREDIT_HOLD_SUBMIT_LEASE_MS + 1;
+  const currentGate = upstream.holdSubmits();
+  const current = run(service.submit(owner, OWNER, taken));
+  await currentGate.arrived;
+  upstream.setSubmitStatus(502);
+  staleGate.release();
+  const staleFailed = await stale;
+  upstream.setSubmitStatus(200);
+  const third = await run(service.submit(owner, OWNER, taken));
+  currentGate.release();
+  const currentDone = await current;
+  check(
+    "a submit that lost its lease cannot free the lease of the submit that took it over",
+    staleFailed.code === "media_busy" &&
+      third.status === "queued" &&
+      currentDone.status === "queued" &&
+      submitsFor(taken.request.jobId).length === 2,
+    { staleFailed, third, currentDone, submits: submitsFor(taken.request.jobId).length },
+  );
+
+  const refusedLate = submission("image-one");
+  const refusedGate = upstream.holdSubmits();
+  const overtaken = failure(service.submit(owner, OWNER, refusedLate));
+  await refusedGate.arrived;
+  clock += CREDIT_HOLD_SUBMIT_LEASE_MS + 1;
+  const accepted = await run(service.submit(owner, OWNER, refusedLate));
+  upstream.setSubmitStatus(429);
+  refusedGate.release();
+  const overtakenFailed = await overtaken;
+  upstream.setSubmitStatus(200);
+  const acceptedHold = holdRow(refusedLate.request.jobId);
+  check(
+    "a refusal of a submit that lost its lease does not free the hold of the job that the next submit started",
+    overtakenFailed.code === "media_busy" &&
+      accepted.status === "queued" &&
+      acceptedHold?.status === "held" &&
+      acceptedHold.provider_job_id !== null,
+    { overtakenFailed, accepted, acceptedHold },
+  );
+
+  const late = submission("image-one");
+  claimDelayMs = CREDIT_HOLD_SUBMIT_LEASE_MS;
+  const lateView = await run(service.submit(owner, OWNER, late));
+  const sentLate = submitsFor(late.request.jobId).length;
+  claimDelayMs = 0;
+  const retried = await run(service.submit(owner, OWNER, late));
+  check(
+    "a claim that returns after its lease ran out sends nothing, and the next submit sends the job one time",
+    lateView.status === "queued" &&
+      sentLate === 0 &&
+      retried.status === "queued" &&
+      submitsFor(late.request.jobId).length === 1,
+    { lateView, sentLate, retried },
+  );
+
+  const expired = submission("image-one");
+  const expiringGate = upstream.holdSubmits();
+  const expiring = run(service.submit(owner, OWNER, expired));
+  await expiringGate.arrived;
+  clock += CREDIT_HOLD_LIMIT_MS;
+  await run(service.sweep());
+  expiringGate.release();
+  const expiredView = await expiring;
+  const expiredHold = holdRow(expired.request.jobId);
+  check(
+    "a submit reply that arrives after the sweep released the hold does not start it and shows the job as failed",
+    expiredView.status === "failed" &&
+      expiredView.credits === 0 &&
+      expiredHold?.status === "released" &&
+      expiredHold.outcome === "expired" &&
+      expiredHold.provider_job_id === null,
+    { expiredView, expiredHold },
+  );
+}
+
 async function welcomeRouteFlow() {
   const database = migratedDatabase("unissued");
   addModels(database);
@@ -1283,6 +1390,7 @@ try {
   await mkdir(OUT, { recursive: true });
   await gatewayFlow();
   await routingFlow();
+  await submitRaceFlow();
   await welcomeRouteFlow();
   passed = checks.every((item) => item.passed);
 } finally {

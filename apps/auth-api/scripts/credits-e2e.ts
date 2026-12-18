@@ -1135,8 +1135,8 @@ async function holdsAndSpending() {
   );
   const lateStart = await run(spending.start("job-a", "p-a-late"));
   check(
-    "a job that starts after its hold was freed keeps the freed state, so the caller cancels it",
-    lateStart?.status === "released" && lateStart.providerJobId === "p-a-late",
+    "a job that starts after its hold was freed keeps the freed state and does not record the provider job",
+    lateStart?.status === "released" && lateStart.providerJobId === null,
     lateStart,
   );
 
@@ -1997,6 +1997,33 @@ async function creditCodes() {
   const farmLast = farm.at(-1) ?? "";
   const farmElsewhere = await Effect.runPromise(redeem(farmLast, promo, { from: network(51) }));
   check("the stopped account can redeem the shared code from another network", farmElsewhere.credits === 3);
+
+  clearLimits();
+  const burstTries = CREDIT_CODE_LIMITS.account_wrong * 2;
+  const accountBurst = await Promise.all(
+    Array.from({ length: burstTries }, () => failure(redeem(MEMBER.id, generateCreditCode(), { from: network(12) }))),
+  );
+  check(
+    `wrong codes sent at the same time by one account are looked up at most ${CREDIT_CODE_LIMITS.account_wrong} times`,
+    accountBurst.filter((result) => result.code === "credit_code_invalid").length ===
+      CREDIT_CODE_LIMITS.account_wrong &&
+      accountBurst.filter((result) => result.code === "credit_code_attempts").length ===
+        burstTries - CREDIT_CODE_LIMITS.account_wrong,
+    accountBurst.map((result) => result.code),
+  );
+
+  clearLimits();
+  const swarm = addUsers("swarm", CREDIT_CODE_LIMITS.network_wrong + 10);
+  const networkBurst = await Promise.all(
+    swarm.map((user) => failure(redeem(user, generateCreditCode(), { from: network(13) }))),
+  );
+  check(
+    `wrong codes sent at the same time from one network are looked up at most ${CREDIT_CODE_LIMITS.network_wrong} times`,
+    networkBurst.filter((result) => result.code === "credit_code_invalid").length ===
+      CREDIT_CODE_LIMITS.network_wrong &&
+      networkBurst.filter((result) => result.code === "credit_code_attempts").length === 10,
+    networkBurst.map((result) => result.code),
+  );
 
   const activity = await Effect.runPromise(credits.activity(OWNER.id));
   check(

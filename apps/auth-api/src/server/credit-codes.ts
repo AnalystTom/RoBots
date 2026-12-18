@@ -144,6 +144,20 @@ const NETWORK_TRIES_SQL = `INSERT INTO credit_code_limits(key_hash, window_start
   ON CONFLICT(key_hash, window_start) DO UPDATE SET count = count + 1
   RETURNING count`;
 
+const RESERVE_WRONG_SQL = `INSERT INTO credit_code_limits(key_hash, window_start, count)
+  SELECT slot.column1, ?3, 1 FROM (VALUES (?1), (?2)) AS slot
+   WHERE COALESCE((SELECT count FROM credit_code_limits WHERE key_hash = ?4 AND window_start = ?3), 0) <= ?6
+     AND COALESCE((SELECT count FROM credit_code_limits WHERE key_hash = ?5 AND window_start = ?3), 0) <= ?7
+     AND COALESCE((SELECT count FROM credit_code_limits WHERE key_hash = ?1 AND window_start = ?3), 0) < ?8
+     AND COALESCE((SELECT count FROM credit_code_limits WHERE key_hash = ?2 AND window_start = ?3), 0) < ?9
+  ON CONFLICT(key_hash, window_start) DO UPDATE SET count = count + 1`;
+
+const DROP_LAST_WRONG_SQL = `DELETE FROM credit_code_limits
+  WHERE key_hash IN (?1, ?2) AND window_start = ?3 AND count = 1`;
+
+const RELEASE_WRONG_SQL = `UPDATE credit_code_limits SET count = count - 1
+  WHERE key_hash IN (?1, ?2) AND window_start = ?3 AND count > 1`;
+
 function codeSql(match: "code_hash" | "code_id"): string {
   return `SELECT c.code_id, c.credits_tenths, c.max_redemptions, c.redemptions, c.expires_at, c.disabled_at, c.campaign,
          EXISTS (SELECT 1 FROM credit_code_redemptions r WHERE r.code_id = c.code_id AND r.user_id = ?2) AS redeemed
@@ -218,12 +232,27 @@ export const redeemCreditCode = Effect.fn("CreditCodes.redeem")(function* (
       CREDIT_CODE_LIMITS.account_tries,
       CREDIT_CODE_LIMITS.account_wrong,
     );
+  const wrongReservation = database
+    .prepare(RESERVE_WRONG_SQL)
+    .bind(
+      keys.accountWrong,
+      keys.networkWrong,
+      window,
+      keys.accountTries,
+      keys.networkTries,
+      CREDIT_CODE_LIMITS.account_tries,
+      CREDIT_CODE_LIMITS.network_tries,
+      CREDIT_CODE_LIMITS.account_wrong,
+      CREDIT_CODE_LIMITS.network_wrong,
+    );
+  const releaseWrong = (sql: string) => database.prepare(sql).bind(keys.accountWrong, keys.networkWrong, window);
   const [accountTries, accountWrong, networkTries, networkWrong] = yield* billingCall(() =>
     database.batch<{ count: number }>([
       bump(keys.accountTries),
       counted(keys.accountWrong),
       networkTriesBump,
       counted(keys.networkWrong),
+      wrongReservation,
     ]),
   );
   const countOf = (result: D1Result<{ count: number }> | undefined) => result?.results[0]?.count ?? 0;
@@ -237,11 +266,11 @@ export const redeemCreditCode = Effect.fn("CreditCodes.redeem")(function* (
   const code = normalizeCreditCode(request.code);
   const row = isCreditCode(code) ? yield* lookup("code_hash", yield* Effect.promise(() => creditCodeHash(code))) : null;
   const refused = refusal(row, now);
+  if (refused?.outcome !== "invalid" && refused?.outcome !== "disabled") {
+    yield* billingCall(() => database.batch([releaseWrong(DROP_LAST_WRONG_SQL), releaseWrong(RELEASE_WRONG_SQL)]));
+  }
   if (refused || !row) {
     const failed = refused ?? { outcome: "invalid", error: invalid() };
-    if (failed.outcome === "invalid" || failed.outcome === "disabled") {
-      yield* billingCall(() => database.batch([bump(keys.accountWrong), bump(keys.networkWrong)]));
-    }
     report({ outcome: failed.outcome, serverId, ...(row ? codeFacts(row) : {}) });
     return yield* failed.error;
   }

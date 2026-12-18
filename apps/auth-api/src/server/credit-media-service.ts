@@ -468,8 +468,12 @@ export class CreditMediaService {
       .pipe(Effect.flatMap((hold) => (hold && owns(payer, hold) ? Effect.succeed(hold) : Effect.fail(notFound()))));
   }
 
-  #settle(hold: CreditHold, result: Parameters<CreditSpending["settle"]>[1]): Effect.Effect<CreditHold, Failure> {
-    return this.#spending.settle(hold.jobId, result).pipe(Effect.map((settled) => settled ?? hold));
+  #settle(
+    hold: CreditHold,
+    result: Parameters<CreditSpending["settle"]>[1],
+    lease: number | null = null,
+  ): Effect.Effect<CreditHold, Failure> {
+    return this.#spending.settle(hold.jobId, result, lease).pipe(Effect.map((settled) => settled ?? hold));
   }
 
   submit(
@@ -525,14 +529,14 @@ export class CreditMediaService {
       const error = submitted.failure;
       logUpstream("submit", error, trace);
       if (REFUSED_STATUSES.has(error.status)) {
-        yield* this.#settle(hold, { outcome: "refused" });
+        yield* this.#settle(hold, { outcome: "refused" }, target.lease);
         return yield* new BillingError(400, "media_request_refused", sourceText("error.billing.mediaRequestRefused"));
       }
       if (NOT_ACCEPTED_STATUSES.has(error.status)) {
-        yield* this.#settle(hold, { outcome: "refused" });
+        yield* this.#settle(hold, { outcome: "refused" }, target.lease);
         return yield* error.status === 429 ? busy() : unavailable();
       }
-      yield* this.#spending.endSubmit(hold.jobId);
+      yield* this.#spending.endSubmit(hold.jobId, target.lease);
       return yield* busy();
     }
     const job = submitted.success;
@@ -543,6 +547,7 @@ export class CreditMediaService {
       audio: request.audio,
     };
     const started = (yield* this.#spending.start(hold.jobId, job.id, details, job.upstream)) ?? hold;
+    if (started.status !== "held") return yield* this.#job(payer, hold.jobId, trace);
     return this.#view(started, job.status, job.pollAfterSeconds, []);
   }).bind(this);
 

@@ -72,7 +72,8 @@ Redemptions have hourly limits (`CREDIT_CODE_LIMITS` in `src/server/credit-codes
 wrong codes for each account, 120 tries and 30 wrong codes for each network address (IPv6 to its /64),
 and 20 redemptions of one code from one network. Only a code that does not exist or is disabled is a
 wrong code; a used, expired or already redeemed code counts only as a try. A try over a limit gets
-`429 credit_code_attempts`.
+`429 credit_code_attempts`. Each try reserves one wrong code before the lookup and gives it back when the
+code is not wrong, so tries that run at the same time cannot pass a wrong-code limit.
 D1 keeps only SHA-256 hashes of the counted keys in `credit_code_limits`, and the retention job deletes
 old hours.
 Without `--apply` the script makes no change. `--local` (the default) and `--test` work the same way.

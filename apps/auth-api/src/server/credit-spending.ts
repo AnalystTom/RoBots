@@ -6,6 +6,7 @@ import { Effect, Exit } from "effect";
 import { type AccountAnalytics, type CreditActionEvent, NO_ACCOUNT_ANALYTICS } from "./account-analytics";
 import { BillingError, type BillingOperationError, billingCall } from "./billing-errors";
 import { consumeGrantsSql, type WalletColumn, welcomeTenthsSql } from "./credit-grants";
+import { MEDIA_GATEWAY_REQUEST_TIMEOUT_MS } from "./media-gateway";
 
 type Failure = BillingError | BillingOperationError;
 
@@ -13,7 +14,7 @@ export const CREDIT_HOLD_START_GRACE_MS = 10 * 60 * 1_000;
 export const CREDIT_HOLD_FIRST_CHECK_MS = 15 * 60 * 1_000;
 const CREDIT_HOLD_MAX_CHECK_GAP_MS = 60 * 60 * 1_000;
 export const CREDIT_HOLD_LIMIT_MS = 24 * 60 * 60 * 1_000;
-const CREDIT_HOLD_SUBMIT_LEASE_MS = 3 * 60 * 1_000;
+export const CREDIT_HOLD_SUBMIT_LEASE_MS = 3 * 60 * 1_000;
 const SWEEP_BATCH = 50;
 
 export type CreditWallet = { userId: string } | { serverId: string };
@@ -64,6 +65,10 @@ export interface CreditSubmitTarget {
   model: string;
   params: string;
   fields: string;
+}
+
+export interface CreditSubmitClaim extends CreditSubmitTarget {
+  lease: number;
 }
 
 interface SubmitTargetRow {
@@ -321,14 +326,14 @@ export class CreditSpending {
       this.#database
         .prepare(
           `UPDATE credit_holds SET provider_job_id = ?2, upstream = ?3, submit_lease_until = NULL
-            WHERE job_id = ?1 AND provider_job_id IS NULL
+            WHERE job_id = ?1 AND status = 'held' AND provider_job_id IS NULL
            ${TRACKED_HOLD_SQL}`,
         )
         .bind(jobId, providerJobId, upstream)
         .all<TrackedHoldRow>(),
     );
     for (const row of started.results) {
-      if (row.outcome === null) this.#analytics.track(row.account_id, { ...holdEvent(row), ...details });
+      this.#analytics.track(row.account_id, { ...holdEvent(row), ...details });
     }
     return yield* this.find(jobId);
   }).bind(this);
@@ -337,8 +342,9 @@ export class CreditSpending {
     this: CreditSpending,
     jobId: string,
     target: CreditSubmitTarget | null,
-  ): Effect.fn.Return<CreditSubmitTarget | null, Failure> {
+  ): Effect.fn.Return<CreditSubmitClaim | null, Failure> {
     const now = this.#now();
+    const lease = now + CREDIT_HOLD_SUBMIT_LEASE_MS;
     const claimed = yield* billingCall(() =>
       this.#database
         .prepare(
@@ -355,7 +361,7 @@ export class CreditSpending {
         .bind(
           jobId,
           now,
-          now + CREDIT_HOLD_SUBMIT_LEASE_MS,
+          lease,
           target?.upstream ?? null,
           target?.model ?? null,
           target?.params ?? null,
@@ -363,8 +369,9 @@ export class CreditSpending {
         )
         .first<SubmitTargetRow>(),
     );
-    if (!claimed) return null;
+    if (!claimed || this.#now() + MEDIA_GATEWAY_REQUEST_TIMEOUT_MS >= lease) return null;
     return {
+      lease,
       upstream: claimed.upstream,
       model: claimed.upstream_model,
       params: claimed.upstream_params,
@@ -375,11 +382,15 @@ export class CreditSpending {
   readonly endSubmit = Effect.fn("CreditSpending.endSubmit")(function* (
     this: CreditSpending,
     jobId: string,
+    lease: number,
   ): Effect.fn.Return<void, Failure> {
     yield* billingCall(() =>
       this.#database
-        .prepare("UPDATE credit_holds SET submit_lease_until = NULL WHERE job_id = ?1 AND status = 'held'")
-        .bind(jobId)
+        .prepare(
+          `UPDATE credit_holds SET submit_lease_until = NULL
+            WHERE job_id = ?1 AND submit_lease_until = ?2 AND status = 'held'`,
+        )
+        .bind(jobId, lease)
         .run(),
     );
   }).bind(this);
@@ -388,6 +399,7 @@ export class CreditSpending {
     this: CreditSpending,
     jobId: string,
     result: CreditJobResult,
+    lease: number | null = null,
   ): Effect.fn.Return<CreditHold | null, Failure> {
     const completed = result.outcome === "completed";
     const charged =
@@ -403,10 +415,10 @@ export class CreditSpending {
                       WHEN ?2 = 'charged' THEN MAX(0, MIN(COALESCE(?4, credits_tenths), credits_tenths))
                     END,
                     settled_at = ?5
-              WHERE job_id = ?1 AND status = 'held'
+              WHERE job_id = ?1 AND status = 'held' AND (?6 IS NULL OR submit_lease_until = ?6)
              ${TRACKED_HOLD_SQL}`,
           )
-          .bind(jobId, completed ? "charged" : "released", result.outcome, charged, now),
+          .bind(jobId, completed ? "charged" : "released", result.outcome, charged, now, lease),
         this.#database
           .prepare(
             consumeGrantsSql(

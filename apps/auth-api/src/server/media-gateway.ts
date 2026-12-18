@@ -7,7 +7,7 @@ import { type DynamicRecord, isDynamicRecord, isNumber, isOneOf, isString } from
 import { Effect, Schema } from "effect";
 
 const GATEWAY_ORIGIN = "https://openbot-media-gateway.internal";
-const REQUEST_TIMEOUT_MS = 30_000;
+export const MEDIA_GATEWAY_REQUEST_TIMEOUT_MS = 30_000;
 const OUTPUT_TIMEOUT_MS = 150_000;
 const DEFAULT_POLL_SECONDS = 5;
 const JOB_STATUSES: readonly CreditMediaJobStatus[] = ["queued", "processing", "completed", "failed", "canceled"];
@@ -184,7 +184,11 @@ export class HttpMediaGateway implements MediaGateway {
   }
 
   #json(path: string, init: RequestInit = {}): Effect.Effect<DynamicRecord | null, MediaGatewayError> {
-    return this.#send(path, { ...init, headers: { Accept: "application/json" } }, REQUEST_TIMEOUT_MS).pipe(
+    return this.#send(
+      path,
+      { ...init, headers: { Accept: "application/json" } },
+      MEDIA_GATEWAY_REQUEST_TIMEOUT_MS,
+    ).pipe(
       Effect.flatMap((response) =>
         Effect.tryPromise({ try: () => response.json(), catch: invalidResponse }).pipe(
           Effect.map((body) => (isDynamicRecord(body) ? body : null)),

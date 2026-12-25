@@ -18,6 +18,11 @@ const samplesOnly = process.argv.includes("--sample-prompt-only");
 const samplesSurface = process.argv.find((argument) => argument.startsWith("--sample-surface="))?.split("=")[1];
 const repeat = process.argv.includes("--repeat-sample-prompt") ? 10 : 1;
 const output = resolve(process.env.OPENBOT_E2E_OUTPUT ?? join(root, ".openbot-build/e2e-journeys"));
+const installBrowser = process.argv.includes("--install-browser");
+const isolatedNetwork = process.env.OPENBOT_E2E_NETWORK === "isolated";
+const browsers = resolve(
+  process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(process.env.CI_CACHE_DIR ?? join(homedir(), ".cache"), "ms-playwright"),
+);
 
 function isMainWindow(url: string): boolean {
   return url.startsWith("openbot-app://app/index.html");
@@ -278,19 +283,8 @@ async function run(round: number) {
       CI: "1",
       E2E_TELEMETRY_DISABLED: "1",
       DBUS_SESSION_BUS_ADDRESS: "disabled:",
-      PLAYWRIGHT_BROWSERS_PATH: resolve(
-        process.env.PLAYWRIGHT_BROWSERS_PATH ??
-          join(process.env.CI_CACHE_DIR ?? join(homedir(), ".cache"), "ms-playwright"),
-      ),
+      PLAYWRIGHT_BROWSERS_PATH: browsers,
     };
-    if (process.argv.includes("--install-browser")) {
-      const installation = await start(
-        node,
-        [join(suite, "node_modules/playwright-core/cli.js"), "install", "--only-shell", "chromium"],
-        { cwd: suite, env },
-      ).exit;
-      if (installation !== 0) throw new Error("Could not install the Chromium headless shell.");
-    }
     const standaloneSample = samplesOnly && samplesSurface === "desktop";
     const api = await startLocalAuthApi(root, profile, env, "inherit", !webOnly && !standaloneSample);
     const origin = api.origin;
@@ -320,4 +314,42 @@ async function run(round: number) {
   }
 }
 
-for (let round = 0; round < repeat && !process.exitCode; round += 1) await run(round);
+async function installChromium() {
+  const node = Bun.which("node");
+  if (!node) throw new Error("Node 24 is required for e2e.");
+  const installation = await start(
+    node,
+    [join(suite, "node_modules/playwright-core/cli.js"), "install", "--only-shell", "chromium"],
+    { cwd: suite, env: { ...process.env, PLAYWRIGHT_BROWSERS_PATH: browsers } },
+  ).exit;
+  if (installation !== 0) throw new Error("Could not install the Chromium headless shell.");
+}
+
+async function replayInIsolatedNetwork(): Promise<number> {
+  const journey = start(
+    "bash",
+    [
+      join(suite, "local-network.sh"),
+      process.execPath,
+      fileURLToPath(import.meta.url),
+      ...process.argv.slice(2).filter((argument) => argument !== "--install-browser"),
+    ],
+    { cwd: root },
+  );
+  const stopJourney = () => journey.child.kill("SIGTERM");
+  process.once("SIGINT", stopJourney);
+  process.once("SIGTERM", stopJourney);
+  try {
+    return await journey.exit;
+  } finally {
+    process.removeListener("SIGINT", stopJourney);
+    process.removeListener("SIGTERM", stopJourney);
+  }
+}
+
+if (installBrowser && !isolatedNetwork) await installChromium();
+if (record || isolatedNetwork) {
+  for (let round = 0; round < repeat && !process.exitCode; round += 1) await run(round);
+} else {
+  process.exitCode = await replayInIsolatedNetwork();
+}

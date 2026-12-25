@@ -8,5 +8,8 @@
     "@e2e-dev/core": "0.25.0",
     "@e2e-dev/web": "0.17.0",
     "e2e": "0.25.0"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.1"
   }
 }

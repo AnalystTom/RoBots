@@ -72,7 +72,7 @@
       "smol-toml": "1.9.0",
       "tailwindcss": "4.3.3",
       "typescript": "7.0.2",
-      "vite": "8.3.5",
+      "vite": "8.3.7",
       "vitest": "4.1.12",
       "wrangler": "4.152.0",
       "yaml": "2.9.1",
@@ -921,6 +921,9 @@
     "shell-quote": "1.12.0",
     "proxy-addr": "2.0.8",
     "cross-spawn": "7.1.2",
+    "es-toolkit": "1.53.1",
+    "http-cache-semantics": "4.3.0",
+    "parse5": "8.1.1",
     "@cloudflare/vite-plugin": {
       "ws": "8.23.0"
     },
@@ -929,6 +932,9 @@
     },
     "app-builder-lib": {
       "tar": "8.1.6"
+    },
+    "css-select": {
+      "domutils": "4.1.0"
     },
     "metro": {
       "ws": "7.5.14"

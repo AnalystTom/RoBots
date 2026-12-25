@@ -1,0 +1,43 @@
+# Chromium headless shell 159, 20 parallel fetches to a 127.0.0.1 server that answers after 4 s.
+# A 'change' is one network interface change while the fetches are open.
+
+Host network, change = docker network create + rm:
+[{"change":false,"failed":0},{"change":false,"failed":0},{"change":true,"failed":14},{"change":false,"failed":0},{"change":true,"failed":14}]
+{"net::ERR_NETWORK_CHANGED":28}
+
+Private network namespace (lo only), same docker change on the host:
+[{"change":false,"failed":0},{"change":false,"failed":0},{"change":true,"failed":0},{"change":false,"failed":0},{"change":true,"failed":0}]
+{}
+
+Private network namespace, change = dummy interface added and removed inside it:
+[{"change":false,"failed":0},{"change":false,"failed":0},{"change":true,"failed":14},{"change":false,"failed":0},{"change":true,"failed":14}]
+{"net::ERR_NETWORK_CHANGED":28}
+
+# Probe script
+import { createServer } from "node:http";
+import { execFileSync } from "node:child_process";
+const { chromium } = await import(process.argv[2]);
+const server = createServer((req, res) => {
+  if (req.url === "/") { res.setHeader("content-type", "text/html"); res.end("<p>ok</p>"); return; }
+  setTimeout(() => res.end("slow"), 4000);
+});
+await new Promise((r) => server.listen(0, "127.0.0.1", r));
+const url = `http://127.0.0.1:${server.address().port}`;
+const browser = await chromium.launch();
+const page = await browser.newPage();
+await page.goto(url);
+const failedLoads = {};
+page.on("requestfailed", (r) => { const t = r.failure()?.errorText; failedLoads[t] = (failedLoads[t] ?? 0) + 1; });
+const results = [];
+for (const change of [false, false, true, false, true]) {
+  const pending = page.evaluate((u) => Promise.all(Array.from({ length: 20 }, (_, i) => fetch(`${u}/slow?${i}`).then((r) => r.text()).catch((e) => `ERR ${e.message}`))), url);
+  await new Promise((r) => setTimeout(r, 1000));
+  if (change) {
+    execFileSync("sh", ["-c", process.env.CHANGE_CMD], { stdio: "ignore" });
+  }
+  const out = await pending;
+  results.push({ change, failed: out.filter((t) => t.startsWith("ERR")).length, sample: out.find((t) => t.startsWith("ERR")) ?? out[0] });
+}
+console.log(JSON.stringify(results.map(({ change, failed }) => ({ change, failed })))); console.log(JSON.stringify(failedLoads));
+await browser.close();
+server.close();

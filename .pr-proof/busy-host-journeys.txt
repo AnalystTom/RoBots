@@ -1,0 +1,26 @@
+# Base c85eb2860c, full journeys on a busy host (scripts/e2e/busy-host-network.sh bun scripts/journeys-e2e.ts)
+   ×  web  tests/web-sign-in.e2e.ts > web requests an email sign-in code 62.12s
+observed: no node (match count 0)
+   × network error: GET /@fs/home/russki/DEV/robots-sample-prompt-fix/node_modules/@tanstack/router-core/dist/esm/ssr/serializer/RawStream.js?v=1823174d net::ERR_NETWORK_CHANGED
+   × network error: GET /@fs/home/russki/DEV/robots-sample-prompt-fix/node_modules/@tanstack/solid-router/dist/source/nonRouteComponentContext.jsx net::ERR_NETWORK_CHANGED
+   × network error: GET /@fs/home/russki/DEV/robots-sample-prompt-fix/node_modules/@tanstack/router-core/dist/esm/isServer/development.js?v=1823174d net::ERR_NETWORK_CHANGED
+     Failed  ×  web  tests/web-sign-in.e2e.ts:7 > web requests an email sign-in code
+
+# This branch, same command
+Busy host network: one interface is added and removed every second.
+Journey network: loopback and a host-local WebRTC address; no external routes.
+   ✓  web  tests/web-sign-in.e2e.ts > web requests an email sign-in code 9.60s
+Desktop journeys: 3/3 passed
+   ✓  web  tests/sample-prompt.e2e.ts > desktop sample prompt follows the first-message plan 10.64s
+   ✓  web  tests/sample-prompt.e2e.ts > browser sample prompt follows the first-message plan 73.94s
+   ✓  web  tests/sample-prompt.e2e.ts > phone sample prompt follows the first-message plan 73.86s
+   ✓  web  tests/sample-prompt.e2e.ts > joined desktop sample prompt follows the first-message plan 42.44s
+
+# Base c85eb2860c, browser sample only on a busy host
+   ×  web  tests/sample-prompt.e2e.ts > browser sample prompt follows the first-message plan 20.39s
+     → locator.fill: Timeout 15000ms exceeded.
+ ❯ tests/sample-prompt.e2e.ts:52:67
+
+# This branch, browser sample only on a busy host
+Journey network: loopback and a host-local WebRTC address; no external routes.
+   ✓  web  tests/sample-prompt.e2e.ts > browser sample prompt follows the first-message plan 73.43s

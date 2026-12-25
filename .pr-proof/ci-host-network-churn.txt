@@ -1,0 +1,28 @@
+# Kernel log on bigmachine1 during CI attempt 2 (web sign-in failed with net::ERR_NETWORK_CHANGED at 06:51:50-06:52:57 UTC)
+Dec 25 06:51:56 bigmachine1 kernel: br-25dca30a44b8: port 2(veth3a2322c) entered blocking state
+Dec 25 06:51:56 bigmachine1 kernel: br-25dca30a44b8: port 2(veth3a2322c) entered disabled state
+Dec 25 06:51:56 bigmachine1 kernel: veth3a2322c: entered allmulticast mode
+Dec 25 06:51:56 bigmachine1 kernel: veth3a2322c: entered promiscuous mode
+Dec 25 06:51:56 bigmachine1 kernel: eth0: renamed from veth1282258
+Dec 25 06:51:56 bigmachine1 kernel: br-25dca30a44b8: port 2(veth3a2322c) entered blocking state
+Dec 25 06:51:56 bigmachine1 kernel: br-25dca30a44b8: port 2(veth3a2322c) entered forwarding state
+Dec 25 06:52:04 bigmachine1 kernel: docker0: port 1(vethd544f1b) entered blocking state
+Dec 25 06:52:04 bigmachine1 kernel: docker0: port 1(vethd544f1b) entered disabled state
+Dec 25 06:52:04 bigmachine1 kernel: vethd544f1b: entered allmulticast mode
+Dec 25 06:52:04 bigmachine1 kernel: vethd544f1b: entered promiscuous mode
+Dec 25 06:52:04 bigmachine1 kernel: eth0: renamed from vethdc643f1
+Dec 25 06:52:04 bigmachine1 kernel: docker0: port 1(vethd544f1b) entered blocking state
+Dec 25 06:52:04 bigmachine1 kernel: docker0: port 1(vethd544f1b) entered forwarding state
+Dec 25 06:52:07 bigmachine1 kernel: docker0: port 1(vethd544f1b) entered disabled state
+Dec 25 06:52:07 bigmachine1 kernel: vethdc643f1: renamed from eth0
+Dec 25 06:52:08 bigmachine1 kernel: docker0: port 1(vethd544f1b) entered disabled state
+Dec 25 06:52:08 bigmachine1 kernel: vethd544f1b (unregistering): left allmulticast mode
+Dec 25 06:52:08 bigmachine1 kernel: vethd544f1b (unregistering): left promiscuous mode
+Dec 25 06:52:08 bigmachine1 kernel: docker0: port 1(vethd544f1b) entered disabled state
+Dec 25 06:52:17 bigmachine1 kernel: br-25dca30a44b8: port 2(veth3a2322c) entered disabled state
+Dec 25 06:52:17 bigmachine1 kernel: veth1282258: renamed from eth0
+Dec 25 06:52:17 bigmachine1 kernel: br-25dca30a44b8: port 2(veth3a2322c) entered disabled state
+Dec 25 06:52:17 bigmachine1 kernel: veth3a2322c (unregistering): left allmulticast mode
+Dec 25 06:52:17 bigmachine1 kernel: veth3a2322c (unregistering): left promiscuous mode
+...
+veth lines in the kernel log on 2026-12-25: 15789

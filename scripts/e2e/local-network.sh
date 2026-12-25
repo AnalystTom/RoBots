@@ -10,7 +10,7 @@ for argument in "$@"; do
   esac
 done
 
-exec unshare --map-root-user --net --kill-child sh -eu -c '
+exec unshare --map-root-user --net sh -eu -c '
   uid=$1 gid=$2
   shift 2
   ip link set lo up
@@ -22,5 +22,6 @@ exec unshare --map-root-user --net --kill-child sh -eu -c '
     exit 1
   fi
   printf "%s\n" "Journey network: loopback and a host-local WebRTC address; no external routes."
+  export OPENBOT_E2E_NETWORK=isolated
   exec unshare --map-user="$uid" --map-group="$gid" "$@"
 ' sh "$(id -u)" "$(id -g)" "$@"

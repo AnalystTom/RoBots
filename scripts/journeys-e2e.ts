@@ -307,12 +307,12 @@ async function run(round: number) {
       throw error;
     });
     const origin = api.origin;
-    const stopApi = () => {
+    const stopServers = () => {
       api.stop();
       web?.stop();
     };
-    process.once("SIGINT", stopApi);
-    process.once("SIGTERM", stopApi);
+    process.once("SIGINT", stopServers);
+    process.once("SIGTERM", stopServers);
     try {
       if (!standaloneSample) await ready(`${origin}/app`, api.exit);
       if (!samplesOnly) {
@@ -326,10 +326,10 @@ async function run(round: number) {
         }
       }
     } finally {
-      stopApi();
+      stopServers();
       await Promise.all([api.exit, web?.exit]);
-      process.removeListener("SIGINT", stopApi);
-      process.removeListener("SIGTERM", stopApi);
+      process.removeListener("SIGINT", stopServers);
+      process.removeListener("SIGTERM", stopServers);
     }
   } finally {
     await rm(profile, { recursive: true, force: true });

@@ -58,6 +58,7 @@ export default defineConfig(async ({ command }): Promise<UserConfig> => {
       port,
       strictPort: true,
       allowedHosts: [".openbot.localhost", ".trycloudflare.com"],
+      proxy: builtWebClientProxy(process.env.OPENBOT_DEV_WEB_CLIENT_URL),
     },
     plugins: [
       developmentLanGuard(),
@@ -181,6 +182,15 @@ function bloubServerBuild(): Plugin {
       return imports.length === 0 ? null : { code: `${imports.join("\n")}\n${rewritten}`, map: null };
     },
   };
+}
+
+function builtWebClientProxy(value: string | undefined) {
+  if (value === undefined || value.trim() === "") return undefined;
+  const target = new URL(value);
+  if (target.protocol !== "http:" || target.hostname !== "127.0.0.1" || target.pathname !== "/") {
+    throw new Error("OPENBOT_DEV_WEB_CLIENT_URL must be a loopback origin such as http://127.0.0.1:8787.");
+  }
+  return { "^/app(?:-assets/|/|\\?|$)": { target: target.origin } };
 }
 
 function readApiHost(value: string | undefined): "127.0.0.1" | "0.0.0.0" {

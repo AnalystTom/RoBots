@@ -1,14 +1,21 @@
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { chromium } from "playwright-core";
 import { writeFakeCodex } from "./dev-automation/bench-fake-codex";
 import { devBrowserPages, verifyBrowserOwnership } from "./dev-automation/cdp-client";
 import { backgroundRuntimeFailureLeavesSetupFree, createRoutine, firstChat } from "./e2e-desktop-journeys";
-import { availablePort, ready, start, startLocalAuthApi } from "./e2e-local-auth-api";
+import {
+  availablePort,
+  buildWebClient,
+  ready,
+  start,
+  startBuiltWebClient,
+  startLocalAuthApi,
+} from "./e2e-local-auth-api";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const suite = join(root, "scripts/e2e");
@@ -19,6 +26,7 @@ const samplesSurface = process.argv.find((argument) => argument.startsWith("--sa
 const repeat = process.argv.includes("--repeat-sample-prompt") ? 10 : 1;
 const output = resolve(process.env.OPENBOT_E2E_OUTPUT ?? join(root, ".openbot-build/e2e-journeys"));
 const installBrowser = process.argv.includes("--install-browser");
+const servesWebClient = !samplesOnly || samplesSurface === undefined || ["browser", "phone"].includes(samplesSurface);
 const isolatedNetwork = process.env.OPENBOT_E2E_NETWORK === "isolated";
 const browsers = resolve(
   process.env.PLAYWRIGHT_BROWSERS_PATH ?? join(process.env.CI_CACHE_DIR ?? join(homedir(), ".cache"), "ms-playwright"),
@@ -286,11 +294,25 @@ async function run(round: number) {
       PLAYWRIGHT_BROWSERS_PATH: browsers,
     };
     const standaloneSample = samplesOnly && samplesSurface === "desktop";
-    const api = await startLocalAuthApi(root, profile, env, "inherit", !webOnly && !standaloneSample);
+    const web = servesWebClient ? await startBuiltWebClient(root, profile, env) : null;
+    const api = await startLocalAuthApi(
+      root,
+      profile,
+      web ? { ...env, OPENBOT_DEV_WEB_CLIENT_URL: web.origin } : env,
+      "inherit",
+      !webOnly && !standaloneSample,
+    ).catch(async (error) => {
+      web?.stop();
+      await web?.exit;
+      throw error;
+    });
     const origin = api.origin;
-    const stopApi = api.stop;
-    process.once("SIGINT", stopApi);
-    process.once("SIGTERM", stopApi);
+    const stopServers = () => {
+      api.stop();
+      web?.stop();
+    };
+    process.once("SIGINT", stopServers);
+    process.once("SIGTERM", stopServers);
     try {
       if (!standaloneSample) await ready(`${origin}/app`, api.exit);
       if (!samplesOnly) {
@@ -304,10 +326,10 @@ async function run(round: number) {
         }
       }
     } finally {
-      stopApi();
-      await api.exit;
-      process.removeListener("SIGINT", stopApi);
-      process.removeListener("SIGTERM", stopApi);
+      stopServers();
+      await Promise.all([api.exit, web?.exit]);
+      process.removeListener("SIGINT", stopServers);
+      process.removeListener("SIGTERM", stopServers);
     }
   } finally {
     await rm(profile, { recursive: true, force: true });
@@ -347,8 +369,14 @@ async function replayInIsolatedNetwork(): Promise<number> {
   }
 }
 
+if (isolatedNetwork && !relative(tmpdir(), output).startsWith("..")) {
+  throw new Error(
+    `Write the journey reports outside ${tmpdir()}: it is in memory and is discarded when the journeys end.`,
+  );
+}
 if (installBrowser && !isolatedNetwork) await installChromium();
 if (record || isolatedNetwork) {
+  if (servesWebClient) await buildWebClient(root);
   for (let round = 0; round < repeat && !process.exitCode; round += 1) await run(round);
 } else {
   process.exitCode = await replayInIsolatedNetwork();

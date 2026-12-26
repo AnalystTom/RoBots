@@ -79,6 +79,58 @@ function allocateLocalPorts(withSignal: boolean) {
   }
 }
 
+export async function buildWebClient(root: string) {
+  const build = await start(process.execPath, ["run", "build:web"], { cwd: join(root, "apps/auth-api") }).exit;
+  if (build !== 0) throw new Error("Could not build the web client.");
+}
+
+export type LocalWebClient = {
+  origin: string;
+  exit: Promise<number>;
+  stop: () => void;
+};
+
+export async function startBuiltWebClient(
+  root: string,
+  profile: string,
+  env: NodeJS.ProcessEnv,
+  stdio: SpawnOptions["stdio"] = "inherit",
+): Promise<LocalWebClient> {
+  const port = availablePort();
+  const origin = `http://127.0.0.1:${port}`;
+  const server = start(
+    resolvePackageBin(root, "wrangler"),
+    [
+      "dev",
+      "--ip",
+      "127.0.0.1",
+      "--port",
+      String(port),
+      "--inspector-port",
+      String(availablePort()),
+      "--persist-to",
+      join(profile, "web-state"),
+      "--show-interactive-dev-session=false",
+      "--log-level",
+      "error",
+    ],
+    {
+      cwd: join(root, "apps/web"),
+      env: { ...env, WRANGLER_SEND_METRICS: "false", X_LOCAL_OBSERVABILITY: "false" },
+      stdio,
+    },
+  );
+  const stop = () => server.child.kill("SIGTERM");
+  try {
+    await ready(`${origin}/app`, server.exit);
+  } catch (error) {
+    stop();
+    await server.exit;
+    throw error;
+  }
+  return { origin, exit: server.exit, stop };
+}
+
 export type LocalAuthApi = {
   origin: string;
   exit: Promise<number>;

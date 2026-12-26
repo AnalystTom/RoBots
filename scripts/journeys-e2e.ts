@@ -1,7 +1,7 @@
 import { existsSync } from "node:fs";
 import { cp, mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises";
 import { homedir, tmpdir } from "node:os";
-import { basename, join, resolve } from "node:path";
+import { basename, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDynamicRecord } from "@openbot/contracts/runtime-values";
 import { chromium } from "playwright-core";
@@ -369,6 +369,11 @@ async function replayInIsolatedNetwork(): Promise<number> {
   }
 }
 
+if (isolatedNetwork && !relative(tmpdir(), output).startsWith("..")) {
+  throw new Error(
+    `Write the journey reports outside ${tmpdir()}: it is in memory and is discarded when the journeys end.`,
+  );
+}
 if (installBrowser && !isolatedNetwork) await installChromium();
 if (record || isolatedNetwork) {
   if (servesWebClient) await buildWebClient(root);

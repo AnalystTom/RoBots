@@ -816,7 +816,7 @@
     "thumbhash": "0.1.1",
     "tldts": "7.4.19",
     "undici": "7.30.1",
-    "ws": "8.23.0",
+    "ws": "8.23.4",
     "yaml": "catalog:",
     "zod": "catalog:"
   },
@@ -925,10 +925,10 @@
     "http-cache-semantics": "4.3.0",
     "parse5": "8.1.1",
     "@cloudflare/vite-plugin": {
-      "ws": "8.23.0"
+      "ws": "8.23.4"
     },
     "@react-native/dev-middleware": {
-      "ws": "7.5.14"
+      "ws": "7.5.16"
     },
     "app-builder-lib": {
       "tar": "8.1.6"
@@ -937,19 +937,19 @@
       "domutils": "4.1.0"
     },
     "metro": {
-      "ws": "7.5.14"
+      "ws": "7.5.16"
     },
     "miniflare": {
-      "ws": "8.23.0"
+      "ws": "8.23.4"
     },
     "node-gyp": {
       "tar": "8.1.6"
     },
     "react-devtools-core": {
-      "ws": "7.5.14"
+      "ws": "7.5.16"
     },
     "react-native": {
-      "ws": "7.5.14"
+      "ws": "7.5.16"
     }
   }
 }
